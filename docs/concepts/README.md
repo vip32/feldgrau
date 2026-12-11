@@ -2,7 +2,7 @@
 
 [Overview](../../README.md) · [Art direction](../art-direction.md) · [Costumes and sources](../costume-guide.md) · [Image prompts](prompts.md)
 
-All twelve PNGs are studies created with OpenAI's built-in image generator on 11 December 2026. They show the intended look of FELDGRAU before implementation. Maps, clothing, dossiers and portraits need independent historical review.
+All fourteen PNGs are studies created with OpenAI's built-in image generator on 11 December 2026. They show the intended look of FELDGRAU before implementation. Maps, aircraft, clothing, dossiers and portraits need independent historical review.
 
 The production captions are in English. German lettering appears where the player would see it on a game screen or in-world object.
 
@@ -10,14 +10,23 @@ The production captions are in English. German lettering appears where the playe
 
 | [01 · Title screen](01-title.png) | [02 · Command bunker](02-command-bunker.png) |
 | --- | --- |
-| ![FELDGRAU over the railway station at night](01-title.png) | ![Two lamps illuminate the map table in the bunker](02-command-bunker.png) |
-| The headlamp and red line connect the title to the opening scene. | The table, radio and filing cabinet are distinct interaction targets. |
+| ![Two Stukas pass above the title and a train at night](01-title.png) | ![Two lamps illuminate the map table in the bunker](02-command-bunker.png) |
+| The aircraft cross a break in the clouds above the lettering. The headlamp draws the eye back to the train. | The table, radio and filing cabinet are distinct interaction targets. |
 | [**03 · The Last Train**](03-stalingrad.png) | [**06 · Gameplay HUD**](06-gameplay.png) |
-| ![Elevated view of a snowy freight yard](03-stalingrad.png) | ![The same scene with the German gameplay interface](06-gameplay.png) |
-| The diagonal rails, water tower and warm light tie the scene together. | Compare with 03. The timetable stays visible. Values and icons are provisional. |
+| ![Two aircraft above the road between the water tower and the brickworks](03-stalingrad.png) | ![The flight and the train below the German resource counters](06-gameplay.png) |
+| The Stukas from the opening reappear over the yard. | Compare with 03. The flight, timetable and selected shed all stay in view. |
 | [**04 · Personnel file**](04-personnel-file.png) | [**05 · Campaign map**](05-campaign-map.png) |
 | ![Fictional dossier with a draft stamp](04-personnel-file.png) | ![Paper map with one red pin for chapter VI](05-campaign-map.png) |
 | AI illustration of Friedrich Paulus. Do not treat it as an archival photograph. | Study of selection state and materials. Verify geography and borders separately. |
+
+## Over the yard and the river
+
+| [06b · Radio message](06b-radio.png) | [12 · Western Campaign](12-river-valley.png) |
+| --- | --- |
+| ![Two German reply buttons show the time, cost and consequences of holding the train](06b-radio.png) | ![Stukas over a silver river between a French castle and a village landing](12-river-valley.png) |
+| [Thirty seconds](../the-last-train.md#thirty-seconds) pauses wave 4 for one reply. The amber border shows focus before confirmation. | A [fictional French valley](../campaign.md#a-recurring-flight) in 1940. The water makes the silhouettes visible in rain. |
+
+The [flyover studies](prompts.md#stuka-flyovers) use the original title, yard and interface as references. The river scene is an original composition. Both encounters are fictional. Check scale and separation in the 3D camera before modeling the final aircraft.
 
 ## Materials, emblems and tailoring
 
@@ -37,3 +46,4 @@ The production captions are in English. German lettering appears where the playe
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.
 2. Compare the long coats on sheet 09. Wool color alone is unreliable. Headwear, drape and an optional selection marker help at gameplay scale.
 3. For production, create original models, verify the map data and render the interface text separately. The portrait in 04, pin position in 05 and numbers in 06 are illustrative.
+4. Compare 06 and 06b at 720p. Read both outcomes with sound off, then check the space for two subtitle lines and the workshop outline.

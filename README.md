@@ -1,4 +1,4 @@
-![FELDGRAU · 1939–1945. A steam train crosses a snowbound rail yard.](docs/concepts/01-title.png)
+![FELDGRAU · 1939–1945. Two Stukas pass above a steam train in a snowbound rail yard.](docs/concepts/01-title.png)
 
 # FELDGRAU · 1939–1945
 
@@ -14,9 +14,11 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 ## First playable mission planned
 
-**Chapter VI · Stalingrad · The Last Train** will be the first mission we prototype. The campaign itself opens in 1939. The camera stays above the freight yard. Compare the two views below to see how much of the scene remains visible during play.
+**Chapter VI · Stalingrad · The Last Train** will be the first mission we prototype. The campaign itself opens in 1939. The camera stays above the freight yard.
 
-[Scene without the HUD](docs/concepts/03-stalingrad.png) · [Scene with the HUD](docs/concepts/06-gameplay.png) · [All concepts and costume studies](docs/concepts/README.md)
+The two Stukas from the title return in wave four. A crew radios from overhead. The electricians can still catch the local train if the driver waits. In the proposed [Thirty seconds](docs/the-last-train.md#thirty-seconds) event, the player weighs a late delivery against a second working shed at dusk.
+
+[Freight yard](docs/concepts/03-stalingrad.png) · [Gameplay HUD](docs/concepts/06-gameplay.png) · [Radio choice](docs/concepts/06b-radio.png) · [French river valley](docs/concepts/12-river-valley.png) · [Full gallery](docs/concepts/README.md)
 
 ## Reading guide
 

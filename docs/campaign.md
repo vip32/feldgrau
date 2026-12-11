@@ -17,7 +17,7 @@ The long-term plan covers 36–48 missions across chapters of varying length. Th
 | No. | Chapter | Period | Scene and central question |
 | --- | --- | --- | --- |
 | I | Poland | 1939 | Autumn at a small station after the German invasion. What happens to the people whose trains are canceled? |
-| II | Western Campaign | 1940 | A river, a castle and a village in France or Belgium. Which tasks remain unfinished when the playable area moves? |
+| II | Western Campaign | 1940 | A [river, castle and village](concepts/12-river-valley.png) in France or Belgium. Which tasks remain unfinished when the playable area moves? |
 | III | North Africa | 1941–43 | Sun-bleached walls and dust. What can still arrive before the weather turns? |
 | IV | Operation Barbarossa | 1941 | Forests and mud during Germany's invasion of the Soviet Union. What does the official report omit about the occupation? |
 | V | Moscow | 1941–42 | A frozen stream and an unlit village. Is there enough time before dusk? |
@@ -30,6 +30,10 @@ The long-term plan covers 36–48 missions across chapters of varying length. Th
 | XII | Berlin | 1945 | A station hall, the government district and ash. Whose story can still be found in the records? |
 
 The early chapters explicitly show German aggression and occupation. Defensive play covers local counterattacks, transport corridors and shifting playable areas. The player's German perspective is limited. Chapter notes address criminal orders, persecution, forced labor and civilian consequences. See the [German Historical Museum's overview of the war](https://www.dhm.de/lemo/kapitel/zweiter-weltkrieg/kriegsverlauf) and the [US Holocaust Memorial Museum's account of the Eastern Front](https://encyclopedia.ushmm.org/content/de/article/the-soviet-union-and-the-eastern-front).
+
+## A recurring flight
+
+In the proposed French valley scene, two Stukas cross the river. A crew relays word that travelers are still walking down from the castle. The player can hold the ferry for them or send it back for the next group in the village. Let the player see who is waiting on each bank before answering. The same sound over the [Stalingrad freight yard](the-last-train.md#thirty-seconds) announces a different decision. Both messages are fictional.
 
 ## Dossiers and voices
 

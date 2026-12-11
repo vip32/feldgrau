@@ -19,6 +19,14 @@ Set FELDGRAU in heavy, condensed, weathered capitals above a thin oxblood rule a
 
 Test text against its actual background. Pair color changes with an outline, icon or wording so a player can read a state without distinguishing red.
 
+## The Stuka flyover
+
+Let the train wheels set the rhythm of the opening. Two Stukas break through a gap in the snow clouds above the title. Their engines briefly drown out the wheels. As they recede, bring the rhythm of the rails back under the cut to the bunker. Keep the date, headlamp and key prompt clear throughout. A skipped intro goes straight to the menu.
+
+Carry the pair into outdoor chapter art. In the [French valley](concepts/12-river-valley.png) their silhouettes cross the silver water. In the [Stalingrad yard](concepts/03-stalingrad.png) they pass between the camera and the roofs. Reserve open ground behind the nearer aircraft. Use the same restrained finish and fictional markings policy throughout. Review each location and date before treating a scene as historical.
+
+During play, let the familiar engine sound fall away as a German voice breaks in. The [radio choice](the-last-train.md#thirty-seconds) stays readable independently of audio, shadows and the flight animation. Keep the elevated camera under player control. On Low, retain both silhouettes and simplify their shadows. Give aircraft no selection area so the player can still select a building underneath.
+
 ## Creative references
 
 *Stalingrad*, *All Quiet on the Western Front* and *Band of Brothers* inform the sense of exhaustion, sound design and shifts between broad landscapes and personal stories. *Wolfenstein*, *Company of Heroes* and *Sniper Elite* inform architectural scale, legible miniatures and brief cinematic moments. Develop original scenes, characters, graphics, music and models for FELDGRAU.

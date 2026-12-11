@@ -23,11 +23,13 @@ These decisions record the intended game. The [roadmap](roadmap.md) tracks what 
 | 13 | Public GitHub repository with living Markdown documentation | Public visibility supersedes the initial private setup. The project license remains undecided. |
 | 14 | English for development, German for the game | On 11 December 2026 the owner clarified decision 09. All code, documentation, paths, prompts and production labels use English. German belongs in player-facing content, including its appearance in screen and prop mockups. See the [agent guide](../AGENTS.md). |
 | 15 | Separate officer dress, field clothing and civilian tailoring | On 11 December 2026 the owner clarified the visual reference in decision 10. The [costume guide](costume-guide.md#ss-officer-dress-reference) distinguishes the illustrated SS officer silhouettes from Army field clothing and the stationmaster's suit. Use fictional insignia throughout. |
+| 16 | Stukas in the train opening, campaign landscapes and gameplay | On 11 December 2026 the owner requested a recurring aircraft motif with an active role. This extends decisions 05 and 06. The [art direction](art-direction.md#the-stuka-flyover) connects the opening to a choice during play. |
 
 ## For review
 
 - **Technology.** The proposed stack is Babylon.js, TypeScript and Vite with WebGL 2 as the baseline. The [technical design](technical-design.md) lists responsibilities and measurements still needed.
 - **Mission.** The pilot proposes a fictional local train journey in Stalingrad, ten test waves, a carriage choice and specific mission conditions. The logistics are a gameplay abstraction.
+- **Stuka event.** In [Thirty seconds](the-last-train.md#thirty-seconds), a flight crew can relay one timetable change. Test whether a second workshop at dusk is worth a command point and a later delivery.
 - **Artwork.** Three chimneys over two rails form the proposed factory emblem. The studies suggest material and scale. Other departments and fictional collar tabs still need their own designs.
 - **Open questions.** Choose reference devices, the exact scope of the first playable build, licenses and the scope of later chapters. There are no plans for real-money purchases or online profiles.
 

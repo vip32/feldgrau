@@ -4,7 +4,7 @@
 
 A fictional pilot mission for the browser. The journey, the people on the platform and all values below are proposals for the first playtest. Dialogue examples are English translations for the design team.
 
-[![Tracks cut diagonally across the snowy freight yard](concepts/03-stalingrad.png)](concepts/06-gameplay.png)
+[![Two Stukas cross the snowy freight yard above a steam train](concepts/03-stalingrad.png)](concepts/06-gameplay.png)
 
 ## What the player should see immediately
 
@@ -24,7 +24,7 @@ The German Sixth Army was encircled in December 1942. The station is fictional. 
 | --- | --- | --- |
 | Before wave 1 | Use the existing shed or choose a new grid site. | Preview the selection outline, cost and available space before confirmation. |
 | Waves 1–3 | Pick a specialization and reserve space on the next local transport. | The model and order book change. The booked space disappears from the available inventory. |
-| Wave 4 | The HUD study shows 850 RM, three command points and 01:20 until the train. Pause to plan the next action if needed. | Pausing stops the clock. The train schedule stays synchronized with the wave at 3×. |
+| Wave 4 | Two Stukas pass over the yard. Their crews can relay [one reply](#thirty-seconds) to a nearby siding. | The timetable shows when the local delivery will arrive and whether the electricians are aboard. |
 | Waves 5–7 | Dusk and snow set in. An additional order requests transport for an archive. | The announcement appears as text. Another entry lists the people waiting on the platform. |
 | Waves 8–9 | Assign the last carriage to people or files. Show both consequences before the player commits. | The platform reflects the selected cargo. The other task is marked incomplete. |
 | Wave 10 | Keep the station running until departure. | The countdown ends. The train leaves. A report and a letter reflect the decision. |
@@ -33,10 +33,33 @@ The German Sixth Army was encircled in December 1942. The station is fictional. 
 
 **Aftermath.** The historical timeline changes the letter. The alternate timeline may also unlock a different follow-up mission. Replaying a chapter from the selection screen must preserve the ongoing campaign.
 
+## Thirty seconds
+
+**Proposed Stuka event · Wave 4.** The yard telephone has gone dead. As the two aircraft from the opening pass the water tower, a crew relays a call from the next siding. Two electricians are still making their way to the train. The flight can pass back one reply before it moves on. This incident and the radio exchange are fictional.
+
+[![The crew asks whether to hold the local train for the electricians](concepts/06b-radio.png)](concepts/06b-radio.png)
+
+> **Flight crew**
+>
+> “The electricians can see the train. They need another half minute. Do we ask the driver to wait?”
+
+When the countdown to the incoming local delivery reaches **01:20**, pause the simulation and show both replies. The [HUD study](concepts/06-gameplay.png) shows the instant before the message opens. The locomotive already at the platform is waiting for the later departure.
+
+| Reply | Cost | Delivery from the siding | At dusk |
+| --- | --- | --- | --- |
+| Keep the timetable | Free | All booked cargo arrives in 80 seconds. | Only the caretaker's lamp is lit. The spare workshop stays closed. |
+| Hold for the electricians | 1 command point | All booked cargo and the crew arrive in 110 seconds. | Lamps come on in the spare workshop. It becomes a second usable building site. |
+
+Outline the spare workshop at the lower right while the message is open. On confirmation, update the clock and order book together. Resume at the previous speed. The 30-second delay applies only to this delivery. Dusk, the waves and the final departure keep their original times. The electricians ride with the train crew. Both choices leave the final carriage decision intact.
+
+At dusk the lights come on window by window if the crew arrived. Otherwise, a closed sign appears beside the single lit window. A line in the stationmaster's letter recalls the choice. Schedule dusk after both possible delivery times. The mission must remain winnable with the original shed alone.
+
 ## Playtest criteria
 
 - A new player can identify the objective, free building sites, budget and arrival time within the first minute. A second attempt permits a different specialization.
 - Both carriage choices are playable and produce distinct reports. Loading a checkpoint never duplicates a delivery, payout or letter.
+- Start the flyover with three points at 3× speed. Check that the clock pauses at 01:20. On the first step after confirmation, expect 80 seconds and three points or 110 seconds and two points. Check the arrival time and workshop state on both paths. With zero points, explain the cost and keep the free reply available.
+- Repeat muted, using only the keyboard, with the aircraft outside the camera view. Reload before and after the reply. The train must keep its time and the game must charge at most once.
 - At all four rotations, maximum zoom out and 720p, the selection, clock, route and subtitles remain visible. Both gameplay and photo mode keep the camera above the scene.
 - With sound off, the player can still understand every deadline. Dusk remains recognizable with particles disabled.
 - Record actual frame rates during a full wave on a laptop and a desktop. Mark [performance targets](technical-design.md) as met only after measuring them.

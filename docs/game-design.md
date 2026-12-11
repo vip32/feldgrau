@@ -36,6 +36,12 @@ RM represents the period currency as an abstract game budget. It has no real-mon
 | Field Post | See how a decision affects recurring fictional characters. | A letter refers to a specific action from a previous mission. |
 | Course of the War | Follow the consequences on the persistent campaign map. | The map records territory, outcomes and branches. Each changed chapter explains what caused it. |
 
+## Stuka flyovers
+
+The pair of Stukas in the opening gives players a cue they can learn. When they cross a playable landscape, a crew can relay one message from a place that has lost contact. The player answers through the [radio panel](concepts/06b-radio.png). The order book records the reply. Keep the choice available if the player is looking elsewhere or skips the flyover.
+
+In the proposed [Stalingrad encounter](the-last-train.md#thirty-seconds), an order asks the player to delay an incoming train for two electricians. At dusk, the windows of a second workshop show whether they made it. Later, the stationmaster mentions that night in a letter. Holding the train costs one command point. Both choices leave the last carriage available for the final decision.
+
 ## Locations and objectives
 
 Small courtyards, stations, entire districts and connected sectors support different play times. Routes are predefined. Events can activate prepared alternatives. Show the player which section will change and when. Existing buildings and grid sites share the same selection preview.

@@ -33,6 +33,8 @@ The interface sends a booking request. The simulation checks the deadline, budge
 
 The simulation uses fixed time steps. Faster speeds multiply the number of steps. Pause stops them. Rendering interpolates between states. Save the random seed for events. With the same inputs and rules version, a saved scenario should produce the same result at 30 and 60 frames per second.
 
+For the [Stuka event](the-last-train.md#thirty-seconds), the simulation opens the message when the wave 4 delivery clock crosses 80 seconds. Stop any remaining steps for that frame. Save the pending or resolved reply, prior speed, arrival time and crew status. Apply the cost and schedule change together exactly once. Camera position, animation completion and audio playback have no effect on the event.
+
 ## Graphics and storage
 
 Export Blender models as GLB with multiple levels of detail. Evaluate KTX2 for suitable textures. Draw repeated static features such as windows and rail ties in spatial groups. With [thin instances](https://doc.babylonjs.com/features/featuresDeepDive/mesh/copies/thinInstances/) visibility applies to the whole group. Handle moving or frequently replaced objects separately.

@@ -4,7 +4,7 @@
 
 The built-in OpenAI image generator produced the opaque PNGs on 11 December 2026. These English production prompts preserve the art direction. They describe the meaning of in-game text in English. Use the linked screen or prop as the reference for the German lettering. The working prompts have been updated for the language policy. They are not verbatim transcripts of the initial generation runs.
 
-For images 01–06 and 09–11, put the shared direction before the individual prompt with one blank line between them. The other images have standalone prompts. Use the indicated reference images for edits. Results can vary between runs.
+For the original images 01–06 and 09–11, put the shared direction before the individual prompt with one blank line between them. The other images have standalone prompts. The [Stuka flyovers](#stuka-flyovers) section covers the revisions to 01, 03 and 06 and the new studies 06b and 12. Results can vary between runs.
 
 ## Shared art direction
 
@@ -50,7 +50,7 @@ Use case: ui-mockup. Keep the existing composition, beautiful paper texture, pal
 
 ## [06 · Gameplay HUD](06-gameplay.png)
 
-Use [image 03](03-stalingrad.png) as the edit target.
+Use the original image 03 as the edit target. See [Stuka flyovers](#stuka-flyovers) for the source revision.
 
 ```text
 Use case: ui-mockup. Image 1 is the edit target. Preserve its entire underlying environment, architecture, camera, scale, locomotive position, framing and colors closely. Add a precise German in-game interface over it, as an actual PC strategy game screenshot. Full high isometric 3D view looking DOWN 55 degrees, orthographic, no horizon. A winter Stalingrad industrial freight yard fills the screen. Twin diagonal rails lower left to upper right, black steam train with two freight cars at a warm amber-lit platform, a skeletal rust water tower upper left, snow covered access roads, tiny winter figures, red-brick factory ruins upper right, blue grey dusk. The centre of the frame is clear to play. The point of this image is exquisite readable FLAT GRAPHIC UI over the scene. Carefully typeset compact industrial WW2 German equipment labels, extremely sharp large bone-white DIN numerals and letters on charcoal field-grey instrument plates, crisp cream pictograms, minimal rules, one restrained red accent. All labels below are English descriptions of the intended German interface. At the top left show Stalingrad with the mission title The Last Train. At the top center show 850 RM and three command points with the German abbreviation. At the top right show wave 04 / 10 with a slim progress bar. At the bottom left a small square monochrome line minimap. At the bottom center three icon buttons for building, upgrading and requisitioning. Bottom right train pictogram and gold countdown to arrival at 01:20, a pause icon and 1×. One subtle warm outline on a selectable warehouse. No other words, no floating numeric clutter, no bright green health bars, no ornamental frames, no flags, no cursor, no fake desktop chrome. Crisp, legible, economical.
@@ -110,4 +110,54 @@ The current image comes from a caption update to the original costume sheet. Use
 
 ```text
 Use case: text-localization. Image 1 is the edit target. This is a costume reference sheet for the production team. Translate only the four small printed captions beneath the figures into English. From left to right, exactly “GERMANY”, “ITALY”, “GREAT BRITAIN”, “AUSTRALIA”. Each phrase stays centred on a single line under its original figure. Match the original narrow black uppercase lettering, baseline and paper texture. Preserve the full uncropped landscape canvas, the four figures, every garment, stitching, texture, pose, face, hands, shoes, lighting, background, scale and spacing. Do not redraw anything above the labels or add any other text or markings.
+```
+
+## Stuka flyovers
+
+The following passes use standalone prompts. The original title, yard and HUD are in [the gallery before the flyover edits](https://github.com/vip32/feldgrau/tree/525e1f77f8d61f1e6f23dc9b6a1d971c7fc38ced/docs/concepts). Use the earlier files as indicated below. The pair of Stukas connects the opening and landscapes. The game scenes and radio exchange are fictional.
+
+### [01 · Above the title](01-title.png)
+
+Use the original 01 as the edit target.
+
+```text
+Edit this existing original 16:9 FELDGRAU title screen. Preserve the crop, composition, old print texture, all lettering, spacing, scale, rail yard, train and light. Make one change in the narrow open sky ABOVE the big title. Show two unmarked Junkers Ju 87 Stukas flying past in the snow. Compose the nearer aircraft in an unmistakable three-quarter silhouette in the upper left, roughly a fifth of the frame wide, and a smaller distant companion toward the upper middle. Both are entirely clear of the letters with a margin of sky above and below. Let a break in the cloud give them a pewter backlight, dark edges and a little reflected light on metal. They must read clearly at thumbnail size and feel like part of the same wintry night. Leave the factory skyline visible. Maintain the bleak, restrained mood, diagonal snowfall and warm headlamp. Quiet passing flight, no action effects, no trails, no emblems, no new text. The large distressed FELDGRAU, red rule, 1939 – 1945 and the German key prompt must remain exactly as in the source.
+```
+
+### [03 · Above the yard](03-stalingrad.png)
+
+Use the original 03 as the edit target.
+
+```text
+Edit the supplied original 16:9 snowy rail yard artwork for FELDGRAU. Preserve the elevated isometric camera, crop, all buildings, road and track geometry, people, tiny warm lamps, locomotive, colors and texture as closely as possible. Add a pair of unmarked Junkers Ju 87 Stukas passing high over the freight yard between the camera and the roofs. We see their upper surfaces in three-quarter overhead perspective. Both are airborne, moving toward the lower left of the frame. Place the nearer aircraft above the snowy road to the right of the water tower, centered about 36 percent across and 23 percent down, about 19 percent of frame width. Set the second slightly smaller and farther back to the right, roughly 60 percent across and 18 percent down. Keep both silhouettes fully below the empty top tenth of the image for a future interface. Use weathered dark slate paint, cool edge highlights, gentle propeller blur and very soft displaced shadows. Convey altitude, with clear separation from the ground. Keep the train, tower, platform and foreground shed unobstructed. Somber winter dusk, humane, cinematic, subtle. No visible insignia, no trails or combat effects, no text, no interface, no horizon or sky. Change nothing else.
+```
+
+### [06 · Wave four](06-gameplay.png)
+
+Use the revised 03 as image 1 and the original 06 as image 2.
+
+```text
+Edit a pair of existing full-bleed FELDGRAU images to create a game interface mockup. Use image 1 as the entire fixed background, with both Stukas exactly as they are, the first over the road and the farther one against the brickworks. Overlay the complete interface of image 2 with exactly the same German text, numerals, icons, line weights, corner shapes, scale, margins, positions and colors. Copy the thin amber selection outline on the small warehouse at lower right from image 2. Maintain the timer at 01:20 and the wave at 04 / 10. Preserve the richly textured miniature world, winter light, both unmarked aircraft in the upper third, water tower, steam engine, platform, people and buildings exactly as seen in image 1. No added elements or extra labels. All four edges need to be fully visible with the original 16:9 horizontal framing.
+```
+
+### [06b · Radio message](06b-radio.png)
+
+Use the same inputs as the wave four edit. This version describes each player-facing line in English.
+
+```text
+Create a second in-game HUD concept for a specific choice in the FELDGRAU video game. Match image 1 as the fixed world with exactly the same two Stukas flying above the snowy freight yard. Overlay the existing German HUD from image 2 in the same positions around the edges, including the thin gold selection outline on the lower right shed, timer 01:20, all icons, text, counts and values intact. Retain the full 16:9 view. The only new element is a compact, exceptionally readable radio message panel in the lower middle of the scene just above the central controls. Leave the passing aircraft, steam train, water tower, top HUD, selected shed and entire bottom bar in view. Use a horizontal rectangular field-radio panel, clipped corners, dark matte charcoal with fine cream border and a small oxblood tab bearing a pale airplane silhouette. Restrained real PC strategy game UI, industrial condensed sans-serif type, generous padding, perfect German spelling. NO English words on screen. Use the German game text visible in image 06b. The heading means “Radio message”. The question means “The electricians need another 30 seconds. Should the train wait?” On the left, show “On time”, 01:20, zero command points and “Workshop stays closed”. On the right, show “Wait”, 01:50, one command point and “Workshop opens at dusk”. Use the German abbreviation for command points in both buttons. Amber outline on the right button. Preserve the umlauts and punctuation. No other popup, no cursor, no markings on aircraft. No other changes.
+```
+
+The first panel overlapped the selected shed. Use that result as image 1 and the revised 06 as image 2 for the layout correction.
+
+```text
+Image 1 is the target image of a historical strategy game interface, image 2 is the matching background without the floating radio panel. Make exactly one layout adjustment to image 1. Slide the whole floating rectangular German radio panel, together with its red header, pictogram, lettering, two buttons, numbers and gold outline, about 160 pixels LEFT, on the same baseline. The new panel should fit in the gap between the minimap on the left and the selected gold-outlined warehouse on the right, with its left edge at 16 percent of the full canvas width and right edge at 60 percent of canvas width. Keep its size about 43 percent of the canvas width. This leaves the FULL WAREHOUSE outlined and completely visible on the right. Restore its missing background using image 2. Maintain the elegant clipped corners and fine lines and the exact legibility and spelling of every German word, umlaut, digit and label. Preserve the entire HUD at all edges without moving or resizing it. Preserve all remaining pixels including the pair of unmarked aircraft overhead, snow, lamps, buildings, all props, overhead perspective, color values, sharpness and locomotive. Do not crop. No new elements, no labels added or removed. Keep the 16:9 horizontal composition.
+```
+
+### [12 · River valley](12-river-valley.png)
+
+Generate a new image without references.
+
+```text
+Create a new original landscape concept for FELDGRAU, a historical desktop strategy game. Full bleed widescreen 16:9 horizontal, no type or HUD. A fictional rural valley in northern France in May 1940, just past a squall at late dusk. A very high oblique aerial look DOWN at a painstakingly detailed miniature landscape filling the frame, no horizon, no sky. A pewter river unspools diagonally in a broad reversed S from mist in the upper left to the bottom right. On the right third, a dark medieval French castle on a rocky spur with a round drum tower, a half-ruined curtain wall, wet blue slate roofs, mossy stone steps and a few tiny warm windows. A graceful old five-arch stone bridge cuts across the river to a village of gray limestone cottages and a small amber-lit ferry landing on the left. A single battered flat-bottomed ferry is moored below the bridge. Tiny ordinary adult figures with suitcases at the ferry give scale. Verdant spring hedgerows, lines of poplars bent by the wind, wet cobbles, one burgundy cloth awning. The central motif is a pair of unmarked dark slate Junkers Ju 87 Stukas IN FLIGHT between the camera and the silver water, cleanly silhouetted where the pale river is widest. A nearer plane in the left foreground about one fifth of the frame wide, its companion a little farther away nearer the middle of the river, both in the same direction. Short soft motion blur at propellers, reflective wet metal edges, clear space around each silhouette. They look airborne and separated in depth. No trail, no attack or action effects, no insignia. Gentle rain haze between wooded hillsides, a narrow break of cool light on the river, one small curling thread of domestic smoke, brooding and exhausted. Exquisite, legible realistic 3D terrain with the tactile material detail of a museum diorama, layered aerial perspective, cold charcoal and muted green shadows against the bright river. No fantasy, no modern infrastructure, no people close up, no symbols, no flags, no lettering, no icons, no borders or inset panels.
 ```
