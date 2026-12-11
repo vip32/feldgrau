@@ -10,7 +10,7 @@ The platform lights are still on. People wait in the freight shed for the last t
 
 FELDGRAU follows the Second World War from a German perspective. Players make decisions under time pressure and see what those decisions mean for people on the ground. The historical campaign and a clearly marked alternate timeline share the same settings.
 
-**[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Completed work](docs/roadmap.md#progress-log)
+**[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Architecture and diagrams](docs/architecture.md) · [Completed work](docs/roadmap.md#progress-log)
 
 **Phase 1 · Interactive 3D demo** · Explore the Stalingrad freight yard and select four buildings from an elevated camera. The train and scenery are stationary. Falling snow, aircraft, sound and the mission interface come later in [Phase 1](docs/roadmap.md#phase-1). Construction, deliveries and waves begin in [Phase 2](docs/roadmap.md#phase-2).
 
@@ -59,7 +59,7 @@ For individual steps, run these from the same folder.
 | `npm run test:browser` | Run Playwright against the latest build. Build first and leave port 4173 free for the test server. |
 | `npm run check` | Run the unit tests, build and browser tests in order. |
 
-The [automated workflow](.github/workflows/checks.yml) installs the browser and its Linux dependencies before running the same checks. After a push to `main` passes, it publishes the tested build to [GitHub Pages](docs/technical-design.md#github-pages). Pull requests run the checks without publishing.
+The [automated workflow](.github/workflows/checks.yml) installs the browser and its Linux dependencies before running the same checks. After a push to `main` passes, it publishes the tested build to [GitHub Pages](docs/architecture.md#build-and-delivery). Pull requests run the checks without publishing.
 
 ## First playable mission planned
 
@@ -83,7 +83,8 @@ The two Stukas from the title return in wave four. A crew radios from overhead. 
 | First mission and playtest criteria | [The Last Train](docs/the-last-train.md) |
 | Visual direction, sound, camera and interface | [Art direction](docs/art-direction.md) |
 | Tailoring, materials, insignia and sources | [Costume guide](docs/costume-guide.md) |
-| Browser, Babylon.js, performance goals and tests | [Technical design](docs/technical-design.md) |
+| How the demo starts, draws the yard, handles clicks and reaches GitHub Pages | [Architecture and diagrams](docs/architecture.md) |
+| Proposed mission systems, graphics targets, saves and performance tests | [Technical design](docs/technical-design.md) |
 | Phase checklists, completion criteria and progress log | [Development plan](docs/roadmap.md) |
 | Working in this repository | [Agent guide](AGENTS.md) |
 

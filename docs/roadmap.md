@@ -1,6 +1,6 @@
 # FELDGRAU development plan and progress
 
-[Overview](../README.md) · [Decisions](decisions.md) · [Progress log](#progress-log) · [How to update this plan](#how-to-update-this-plan)
+[Overview](../README.md) · [Architecture](architecture.md) · [Decisions](decisions.md) · [Progress log](#progress-log) · [How to update this plan](#how-to-update-this-plan)
 
 ## Current position
 
@@ -134,6 +134,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | 1.2–1.3 | Built the [yard](prototype/yard.png) and [camera controls](../src/ui/controls.ts). In Chromium 159 on Intel Iris Xe, cleared and picked the workshop after each animated turn at 80% and 185% zoom, at 1280 × 720 and 1920 × 1080. All 16 selections passed. Checked photo mode, minimap and help. No frame rates measured. |
 | 2026-12-12 | Phase 1 | Configured the [workflow](../.github/workflows/checks.yml) to publish the tested demo to [GitHub Pages](technical-design.md#github-pages). Updated the [browser tests](../playwright.config.ts) to use the project path. |
 | 2026-12-12 | Phase 1 | Applied the [TypeScript documentation rules](../AGENTS.md#typescript-documentation) to all 20 files, including tests and configuration. Verified documentation on 21 exported functions and five public [mesh methods](../src/presentation/geometry.ts). Comparing the parsed files confirmed that the executable code stayed unchanged. |
+| 2026-12-12 | Phase 1 | Added the [architecture guide](architecture.md) and a separate [proposed radio decision](technical-design.md#mission-time-and-radio-decisions). Rendered the eight Mermaid diagrams locally. Verified both points in the [camera example](architecture.md#camera-coordinates) by clicking the workshop in Chromium at 1280 × 720. Task 1.4 remains next. |
 
 ## How to update this plan
 

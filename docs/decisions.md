@@ -27,6 +27,7 @@ These decisions record the intended game. The [roadmap](roadmap.md) tracks what 
 | 17 | [Phase 1 visual prototype and tools](#phase-1-prototype-review) | On 11 December 2026 the owner approved one interactive Stalingrad yard using Babylon.js, strict TypeScript, Vite and WebGL 2. This extends decisions 11, 12 and 16. Test camera controls, readability and laptop performance before building the playable mission. |
 | 18 | [Publish the demo on GitHub Pages](technical-design.md#github-pages) | On 12 December 2026 the owner requested a browser demo alongside the public repository so reviewers can try the yard without installing development tools. This extends decisions 13 and 17. Publish the tested build after checks pass on `main`. Keep [local development](../README.md#run-the-demo-locally) available. |
 | 19 | [Document TypeScript files and exported functions](../AGENTS.md#typescript-documentation) | On 12 December 2026 the owner requested a purpose header in every TypeScript file and documentation at each exported function. This extends decision 14. Keep JSDoc beside the declaration so readers can see how to call it in their editor. |
+| 20 | [Explain the architecture with Mermaid diagrams](architecture.md) | On 12 December 2026 the owner requested a guide to how the parts fit together. This extends decisions 13 and 19. Update the guide alongside the implementation and keep proposed mission behaviour and performance targets in the [technical design](technical-design.md). |
 
 ## Phase 1 prototype review
 
@@ -47,7 +48,7 @@ Build one Stalingrad freight yard that the player can explore in a desktop brows
 
 ### Tools and scope
 
-Babylon.js brings the camera, selection, animation and sound into one engine. That lets us test whether the same shed stays easy to select as the view rotates and the aircraft pass overhead. WebGL 2 is the browser graphics baseline. Keep the rules in strict TypeScript so they can be tested separately from the scene. Use Vite to run and package the browser build. The [technical design](technical-design.md) explains how these parts fit together.
+Babylon.js brings the camera, selection, animation and sound into one engine. That lets us test whether the same shed stays easy to select as the view rotates and the aircraft pass overhead. WebGL 2 is the browser graphics baseline. Keep the rules in strict TypeScript so they can be tested separately from the scene. Use Vite to run and package the browser build. The [architecture guide](architecture.md) explains how the current components fit together.
 
 The [Phase 1 checklist](roadmap.md#phase-1) covers one interactive scene. The interface uses sample values. Building, waves and a working economy start in [Phase 2](roadmap.md#phase-2). The radio choice and the final carriage decision belong to [Phase 3](roadmap.md#phase-3).
 
