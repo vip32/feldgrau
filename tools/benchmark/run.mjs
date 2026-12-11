@@ -1,0 +1,105 @@
+/** @file Runs the production camera benchmark on a hardware-backed Chromium browser. */
+
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { cpus, platform, release, totalmem } from 'node:os'
+import { chromium } from '@playwright/test'
+import { replay } from './camera.mjs'
+import { summarize } from './stats.mjs'
+
+const profile = process.argv[2]
+if (!['low', 'medium'].includes(profile)) throw new Error('Usage: npm run benchmark -- low|medium')
+const viewport = profile === 'low' ? { width: 1280, height: 720 } : { width: 1920, height: 1080 }
+const output = 'benchmark-results/' + profile
+const revision = process.env.BENCHMARK_REVISION ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+if (!/^[\da-f]{40}$/.test(revision)) throw new Error('Expected the full source revision')
+
+// Replay the same production files on each machine without a network or server.
+const origin = 'http://127.0.0.1/feldgrau/'
+const assets = new Map()
+const hash = createHash('sha256')
+const entries = await readdir('dist', { recursive: true, withFileTypes: true })
+const paths = entries.filter(e => e.isFile()).map(e => e.parentPath.replaceAll('\\', '/') + '/' + e.name)
+for (const path of paths.sort()) {
+  const file = path.slice('dist/'.length)
+  const url = new URL(file === 'index.html' ? '' : file, origin)
+  assets.set(url.href, path)
+  hash.update(file).update('\0').update(await readFile(path))
+}
+if (!assets.has(origin)) throw new Error('Build the production site with npm run build first')
+
+const windows = platform() === 'win32'
+const executablePath = process.env.CHROMIUM_PATH ?? (windows ? undefined : '/usr/bin/chromium')
+const channel = executablePath ? undefined : 'msedge'
+const args = ['--enable-gpu', windows ? '--use-angle=d3d11' : '--use-angle=gl']
+// A Windows browser can default to an integrated GPU even on a desktop.
+// Select an adapter for this process only and verify the actual WebGL device.
+const adapter = process.env.BENCHMARK_ADAPTER_LUID
+const expectedRenderer = process.env.BENCHMARK_RENDERER
+if (adapter) {
+  if (!windows || !/^-?\d+,\d+$/.test(adapter) || !expectedRenderer?.trim()) {
+    throw new Error('Windows adapter selection needs a decimal high,low LUID and BENCHMARK_RENDERER')
+  }
+  args.push('--use-adapter-luid=' + adapter)
+}
+const browser = await chromium.launch({ executablePath, channel, args })
+try {
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'no-preference' })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('crash', () => errors.push('Browser page crashed'))
+  await page.route('**/*', route => {
+    const path = assets.get(route.request().url())
+    return path ? route.fulfill({ path }) : route.abort()
+  })
+  await page.goto(origin)
+  await page.locator('#selected').waitFor({ state: 'visible' })
+  const graphics = await page.evaluate(async () => {
+    await document.fonts.ready
+    const gl = document.querySelector('#yard').getContext('webgl2')
+    const info = gl?.getExtension('WEBGL_debug_renderer_info')
+    if (!info) throw new Error('Cannot verify the WebGL 2 renderer')
+    return {
+      renderer: gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+      width: gl.drawingBufferWidth, height: gl.drawingBufferHeight,
+    }
+  })
+  console.log(profile, graphics)
+  if (!graphics.renderer || /swiftshader|llvmpipe|softpipe|software|basic render|warp/i.test(graphics.renderer)) {
+    throw new Error('A hardware WebGL 2 renderer is required for baseline results')
+  }
+  if (expectedRenderer && !graphics.renderer.toLowerCase().includes(expectedRenderer.toLowerCase())) {
+    throw new Error('WebGL did not select the requested renderer')
+  }
+  if (graphics.width !== viewport.width || graphics.height !== viewport.height) {
+    throw new Error('Unexpected WebGL drawing buffer size')
+  }
+
+  await page.evaluate(replay, 'lap')
+  const runs = []
+  for (let i = 0; i < 3; i++) {
+    const intervalsMs = await page.evaluate(replay, 'lap')
+    const summary = summarize(Object.values(intervalsMs).flat())
+    console.log('Pass', i + 1, summary)
+    runs.push({ summary, intervalsMs })
+  }
+  const summary = summarize(runs.flatMap(run => Object.values(run.intervalsMs).flat()))
+  const result = {
+    route: 'yard-v1', revision, buildSha256: hash.digest('hex'), profile,
+    os: platform() + ' ' + release(), cpu: cpus()[0].model, memoryGiB: Number((totalmem() / 2 ** 30).toFixed(1)),
+    browser: (channel === 'msedge' ? 'Edge ' : 'Chromium ') + browser.version(),
+    args: args.map(arg => arg.startsWith('--use-adapter-luid=') ? '--use-adapter-luid=<selected>' : arg),
+    graphics, warmupLaps: 1, summary, runs,
+  }
+  await mkdir(output, { recursive: true })
+  for (const stop of ['wide', 'close']) {
+    await page.evaluate(replay, stop)
+    await page.screenshot({ path: output + '/' + stop + '.jpg', quality: 94 })
+  }
+  if (errors.length) throw new Error(errors.join('\n'))
+  await writeFile(output + '/frames.json', JSON.stringify(result, null, 2) + '\n')
+  console.log('All passes', summary)
+} finally {
+  await browser.close()
+}

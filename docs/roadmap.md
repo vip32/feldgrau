@@ -4,18 +4,18 @@
 
 ## Current position
 
-**12 December 2026 · Phase 1 · Interactive yard ready for review**
+**12 December 2026 · Phase 1 · Camera performance measured**
 
-Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Explore the stationary train, two sheds, platform, water tower and static factory ruins. The mission and performance measurements are still ahead.
+Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Explore the stationary train, two sheds, platform, water tower and static factory ruins. The [baseline](performance-baseline.md) records how the simple yard handles camera movement before we add weather and animation.
 
-**Next task · 1.4** — Choose the integrated graphics laptop for Low and a second device for Medium. Capture a repeatable camera movement and record screenshots, hardware, browser versions and frame times. Use the [performance targets](technical-design.md#performance-targets) to compare the results.
+**Next task · 1.5** — Check the Windows frame rate and HD 630 stalls in a visible browser. Then add detailed models, materials, lighting, steam, snow, dusk and winter figures in stages. Record asset rights and compare the workshop outline and coat silhouettes at 720p.
 
 **First demonstration · 1.3** — Open the yard in a desktop browser, rotate it four times, zoom to the platform and select the same shed from each angle. Use the [review guide](decisions.md#what-to-try) to judge scale and visibility while the buildings are still simple shapes.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
 | [0 · Preproduction](#phase-0) | Complete | 7 / 7 | Design record, concept art and a decision on the prototype |
-| [1 · Visual prototype](#phase-1) | In progress | 3 / 8 | An interactive freight yard with measured laptop performance |
+| [1 · Visual prototype](#phase-1) | In progress | 4 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Planned | 0 / 6 | A short tower defense game that can be won, lost, saved and replayed |
 | [3 · The Last Train](#phase-3) | Planned | 0 / 7 | One complete mission with German audio and consequences |
 | [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
@@ -45,7 +45,7 @@ The counts reflect checked tasks. Tasks vary in size, so use the review criteria
 - [x] **1.1** Set up the approved stack, lock dependencies and separate scene, interface, content and simulation code. Document clean install, launch, build and test commands. Run the build and basic checks in continuous integration.
 - [x] **1.2** Model the diagonal tracks, platform, train, water tower, brick factory shells and two sheds with simple geometry. Match the elevated view in [scene 03](concepts/03-stalingrad.png). Keep ruins static.
 - [x] **1.3** Add pan, bounded zoom, 90° turns and mouse and keyboard selection. Check that the selected shed stays visible behind roofs. Keep the camera elevated during transitions and photo mode.
-- [ ] **1.4** Choose a laptop with integrated graphics for Low and a second device for Medium. Capture a repeatable camera movement in the simple yard. Record screenshots, hardware, browsers and baseline frame times.
+- [x] **1.4** Choose a laptop with integrated graphics for Low and a second device for Medium. Capture a repeatable camera movement in the simple yard. Record [screenshots, hardware, browsers and baseline frame times](performance-baseline.md).
 - [ ] **1.5** Replace the simple shapes with original or cleared models and materials. Record asset sources and rights. Add warm lamps, moving steam, snow, a dusk transition and winter figures. Check coat silhouettes at 720p.
 - [ ] **1.6** Animate the two Stukas and add spatial engine audio. Verify that a player can select the shed during the flyover.
 - [ ] **1.7** Build a German interface preview using sample values from [HUD 06](concepts/06-gameplay.png). Check the minimap, timetable, command point icon, selection outline and two subtitle lines together. Test long labels and muted audio.
@@ -135,6 +135,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | Phase 1 | Configured the [workflow](../.github/workflows/checks.yml) to publish the tested demo to [GitHub Pages](technical-design.md#github-pages). Updated the [browser tests](../playwright.config.ts) to use the project path. |
 | 2026-12-12 | Phase 1 | Applied the [TypeScript documentation rules](../AGENTS.md#typescript-documentation) to all 20 files, including tests and configuration. Verified documentation on 21 exported functions and five public [mesh methods](../src/presentation/geometry.ts). Comparing the parsed files confirmed that the executable code stayed unchanged. |
 | 2026-12-12 | Phase 1 | Added the [architecture guide](architecture.md) and a separate [proposed radio decision](technical-design.md#mission-time-and-radio-decisions). Rendered the eight Mermaid diagrams locally. Verified both points in the [camera example](architecture.md#camera-coordinates) by clicking the workshop in Chromium at 1280 × 720. Task 1.4 remains next. |
+| 2026-12-12 | 1.4 | Recorded [24 timed laps and eight screenshots](performance-baseline.md) on three machines. At 720p the Iris Xe laptop averaged 60 fps in Chromium 159. At 1080p Edge 158 averaged 55.12 fps on the RTX 3080 and 37.95 fps on the default Radeon. Chromium 159 averaged 23.59 fps on the HD 630 with 42 intervals above 50 ms. Test the actual presets in 1.8. |
 
 ## How to update this plan
 

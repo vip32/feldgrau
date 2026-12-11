@@ -2,7 +2,7 @@
 
 [Open the demo](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Technical design](technical-design.md) · [Roadmap](roadmap.md)
 
-**Phase 1 through task 1.3 · 12 December 2026.** The demo lets you explore one static freight yard and select four buildings. GitHub Pages serves the files. Everything else runs in the browser, and a reload returns you to the initial view. There is no game server, account, saved progress or mission clock.
+**Phase 1 through task 1.4 · 12 December 2026.** The demo lets you explore one static freight yard and select four buildings. GitHub Pages serves the files. Everything else runs in the browser, and a reload returns you to the initial view. There is no game server, account, saved progress or mission clock.
 
 **Start with the workshop.** Open the demo, press **1** to select the workshop and **E** to turn the yard. The building stays in the same place in the world. The camera moves and the interface draws a new outline. Follow that action through the code below.
 
@@ -163,7 +163,22 @@ flowchart TD
 
 A normal turn eases the target and bearing over 300 ms. Reduced motion jumps to the destination. A new turn builds on the pending destination. On each `requestAnimationFrame` callback, the renderer compares `x`, `z`, `turn` and `zoom` with the last view. The first frame and a resize always count as a new view. A change to hover or the selection label alone can reuse the existing 3D image.
 
-This matters for both animation and measurement. An animated object that moves under a stationary camera will need a frame request **and** a way to invalidate the cached scene. For [task 1.4](roadmap.md#phase-1), measure the same camera movement on each device. An idle view cannot establish the frame rate during play.
+An animated object that moves under a stationary camera will need a frame request **and** a way to invalidate the cached scene. An idle view cannot establish the frame rate during play.
+
+### Measuring camera movement
+
+The [benchmark runner](../tools/benchmark/run.mjs) uses Playwright to load the production files from disk and check the WebGL renderer and drawing buffer. It runs separately from the game and GitHub Actions. The [camera route](../tools/benchmark/camera.mjs) sends ordinary keyboard and wheel events to the game. It checks the projected workshop outline after each draw and reads the compass to detect the end of each animated turn.
+
+```mermaid
+flowchart LR
+    Build["Local build"] --> Check["Check GPU and resolution"]
+    Check --> Warm["One warm-up lap"]
+    Warm --> Laps["Three timed laps"]
+    Laps --> Stats["Pool frame intervals"]
+    Stats --> Save["Local JSON and two untimed captures"]
+```
+
+The [statistics module](../tools/benchmark/stats.mjs) summarizes intervals between browser animation callbacks. The [baseline report](performance-baseline.md) explains how to rerun the route and interpret stalls. The tool leaves the original game loop and the published site unchanged.
 
 ## Build and delivery
 
@@ -193,7 +208,8 @@ flowchart TD
 | --- | --- | --- |
 | [Vitest](../tests/unit/view.test.ts) | Projection, bounded drag and zoom, cursor anchoring, site cycling and workshop visibility at 720p and 1080p. | Actual mesh hits and screen appearance. |
 | [Playwright](../tests/browser/yard.spec.ts) | Real canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. | Pixel accuracy, animated turns, context restoration and other browser engines. |
-| [Hardware review](roadmap.md#progress-log) | The initial review checked workshop selection at both zoom limits and two resolutions with animated turns. | Frame times, stalls and comparison of two reference devices in task 1.4. |
+| [Statistics tests](../tests/unit/benchmark.test.mjs) | Elapsed-time FPS, percentiles, rounding, stall counts and invalid input. | Actual browser frame pacing. |
+| [Hardware review](performance-baseline.md) | The initial review checked workshop selection. The benchmark records camera motion and stalls at two resolutions. | Frame presentation on a monitor, the cause of long frames and the cost of the detailed scene. |
 
 The browser suite uses headless Chromium with software rendering and reduced motion. Its default viewport is 1280 × 720. A second case uses 1024 × 640 at 125% scaling. Failure screenshots go to `test-results/`. The workflow tests a local copy of the build. After publication, open the public URL to check the live site.
 

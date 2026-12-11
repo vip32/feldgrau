@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Architecture and diagrams](architecture.md) · [Roadmap](roadmap.md) · [Pilot mission](the-last-train.md)
 
-The [architecture guide](architecture.md) explains the working browser demo through task 1.3. This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
+The [architecture guide](architecture.md) explains the working browser demo and its benchmark through task 1.4. This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
 
 ## How the yard works
 
@@ -14,7 +14,7 @@ Use the [state ownership table](architecture.md#who-owns-the-state) to find a mo
 
 ## Automated checks
 
-The [test instructions](../README.md#build-and-test) explain how to run the suite. The [verification table](architecture.md#verification) separates automated interaction checks from measurements on real hardware. [Task 1.4](roadmap.md#phase-1) will measure the same camera movement on two reference devices before the scene gains more detail.
+The [test instructions](../README.md#build-and-test) explain how to run the suite. The [verification table](architecture.md#verification) separates automated interaction checks from [measurements on real hardware](performance-baseline.md).
 
 ## GitHub Pages
 
@@ -67,7 +67,7 @@ These are unverified test goals. Resolution refers to the 3D scene. Text and con
 
 Adjust reflections, ambient occlusion, light scattering, shadow resolution and particles first. Test dynamic resolution especially on Low and Medium. The [Scene Optimizer](https://doc.babylonjs.com/features/featuresDeepDive/scene/sceneOptimizer/) may help. Automated adjustments must preserve every gameplay object, route and rule.
 
-**Prototype baseline.** In [task 1.4](roadmap.md#phase-1), record a repeatable camera movement in the simple yard and identify the devices intended for Low and Medium. In task 1.8, repeat the movement with the presets, dusk and the flyover. Compare the same angles and zoom limits.
+**Prototype baseline.** [Task 1.4](performance-baseline.md) measured the static yard at both resolutions. The Iris Xe laptop reached 60 fps at 720p. Edge on the RTX 3080 averaged 55.12 fps at 1080p. The HD 630 desktop showed repeated stalls. In task 1.8, repeat the same route with each real preset, dusk and the flyover. Compare the slowest view, long frames and selection visibility as well as mean frame rate.
 
 **Later mission benchmark.** Once waves are playable, repeat the same full wave at dusk in falling snow on a laptop and a desktop. Check four views, both zoom limits, 1× and 3×. Record hardware, operating system, browser, driver, resolution, preset and revision. Measure load time, frame rate, 95th percentile frame time, memory and visible stalls. Separate cold and warm cache runs. A 30 fps frame budget is about 33.3 ms. At 60 fps it is about 16.7 ms.
 

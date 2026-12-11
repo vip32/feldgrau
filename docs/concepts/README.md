@@ -53,6 +53,8 @@ The [task 1.3 screenshot](../prototype/yard.png) shows the default camera and th
 
 The interface uses [Oswald](https://github.com/googlefonts/OswaldFont) and [IBM Plex Mono](https://github.com/IBM/plex) from Fontsource. The [build](../../vite.config.ts) includes the fonts locally and copies both SIL Open Font License notices into the output.
 
+The [task 1.4 captures](../performance-baseline.md#screenshots) show the same original yard at 720p and 1080p. Playwright captured each view directly in Chromium or Edge after the timed runs. Compare the workshop outline, track spacing and German controls against [03](03-stalingrad.png) and [06](06-gameplay.png). The JPEGs document framing and legibility. They cannot show stutter or the cost of planned effects.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

@@ -10,6 +10,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "vitest run tests/unit",
     "test:browser": "playwright test",
+    "benchmark": "node tools/benchmark/run.mjs",
     "check": "npm test && npm run build && npm run test:browser"
   },
   "dependencies": {

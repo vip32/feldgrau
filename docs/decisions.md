@@ -28,6 +28,7 @@ These decisions record the intended game. The [roadmap](roadmap.md) tracks what 
 | 18 | [Publish the demo on GitHub Pages](technical-design.md#github-pages) | On 12 December 2026 the owner requested a browser demo alongside the public repository so reviewers can try the yard without installing development tools. This extends decisions 13 and 17. Publish the tested build after checks pass on `main`. Keep [local development](../README.md#run-the-demo-locally) available. |
 | 19 | [Document TypeScript files and exported functions](../AGENTS.md#typescript-documentation) | On 12 December 2026 the owner requested a purpose header in every TypeScript file and documentation at each exported function. This extends decision 14. Keep JSDoc beside the declaration so readers can see how to call it in their editor. |
 | 20 | [Explain the architecture with Mermaid diagrams](architecture.md) | On 12 December 2026 the owner requested a guide to how the parts fit together. This extends decisions 13 and 19. Update the guide alongside the implementation and keep proposed mission behaviour and performance targets in the [technical design](technical-design.md). |
+| 21 | [Measure a fixed camera route](performance-baseline.md) | On 12 December 2026 we established a hardware baseline before adding effects. The viewer draws on demand, so an idle scene cannot measure performance during movement. Repeat the four turns and both zoom limits on the same devices in task 1.8. This extends decisions 11 and 17. |
 
 ## Phase 1 prototype review
 
@@ -44,7 +45,7 @@ Build one Stalingrad freight yard that the player can explore in a desktop brows
 
 1. **First demonstration, tasks 1.1–1.3.** Start with simple shapes. Select the shed at the lower right, rotate the yard a quarter turn and find it again. Repeat from all four sides. Zoom in and out. Flag any roof that hides the selection or any turn that makes it hard to keep your bearings.
 2. **Detailed scene, tasks 1.4–1.8.** Watch the steam and snow against the platform lights at dusk. Select the shed during the Stuka flyover. With sound muted, read the German countdown and two subtitle lines together. Switch between the four graphics settings. The same controls and landmarks should remain usable.
-3. **Performance check.** Repeat the same camera movement on the two reference devices. Report any visible stutter alongside the measurements. The [targets](technical-design.md#performance-targets) are 30 frames per second at 720p on Low and 60 at 1080p on Medium. Both still need testing.
+3. **Performance check.** Repeat the [baseline route](performance-baseline.md) on the reference devices. Report any visible stutter alongside the measurements. The [targets](technical-design.md#performance-targets) are 30 frames per second at 720p on Low and 60 at 1080p on Medium. Both presets still need testing with effects enabled.
 
 ### Tools and scope
 
@@ -57,7 +58,7 @@ The [Phase 1 checklist](roadmap.md#phase-1) covers one interactive scene. The in
 - **Mission.** The pilot proposes a fictional local train journey in Stalingrad, ten test waves, a carriage choice and specific mission conditions. The logistics are a gameplay abstraction.
 - **Stuka event.** In [Thirty seconds](the-last-train.md#thirty-seconds), a flight crew can relay one timetable change. Test whether a second workshop at dusk is worth a command point and a later delivery.
 - **Artwork.** Three chimneys over two rails form the proposed factory emblem. The studies suggest material and scale. Other departments and fictional collar tabs still need their own designs.
-- **Open questions.** Choose reference devices, the exact scope of the first playable build, licenses and the scope of later chapters. There are no plans for real-money purchases or online profiles.
+- **Open questions.** Choose the exact scope of the first playable build, licenses and the scope of later chapters. There are no plans for real-money purchases or online profiles.
 
 ## Recording changes
 
