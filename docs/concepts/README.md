@@ -2,7 +2,7 @@
 
 [Overview](../../README.md) · [Art direction](../art-direction.md) · [Costumes and sources](../costume-guide.md) · [Image prompts](prompts.md)
 
-All fourteen PNGs are studies created with OpenAI's built-in image generator on 11 December 2026. They show the intended look of FELDGRAU before implementation. Maps, aircraft, clothing, dossiers and portraits need independent historical review.
+The fifteen studies in this gallery were created with OpenAI's built-in image generator on 11 December 2026. They show the intended look of FELDGRAU before implementation. Maps, aircraft, clothing, dossiers and portraits need independent historical review.
 
 The production captions are in English. German lettering appears where the player would see it on a game screen or in-world object.
 
@@ -40,6 +40,12 @@ The [flyover studies](prompts.md#stuka-flyovers) use the original title, yard an
 | [**10 · Poland and Western Europe**](10-western-front.png) | [**11 · North Africa**](11-north-africa.png) |
 | ![Poland in 1939, France in 1940, Great Britain and the USA in 1944](10-western-front.png) | ![Tropical clothing for Germany, Italy, Great Britain and Australia](11-north-africa.png) |
 | Four silhouettes from different years. | Compare cotton, headwear and sun fading. |
+
+## 13 · Project favicon
+
+![A bone-white F over a red underline on charcoal](../../favicon.png)
+
+The [source artwork](13-favicon.png) takes the first letter and red rule from the [title screen](01-title.png). The wider letter and thicker rule keep the mark readable at small sizes. Use the [64 px PNG](../../favicon.png) for the T3 Code project icon. The [browser icon](../../favicon.ico) contains 16, 32 and 64 px versions. Fine print wear fades at the smallest size.
 
 ## What to check
 

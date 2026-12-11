@@ -161,3 +161,18 @@ Generate a new image without references.
 ```text
 Create a new original landscape concept for FELDGRAU, a historical desktop strategy game. Full bleed widescreen 16:9 horizontal, no type or HUD. A fictional rural valley in northern France in May 1940, just past a squall at late dusk. A very high oblique aerial look DOWN at a painstakingly detailed miniature landscape filling the frame, no horizon, no sky. A pewter river unspools diagonally in a broad reversed S from mist in the upper left to the bottom right. On the right third, a dark medieval French castle on a rocky spur with a round drum tower, a half-ruined curtain wall, wet blue slate roofs, mossy stone steps and a few tiny warm windows. A graceful old five-arch stone bridge cuts across the river to a village of gray limestone cottages and a small amber-lit ferry landing on the left. A single battered flat-bottomed ferry is moored below the bridge. Tiny ordinary adult figures with suitcases at the ferry give scale. Verdant spring hedgerows, lines of poplars bent by the wind, wet cobbles, one burgundy cloth awning. The central motif is a pair of unmarked dark slate Junkers Ju 87 Stukas IN FLIGHT between the camera and the silver water, cleanly silhouetted where the pale river is widest. A nearer plane in the left foreground about one fifth of the frame wide, its companion a little farther away nearer the middle of the river, both in the same direction. Short soft motion blur at propellers, reflective wet metal edges, clear space around each silhouette. They look airborne and separated in depth. No trail, no attack or action effects, no insignia. Gentle rain haze between wooded hillsides, a narrow break of cool light on the river, one small curling thread of domestic smoke, brooding and exhausted. Exquisite, legible realistic 3D terrain with the tactile material detail of a museum diorama, layered aerial perspective, cold charcoal and muted green shadows against the bright river. No fantasy, no modern infrastructure, no people close up, no symbols, no flags, no lettering, no icons, no borders or inset panels.
 ```
+
+## [13 · Project favicon](13-favicon.png)
+
+Use [image 01](01-title.png) as a style reference for this standalone prompt.
+
+```text
+Use the supplied FELDGRAU title screen as a typography and color reference only. Create the finished square PNG favicon for this game, exactly 1:1, one flat mark presented edge to edge. Fill the entire square with uniform nearly black charcoal #151B1C. Center one oversized heavy bone-white capital “F” above one thick horizontal signal-red rule. Draw the F from the first letter of the title, a bold industrial sans serif with perfectly square ends, a strong thick vertical stem and short middle arm. Make it a little wider than in the title for tiny screens. The F should fill roughly 60% of the width and 68% of the height, starting at about 9% from the top. Place one separate tightly spaced deep vermilion red underline the same width as the top arm, about 9% of the canvas high, with a clear charcoal gap below the F. The letter and underline share left and right edges. Echo the original ink wear with only a few small chips in the ivory ink. Crisp, graphic, high contrast, readable even at 16 pixels. Absolutely no other lettering, words, numbers, borders, insignia, pictograms, vehicles, scenery, gradients, shadows, mockup, frame, presentation sheet or extra padding.
+```
+
+Package the square artwork for the browser and export the largest icon as the T3 Code PNG. From the repository root with ImageMagick installed, run the following commands.
+
+```sh
+magick docs/concepts/13-favicon.png -define icon:auto-resize=64,32,16 favicon.ico
+magick 'favicon.ico[0]' -strip PNG24:favicon.png
+```
