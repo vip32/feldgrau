@@ -25,6 +25,7 @@ These decisions record the intended game. The [roadmap](roadmap.md) tracks what 
 | 15 | Separate officer dress, field clothing and civilian tailoring | On 11 December 2026 the owner clarified the visual reference in decision 10. The [costume guide](costume-guide.md#ss-officer-dress-reference) distinguishes the illustrated SS officer silhouettes from Army field clothing and the stationmaster's suit. Use fictional insignia throughout. |
 | 16 | Stukas in the train opening, campaign landscapes and gameplay | On 11 December 2026 the owner requested a recurring aircraft motif with an active role. This extends decisions 05 and 06. The [art direction](art-direction.md#the-stuka-flyover) connects the opening to a choice during play. |
 | 17 | [Phase 1 visual prototype and tools](#phase-1-prototype-review) | On 11 December 2026 the owner approved one interactive Stalingrad yard using Babylon.js, strict TypeScript, Vite and WebGL 2. This extends decisions 11, 12 and 16. Test camera controls, readability and laptop performance before building the playable mission. |
+| 18 | [Publish the demo on GitHub Pages](technical-design.md#github-pages) | On 12 December 2026 the owner requested a browser demo alongside the public repository so reviewers can try the yard without installing development tools. This extends decisions 13 and 17. Publish the tested build after checks pass on `main`. Keep [local development](../README.md#run-the-demo-locally) available. |
 
 ## Phase 1 prototype review
 

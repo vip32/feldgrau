@@ -28,6 +28,12 @@ Use English identifiers, resource keys and diagnostics. Both the UI and tests ca
 
 Follow the [build and test instructions](../README.md#build-and-test) from a clean checkout. The [GitHub Actions workflow](../.github/workflows/checks.yml) runs `npm run check` with Node.js 24. [Playwright](../playwright.config.ts) starts Vite's production preview on port 4173 and uses headless Chromium at 1280 × 720. One test runs at 1024 × 640 with 125% display scaling. It saves screenshots of failures in `test-results/`. These browser checks use software rendering and reduced motion. Frame rates on a laptop require a separate hardware test.
 
+## GitHub Pages
+
+The [public demo](https://vip32.github.io/feldgrau/) uses GitHub Actions as its Pages publishing source. On pushes to `main`, the [workflow](../.github/workflows/checks.yml) uploads the same `dist/` directory that passed `npm run check` and deploys it to the `github-pages` environment. Pull requests run the checks without publishing.
+
+[Vite](../vite.config.ts) builds with a relative base of `./` so scripts, styles, fonts and the favicon load under `/feldgrau/` and at the local server root. [Playwright](../playwright.config.ts) serves the build under `/feldgrau/` to catch broken asset paths before deployment.
+
 ## Proposed mission architecture
 
 For later phases, keep rules in TypeScript and give Babylon.js responsibility for animation and spatial audio. Use validated mission data for routes, waves and prices. Keep campaign decisions and unlocks separate for each timeline. Group saves, offline loading and measurements in a platform layer. Evaluate the [Babylon.js Editor](https://editor.babylonjs.com/documentation) for visual building placement and [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) as a possible enhancement. Retain the WebGL 2 baseline.

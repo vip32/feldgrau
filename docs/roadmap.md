@@ -6,7 +6,7 @@
 
 **12 December 2026 · Phase 1 · Interactive yard ready for review**
 
-The [local demo](../README.md#run-the-demo-locally) opens on the [Stalingrad freight yard](prototype/yard.png). Explore the stationary train, two sheds, platform, water tower and static factory ruins. The mission and performance measurements are still ahead.
+Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Explore the stationary train, two sheds, platform, water tower and static factory ruins. The mission and performance measurements are still ahead.
 
 **Next task · 1.4** — Choose the integrated graphics laptop for Low and a second device for Medium. Capture a repeatable camera movement and record screenshots, hardware, browser versions and frame times. Use the [performance targets](technical-design.md#performance-targets) to compare the results.
 
@@ -132,6 +132,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-11 | 0.7 | The owner approved [one interactive yard and the Phase 1 tools](decisions.md#phase-1-prototype-review). Phase 0 is complete. The first implementation task is 1.1. |
 | 2026-12-12 | 1.1 | Verified [installation and launch](../README.md#run-the-demo-locally) from a clean export with Node.js 24. Strict TypeScript, Vite, eight [unit tests](../tests/unit/view.test.ts) and five [browser tests](../tests/browser/yard.spec.ts) passed locally and in [GitHub Actions](https://github.com/vip32/feldgrau/actions/runs/48895238390) for [the first demo](https://github.com/vip32/feldgrau/commit/bca4d0cac912a9889ad1eab4b7d33ff51f328f3c). |
 | 2026-12-12 | 1.2–1.3 | Built the [yard](prototype/yard.png) and [camera controls](../src/ui/controls.ts). In Chromium 159 on Intel Iris Xe, cleared and picked the workshop after each animated turn at 80% and 185% zoom, at 1280 × 720 and 1920 × 1080. All 16 selections passed. Checked photo mode, minimap and help. No frame rates measured. |
+| 2026-12-12 | Phase 1 | Configured the [workflow](../.github/workflows/checks.yml) to publish the tested demo to [GitHub Pages](technical-design.md#github-pages). Updated the [browser tests](../playwright.config.ts) to use the project path. |
 
 ## How to update this plan
 

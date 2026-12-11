@@ -4,7 +4,7 @@ import { de } from '../../src/content/de'
 test.use({ reducedMotion: 'reduce' })
 
 async function openYard(page: Page) {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByRole('status')).toBeHidden()
   await expect(page.locator('#object')).toHaveText(de.buildings.workshop)
   await expect(page.locator('#selected')).toBeInViewport({ ratio: 1 })
@@ -106,7 +106,7 @@ test('a missing graphics context presents a localized error and retry button', a
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null
   })
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByRole('status')).toContainText(de.error)
   await expect(page.getByRole('button', { name: de.retry })).toBeVisible()
 })

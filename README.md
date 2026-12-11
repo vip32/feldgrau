@@ -2,6 +2,8 @@
 
 # FELDGRAU · 1939–1945
 
+**[Open the interactive 3D demo](https://vip32.github.io/feldgrau/)** · Use a desktop browser with WebGL 2. Press **H** for controls.
+
 **A single-player, historical 3D tower defense game for desktop browsers.** The interface is in German, as planned for dialogue and optional subtitles. Code and documentation are in English.
 
 The platform lights are still on. People wait in the freight shed for the last train. A second order lies on the desk. There is enough money for both requests and only one carriage left.
@@ -12,7 +14,7 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **Phase 1 · Interactive 3D demo** · Explore the Stalingrad freight yard and select four buildings from an elevated camera. The train and scenery are stationary. Falling snow, aircraft, sound and the mission interface come later in [Phase 1](docs/roadmap.md#phase-1). Construction, deliveries and waves begin in [Phase 2](docs/roadmap.md#phase-2).
 
-[![Browser demo at task 1.3, with the workshop selected beside the tracks](docs/prototype/yard.png)](docs/prototype/yard.png)
+[![Open the Stalingrad demo with the workshop selected beside the tracks](docs/prototype/yard.png)](https://vip32.github.io/feldgrau/)
 
 ## Run the demo locally
 
@@ -57,11 +59,11 @@ For individual steps, run these from the same folder.
 | `npm run test:browser` | Run Playwright against the latest build. Build first and leave port 4173 free for the test server. |
 | `npm run check` | Run the unit tests, build and browser tests in order. |
 
-The [automated workflow](.github/workflows/checks.yml) installs the browser and its Linux dependencies before running the same checks. See [technical design](docs/technical-design.md) for what these tests cover and how to measure graphics performance separately.
+The [automated workflow](.github/workflows/checks.yml) installs the browser and its Linux dependencies before running the same checks. After a push to `main` passes, it publishes the tested build to [GitHub Pages](docs/technical-design.md#github-pages). Pull requests run the checks without publishing.
 
 ## First playable mission planned
 
-The [title artwork](docs/concepts/01-title.png) and interface below are AI-generated concept studies. The [demo screenshot](docs/prototype/yard.png) shows what runs locally today. See the [mission's historical sources](docs/the-last-train.md#historical-setting) for background.
+The [title artwork](docs/concepts/01-title.png) and interface below are AI-generated concept studies. The [demo screenshot](docs/prototype/yard.png) shows the working 3D scene at task 1.3. See the [mission's historical sources](docs/the-last-train.md#historical-setting) for background.
 
 [![The Last Train · German gameplay interface over the rail yard](docs/concepts/06-gameplay.png)](docs/concepts/06-gameplay.png)
 

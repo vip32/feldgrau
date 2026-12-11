@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  // The same build runs at the local root and under the Pages project path.
+  base: './',
   build: {
     // The local WebGL runtime is a separate, cacheable asset.
     rolldownOptions: {
