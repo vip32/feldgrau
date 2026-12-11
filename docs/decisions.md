@@ -22,6 +22,7 @@ These decisions record the intended game. The [roadmap](roadmap.md) tracks what 
 | 12 | Concept art and documentation before a single pilot mission | Stalingrad will test the visual direction and technology. Twelve chapters remain the long-term goal. |
 | 13 | Public GitHub repository with living Markdown documentation | Public visibility supersedes the initial private setup. The project license remains undecided. |
 | 14 | English for development, German for the game | On 11 December 2026 the owner clarified decision 09. All code, documentation, paths, prompts and production labels use English. German belongs in player-facing content, including its appearance in screen and prop mockups. See the [agent guide](../AGENTS.md). |
+| 15 | Separate officer dress, field clothing and civilian tailoring | On 11 December 2026 the owner clarified the visual reference in decision 10. The [costume guide](costume-guide.md#ss-officer-dress-reference) distinguishes the illustrated SS officer silhouettes from Army field clothing and the stationmaster's suit. Use fictional insignia throughout. |
 
 ## For review
 

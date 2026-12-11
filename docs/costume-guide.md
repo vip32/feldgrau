@@ -6,7 +6,15 @@ Clothing tells us who someone is, where they came from and how long they have be
 
 ## German tailoring
 
-Staff clothing shows the most precise tailoring. Use the cut of the period as the reference. Roman Köster's [study of Hugo Boss, page 4](https://group.hugoboss.com/fileadmin/media/pdf/corporate/HUGO-BOSS_Kurzfassung_Unternehmensstudie_d_final.pdf#page=4) documents uniform production and forced labor. It found no evidence that the firm designed uniforms. Leave the brand off the garments and do not credit it with the design.
+### SS officer dress reference
+
+The visual reference is the black officer's tunic and the pale belted overcoat in the illustrated lineup. For the tunic, study the peaked cap, squared shoulders, open lapels framing the shirt and tie, fitted waist and straight skirt below the belt. For the coat, study the broader lapels, long double-breasted front and heavier folds below the waist. Check both silhouettes at gameplay scale with the insignia hidden.
+
+Use these references only where the character's organization, role, date and occasion support the outfit. Keep the agreed fictional insignia. The [civilian suit](concepts/08-tailoring.png) remains a separate study for the stationmaster. The Stalingrad pilot uses the [winter clothing study](concepts/09-winter.png).
+
+**Attribution.** The [Dutch National Military Museum](https://www.nmm.nl/nl/stories/uniform-hugo-boss/) documents an SS uniform made by Hugo Boss. Roman Köster's [study of Hugo Boss, pages 3–4](https://group.hugoboss.com/fileadmin/media/pdf/corporate/HUGO-BOSS_Kurzfassung_Unternehmensstudie_d_final.pdf#page=4) documents uniform production and forced labor. It found no evidence that the firm designed uniforms. A [dpa investigation](https://dpa-factchecking.com/germany/230127-99-379029/) traced the illustrations in the circulating “1934 Collection” graphic to a later reference book. Verify dates and clothing combinations independently. Leave the brand off the garments.
+
+### German Army staff and field clothing
 
 | Setting | Modeling direction | Distinguishing details |
 | --- | --- | --- |
