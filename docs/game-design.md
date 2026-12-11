@@ -1,0 +1,58 @@
+# Game design
+
+[Overview](../README.md) · [Campaign](campaign.md) · [Pilot mission](the-last-train.md)
+
+## The central decision
+
+The next train has one carriage left. The budget covers both an immediate upgrade and a later delivery. The player has to decide what must be ready before the next wave and who gets the scarce space. The platform shows the consequences. When the train leaves, the people waiting there have either boarded or stayed behind.
+
+Players plan a classic tower defense layout and make brief interventions during waves. They can replay individual battles. The campaign map remembers the consequences of those battles.
+
+## From the bunker to the situation report
+
+1. **Select a mission.** Choose chapter, timeline and difficulty. A dossier, orders and a small map explain the mandatory objectives. Returning players can resume directly.
+2. **Prepare.** Inspect routes and usable buildings, place structures, occupy existing buildings and request deliveries. The grid appears only when needed. A preview shows price, effect and the reason a site is unavailable.
+3. **Start the wave.** Advance warnings announce changes. Starting early earns a bonus for giving up the remaining preparation time. Warn the player if starting early could cause an order to fail.
+4. **Respond.** Build, upgrade, reposition selected mobile groups and trigger command abilities during a wave. Players can queue orders while paused. Available speeds are 0.5×, 1×, 2× and 3×.
+5. **Review the result.** After each wave, award experience, show the next delivery window and save a checkpoint. At mission end, report completed objectives, human consequences and the historical outcome separately.
+
+## Three different constraints
+
+| Display | Purpose | Feedback |
+| --- | --- | --- |
+| Money (RM) | Pay for construction, specializations and available deliveries | Show the balance before and after the order. The budget resets with each mission. |
+| Command points | Spend slowly regenerating points on temporary abilities | Show cost, available points and when the ability will be ready again. |
+| Requisitions | Choose from the available cargo, carriage spaces and next delivery time | Show whether the request is pending, confirmed, delivered or missed. No third currency. |
+
+RM represents the period currency as an abstract game budget. It has no real-money exchange. Each specialization rules out the other branch. Show both outcomes before confirmation. Upgrades change the silhouette. Veteran groups retain their identity.
+
+## How the five mechanics work together
+
+| Mechanic | Player decision | Visible consequence |
+| --- | --- | --- |
+| The Last Train | Choose what to book before a deadline with limited space. | The carriage at the platform reflects the confirmed request. |
+| Orders | Weigh an optional task against the main objective. | The order book shows the time cost and foreseeable consequences in advance. |
+| Dusk | Prepare for changes in light and conditions as time passes. | Lighting, a clock and text announce the transition even with effects turned down. |
+| Field Post | See how a decision affects recurring fictional characters. | A letter refers to a specific action from a previous mission. |
+| Course of the War | Follow the consequences on the persistent campaign map. | The map records territory, outcomes and branches. Each changed chapter explains what caused it. |
+
+## Locations and objectives
+
+Small courtyards, stations, entire districts and connected sectors support different play times. Routes are predefined. Events can activate prepared alternatives. Show the player which section will change and when. Existing buildings and grid sites share the same selection preview.
+
+Mission types include holding a location, surviving until a deadline, evacuation, competing objectives, limited resources and multi-stage assignments. Endless runs have separate scores. Players can skip cinematic encounters. Camera movement must never cost the player time to respond.
+
+## Progression and defeat
+
+- Commanders change by chapter. Passive bonuses, active abilities, trade-offs and special requisitions are fictional gameplay attributes. A separate dossier explains each person's historical role.
+- Research, a limited number of surviving veteran groups, territorial control and decisions persist throughout a campaign. Permanent unlocks live separately from individual saves. Each chapter provides a fresh budget.
+- After defeat, players can retry, return to a checkpoint or continue with consequences. Some outcomes unlock a recovery mission. Optional **Ironman** disables manual reloads and can end a campaign. Tactical pause stays available at every difficulty.
+
+| Difficulty in design documents | Target duration | Emphasis |
+| --- | --- | --- |
+| Recruit | 15–20 minutes | Generous budget and detailed warnings |
+| Soldier | 20–25 minutes | Baseline for the first balancing pass |
+| Veteran | 25–35 minutes | Less room for error and additional events |
+| Iron | 35–45 minutes | Longer sequences, limited information and scarce resources |
+
+These are English references to the four German difficulty settings. Ironman is a separate modifier. Wave count, intelligence, events, resources and rewards may vary by difficulty. Times are estimates at normal speed and have not yet been measured.

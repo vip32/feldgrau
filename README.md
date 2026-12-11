@@ -1,35 +1,35 @@
-![FELDGRAU · 1939–1945. Eine Dampflok im Schneetreiben.](docs/concepts/01-titel.png)
+![FELDGRAU · 1939–1945. A steam train crosses a snowbound rail yard.](docs/concepts/01-title.png)
 
 # FELDGRAU · 1939–1945
 
-**Ein historisch inspiriertes 3D-Tower-Defense-Spiel für den Browser.** Einzelspieler, deutsche Oberfläche und Sprachausgabe, zuschaltbare deutsche Untertitel.
+**A single-player, historical 3D tower defense game for desktop browsers.** The game uses German for its interface, dialogue and optional subtitles. Code and documentation are in English.
 
-Der Bahnsteig ist noch beleuchtet. Im Güterschuppen warten Menschen auf den letzten Zug. Auf dem Tisch liegt ein zweiter Auftrag. Das Geld reicht für beides, der Platz im Zug reicht nur für eins.
+The platform lights are still on. People wait in the freight shed for the last train. A second order lies on the desk. There is enough money for both requests and only one carriage left.
 
-FELDGRAU erzählt den Zweiten Weltkrieg aus deutscher Perspektive. Im Mittelpunkt stehen Entscheidungen unter Zeitdruck und ihre Folgen für die Menschen vor Ort. Eine historische Kampagne und ein ausdrücklich gekennzeichneter alternativer Verlauf teilen sich dieselben Schauplätze.
+FELDGRAU follows the Second World War from a German perspective. Players make decisions under time pressure and see what those decisions mean for people on the ground. The historical campaign and a clearly marked alternate timeline share the same settings.
 
-**Stand der Vorproduktion** · Hier liegen Konzeptbilder und Entwurfsunterlagen. Eine spielbare Fassung gibt es noch nicht. Alle gezeigten Bilder sind KI-generierte Studien. Sie sind weder Bildschirmaufnahmen der Engine noch historische Belege.
+**Preproduction** · This repository contains concept art and design documents. There is no playable build yet. The images are AI-generated studies. They do not show a running engine or serve as historical evidence.
 
-[![Der letzte Zug · Entwurf der Spielansicht mit Bedienoberfläche](docs/concepts/06-spielansicht.png)](docs/concepts/06-spielansicht.png)
+[![The Last Train · German gameplay interface over the rail yard](docs/concepts/06-gameplay.png)](docs/concepts/06-gameplay.png)
 
-## Erste Mission im Entwurf
+## First playable mission planned
 
-**Kapitel VI · Stalingrad · Der letzte Zug** ist die erste geplante Probemission. Die Kampagne selbst beginnt 1939. Die Kamera bleibt über dem Güterbahnhof. Die beiden Bilder zeigen, wie viel Platz die Bedienoberfläche im Spiel einnehmen soll.
+**Chapter VI · Stalingrad · The Last Train** will be the first mission we prototype. The campaign itself opens in 1939. The camera stays above the freight yard. Compare the two views below to see how much of the scene remains visible during play.
 
-[Szene ohne Anzeigen](docs/concepts/03-stalingrad.png) · [Szene mit Anzeigen](docs/concepts/06-spielansicht.png) · [Alle Entwürfe und Kostümstudien](docs/concepts/README.md)
+[Scene without the HUD](docs/concepts/03-stalingrad.png) · [Scene with the HUD](docs/concepts/06-gameplay.png) · [All concepts and costume studies](docs/concepts/README.md)
 
-## Wegweiser
+## Reading guide
 
-| Thema | Dokument |
+| Topic | Document |
 | --- | --- |
-| Was ist entschieden, was bleibt offen? | [Entscheidungen](docs/entscheidungen.md) |
-| Spielablauf, Wirtschaft, Fortschritt, Niederlage | [Spielentwurf](docs/spielentwurf.md) |
-| Historischer und alternativer Verlauf, zwölf Kapitel | [Kampagne](docs/kampagne.md) |
-| Ablauf und Abnahmekriterien für den Güterbahnhof | [Der letzte Zug](docs/der-letzte-zug.md) |
-| Bildsprache, Ton, Kamera und deutsche Texte | [Gestaltung](docs/gestaltung.md) |
-| Schnitt, Materialien, Abzeichen und Quellen | [Kostümhandbuch](docs/kostueme.md) |
-| Browser, Babylon.js, Leistungsziele und Tests | [Technischer Entwurf](docs/technik.md) |
-| Reihenfolge der Arbeiten und Prüfpunkte | [Entwicklungsplan](docs/entwicklung.md) |
-| Zusammenarbeit und Pflege der Dokumentation | [Hinweise für Agenten](AGENTS.md) |
+| Agreed direction, proposals and open questions | [Decision log](docs/decisions.md) |
+| Play loop, economy, progression and defeat | [Game design](docs/game-design.md) |
+| Historical and alternate timelines across twelve chapters | [Campaign](docs/campaign.md) |
+| First mission and playtest criteria | [The Last Train](docs/the-last-train.md) |
+| Visual direction, sound, camera and interface | [Art direction](docs/art-direction.md) |
+| Tailoring, materials, insignia and sources | [Costume guide](docs/costume-guide.md) |
+| Browser, Babylon.js, performance goals and tests | [Technical design](docs/technical-design.md) |
+| Development stages and review points | [Roadmap](docs/roadmap.md) |
+| Working in this repository | [Agent guide](AGENTS.md) |
 
-Die Figuren in der Feldpost und der konkrete Bahnhof sind erfunden. Historische Personen erscheinen in eingeordneten Akten. Für politische Kennzeichen verwenden wir fiktive Entsprechungen. Quellen zur Einordnung finden sich direkt bei den jeweiligen Entwürfen.
+The letter writers and the specific station are fictional. Dossiers put historical figures in context. Original designs stand in for Nazi symbols. Each design document links to its historical sources where relevant.

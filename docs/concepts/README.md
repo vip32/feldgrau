@@ -1,37 +1,39 @@
-# Bildentwürfe
+# Concept art
 
-[Übersicht](../../README.md) · [Gestaltung](../gestaltung.md) · [Kostüme und Quellen](../kostueme.md) · [Bildaufträge](prompts.md)
+[Overview](../../README.md) · [Art direction](../art-direction.md) · [Costumes and sources](../costume-guide.md) · [Image prompts](prompts.md)
 
-Alle zwölf PNGs sind mit dem integrierten OpenAI-Bildwerkzeug am 11. Dezember 2026 erzeugte Konzepte. Kein Bild zeigt eine laufende Spielversion. Karten, Stoffe, Akten und Personen sind illustrativ. Die historische Zuordnung wird separat geprüft.
+All twelve PNGs are studies created with OpenAI's built-in image generator on 11 December 2026. They show the intended look of FELDGRAU before implementation. Maps, clothing, dossiers and portraits need independent historical review.
 
-## Vom Titel zur Mission
+The production captions are in English. German lettering appears where the player would see it on a game screen or in-world object.
 
-| [01 · Titelbild](01-titel.png) | [02 · Kommandobunker](02-kommandobunker.png) |
+## From the title to the mission
+
+| [01 · Title screen](01-title.png) | [02 · Command bunker](02-command-bunker.png) |
 | --- | --- |
-| ![FELDGRAU über dem nächtlichen Bahnhof](01-titel.png) | ![Zwei Lampen beleuchten den Kartentisch im Bunker](02-kommandobunker.png) |
-| Loklicht und rote Linie verbinden Titel und erste Szene. | Tisch, Funkgerät und Kartei bilden räumlich getrennte Ziele. |
-| [**03 · Der letzte Zug**](03-stalingrad.png) | [**06 · Bedienoberfläche**](06-spielansicht.png) |
-| ![Güterbahnhof im Schnee aus der Vogelperspektive](03-stalingrad.png) | ![Dieselbe Szene mit deutscher Spielanzeige](06-spielansicht.png) |
-| Gleisdiagonale, Wasserturm und warmes Licht halten die Szene zusammen. | Vergleich mit 03. Der Fahrplan bleibt sichtbar. Werte und Symbole sind vorläufig. |
-| [**04 · Personalakte**](04-personalakte.png) | [**05 · Lagekarte**](05-lagekarte.png) |
-| ![Fiktive Personalakte, mit Entwurf gestempelt](04-personalakte.png) | ![Karte mit einer roten Nadel für Kapitel VI](05-lagekarte.png) |
-| KI-Illustration von Friedrich Paulus. Das Bild ist keine historische Fotografie. | Auswahlzustand und Materialstudie. Geografie und Grenzen nicht übernehmen. |
+| ![FELDGRAU over the railway station at night](01-title.png) | ![Two lamps illuminate the map table in the bunker](02-command-bunker.png) |
+| The headlamp and red line connect the title to the opening scene. | The table, radio and filing cabinet are distinct interaction targets. |
+| [**03 · The Last Train**](03-stalingrad.png) | [**06 · Gameplay HUD**](06-gameplay.png) |
+| ![Elevated view of a snowy freight yard](03-stalingrad.png) | ![The same scene with the German gameplay interface](06-gameplay.png) |
+| The diagonal rails, water tower and warm light tie the scene together. | Compare with 03. The timetable stays visible. Values and icons are provisional. |
+| [**04 · Personnel file**](04-personnel-file.png) | [**05 · Campaign map**](05-campaign-map.png) |
+| ![Fictional dossier with a draft stamp](04-personnel-file.png) | ![Paper map with one red pin for chapter VI](05-campaign-map.png) |
+| AI illustration of Friedrich Paulus. Do not treat it as an archival photograph. | Study of selection state and materials. Verify geography and borders separately. |
 
-## Material, Zeichen und Schnitt
+## Materials, emblems and tailoring
 
-| [07 · Werkzeichen](07-zeichen.png) | [07b · Bahnhofsdienst](07b-bahn.png) |
+| [07 · Factory emblem](07-factory-emblem.png) | [07b · Station staff](07b-station-staff.png) |
 | --- | --- |
-| ![Drei Schornsteine auf Stoff, Metall und Emaille](07-zeichen.png) | ![Roter Wimpel und Ärmelband des erfundenen Bahnhofsdiensts](07b-bahn.png) |
-| Eigenes Zeichen des fiktiven Industriebetriebs. | Anwendungsbeispiel auf zivilem Stoff. Kein Muster für reguläre Feldkleidung. |
-| [**08 · Schneideratelier**](08-schnitt.png) | [**09 · Stalingrad im Winter**](09-winter.png) |
-| ![Taillierter Zivilanzug auf einer Schneiderpuppe](08-schnitt.png) | ![Zwei deutsche und zwei sowjetische Winterstudien](09-winter.png) |
-| Ziviler Schnitt für Schulter, Taille und Fall. Kein Uniformbeleg. | Deutsche Mäntel und sowjetische Winterkleidung im direkten Vergleich. |
-| [**10 · Westeuropa und Polen**](10-westfront.png) | [**11 · Nordafrika**](11-nordafrika.png) |
-| ![Polen 1939, Frankreich 1940, Großbritannien und USA 1944](10-westfront.png) | ![Tropenkleidung für Deutschland, Italien, Großbritannien und Australien](11-nordafrika.png) |
-| Vier Silhouetten aus verschiedenen Jahren. | Vergleich von Baumwolle, Kopfbedeckungen und Ausbleichung. |
+| ![Three chimneys on fabric, metal and enamel](07-factory-emblem.png) | ![Red pennant and cuff for the fictional railway staff](07b-station-staff.png) |
+| An original mark for the fictional industrial company. | Civilian workwear and an in-world inventory tag. Keep this design specific to the station. |
+| [**08 · Tailoring workshop**](08-tailoring.png) | [**09 · Stalingrad in winter**](09-winter.png) |
+| ![Fitted civilian suit on a tailor's form](08-tailoring.png) | ![Two German and two Soviet winter clothing studies](09-winter.png) |
+| The civilian suit illustrates shoulder structure, waist and drape only. | Compare German greatcoats and Soviet winter clothing side by side. |
+| [**10 · Poland and Western Europe**](10-western-front.png) | [**11 · North Africa**](11-north-africa.png) |
+| ![Poland in 1939, France in 1940, Great Britain and the USA in 1944](10-western-front.png) | ![Tropical clothing for Germany, Italy, Great Britain and Australia](11-north-africa.png) |
+| Four silhouettes from different years. | Compare cotton, headwear and sun fading. |
 
-## Beim Vergleich
+## What to check
 
-1. Öffne 03 und 06 in Originalgröße. Hat die Bahnhofshalle auch mit Anzeigen ein klares Umrissprofil? Die Auswahlkontur muss selbst ohne Farbe lesbar sein.
-2. Vergleiche auf 09 die beiden langen Mäntel. Stofffarbe allein reicht nicht aus. Kopfform, Mantelfall und ein optionales Auswahlzeichen helfen in der Spielansicht.
-3. Verwende für die spätere Produktion eigene Modelle, überprüfte Kartendaten und echte Oberflächentexte. Das Porträt aus 04, die Nadelposition aus 05 und die Zahlen aus 06 sind keine Datenquellen.
+1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.
+2. Compare the long coats on sheet 09. Wool color alone is unreliable. Headwear, drape and an optional selection marker help at gameplay scale.
+3. For production, create original models, verify the map data and render the interface text separately. The portrait in 04, pin position in 05 and numbers in 06 are illustrative.

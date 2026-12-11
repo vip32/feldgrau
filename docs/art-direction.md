@@ -1,0 +1,60 @@
+# Art direction, sound and controls
+
+[Gallery](concepts/README.md) · [Costumes](costume-guide.md) · [Technical constraints](technical-design.md)
+
+## Guiding the eye with light
+
+On the [title screen](concepts/01-title.png), a locomotive headlamp cuts through snow. In the [command bunker](concepts/02-command-bunker.png), a desk lamp echoes the same cone of light. In the [freight yard](concepts/03-stalingrad.png), that light leads the eye to the platform. These three lights connect the scenes. They must still serve that purpose at the lowest graphics setting.
+
+Set FELDGRAU in heavy, condensed, weathered capitals above a thin oxblood rule and the dates 1939–1945. Use clean numerals and command labels at small sizes. Keep wear on surfaces and the title, away from subtitles and numbers. Dossiers use typewritten text, stamps and fold lines. Check font licenses, German glyph coverage and numeral legibility before use.
+
+| Working color | Suggested value | Use |
+| --- | --- | --- |
+| Charcoal | `#191D1D` | Instruments and backgrounds |
+| Field gray | `#525C52` | Fabric and painted steel |
+| Bone white | `#E4D9BD` | Lettering and paper |
+| Dark red | `#8C2923` | Title rule, stamps and small fabric accents |
+| Lamplight | `#F3BC70` | Selection and timetable |
+| Snow shadow | `#8998AB` | Depth and cool ambient light |
+
+Test text against its actual background. Pair color changes with an outline, icon or wording so a player can read a state without distinguishing red.
+
+## Creative references
+
+*Stalingrad*, *All Quiet on the Western Front* and *Band of Brothers* inform the sense of exhaustion, sound design and shifts between broad landscapes and personal stories. *Wolfenstein*, *Company of Heroes* and *Sniper Elite* inform architectural scale, legible miniatures and brief cinematic moments. Develop original scenes, characters, graphics, music and models for FELDGRAU.
+
+## Camera and environment
+
+- Use an elevated, nearly isometric 3D view with panning, bounded zoom and 90° rotations. Photo mode can hide the HUD within the same camera limits. Keep all transitions and spectator views above the scene. No first-person or ground-level camera.
+- Vary the miniature effect across castles, industrial districts and forest bunkers. Keep the scale of people, paths and controls consistent. Fade or cut away tall roofs when they hide a selection.
+- Build damage into modular industrial structures, railways, roads, vegetation, concrete and civilian buildings. Exclude dynamic collapse from the first version. Usable buildings should stand out from static scenery by shape.
+- Weather includes rain, snow, thunderstorms and fog. Other planned effects include changing daylight, wind, searchlights, fires, ash, wet surfaces and traces of civilian life. Show casualties and blood with restraint. Make grain, scratches, camera shake and intense light effects optional.
+
+## Navigation
+
+The projector starts, the title appears and a short historical introduction leads into the bunker. Players can skip the entire sequence or resume a save directly. Show the map and briefing while the mission loads.
+
+| Object | Action |
+| --- | --- |
+| Map table | Select a campaign and chapter |
+| Wall map | Review the course of the war |
+| Radio | Open intelligence and situation reports |
+| Filing cabinet | Read dossiers, archives and achievements |
+| Telephone | Review requisitions |
+| Desk lamp | Open settings |
+| Letter tray | Read field post |
+| Projector | Review past missions |
+
+Give every interactive object a focus state, German name and equivalent keyboard action. The [gameplay HUD](concepts/06-gameplay.png) leaves the center clear. The top strip shows location, money, command points and wave. The bottom strip shows the minimap, build, upgrade and request actions, timetable and time controls. The crate next to the command point counter in the concept could be mistaken for a delivery. Test a distinct command icon and show the full name on focus.
+
+## Sound and subtitles
+
+Use German voices, light radio distortion, spatial carriage sounds, distant bells, sirens and wind. Give announcements room in the music. Let players reread important messages during a pause. Provide separate volume controls for speech, music and ambience.
+
+**Subtitles** are optional and in German. Use at most two legible lines on a high-contrast background above the controls. Identify the speaker or source. The following fictional arrival cue is translated into English for the design team.
+
+> **Station staff**
+>
+> One carriage is still available.
+
+Repeat time-sensitive information in the HUD. Subtitles must leave buttons, countdowns and selection states visible. The whole game should work with sound off.

@@ -1,22 +1,27 @@
-# Arbeiten an FELDGRAU
+# Working on FELDGRAU
 
-## Einstieg
+## Language policy
 
-1. Lies den [Überblick](README.md), den [Entscheidungsstand](docs/entscheidungen.md) und die aktuelle Phase im [Entwicklungsplan](docs/entwicklung.md).
-2. Öffne für die erste Mission [Der letzte Zug](docs/der-letzte-zug.md) und vergleiche die [Szene](docs/concepts/03-stalingrad.png) mit dem [HUD](docs/concepts/06-spielansicht.png). Die Bilder beschreiben die gewünschte Wirkung. Die Regeln stehen im [Spielentwurf](docs/spielentwurf.md).
-3. Prüfe den tatsächlichen Arbeitsbaum und bestehende Änderungen. Der jetzige Bestand umfasst Vorproduktion. Es gibt noch keinen Installations-, Build- oder Testbefehl. Beginne die Spielimplementierung erst, wenn der Projektinhaber den Entwurf dafür freigibt.
+- **Write all code and documentation in English.** This includes identifiers, comments, filenames, asset names, localization keys, schemas, configuration, logs, tests, developer tools, Markdown, prompts, production artwork labels and commit messages.
+- **German is reserved for the game itself.** Use German for menus, player-facing errors, story text, dialogue, radio, optional subtitles and writing on in-world props. Mockups of these screens and props should show the same German a player would see.
+- Keep German strings in game content or localization resources. Reference them from code and tests by English keys. Use English translations or descriptions for examples in documentation. Keep the title FELDGRAU, proper names and source URLs intact.
 
-## Leitplanken
+## Start here
 
-- Das Spiel bleibt ein deutsches Einzelspielererlebnis. Menüs, Fehlermeldungen, Ton und optionale Untertitel sind deutsch. Englische Bildprompts dienen allein der Dokumentation.
-- Die Kamera bleibt erhöht. Auch Fotomodus und Szenenübergänge erlauben keine Boden- oder Ichperspektive. Ruinen werden gestaltet. Dynamisch zerstörbare Umgebungen gehören nicht zum ersten Prototyp.
-- Lies vor jeder Figurenarbeit das [Kostümhandbuch](docs/kostueme.md). Prüfe jede Seite nach Jahr, Ort, Rolle und Wetter. Ersetze NS-Zeichen durch eigenständige fiktive Motive. Kein generiertes Gesicht, Dokument oder Kartenbild ist ein historischer Beleg.
-- Trenne in der [Kampagne](docs/kampagne.md) belegte Geschichte, erfundene Szenen und alternative Folgen. Kennzeichne Spielwerte als Spielwerte. Erfinde keine Zitate realer Personen.
-- Halte Simulation und Darstellung getrennt. Auch auf einem Laptop müssen Missionsregeln, Auswahl und Untertitel vollständig nutzbar bleiben. Die [Technik](docs/technik.md) beschreibt Ziele, keine gemessenen Bildraten.
+1. Read the [overview](README.md), [decision log](docs/decisions.md) and current phase in the [roadmap](docs/roadmap.md).
+2. For the first mission, read [The Last Train](docs/the-last-train.md) and compare the [scene](docs/concepts/03-stalingrad.png) with the [HUD](docs/concepts/06-gameplay.png). The images establish the intended look. The [game design](docs/game-design.md) defines the rules.
+3. Check the working tree for existing changes. This is preproduction. There are no install, build or game test commands yet. Wait for the project owner to approve the design before implementing the game.
 
-## Pflege mit jeder Änderung
+## Design constraints
 
-- Halte die betroffene Fachseite gemeinsam mit der Änderung aktuell. Bei einer neuen Richtungsentscheidung Datum, Grund, Folgen und gegebenenfalls die abgelöste Entscheidung in [Entscheidungen](docs/entscheidungen.md) ergänzen. Unbestätigte Vorschläge als solche ausweisen.
-- Neue Entwürfe im [Bildverzeichnis](docs/concepts/README.md) mit Zweck, Herkunft, Referenz und Einschränkung erfassen. Nur freigegebene oder selbst erstellte Dateien aufnehmen. Quellen verlinken, Nutzungsrechte separat prüfen. Keine privaten Pfade, Schlüssel oder ungeprüften Drittinhalte im öffentlichen Repository.
-- Bei Änderungen an Markdown relative Links und Bildpfade einschließlich Großschreibung prüfen. Bilder tatsächlich öffnen. Auf deutsche Schreibweise, unbeabsichtigte Zeichen, Kleidung und Kamerahöhe achten. Vor einem Commit die vorgemerkten Dateien und Leerraumfehler prüfen.
-- Wenn es ausführbaren Code gibt, dokumentiere reproduzierbare Start- und Prüfabläufe. Nenne in der Übergabe die tatsächlichen Tests, verbleibende Unsicherheiten und den nächsten offenen Prüfpunkt.
+- Keep the single-player camera elevated, including photo mode and transitions. Exclude first-person and ground-level views. Build ruins into the scenery. Dynamic environmental destruction is outside the first prototype.
+- Read the [costume guide](docs/costume-guide.md) before working on characters. Check the year, place, role and weather for every side. Use original fictional substitutes for Nazi symbols. Generated faces, documents and maps are illustrations.
+- Keep documented history, fictional scenes and alternate outcomes distinct in the [campaign](docs/campaign.md). Identify gameplay attributes as game values. Never invent quotes for real people.
+- Separate simulation from presentation. Mission rules, selection and subtitles must remain usable on laptops. Treat [performance figures](docs/technical-design.md) as targets until measured.
+
+## Maintain the record
+
+- Update affected documents alongside each change. When direction changes, add the date, reason, consequences and any superseded decision to the [decision log](docs/decisions.md). Identify unconfirmed proposals.
+- Record new artwork in the [gallery](docs/concepts/README.md) with its purpose, origin, references and limitations. Include only original or cleared assets. Link to sources and check reuse rights separately. Keep private paths, secrets and unreviewed third-party content out of this public repository.
+- Check relative links and case-sensitive image paths after Markdown changes. Open the images. Check English production captions, German player-facing text, unintended markings, costumes and camera height. Inspect the staged files and check whitespace before committing.
+- Once executable code exists, document reproducible launch and test commands. Report actual tests, remaining uncertainties and the next review point in each handoff.
