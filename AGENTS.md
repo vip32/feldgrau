@@ -8,7 +8,7 @@
 
 ## Start here
 
-1. Read the [overview](README.md), [decision log](docs/decisions.md) and current phase in the [roadmap](docs/roadmap.md).
+1. Read the [overview](README.md), [decision log](docs/decisions.md) and [current position](docs/roadmap.md#current-position) in the development plan. Identify the next open task and its completion criteria.
 2. For the first mission, read [The Last Train](docs/the-last-train.md) and compare the [scene](docs/concepts/03-stalingrad.png) with the [HUD](docs/concepts/06-gameplay.png). The images establish the intended look. The [game design](docs/game-design.md) defines the rules.
 3. Check the working tree for existing changes. This is preproduction. There are no install, build or game test commands yet. Wait for the project owner to approve the design before implementing the game.
 
@@ -21,6 +21,7 @@
 
 ## Maintain the record
 
+- Keep the [development plan and progress log](docs/roadmap.md#how-to-update-this-plan) current in the same change as the work. Check off verified tasks, record dated evidence and update the next action. Leave partial work open.
 - Update affected documents alongside each change. When direction changes, add the date, reason, consequences and any superseded decision to the [decision log](docs/decisions.md). Identify unconfirmed proposals.
 - Record new artwork in the [gallery](docs/concepts/README.md) with its purpose, origin, references and limitations. Include only original or cleared assets. Link to sources and check reuse rights separately. Keep private paths, secrets and unreviewed third-party content out of this public repository.
 - Check relative links and case-sensitive image paths after Markdown changes. Open the images. Check English production captions, German player-facing text, unintended markings, costumes and camera height. Inspect the staged files and check whitespace before committing.

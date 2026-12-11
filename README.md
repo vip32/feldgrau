@@ -8,6 +8,8 @@ The platform lights are still on. People wait in the freight shed for the last t
 
 FELDGRAU follows the Second World War from a German perspective. Players make decisions under time pressure and see what those decisions mean for people on the ground. The historical campaign and a clearly marked alternate timeline share the same settings.
 
+**[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Completed work](docs/roadmap.md#progress-log)
+
 **Preproduction** · This repository contains concept art and design documents. There is no playable build yet. The images are AI-generated studies. They do not show a running engine or serve as historical evidence.
 
 [![The Last Train · German gameplay interface over the rail yard](docs/concepts/06-gameplay.png)](docs/concepts/06-gameplay.png)
@@ -31,7 +33,7 @@ The two Stukas from the title return in wave four. A crew radios from overhead. 
 | Visual direction, sound, camera and interface | [Art direction](docs/art-direction.md) |
 | Tailoring, materials, insignia and sources | [Costume guide](docs/costume-guide.md) |
 | Browser, Babylon.js, performance goals and tests | [Technical design](docs/technical-design.md) |
-| Development stages and review points | [Roadmap](docs/roadmap.md) |
+| Phase checklists, completion criteria and progress log | [Development plan](docs/roadmap.md) |
 | Working in this repository | [Agent guide](AGENTS.md) |
 
 The letter writers and the specific station are fictional. Dossiers put historical figures in context. Original designs stand in for Nazi symbols. Each design document links to its historical sources where relevant.

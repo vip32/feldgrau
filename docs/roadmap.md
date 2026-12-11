@@ -1,28 +1,138 @@
-# Development roadmap
+# FELDGRAU development plan and progress
 
-[Overview](../README.md) · [Decisions](decisions.md) · [Technical design](technical-design.md)
+[Overview](../README.md) · [Decisions](decisions.md) · [Progress log](#progress-log) · [How to update this plan](#how-to-update-this-plan)
 
-**Current status · Phase 0, design review.** Preproduction consists of concept art and Markdown. There is no playable build or benchmark data yet. Review the visual direction, pilot mission scope and proposed technology together. Starting implementation is a separate decision.
+## Current position
 
-| Phase | Deliverable | Review before advancing |
+**11 December 2026 · Phase 0 · Awaiting design approval**
+
+The game design, pilot mission, campaign outline and visual references are in the repository. There is no executable game, playable mission or measured performance result yet.
+
+**Next decision · 0.7** — The project owner reviews the [Stalingrad yard](concepts/03-stalingrad.png), [gameplay HUD](concepts/06-gameplay.png) and [proposed engine](technical-design.md). The recommendation is to build one interactive 3D yard with Babylon.js, strict TypeScript, Vite and WebGL 2. Approval would start Phase 1. The ten-wave mission and its balance remain proposals.
+
+**First demonstration after approval · 1.1–1.3** — Open the yard in a desktop browser, rotate it four times, zoom to the platform and select the same shed from each angle. Use simple shapes until the layout works. This gives us an early way to judge scale and visibility before detailed modeling.
+
+| Phase | Status | Tasks done | What we can review at the end |
+| --- | --- | ---: | --- |
+| [0 · Preproduction](#phase-0) | In review | 6 / 7 | Design record, concept art and a decision on the prototype |
+| [1 · Visual prototype](#phase-1) | Planned | 0 / 8 | An interactive freight yard with measured laptop performance |
+| [2 · Playable prototype](#phase-2) | Planned | 0 / 6 | A short tower defense game that can be won, lost, saved and replayed |
+| [3 · The Last Train](#phase-3) | Planned | 0 / 7 | One complete mission with German audio and consequences |
+| [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
+| [5 · Content production](#phase-5) | Planned | 0 / 5 | Tested chapters, difficulty settings and additional modes |
+| [6 · Release](#phase-6) | Planned | 0 / 6 | A reproducible browser release with offline play and save recovery |
+
+The counts reflect checked tasks. Tasks vary in size, so use the review criteria to judge readiness. The sequence below is the proposed order of work. Record changes to it here and keep design decisions in the [decision log](decisions.md).
+
+## Phase 0
+
+### Preproduction and design review
+
+- [x] **0.1** Establish the public repository, [project overview](../README.md) and [working instructions](../AGENTS.md). Use English for development and German for player-facing content.
+- [x] **0.2** Document the [play loop, economy and five recurring mechanics](game-design.md), plus the [twelve-chapter outline and timelines](campaign.md).
+- [x] **0.3** Produce the [visual studies](concepts/README.md), [art and sound direction](art-direction.md) and [costume guide](costume-guide.md). Record the fictional insignia policy and the limits of the references.
+- [x] **0.4** Draft [The Last Train](the-last-train.md), including the proposed Stuka radio choice, final carriage outcomes and playtest cases.
+- [x] **0.5** Write the [technical proposal](technical-design.md) covering engine responsibilities, graphics presets, saves and test strategy.
+- [x] **0.6** Create the [project icon](../favicon.png) and [browser favicon](../favicon.ico) and document their [source artwork](concepts/13-favicon.png).
+- [ ] **0.7** Obtain and record the owner's approval of the visual prototype scope and stack in [Decisions](decisions.md). If revisions are requested, list them here and keep Phase 0 open.
+
+**Pass when** the owner has approved the scope and engine for Phase 1. Start game implementation only after that approval.
+
+## Phase 1
+
+### Can the rail yard work in a browser?
+
+- [ ] **1.1** Set up the approved stack, lock dependencies and separate scene, interface, content and simulation code. Document clean install, launch, build and test commands. Run the build and basic checks in continuous integration.
+- [ ] **1.2** Model the diagonal tracks, platform, train, water tower, brick factory shells and two sheds with simple geometry. Match the elevated view in [scene 03](concepts/03-stalingrad.png). Keep ruins static.
+- [ ] **1.3** Add pan, bounded zoom, 90° turns and mouse and keyboard selection. Check that the selected shed stays visible behind roofs. Keep the camera elevated during transitions and photo mode.
+- [ ] **1.4** Choose a laptop with integrated graphics for Low and a second device for Medium. Capture a repeatable camera movement in the simple yard. Record screenshots, hardware, browsers and baseline frame times.
+- [ ] **1.5** Replace the simple shapes with original or cleared models and materials. Record asset sources and rights. Add warm lamps, moving steam, snow, a dusk transition and winter figures. Check coat silhouettes at 720p.
+- [ ] **1.6** Animate the two Stukas and add spatial engine audio. Verify that a player can select the shed during the flyover.
+- [ ] **1.7** Build a German interface preview using sample values from [HUD 06](concepts/06-gameplay.png). Check the minimap, timetable, command point icon, selection outline and two subtitle lines together. Test long labels and muted audio.
+- [ ] **1.8** Implement Low, Medium, High and Ultra. Repeat the camera movement from 1.4 with the flyover at dusk. Compare screenshots and timings with the baseline, including the slowest view. Recheck selection on Low.
+
+**Pass when** the train, routes, aircraft and selection are readable at all four rotations and both zoom limits. Compare the results with the [performance targets](technical-design.md#performance-targets), especially Low at 720p and 30 fps and Medium at 1080p and 60 fps. Record any shortfall and the follow-up before expanding the scene.
+
+## Phase 2
+
+### Can a player finish a short defense?
+
+**Proposed first playtest** — One yard, three waves, one scheduled delivery and a clear station objective. Reuse the Phase 1 scene. Keep the full story for Phase 3.
+
+- [ ] **2.1** Define the station's failure threshold, wave schedule, resource costs and win condition in mission data. Display the objective and explain why a run ends.
+- [ ] **2.2** Run the simulation on fixed time steps. Add predefined paths, enemy waves, automatic tower actions, station condition and a repeatable scenario with a saved random seed.
+- [ ] **2.3** Let the player occupy a shed or build on the optional grid, preview costs, cancel and choose between two upgrade branches. Reject invalid placement without charging money.
+- [ ] **2.4** Connect the HUD to live balances, wave progress and the train clock. Implement command point spending, limited bookings and a delivery that can arrive or be missed. Reject late and duplicate requests.
+- [ ] **2.5** Support tactical pause, queued orders, early starts and 0.5×, 1×, 2× and 3× speeds. Warn when an early start could cost an objective.
+- [ ] **2.6** Save a checkpoint between waves. Add retry and restart. Test a win, a deliberate loss and a reload before delivery using simulation tests and a browser playthrough.
+
+**Pass when** a new player can find the objective, budget, free sites and delivery time within one minute. Repeat the same commands at the same simulation times at 30 and 60 fps. Outcomes and balances must agree, with no duplicate deliveries or rewards after loading.
+
+## Phase 3
+
+### Can the player complete The Last Train and see the consequences?
+
+Use the [pilot script and playtest criteria](the-last-train.md) as the working specification. The following sequence assumes the proposed ten waves on Soldier difficulty.
+
+- [ ] **3.1** Add the skippable [train opening](concepts/01-title.png) with the two Stukas, a German briefing, the chapter dossier and a direct route into the mission. Allow a saved game to bypass the opening.
+- [ ] **3.2** Teach placement, specialization and booking in waves 1–3. Make the incoming local delivery and the final departure distinct on the timetable.
+- [ ] **3.3** Connect the wave 4 flyover to [Thirty seconds](the-last-train.md#thirty-seconds). Test both replies, zero available points, a skipped flyover and loading before and after the decision. Verify the [radio panel](concepts/06b-radio.png) pauses at 01:20 even at 3×.
+- [ ] **3.4** In waves 5–7, show the workshop outcome at dusk and introduce the archive request. Confirm the original shed alone can still support a winning run.
+- [ ] **3.5** In waves 8–10, present the passenger and archive choices, announce the default and show the result on the platform. End with a report, a letter and separate historical context.
+- [ ] **3.6** Complete German voices, optional German subtitles, sound controls and keyboard navigation. Replay muted with effects reduced. Every deadline and consequence must still be understandable.
+- [ ] **3.7** Play both radio replies with both carriage outcomes. Test the default, defeat, retry and checkpoint recovery separately. Record full-wave performance on both reference devices using the [benchmark procedure](technical-design.md#performance-targets).
+
+**Pass when** the four choice combinations produce the expected delivery, workshop, platform and letter states. A player can explain what changed and why. Report the measured duration and any confusing choices before building campaign progression.
+
+## Phase 4
+
+### Do decisions carry into another mission?
+
+- [ ] **4.1** Build the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png). Connect the briefing, dossiers, settings, requisitions, letters and replay controls. Make each object keyboard accessible.
+- [ ] **4.2** Add a second short scenario to test a consequence from the pilot. Carry forward one letter, a veteran group and a research unlock. Reset the mission budget.
+- [ ] **4.3** Implement Course of the War. Keep the historical chapter order intact. Mark the first alternate divergence and explain the changed follow-up on the map.
+- [ ] **4.4** Add multiple campaign saves, standalone replay, recovery after defeat and optional Ironman. Separate permanent unlocks from each campaign's state.
+
+**Pass when** a saved decision changes the follow-up after restarting the browser. Play a standalone mission and load another timeline. Neither action may overwrite the original save.
+
+## Phase 5
+
+### Can the campaign grow without breaking earlier missions?
+
+- [ ] **5.1** Agree on the first release's chapter list and mission count. The [campaign outline](campaign.md#chapter-outline) proposes 12 chapters and 36–48 missions over the long term. Add a checklist here for each selected chapter before producing it.
+- [ ] **5.2** Define reusable mission data for routes, objectives, weather, orders, dialogue and outcome links. Validate references and flag missing German content before loading. Evaluate whether an editor would help.
+- [ ] **5.3** Test reuse in a contrasting setting. The proposed [French river valley](concepts/12-river-valley.png) replaces the rail deadline with a ferry decision. Track how much new code and art it needs.
+- [ ] **5.4** Produce the remaining selected missions in small batches. Include varied locations, changing objectives, mobile groups and recurring characters. Review dates, commanders, fictional events, civilian consequences, clothing and asset rights for each mission.
+- [ ] **5.5** Balance Recruit, Soldier, Veteran and Iron. Test standalone chapters, endless scoring and alternate outcomes independently. Check that later content still fits the laptop budget.
+
+**Pass when** each selected mission has a verified start, completion, failure and recovery path, plus a recorded history, language and performance review. Replay the pilot after each batch to catch regressions.
+
+## Phase 6
+
+### Can someone install, play, update and recover their game?
+
+- [ ] **6.1** Confirm licenses for code and creative assets, credits and distribution rights. Remove temporary assets and document the supported desktop browsers and known limitations.
+- [ ] **6.2** Produce a versioned static build and a Docker option for self-hosting. Document installation, upgrades and rollback. Test both from clean environments.
+- [ ] **6.3** Verify offline access for cached chapters. Show which chapters still need a download. Interrupt an update and confirm the last working version remains usable.
+- [ ] **6.4** Test save export, import, migration and restoration. A corrupt file must leave the last readable save intact. Repeat after a browser restart and an interrupted Ironman session.
+- [ ] **6.5** Run the release candidate on the reference devices. Record build revision, checks, performance, known issues and recovery steps. Prepare release notes and record the release decision.
+- [ ] **6.6** Publish the approved version. Verify a fresh download, launch, first mission, save and reload from the distributed build.
+
+**Pass when** another person can follow the published instructions to start the game, recover a save and roll back an update. Link the verified release and list remaining issues in the log.
+
+## Progress log
+
+| Date | Tasks | Completed work and evidence |
 | --- | --- | --- |
-| 0 · Preproduction | [Concept art](concepts/README.md), [game rules](game-design.md), [campaign](campaign.md), [costumes](costume-guide.md) and technical design | Has the owner approved the design for visual prototyping? |
-| 1 · Visual prototype | A real 3D freight yard with an elevated camera, a Stuka flyover, snow, lighting and four graphics presets | Compare all four orientations with image 03. Check aircraft visibility and building selection at 720p on a laptop. Record measurements before adding complexity. |
-| 2 · Playable prototype | Build preview, costs, building use, waves, pause, one delivery window, victory and defeat | Reproduce a complete run and an intentional loss. Saving must preserve the outcome. |
-| 3 · First complete mission | [The Last Train](the-last-train.md) with German audio, subtitles, HUD, a letter and both carriage choices | Meet the mission criteria, including 3× speed, silent play and laptop measurements. |
-| 4 · Campaign | Bunker, map, dossiers, progression, two timelines and multiple saves | A decision changes a later chapter. The historical timeline and standalone mission remain independent. |
-| 5 · More content | Reusable buildings, characters and chapters | Each mission has distinct goals, sources, a costume review and a verified resource budget. |
-| 6 · Release | Static build, Docker, offline play and backups | Test a clean install, update, save migration, offline session and recovery on real target devices. |
+| 2026-12-11 | 0.1–0.3 | Created the [initial concept collection](https://github.com/vip32/feldgrau/commit/97dc3b543aa1c90ce2d36add2e4736d7b6dc6c48) and [design documents](https://github.com/vip32/feldgrau/commit/28e611c13359fb50c974983483b34a84dfbeca8c). |
+| 2026-12-11 | 0.1, 0.3 | Established the [language policy](https://github.com/vip32/feldgrau/commit/f8760a67cf4ddc7e248cfc64271b3b252e508dae) and [clarified costume references](https://github.com/vip32/feldgrau/commit/525e1f77f8d61f1e6f23dc9b6a1d971c7fc38ced). |
+| 2026-12-11 | 0.3–0.5 | Updated the [landscapes and HUD](https://github.com/vip32/feldgrau/commit/433f66f248c12df5b308c55cca37afe43180c3ca) and documented the proposed radio choice and its timing. |
+| 2026-12-11 | 0.6 | Added the [favicon and browser sizes](https://github.com/vip32/feldgrau/commit/9879f4e0cc9e10d6162cfe297c34ae3f212ebfa3). |
+| 2026-12-11 | Phase 0 | Expanded this plan and checked the completed items against the repository. Owner approval is pending. |
 
-## Questions to resolve first
+## How to update this plan
 
-- Which two devices represent Low and Medium? Enter performance results only after an actual run.
-- Are the silhouettes legible from the planned distance? Compare winter coats in particular at 720p from all four angles.
-- How much space do the longest German commands and two lines of subtitles need at the same time? Test the first rough HUD with a long announcement.
-- Does the carriage choice lead to two understandable outcomes? Test whether players connect both outcomes to the later letter.
-- Does the [wave 4 radio choice](the-last-train.md#thirty-seconds) make sense with sound off? Check that players distinguish the incoming delivery from the final departure.
-- What rights apply to fonts, images, models and sound? Decide on licenses for source code and creative assets separately before release.
-
-## After approval
-
-Pair each observable change with a specific test. Record revision, device, expected result, observed result and remaining questions. Update the relevant document if results differ from the plan. Future contributors should be able to tell what works and what remains a proposal.
+1. At the start of work, read **Current position** and the first open task. Keep task numbers stable so earlier log entries remain useful.
+2. Update the checklist in the same change as the work. Check a box only after verifying the stated result. Leave partial work open and describe what remains. If blocked, record the reason and the action that would unblock it.
+3. Append a dated log entry with the task number, result and a link to the artifact, test report or commit. For performance claims, include the device, browser, settings and measurements. Keep private machine paths and personal data out of the log.
+4. Refresh the date, current phase, task counts, status and next action. When a phase passes its review, record the evidence and mark it complete. If a check later fails, reopen the task and note the regression.
