@@ -1,3 +1,5 @@
+/** @file Exercises the built yard in Chromium, including camera controls, selection and startup errors. */
+
 import { expect, test, type Page } from '@playwright/test'
 import { de } from '../../src/content/de'
 

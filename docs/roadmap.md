@@ -133,6 +133,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | 1.1 | Verified [installation and launch](../README.md#run-the-demo-locally) from a clean export with Node.js 24. Strict TypeScript, Vite, eight [unit tests](../tests/unit/view.test.ts) and five [browser tests](../tests/browser/yard.spec.ts) passed locally and in [GitHub Actions](https://github.com/vip32/feldgrau/actions/runs/48895238390) for [the first demo](https://github.com/vip32/feldgrau/commit/bca4d0cac912a9889ad1eab4b7d33ff51f328f3c). |
 | 2026-12-12 | 1.2–1.3 | Built the [yard](prototype/yard.png) and [camera controls](../src/ui/controls.ts). In Chromium 159 on Intel Iris Xe, cleared and picked the workshop after each animated turn at 80% and 185% zoom, at 1280 × 720 and 1920 × 1080. All 16 selections passed. Checked photo mode, minimap and help. No frame rates measured. |
 | 2026-12-12 | Phase 1 | Configured the [workflow](../.github/workflows/checks.yml) to publish the tested demo to [GitHub Pages](technical-design.md#github-pages). Updated the [browser tests](../playwright.config.ts) to use the project path. |
+| 2026-12-12 | Phase 1 | Applied the [TypeScript documentation rules](../AGENTS.md#typescript-documentation) to all 20 files, including tests and configuration. Verified documentation on 21 exported functions and five public [mesh methods](../src/presentation/geometry.ts). Comparing the parsed files confirmed that the executable code stayed unchanged. |
 
 ## How to update this plan
 

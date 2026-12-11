@@ -1,3 +1,5 @@
+/** @file Models the tracks, steam locomotive, tender and freight wagons. */
+
 import { tracks } from '../content/yard'
 import { Batch, randomSequence, surface as mat } from './geometry'
 
@@ -33,6 +35,10 @@ function wagon(b: Batch, x: number, z: number, color: number) {
   for (let i = -3; i <= 3; i++) b.box(x + i * 1.2, 3.68, z, .065, .088, 2.67, iron)
 }
 
+/**
+ * Add the tracks and stationary rolling stock to the batch. The rails run
+ * along X, with the locomotive facing negative X on the track at Z = 0.
+ */
 export function railway(b: Batch) {
   const random = randomSequence(42)
   for (const z of tracks) {

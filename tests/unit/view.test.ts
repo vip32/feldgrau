@@ -1,3 +1,5 @@
+/** @file Checks camera projection, movement limits, roof visibility and selection order without WebGL. */
+
 import { expect, test } from 'vitest'
 import { sites } from '../../src/content/yard'
 import { adjacentSite } from '../../src/simulation/selection'

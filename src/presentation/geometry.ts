@@ -1,3 +1,5 @@
+/** @file Builds static Babylon.js meshes from geometric primitives in yard coordinates. */
+
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -6,6 +8,8 @@ import type { Material } from '@babylonjs/core/Materials/material'
 
 export type XYZ = [number, number, number]
 export const surface = { plain: 0, ground: 1, brick: 2, timber: 3, roof: 4, lit: 5, steel: 6 }
+
+/** Return a function that produces the same sequence of values in `[0, 1)` for a given seed. */
 export function randomSequence(seed: number) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -13,14 +17,21 @@ export function randomSequence(seed: number) {
   }
 }
 
-// Bake primitives into a single static mesh per selectable object or scenery group.
-// Each face stores its own normal, colour and surface type for the yard shader.
+/**
+ * Collects faces for one selectable object or scenery group.
+ * Positions and dimensions use metres with Y up. Supply colours as `0xRRGGBB`
+ * and use a {@link surface} code to select the shader treatment for each face.
+ */
 export class Batch {
   positions: number[] = []
   indices: number[] = []
   private normals: number[] = []
   private paint: number[] = []
 
+  /**
+   * Append a convex polygon as a triangle fan. Supply at least three vertices
+   * in perimeter order and an outward normal to determine the visible side.
+   */
   face(points: XYZ[], normal: XYZ, color: number, kind = 0) {
     const start = this.positions.length / 3
     for (const point of points) {
@@ -50,6 +61,11 @@ export class Batch {
     }
   }
 
+  /**
+   * Append a box centred at (x, y, z) with full dimensions w, h and d.
+   * Yaw turns the width axis from X towards Z. Tilt rotates about that axis.
+   * Both angles use radians.
+   */
   box(x: number, y: number, z: number, w: number, h: number, d: number, color: number, kind = 0, yaw = 0, tilt = 0) {
     const c = Math.cos(yaw), s = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt)
     this.cuboid(new Vector3(x, y, z), [
@@ -57,6 +73,7 @@ export class Batch {
     ], [w, h, d], color, kind)
   }
 
+  /** Join two distinct endpoints with a rectangular beam. Omit depth for a square cross section. */
   beam(from: XYZ, to: XYZ, width: number, color: number, depth = width) {
     const p = new Vector3(...from), q = new Vector3(...to)
     const v = q.subtract(p)
@@ -66,6 +83,11 @@ export class Batch {
     this.cuboid(p.add(q).scale(0.5), [u, v, Vector3.Cross(u, v)], [width, length, depth], color, 0)
   }
 
+  /**
+   * Append a capped cylinder centred at (x, y, z) along the chosen axis.
+   * The negative end uses `radius`. Set `top` to a different radius to taper
+   * the positive end. Use at least three segments around the circumference.
+   */
   cylinder(x: number, y: number, z: number, radius: number, length: number, color: number,
     axis: 'x' | 'y' | 'z' = 'y', segments = 14, top = radius, kind = 0) {
     const point = (r: number, t: number, h: number): XYZ => {
@@ -94,6 +116,7 @@ export class Batch {
     }
   }
 
+  /** Add the accumulated geometry to the scene and return a mesh with a frozen world matrix. */
   createMesh(name: string, scene: Scene, material: Material) {
     const mesh = new Mesh(name, scene)
     const data = new VertexData()

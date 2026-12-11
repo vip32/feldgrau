@@ -1,3 +1,5 @@
+/** @file Configures portable asset paths, engine bundling and license notices for the browser build. */
+
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 
@@ -15,9 +17,9 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     license: { fileName: 'licenses/dependencies.md' },
   },
-  // CSS font imports are absent from Vite's JavaScript dependency report.
   plugins: [{
     name: 'font-licenses',
+    /** Include the license notices for CSS font imports omitted from Vite's dependency report. */
     generateBundle() {
       for (const font of ['oswald', 'ibm-plex-mono']) {
         this.emitFile({

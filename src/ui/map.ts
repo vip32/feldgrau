@@ -1,3 +1,5 @@
+/** @file Draws the yard minimap and tracks the camera footprint and selected site. */
+
 import { sites, tracks, type Site } from '../content/yard'
 import { bearing, quarter, scale, pitch, type Size, type View } from '../presentation/view'
 
@@ -27,9 +29,16 @@ export const mapDrawing = `
   <circle id="pin" r="4.3" stroke="#ffbf5d" stroke-width=".8" fill="none"/>
 </svg>`
 
+/**
+ * Bind to a container that already holds {@link mapDrawing}.
+ *
+ * @returns A callback that updates the existing SVG for each change of view or selection.
+ */
 export function mapRenderer(map: HTMLElement) {
   const box = map.querySelector<SVGRectElement>('#bounds')!
   const pin = map.querySelector<SVGCircleElement>('#pin')!
+
+  /** Project the viewport onto the ground and clear the site marker when the selection is null. */
   return (view: View, size: Size, site: Site | null) => {
     const k = scale(view, size)
     const w = size.width / k, h = size.height / (k * Math.sin(pitch))

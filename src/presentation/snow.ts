@@ -1,8 +1,14 @@
+/** @file Draws the snow cover, vehicle ruts and footprints on the yard floor. */
+
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
 import type { Scene } from '@babylonjs/core/scene'
 import { extent, sites, tracks } from '../content/yard'
 import { randomSequence } from './geometry'
 
+/**
+ * Create and upload the ground texture for the supplied scene. Track positions and
+ * building footprints anchor the wear patterns. A fixed seed keeps them stable on reload.
+ */
 export function snowTexture(scene: Scene) {
   const size = 2048
   const random = randomSequence(1942)

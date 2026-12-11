@@ -1,3 +1,5 @@
+/** @file Builds the yard overlay and projects building outlines over the 3D scene. */
+
 import { de } from '../content/de'
 import { sites, type Site } from '../content/yard'
 import { bearing, quarter, project, type View, type Size } from '../presentation/view'
@@ -48,6 +50,11 @@ function silhouette(site: Site, view: View, size: Size) {
   return half(points).concat(half(points.reverse())).map(p => p.x + ',' + p.y).join(' ')
 }
 
+/**
+ * Replace the overlay contents with the localized yard controls.
+ *
+ * @returns The help dialog and minimap for input handling, plus a callback to refresh the display.
+ */
 export function panel(overlay: HTMLElement) {
   overlay.innerHTML = `
     <div class="vignette"></div>
@@ -95,6 +102,11 @@ export function panel(overlay: HTMLElement) {
   const counter = get('#count'), name = get('#object'), emblem = get('#emblem')
   const focus = get<HTMLButtonElement>('[data-action="focus"]')
   let previous: Site | null | undefined
+
+  /**
+   * Update the camera indicators, minimap and site details for the current view.
+   * Use the canvas size in CSS pixels to align both outlines with the scene.
+   */
   function render(view: View, size: Size, site: Site | null, hovered: Site | null) {
     if (previous !== site) {
       emblem.innerHTML = site ? icon(site.id) : icon('home')

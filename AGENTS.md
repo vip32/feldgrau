@@ -6,6 +6,11 @@
 - **German is reserved for the game itself.** Use German for menus, player-facing errors, story text, dialogue, radio, optional subtitles and writing on in-world props. Mockups of these screens and props should show the same German a player would see.
 - Keep German strings in game content or localization resources. Reference them from code and tests by English keys. Use English translations or descriptions for examples in documentation. Keep the title FELDGRAU, proper names and source URLs intact.
 
+## TypeScript documentation
+
+- Start every TypeScript file, including tests and configuration, with an English `/** @file ... */` header that explains its purpose.
+- Put a JSDoc comment directly above each exported function, including arrow functions, and each public method of an exported class. Explain what callers can expect. Document units, side effects, return values and failure cases where they matter.
+
 ## Start here
 
 1. Read the [overview](README.md), [decision log](docs/decisions.md) and [current position](docs/roadmap.md#current-position) in the development plan. Identify the next open task and its completion criteria.

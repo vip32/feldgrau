@@ -1,3 +1,5 @@
+/** @file Converts between yard metres and screen pixels for the elevated camera and its overlays. */
+
 import type { Site } from '../content/yard'
 
 export const quarter = Math.PI / 2
@@ -10,13 +12,24 @@ export const home = { x: 0, z: 0, turn: 0, zoom: 1 }
 export type View = typeof home
 export type Point = { x: number; z: number }
 export type Size = { width: number; height: number }
+
+/** Return `n` if it lies within the inclusive bounds, otherwise return the nearest bound. */
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 
-// The layout is framed by height on wide displays, width on narrow ones.
+/** Return CSS pixels per metre after fitting the yard to the viewport and applying zoom. */
 export function scale(view: View, size: Size) {
   return Math.min(size.width / 68, size.height / 43) * view.zoom
 }
 
+/**
+ * Project a yard position onto the screen using the camera's current bearing and pitch.
+ *
+ * @param view - Camera target, turn count and zoom for this frame.
+ * @param size - Viewport dimensions in CSS pixels.
+ * @param point - Position on the XZ plane in metres.
+ * @param height - Elevation in metres above the ground, defaulting to ground level.
+ * @returns CSS pixel coordinates measured from the top left of the viewport.
+ */
 export function project(view: View, size: Size, point: Point, height = 0) {
   const a = bearing + view.turn * quarter
   const dx = point.x - view.x
@@ -29,6 +42,11 @@ export function project(view: View, size: Size, point: Point, height = 0) {
   }
 }
 
+/**
+ * Return a new view with the camera target shifted and constrained to the yard.
+ * Positive `right` and `down` values move the camera in those directions in CSS pixels.
+ * For a drag, pass the opposite of the pointer movement so the ground follows the pointer.
+ */
 export function pan(view: View, size: Size, right: number, down: number): View {
   const a = bearing + view.turn * quarter
   const k = scale(view, size)
@@ -40,12 +58,26 @@ export function pan(view: View, size: Size, right: number, down: number): View {
   }
 }
 
+/**
+ * Keep the yard point under the cursor fixed while zooming, as far as pan limits allow.
+ * Omit the offsets to zoom around the viewport centre.
+ *
+ * @param view - Camera state before zooming.
+ * @param size - Viewport dimensions in CSS pixels.
+ * @param factor - Zoom multiplier. Values above one zoom in.
+ * @param dx - Horizontal cursor offset in CSS pixels from the viewport centre, positive right.
+ * @param dy - Vertical cursor offset in CSS pixels from the viewport centre, positive down.
+ * @returns A new view with bounded zoom and an adjusted camera target.
+ */
 export function zoomAt(view: View, size: Size, factor: number, dx = 0, dy = 0) {
   const zoom = clamp(view.zoom * factor, minZoom, maxZoom)
   return { ...pan(view, size, dx * (1 - view.zoom / zoom), dy * (1 - view.zoom / zoom)), zoom }
 }
 
-// Keep the selected roof above the controls when rotating or cycling sites.
+/**
+ * Pan just enough to bring the selected building into view at the current zoom and bearing.
+ * Reserve space for its roof and the controls where the viewport and pan limits permit.
+ */
 export function reveal(view: View, size: Size, site: Site) {
   const p = project(view, size, site, site.height / 2)
   const angle = bearing + view.turn * quarter

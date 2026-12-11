@@ -1,3 +1,5 @@
+/** @file German text for the loading screen, yard controls, building names and help. */
+
 export const de = {
   title: 'FELDGRAU · Stalingrad',
   city: 'Stalingrad',

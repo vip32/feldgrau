@@ -1,3 +1,5 @@
+/** @file Builds the Babylon.js yard and connects its camera, renderer and building selection. */
+
 import { Engine } from '@babylonjs/core/Engines/engine'
 import { Scene } from '@babylonjs/core/scene'
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
@@ -18,6 +20,13 @@ import { snowTexture } from './snow'
 import vertexSource from './yard.vert?raw'
 import fragmentSource from './yard.frag?raw'
 
+/**
+ * Initialize the static yard on a WebGL 2 canvas and wait for its shader and scene.
+ * Call `resize` before the first `render` and whenever the canvas dimensions change.
+ *
+ * @returns Controls for drawing on demand, picking a site and handling context restoration.
+ * @throws If WebGL 2 is unavailable or the scene fails to initialize.
+ */
 export async function makeYard(canvas: HTMLCanvasElement) {
   const engine = new Engine(canvas, true, { stencil: false, disableWebGL2Support: false }, false)
   if (engine.webGLVersion < 2) throw new Error('WebGL 2 unavailable')
@@ -65,6 +74,8 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     site, mesh: buildings[i].createMesh(site.id, scene, fixed),
   }))
   let last: View | null = null
+
+  /** Adapt the drawing buffer to the CSS viewport and invalidate the cached frame. */
   const resize = (size: Size) => {
     last = null
     const ratio = Math.min(window.devicePixelRatio || 1, 1.6, 2400 / size.width)
@@ -72,8 +83,9 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     engine.resize()
     viewport.set(engine.getRenderWidth(), engine.getRenderHeight())
   }
+
+  /** Draw the supplied camera view, reusing the last frame for interface-only changes. */
   const render = (view: View, size: Size) => {
-    // Selection, hover and photo mode only change the interface.
     if (last && last.x === view.x && last.z === view.z && last.zoom === view.zoom && last.turn === view.turn) return
     last = view
     const angle = bearing + view.turn * quarter
@@ -88,11 +100,17 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     camera.orthoBottom = -size.height * units
     scene.render()
   }
+
+  /** Return the nearest selectable site at canvas-relative CSS pixels, or null on a miss. */
   const pick = (x: number, y: number) => {
     const hit = scene.pick(x, y)
     return selectable.find(item => item.mesh === hit.pickedMesh)?.site ?? null
   }
   await fixed.forceCompilationAsync(selectable[0].mesh)
   await scene.whenReadyAsync()
-  return { render, resize, pick, onRestore: (fn: () => void) => engine.onContextRestoredObservable.add(fn) }
+  return {
+    render, resize, pick,
+    /** Register a callback to refresh the yard after the WebGL context is restored. */
+    onRestore: (fn: () => void) => engine.onContextRestoredObservable.add(fn),
+  }
 }

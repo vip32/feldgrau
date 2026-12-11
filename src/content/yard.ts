@@ -1,4 +1,6 @@
-// Local yard coordinates in metres. The rails run along X. Y is elevation.
+/** @file Building footprints and track positions shared by the 3D yard, camera and minimap. */
+
+// Coordinates are in metres. The rails run along X and Y is elevation.
 export const sites = [
   { id: 'workshop', x: 10, z: -14, width: 12, depth: 6, height: 4.7 },
   { id: 'store', x: -12, z: -19, width: 12, depth: 5.5, height: 4.3 },

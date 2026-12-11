@@ -1,12 +1,19 @@
+/** @file Bakes static yard heights once so camera turns can reuse the same shadow texture. */
+
 import { extent } from '../content/yard'
 import type { Batch } from './geometry'
 
-// The scene is static. Bake the highest surface seen from above and from the
-// light into two channels once, so rotating the camera needs no shadow passes.
 export const resolution = 2048
 const unit = resolution / extent
 const center = resolution / 2
 
+/**
+ * Rasterize the supplied geometry into a square RGBA texture for the yard shader.
+ * Red stores the highest surface seen from above and green stores the highest
+ * surface along the light direction. Each channel stores height in twelfths of a metre.
+ *
+ * @returns Row-major pixel bytes ready to upload at `resolution` × `resolution`.
+ */
 export function bakeShadows(groups: Batch[]) {
   const pixels = new Uint8Array(resolution * resolution * 4)
   for (const { positions: p, indices } of groups) {

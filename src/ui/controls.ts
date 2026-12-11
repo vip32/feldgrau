@@ -1,3 +1,5 @@
+/** @file Connects pointer and keyboard input to the yard camera, selection and overlay. */
+
 import { sites, type Site } from '../content/yard'
 import { adjacentSite } from '../simulation/selection'
 import type { makeYard } from '../presentation/scene'
@@ -7,6 +9,11 @@ import { mapHeight, mapWidth } from './map'
 
 type Yard = Awaited<ReturnType<typeof makeYard>>
 
+/**
+ * Mount the controls over the yard canvas and schedule the first frame.
+ * Call once per page. The input, resize and graphics recovery listeners stay
+ * attached for the lifetime of the page.
+ */
 export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: Yard) {
   const ui = panel(overlay)
   const size = { width: canvas.clientWidth, height: canvas.clientHeight }

@@ -1,3 +1,5 @@
+/** @file Models the yard buildings, factory ruins and lamp fixtures. */
+
 import type { Site } from '../content/yard'
 import { Batch, randomSequence, surface as mat, type XYZ } from './geometry'
 
@@ -26,6 +28,10 @@ function door(b: Batch, x: number, y: number, z: number, width: number) {
   b.box(x, y + 1.15, z, .095, 2.32, .25, iron)
 }
 
+/**
+ * Add a gabled shed sized to the site. The depot also gets a raised loading
+ * platform, steps and a canopy facing the tracks.
+ */
 export function warehouse(b: Batch, site: Site) {
   const { x, z, width: w, depth: d, height: h } = site
   const depot = site.id === 'depot'
@@ -77,6 +83,7 @@ export function warehouse(b: Batch, site: Site) {
   }
 }
 
+/** Add a fixed-size water tower to the batch, centred on the site's X and Z coordinates. */
 export function waterTower(b: Batch, { x, z }: Site) {
   const dark = 0x44332e, tank = 0x9a7160
   for (let i = 0; i < 8; i++) {
@@ -110,6 +117,7 @@ export function waterTower(b: Batch, { x, z }: Site) {
   for (let i = 1; i < 20; i++) b.box(x, i * .33, z - 2.66, .72, .049, .07, iron)
 }
 
+/** Add fixtures to the batch at the same {@link lamps} positions the shader uses for lighting. */
 export function addLamps(b: Batch) {
   for (const [x, y, z] of lamps) {
     b.box(x, y + .34, z, .08, .72, .08, iron)
@@ -119,6 +127,10 @@ export function addLamps(b: Batch) {
   }
 }
 
+/**
+ * Add a ruined factory centred at (x, z). Each bay spans four metres along X.
+ * The seed determines which walls and trusses survive and where the rubble lies.
+ */
 export function factory(b: Batch, x: number, z: number, bays: number, seed: number) {
   const random = randomSequence(seed)
   const brick = 0x8c5344, stone = 0x655553, width = bays * 4

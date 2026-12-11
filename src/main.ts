@@ -1,3 +1,5 @@
+/** @file Starts the yard, connects the controls and offers a retry if startup fails. */
+
 import { de } from './content/de'
 import { makeYard } from './presentation/scene'
 import { controls } from './ui/controls'

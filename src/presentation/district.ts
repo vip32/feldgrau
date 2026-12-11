@@ -1,3 +1,5 @@
+/** @file Lays out the industrial district and small props around the tracks. */
+
 import { Batch, randomSequence, surface as mat, type XYZ } from './geometry'
 import { addLamps, factory } from './buildings'
 
@@ -31,6 +33,10 @@ function tree(b: Batch, x: number, z: number, seed: number) {
   }
 }
 
+/**
+ * Add the fixed scenery to a single batch. Seeded placement keeps ruins,
+ * trees, freight and debris in the same positions across scene loads.
+ */
 export function district(b: Batch) {
   const random = randomSequence(519)
   const stack = (x: number, z: number, height: number) => {

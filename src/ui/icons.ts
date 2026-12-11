@@ -1,4 +1,5 @@
-// Drawn on a common 24-unit grid for the yard controls.
+/** @file Defines control and building icons on a shared 24-unit SVG grid. */
+
 const paths = {
   left: 'M15 5L8 12L15 19',
   right: 'M9 5L16 12L9 19',
@@ -14,6 +15,11 @@ const paths = {
   depot: 'M2 21V8L8 3V8L15 3V8L22 3V21ZM5 13H9M11 13H15M17 13H20M5 17H9M11 17H15M17 17H20',
   tower: 'M4 6L12 2L20 6V13H4ZM4 6H20M7 13L5 22M17 13L19 22M6 21L17 13M18 21L7 13M4 10H20',
 }
+
+/**
+ * Return inline SVG markup for the named icon in the surrounding text color.
+ * The icon is decorative, so the enclosing control supplies its accessible name.
+ */
 export function icon(name: keyof typeof paths) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 }

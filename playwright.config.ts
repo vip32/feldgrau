@@ -1,3 +1,5 @@
+/** @file Runs the browser suite against the production preview at the GitHub Pages project path. */
+
 import { defineConfig } from '@playwright/test'
 
 const projectPath = '/feldgrau/'
