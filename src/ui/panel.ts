@@ -1,0 +1,114 @@
+import { de } from '../content/de'
+import { sites, type Site } from '../content/yard'
+import { bearing, quarter, project, type View, type Size } from '../presentation/view'
+import { icon } from './icons'
+import { mapDrawing, mapRenderer } from './map'
+
+const actions = {
+  previous: ['left', ''], next: ['right', ''], rotateLeft: ['turn', 'Q'], rotateRight: ['turn', 'E'],
+  zoomOut: ['minus', '−'], zoomIn: ['plus', '+'], reset: ['home', 'R'], photo: ['camera', 'P'],
+  help: ['help', 'H'], close: ['close', 'Esc'],
+} as const
+export type Action = keyof typeof actions | 'zoomReset' | 'focus'
+
+function button(action: keyof typeof actions, key = false) {
+  const [name, shortcut] = actions[action]
+  const label = de[action] + (shortcut ? ' (' + shortcut + ')' : '')
+  return `<button data-action="${action}" title="${label}" aria-label="${label}">${icon(name)}${key ? '<kbd>' + shortcut + '</kbd>' : ''}</button>`
+}
+
+// Project the outer roof and foundation corners to build an outline that stays
+// visible even when another mesh lies between the camera and the selection.
+function silhouette(site: Site, view: View, size: Size) {
+  const points = []
+  const tower = site.id === 'tower'
+  for (const sign of [-1, 1]) {
+    const x = site.x + sign * (site.width / 2 + .29)
+    for (const side of [-1, 1]) {
+      const z = site.z + side * (site.depth / 2 + .31)
+      points.push(project(view, size, {x, z}, 0))
+      points.push(project(view, size, {x, z}, site.height - (tower ? 0 : 1)))
+    }
+    points.push(project(view, size, {x, z: site.z}, site.height + .14))
+  }
+  type Pixel = typeof points[number]
+  const half = (list: Pixel[]) => {
+    const edge: Pixel[] = []
+    for (const p of list) {
+      while (edge.length >= 2) {
+        const a = edge[edge.length - 2], b = edge[edge.length - 1]
+        if ((b.x-a.x)*(p.y-a.y) > (b.y-a.y)*(p.x-a.x)) break
+        edge.pop()
+      }
+      edge.push(p)
+    }
+    return edge.slice(0, -1)
+  }
+  points.sort((a,b) => a.x - b.x || a.y - b.y)
+  return half(points).concat(half(points.reverse())).map(p => p.x + ',' + p.y).join(' ')
+}
+
+export function panel(overlay: HTMLElement) {
+  overlay.innerHTML = `
+    <div class="vignette"></div>
+    <svg id="markers" aria-hidden="true"><polygon id="hover"/><polygon id="selected"/></svg>
+    <header class="location plate">
+      <h1>${de.city}</h1>
+      <p>${de.chapter}</p>
+    </header>
+    <div class="tools">
+      <div class="plate actions">${button('photo')}${button('help')}</div>
+      <div class="compass" aria-hidden="true">
+        <svg viewBox="-40 -40 80 80">
+          <circle r="38" stroke-width="1" stroke="currentColor" fill="#14191be8"/>
+          <circle r="32" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray=".8 5.483"/>
+          <g id="needle"><path fill="#d64432" d="M0 -15L6 4L0 1L-6 4Z"/>
+          <path fill="currentColor" d="M0 17L6 4L0 1L-6 4Z"/><text y="-18" text-anchor="middle">${de.north}</text></g>
+        </svg>
+      </div>
+    </div>
+    <div class="plate overview" title="${de.overview}">${mapDrawing}</div>
+    <nav class="plate camera" aria-label="${de.help}">
+      ${button('rotateLeft', true)}${button('rotateRight', true)}
+      <span></span>${button('zoomOut')}
+      <button data-action="zoomReset" aria-label="${de.zoomReset}" title="${de.zoomReset}">100%</button>
+      ${button('zoomIn')}<span></span>${button('reset', true)}
+    </nav>
+    <aside class="plate selection">
+      ${button('previous')}
+      <button data-action="focus" title="${de.focus}"><span id="emblem"></span>
+        <span class="description" aria-live="polite"><small id="count"></small><strong id="object"></strong></span>
+      </button>
+      ${button('next')}
+    </aside>
+    <dialog aria-labelledby="help-title">
+      <header><h2 id="help-title">${de.help}</h2>${button('close')}</header>
+      <dl>${de.directions.map(([key, text]) => `<div><dt>${text}</dt><dd>${key}</dd></div>`).join('')}</dl>
+    </dialog>
+  `
+  const get = <T extends Element = HTMLElement>(selector: string) => overlay.querySelector<T>(selector)!
+  const dialog = get<HTMLDialogElement>('dialog')
+  const map = get('.overview')
+  const renderMap = mapRenderer(map)
+  const selection = get('#selected'), hover = get('#hover')
+  const needle = get('#needle'), zoom = get('[data-action="zoomReset"]')
+  const counter = get('#count'), name = get('#object'), emblem = get('#emblem')
+  const focus = get<HTMLButtonElement>('[data-action="focus"]')
+  let previous: Site | null | undefined
+  function render(view: View, size: Size, site: Site | null, hovered: Site | null) {
+    if (previous !== site) {
+      emblem.innerHTML = site ? icon(site.id) : icon('home')
+      name.textContent = site ? de.buildings[site.id] : de.empty
+      counter.textContent = de.selection + '   ' + (site ? '0' + (sites.indexOf(site) + 1) : '–') + ' / 0' + sites.length
+      focus.disabled = !site
+      previous = site
+    }
+    const percentage = Math.round(view.zoom * 100) + '%'
+    if (percentage !== zoom.textContent) zoom.textContent = percentage
+    needle.setAttribute('transform', 'rotate(' + -(bearing + view.turn * quarter) * 180 / Math.PI + ')')
+    selection.setAttribute('points', site ? silhouette(site, view, size) : '')
+    hover.setAttribute('points', hovered && hovered !== site ? silhouette(hovered, view, size) : '')
+    renderMap(view, size, site)
+  }
+  return { render, dialog, map }
+}

@@ -2,32 +2,37 @@
 
 [Overview](../README.md) · [Roadmap](roadmap.md) · [Pilot mission](the-last-train.md)
 
-**[Approved for Phase 1](decisions.md#phase-1-prototype-review) · 11 December 2026** · Babylon.js, TypeScript in strict mode, Vite and WebGL 2. The first technical test should establish whether the freight yard runs smoothly and remains readable on integrated graphics. [Task 1.1](roadmap.md#phase-1) covers package selection, setup and reproducible checks. The layout and additional tools below remain proposals.
+**[Phase 1](decisions.md#phase-1-prototype-review) · Tasks 1.1–1.3** · The interactive yard uses Babylon.js, TypeScript in strict mode, Vite and WebGL 2. [Run the demo](../README.md#run-the-demo-locally) to review camera movement and selection. [Task 1.4](roadmap.md#phase-1) will establish a performance baseline on two reference devices.
 
-## Engine responsibilities
+## How the yard works
 
-[Babylon.js](https://www.babylonjs.com/specifications/) handles the 3D scene, camera, object selection, lighting, animation and sound. FELDGRAU needs efficient rendering of repeated building components and lighting that scales across hardware. The optional [Babylon.js Editor](https://editor.babylonjs.com/documentation) offers visual building placement. Keep game rules in TypeScript. Use the first station to evaluate whether the editor speeds up scene design.
+[Startup](../src/main.ts) creates the [Babylon.js](https://www.babylonjs.com/specifications/) scene and connects the controls. The renderer requires [WebGL 2](https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext). A startup failure displays a German error message and a retry button.
 
-[WebGL 2](https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext) is the graphics baseline. [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) remains a possible later enhancement. The full mission should run on WebGL 2. Show a clear German message if the browser lacks support.
+- **Scene.** [The renderer](../src/presentation/scene.ts) builds the train, rails, static ruins and buildings from simple geometry. It generates a snow texture and bakes shadows at startup. The four selectable buildings have separate meshes. Babylon.js ignores the fixed scenery when checking which building the pointer hits.
+- **Camera.** The [view calculations](../src/presentation/view.ts) keep the camera at a 36° downward angle. Orthographic projection keeps buildings at the same scale regardless of distance. Zoom ranges from 80% to 185%. Each turn changes the bearing by 90°. The controls honor the browser's reduced motion preference and stop requesting frames when the scene is idle.
+- **Selection.** The [interface](../src/ui/panel.ts) projects the selected building's footprint and roof corners onto an SVG layer above the scene. The outline stays visible when another roof obscures part of the building. Photo mode hides the interface and outlines while retaining the elevated camera and its movement limits.
 
-## Proposed repository layout
+## Source guide
 
-These are planned areas for implementation. The current repository contains only artwork and documentation.
+| Area | Current responsibility |
+| --- | --- |
+| [Content](../src/content/) | Site IDs, dimensions, positions and track locations in `yard.ts`. German player-facing text in `de.ts`. |
+| [Simulation](../src/simulation/) | Cycle through sites in a fixed order independently of camera position, translated text and mesh geometry. |
+| [Presentation](../src/presentation/) | Build the yard, shade materials, position the camera and identify the building under the pointer. |
+| [Interface](../src/ui/) | Handle mouse and keyboard input, display the minimap, compass, selection, zoom and help. |
+| [Tests](../tests/) | Check camera calculations and selection with Vitest. Exercise the built demo with Playwright. |
 
-| Area | Responsibilities | Test question |
-| --- | --- | --- |
-| `src/simulation/` | Time, orders, budget, routes, waves, experience and results | Can a session run again without graphics? |
-| `src/campaign/` | Chapters, territory, decisions and unlocks | Do both timelines and their saves stay separate? |
-| `src/presentation/` | Babylon.js, camera, models, weather and spatial audio | Do lower settings change only presentation? |
-| `src/ui/` | HTML, CSS, keyboard, mouse, dossiers, HUD and subtitles | Can a player finish a mission without sound? |
-| `src/platform/` | Loading, offline support, saves, export and measurements | Can a saved game survive an update? |
-| `content/` | Validated JSON for chapters, missions, player text, groups and prices | Can a designer change a wave without touching the engine? |
-| `assets/` | Models, textures, audio and provenance | Does every production asset have a source and cleared rights? |
-| `tests/` | Rule tests, saved scenarios and browser tests | Do tests cover both choices for the last carriage? |
+Use English identifiers, resource keys and diagnostics. Both the UI and tests can look up `de.buildings.workshop` in the [localization resource](../src/content/de.ts) without embedding a German label in the source.
 
-Use English identifiers, resource keys and diagnostics. Keep German player-facing values in game content and localization resources, separate from executable code. For example, the interface can request the English key `station.bookCarriage` and render the corresponding German label. A test can look up the same key without embedding a German sentence in its source.
+## Automated checks
 
-## Booking a carriage
+Follow the [build and test instructions](../README.md#build-and-test) from a clean checkout. The [GitHub Actions workflow](../.github/workflows/checks.yml) runs `npm run check` with Node.js 24. [Playwright](../playwright.config.ts) starts Vite's production preview on port 4173 and uses headless Chromium at 1280 × 720. One test runs at 1024 × 640 with 125% display scaling. It saves screenshots of failures in `test-results/`. These browser checks use software rendering and reduced motion. Frame rates on a laptop require a separate hardware test.
+
+## Proposed mission architecture
+
+For later phases, keep rules in TypeScript and give Babylon.js responsibility for animation and spatial audio. Use validated mission data for routes, waves and prices. Keep campaign decisions and unlocks separate for each timeline. Group saves, offline loading and measurements in a platform layer. Evaluate the [Babylon.js Editor](https://editor.babylonjs.com/documentation) for visual building placement and [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) as a possible enhancement. Retain the WebGL 2 baseline.
+
+### Booking a carriage
 
 The interface sends a booking request. The simulation checks the deadline, budget and free space together. On success it records the new state and announces the booking. The HUD updates the count and the scene displays the carriage. The booking stays valid if the model loads late. A rejected request leaves all counters unchanged.
 
@@ -35,7 +40,7 @@ The simulation uses fixed time steps. Faster speeds multiply the number of steps
 
 For the [Stuka event](the-last-train.md#thirty-seconds), the simulation opens the message when the wave 4 delivery clock crosses 80 seconds. Stop any remaining steps for that frame. Save the pending or resolved reply, prior speed, arrival time and crew status. Apply the cost and schedule change together exactly once. Camera position, animation completion and audio playback have no effect on the event.
 
-## Graphics and storage
+### Graphics and storage
 
 Export Blender models as GLB with multiple levels of detail. Evaluate KTX2 for suitable textures. Draw repeated static features such as windows and rail ties in spatial groups. With [thin instances](https://doc.babylonjs.com/features/featuresDeepDive/mesh/copies/thinInstances/) visibility applies to the whole group. Handle moving or frequently replaced objects separately.
 

@@ -4,18 +4,18 @@
 
 ## Current position
 
-**11 December 2026 · Phase 1 · Ready to start**
+**12 December 2026 · Phase 1 · Interactive yard ready for review**
 
-The owner approved the [visual prototype and tools](decisions.md#phase-1-prototype-review). Preproduction is complete. There is no executable game, playable mission or measured performance result yet.
+The [local demo](../README.md#run-the-demo-locally) opens on the [Stalingrad freight yard](prototype/yard.png). Explore the stationary train, two sheds, platform, water tower and static factory ruins. The mission and performance measurements are still ahead.
 
-**Next task · 1.1** — Set up the browser project with Babylon.js, strict TypeScript, Vite and WebGL 2. From a clean checkout, follow the documented commands to launch the page, build it and run the checks. Verify that the automated checks also run on GitHub.
+**Next check · 1.1** — Confirm the first [automated workflow](../.github/workflows/checks.yml) on GitHub. The clean local build and tests passed. The next development task is 1.4.
 
-**First demonstration · After 1.3** — Open the yard in a desktop browser, rotate it four times, zoom to the platform and select the same shed from each angle. Use the [review guide](decisions.md#what-to-try) to judge scale and visibility while the buildings are still simple shapes.
+**First demonstration · 1.3** — Open the yard in a desktop browser, rotate it four times, zoom to the platform and select the same shed from each angle. Use the [review guide](decisions.md#what-to-try) to judge scale and visibility while the buildings are still simple shapes.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
 | [0 · Preproduction](#phase-0) | Complete | 7 / 7 | Design record, concept art and a decision on the prototype |
-| [1 · Visual prototype](#phase-1) | Ready to start | 0 / 8 | An interactive freight yard with measured laptop performance |
+| [1 · Visual prototype](#phase-1) | In progress | 2 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Planned | 0 / 6 | A short tower defense game that can be won, lost, saved and replayed |
 | [3 · The Last Train](#phase-3) | Planned | 0 / 7 | One complete mission with German audio and consequences |
 | [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
@@ -43,8 +43,8 @@ The counts reflect checked tasks. Tasks vary in size, so use the review criteria
 ### Can the rail yard work in a browser?
 
 - [ ] **1.1** Set up the approved stack, lock dependencies and separate scene, interface, content and simulation code. Document clean install, launch, build and test commands. Run the build and basic checks in continuous integration.
-- [ ] **1.2** Model the diagonal tracks, platform, train, water tower, brick factory shells and two sheds with simple geometry. Match the elevated view in [scene 03](concepts/03-stalingrad.png). Keep ruins static.
-- [ ] **1.3** Add pan, bounded zoom, 90° turns and mouse and keyboard selection. Check that the selected shed stays visible behind roofs. Keep the camera elevated during transitions and photo mode.
+- [x] **1.2** Model the diagonal tracks, platform, train, water tower, brick factory shells and two sheds with simple geometry. Match the elevated view in [scene 03](concepts/03-stalingrad.png). Keep ruins static.
+- [x] **1.3** Add pan, bounded zoom, 90° turns and mouse and keyboard selection. Check that the selected shed stays visible behind roofs. Keep the camera elevated during transitions and photo mode.
 - [ ] **1.4** Choose a laptop with integrated graphics for Low and a second device for Medium. Capture a repeatable camera movement in the simple yard. Record screenshots, hardware, browsers and baseline frame times.
 - [ ] **1.5** Replace the simple shapes with original or cleared models and materials. Record asset sources and rights. Add warm lamps, moving steam, snow, a dusk transition and winter figures. Check coat silhouettes at 720p.
 - [ ] **1.6** Animate the two Stukas and add spatial engine audio. Verify that a player can select the shed during the flyover.
@@ -130,6 +130,8 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-11 | 0.6 | Added the [favicon and browser sizes](https://github.com/vip32/feldgrau/commit/9879f4e0cc9e10d6162cfe297c34ae3f212ebfa3). |
 | 2026-12-11 | Phase 0 | Expanded the [development plan](https://github.com/vip32/feldgrau/commit/71856465c7e9f3d8e1443be92eee97bb5834c8a4) and checked the completed items against the repository. |
 | 2026-12-11 | 0.7 | The owner approved [one interactive yard and the Phase 1 tools](decisions.md#phase-1-prototype-review). Phase 0 is complete. The first implementation task is 1.1. |
+| 2026-12-12 | 1.1 | From a clean export of the staged project with Node.js 24, ran the [install and build instructions](../README.md#build-and-test). Strict TypeScript, Vite, eight [unit tests](../tests/unit/view.test.ts) and five [browser tests](../tests/browser/yard.spec.ts) passed. GitHub verification remains open. |
+| 2026-12-12 | 1.2–1.3 | Built the [yard](prototype/yard.png) and [camera controls](../src/ui/controls.ts). In Chromium 159 on Intel Iris Xe, cleared and picked the workshop after each animated turn at 80% and 185% zoom, at 1280 × 720 and 1920 × 1080. All 16 selections passed. Checked photo mode, minimap and help. No frame rates measured. |
 
 ## How to update this plan
 

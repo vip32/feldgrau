@@ -2,7 +2,7 @@
 
 # FELDGRAU · 1939–1945
 
-**A single-player, historical 3D tower defense game for desktop browsers.** The game uses German for its interface, dialogue and optional subtitles. Code and documentation are in English.
+**A single-player, historical 3D tower defense game for desktop browsers.** The interface is in German, as planned for dialogue and optional subtitles. Code and documentation are in English.
 
 The platform lights are still on. People wait in the freight shed for the last train. A second order lies on the desk. There is enough money for both requests and only one carriage left.
 
@@ -10,11 +10,60 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Completed work](docs/roadmap.md#progress-log)
 
-**Phase 1 · Visual prototype approved** · The first [browser demo](docs/decisions.md#what-to-try) will let you explore the Stalingrad yard and select a shed from four angles. This repository currently contains concept art and design documents. There is no playable build yet. The images are AI-generated studies. They do not show a running engine or serve as historical evidence.
+**Phase 1 · Interactive 3D demo** · Explore the Stalingrad freight yard and select four buildings from an elevated camera. The train and scenery are stationary. Falling snow, aircraft, sound and the mission interface come later in [Phase 1](docs/roadmap.md#phase-1). Construction, deliveries and waves begin in [Phase 2](docs/roadmap.md#phase-2).
 
-[![The Last Train · German gameplay interface over the rail yard](docs/concepts/06-gameplay.png)](docs/concepts/06-gameplay.png)
+[![Browser demo at task 1.3, with the workshop selected beside the tracks](docs/prototype/yard.png)](docs/prototype/yard.png)
+
+## Run the demo locally
+
+Use Node.js 24 with npm and a desktop browser with WebGL 2 enabled. Open a terminal in the folder containing [package.json](package.json). Run `npm ci` on first use and whenever the [dependency lockfile](package-lock.json) changes.
+
+```sh
+npm ci
+npm run dev
+```
+
+Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Press **Ctrl+C** in the terminal to stop the server. Next time, `npm run dev` starts it again. If the yard fails to load, check that graphics acceleration is enabled in your browser and retry.
+
+**First camera check.** Find the outlined workshop at the lower right. Press **E** to turn the yard, then **Esc** to clear the selection. Click the same workshop again. Repeat until you have seen all four angles. Zoom toward the platform and check whether you can still find the workshop. See the [review guide](docs/decisions.md#what-to-try) for what to look for.
+
+| Action | Controls |
+| --- | --- |
+| Pan | Drag, use the arrow keys or **W A S D**, or click the minimap |
+| Turn 90° | **Q** or **E** |
+| Zoom | Mouse wheel or **+** and **−**. Click the percentage to return to 100%. |
+| Select a building | Click it or press **1** for the workshop, **2** for the warehouse, **3** for the freight shed or **4** for the water tower |
+| Center the selection | **Space** with the yard focused, or click the building name |
+| Reset the camera | **R** or **Home** |
+| Photo mode | **P** hides the interface and outlines. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
+| Help | **H** or **?** opens the German controls guide. **Esc** closes it. |
+
+## Build and test
+
+To run all checks, install Playwright's headless Chromium once after `npm ci` and again when Playwright changes. This browser download is only needed for automated tests. The command below uses a POSIX shell and preserves other cached Playwright browsers.
+
+```sh
+PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright install chromium --only-shell
+npm run check
+```
+
+For individual steps, run these from the same folder.
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Run the camera and selection unit tests. |
+| `npm run build` | Check strict TypeScript and create the static site in `dist/`. |
+| `npm run preview` | Serve the built site at [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Stop it with **Ctrl+C**. |
+| `npm run test:browser` | Run Playwright against the latest build. Build first and leave port 4173 free for the test server. |
+| `npm run check` | Run the unit tests, build and browser tests in order. |
+
+The [automated workflow](.github/workflows/checks.yml) installs the browser and its Linux dependencies before running the same checks. See [technical design](docs/technical-design.md) for what these tests cover and how to measure graphics performance separately.
 
 ## First playable mission planned
+
+The [title artwork](docs/concepts/01-title.png) and interface below are AI-generated concept studies. The [demo screenshot](docs/prototype/yard.png) shows what runs locally today. See the [mission's historical sources](docs/the-last-train.md#historical-setting) for background.
+
+[![The Last Train · German gameplay interface over the rail yard](docs/concepts/06-gameplay.png)](docs/concepts/06-gameplay.png)
 
 **Chapter VI · Stalingrad · The Last Train** will be the first mission we prototype. The campaign itself opens in 1939. The camera stays above the freight yard.
 

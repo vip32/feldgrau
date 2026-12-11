@@ -1,0 +1,62 @@
+import type { Site } from '../content/yard'
+
+export const quarter = Math.PI / 2
+export const bearing = 34 * Math.PI / 180
+export const pitch = 36 * Math.PI / 180
+export const minZoom = 0.8
+export const maxZoom = 1.85
+export const limit = 18
+export const home = { x: 0, z: 0, turn: 0, zoom: 1 }
+export type View = typeof home
+export type Point = { x: number; z: number }
+export type Size = { width: number; height: number }
+export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
+
+// The layout is framed by height on wide displays, width on narrow ones.
+export function scale(view: View, size: Size) {
+  return Math.min(size.width / 68, size.height / 43) * view.zoom
+}
+
+export function project(view: View, size: Size, point: Point, height = 0) {
+  const a = bearing + view.turn * quarter
+  const dx = point.x - view.x
+  const dz = point.z - view.z
+  const depth = Math.sin(a) * dx + Math.cos(a) * dz
+  const k = scale(view, size)
+  return {
+    x: size.width / 2 + k * (Math.cos(a) * dx - Math.sin(a) * dz),
+    y: size.height / 2 - k * (Math.sin(pitch) * depth + Math.cos(pitch) * (height - 1)),
+  }
+}
+
+export function pan(view: View, size: Size, right: number, down: number): View {
+  const a = bearing + view.turn * quarter
+  const k = scale(view, size)
+  const d = down / Math.sin(pitch)
+  return {
+    ...view,
+    x: clamp(view.x + (right * Math.cos(a) - d * Math.sin(a)) / k, -limit, limit),
+    z: clamp(view.z - (right * Math.sin(a) + d * Math.cos(a)) / k, -limit, limit),
+  }
+}
+
+export function zoomAt(view: View, size: Size, factor: number, dx = 0, dy = 0) {
+  const zoom = clamp(view.zoom * factor, minZoom, maxZoom)
+  return { ...pan(view, size, dx * (1 - view.zoom / zoom), dy * (1 - view.zoom / zoom)), zoom }
+}
+
+// Keep the selected roof above the controls when rotating or cycling sites.
+export function reveal(view: View, size: Size, site: Site) {
+  const p = project(view, size, site, site.height / 2)
+  const angle = bearing + view.turn * quarter
+  const c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle))
+  const k = scale(view, size)
+  // Include roof overhangs, then leave room for the label and controls.
+  const halfWidth = site.width / 2 + .4, halfDepth = site.depth / 2 + .4
+  const across = k * (c * halfWidth + s * halfDepth)
+  const along = k * ((s * halfWidth + c * halfDepth) * Math.sin(pitch) + site.height / 2 * Math.cos(pitch))
+  const mx = Math.min(size.width * .48, Math.max(110, across + 20))
+  const my = Math.min(size.height * .48, along + (size.width <= 1000 ? 160 : 115))
+  return pan(view, size, p.x - clamp(p.x, mx, size.width - mx),
+    p.y - clamp(p.y, my, size.height - my))
+}

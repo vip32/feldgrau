@@ -1,0 +1,126 @@
+@import '@fontsource/oswald/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+
+:root {
+  font: 600 16px 'Oswald', sans-serif;
+  color-scheme: dark;
+  color: #ece3cf;
+  background: #151a1c;
+  --ivory: #ece3cf;
+  --gold: #ffce84;
+  --edge: #aa9f89;
+  --paper: #191d1ef2;
+  --hairline: #aa9f8977;
+  --mono: 'IBM Plex Mono', monospace;
+  --pad: clamp(14px, 1.65vw, 30px);
+  --cut: 9px;
+  --frame: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)),0 var(--cut));
+}
+* { box-sizing: border-box }
+body, h1, h2, p, dl, dd { margin: 0 }
+body { overflow: hidden; user-select: none }
+#viewer, #yard, #overlay, #markers, .vignette, #status {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+#yard { display: block; outline: none; touch-action: none; cursor: grab }
+#yard[data-hover] { cursor: pointer }
+#yard.dragging { cursor: grabbing }
+#overlay { pointer-events: none; filter: drop-shadow(0 3px 4px #0007) }
+#status {
+  background: #151a1c;
+  color: var(--ivory);
+  text-align: center;
+  font: 500 16px var(--mono);
+  align-content: center;
+  padding: 2rem;
+}
+#status button { margin: 1.5rem auto; border: 1px solid; padding: 0 1rem }
+.vignette { background: radial-gradient(ellipse, transparent 50%, #09101a24 80%, #080b1059) }
+#selected, #hover { stroke-linejoin: round; fill: none; stroke-width: 2px }
+#selected { stroke: var(--gold); filter: drop-shadow(0 0 4px #ed922d); fill: #ffbd4f0a }
+#hover { stroke: var(--ivory); stroke-dasharray: 6 3; fill: #ffedc520 }
+.plate {
+  position: absolute; display: flex; align-items: center;
+  padding: 5px;
+  isolation: isolate;
+  pointer-events: auto;
+  clip-path: var(--frame);
+  background: var(--edge);
+}
+.plate::before {
+  content: ''; position: absolute; inset: 1px; z-index: -1;
+  background: repeating-linear-gradient(117deg, #fff0 0 3px, #ffffff02 4px), linear-gradient(165deg, #292d2d, var(--paper) 60%);
+  clip-path: var(--frame);
+}
+.location {
+  top: var(--pad); left: -3px;
+  display: block;
+  padding: 13px 62px 13px calc(var(--pad) + 6px);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 0 100%);
+}
+.location::before { clip-path: inherit }
+.location::after {
+  content: ''; position: absolute; transform: skewX(-20deg);
+  top: 0; right: 24px; width: 20px; height: 100%;
+  background: linear-gradient(90deg, #791e1a, #a12c23);
+}
+h1, h2, .location p, .description { text-transform: uppercase }
+h1 { font-size: clamp(28px, 2.85vw, 46px); line-height: 1.12; letter-spacing: .025em }
+.location p { font: 500 clamp(11px, 1.02vw, 16px) var(--mono); letter-spacing: .19em; margin-top: 6px }
+.tools { position: absolute; display: flex; gap: 14px; right: var(--pad); top: var(--pad); align-items: center }
+.actions { position: relative; padding: 2px }
+.actions button + button { border-left: 1px solid var(--hairline) }
+.compass { width: 74px; line-height: 0 }
+.compass text { fill: currentColor; font: 600 12px 'Oswald', sans-serif }
+button {
+  background: none; border: none; color: inherit; margin: 0;
+  display: flex; justify-content: center; align-items: center;
+  font: inherit; cursor: pointer; min-width: 44px; height: 44px; padding: 0 10px;
+}
+button svg { width: 22px; height: 22px }
+button:focus-visible, button:enabled:hover { background: #e6d6ad20; color: var(--gold); outline: none }
+button:focus-visible { box-shadow: inset 0 0 0 2px var(--gold) }
+button:active { background: #e6d6ad38 }
+button:disabled { cursor: default }
+kbd { font: 500 12px var(--mono); margin-left: 7px; color: #d3c7b1 }
+.overview { bottom: var(--pad); left: var(--pad); width: clamp(156px, 14vw, 230px); padding: 7px; cursor: crosshair }
+.overview svg { width: 100%; color: #d1c7b2; opacity: .94; touch-action: none }
+.camera { bottom: var(--pad); left: 50%; transform: translateX(-50%) }
+.camera > span { width: 1px; height: 26px; background: var(--hairline); margin: 0 6px }
+[data-action="rotateRight"] svg { transform: scaleX(-1) }
+[data-action="zoomReset"] { font: 500 15px var(--mono); min-width: 58px; padding: 0 }
+.selection { bottom: var(--pad); right: var(--pad); padding: 6px 0 }
+.selection button { height: 54px }
+.selection button:not([data-action="focus"]) svg { width: 17px }
+[data-action="focus"] { gap: 12px; text-align: left; min-width: 190px; justify-content: start; border-inline: 1px solid var(--hairline) }
+#emblem { display: flex; color: var(--gold) }
+#emblem svg { width: 32px; height: 32px; stroke-width: 1.55 }
+.description { display: grid; gap: 3px }
+.description small { font: 500 11px var(--mono); color: var(--gold); white-space: pre; letter-spacing: .06em }
+.description strong { font-size: 19px; line-height: 1.2; letter-spacing: .04em; font-weight: inherit }
+dialog { pointer-events: auto; padding: 16px 22px; background: #1b2022; color: var(--ivory); border: 1px solid var(--edge); width: min(94vw, 510px) }
+dialog::backdrop { background: #060c12aa }
+dialog header, dl div { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+dialog header { padding-bottom: 12px; border-bottom: 3px solid #842c23; letter-spacing: .06em }
+dl div { padding: 12px 0; border-bottom: 1px solid #ffffff20; font-size: 16px }
+dd { font: 500 13px var(--mono); text-align: right; color: var(--gold) }
+@media (max-width: 1000px) {
+  .overview { width: 135px }
+  .selection { bottom: calc(var(--pad) + 73px) }
+  .camera { left: auto; right: var(--pad); transform: none }
+}
+@media (max-width: 650px), (max-height: 520px) {
+  :root { --pad: 10px }
+  .location { padding: 9px 48px 9px 17px }
+  h1 { font-size: 23px }
+  .location p { font-size: 10px }
+  .tools { gap: 4px }
+  .compass { width: 51px }
+  .overview, kbd { display: none }
+  button { min-width: 37px; height: 39px; padding: 0 7px }
+  .selection { bottom: 69px }
+  .selection button { height: 40px }
+  .camera, .selection { left: 50%; right: auto; transform: translateX(-50%) }
+  .description strong { font-size: 16px }
+  .camera > span { margin: 0 2px }
+}

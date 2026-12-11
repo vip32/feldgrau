@@ -47,6 +47,12 @@ The [flyover studies](prompts.md#stuka-flyovers) use the original title, yard an
 
 The [source artwork](13-favicon.png) takes the first letter and red rule from the [title screen](01-title.png). The wider letter and thicker rule keep the mark readable at small sizes. Use the [64 px PNG](../../favicon.png) for the T3 Code project icon. The [browser icon](../../favicon.ico) contains 16, 32 and 64 px versions. Fine print wear fades at the smallest size.
 
+## Prototype capture · 12 December 2026
+
+The [task 1.3 screenshot](../prototype/yard.png) shows the default camera and the workshop outline in Chromium at 1366 × 768. Compare the diagonal tracks and silhouettes with [03](03-stalingrad.png) and the contrast of the controls with [06](06-gameplay.png). The [3D yard](../../src/presentation/) uses original procedural geometry and textures. The [control icons](../../src/ui/icons.ts) are original SVG paths. The buildings and train are static. The controls support scene review and the mission HUD is still planned.
+
+The interface uses [Oswald](https://github.com/googlefonts/OswaldFont) and [IBM Plex Mono](https://github.com/IBM/plex) from Fontsource. The [build](../../vite.config.ts) includes the fonts locally and copies both SIL Open Font License notices into the output.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

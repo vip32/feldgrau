@@ -1,0 +1,199 @@
+import { sites, type Site } from '../content/yard'
+import { adjacentSite } from '../simulation/selection'
+import type { makeYard } from '../presentation/scene'
+import { clamp, home, limit, pan, reveal, zoomAt, type View } from '../presentation/view'
+import { panel, type Action } from './panel'
+import { mapHeight, mapWidth } from './map'
+
+type Yard = Awaited<ReturnType<typeof makeYard>>
+
+export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: Yard) {
+  const ui = panel(overlay)
+  const size = { width: canvas.clientWidth, height: canvas.clientHeight }
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let selected: Site | null = sites[0]
+  let hovered: Site | null = null
+  let view: View = { ...home }
+  let transition: { from: View; to: View; start: number } | null = null
+  let frame = 0
+
+  // No animation loop when the static scene is idle.
+  function draw() {
+    frame = 0
+    if (transition) {
+      const { from, to, start } = transition
+      const t = Math.min(1, (performance.now() - start) / 300)
+      const ease = t * t * (3 - 2 * t)
+      view = { ...to, x: from.x + (to.x - from.x) * ease, z: from.z + (to.z - from.z) * ease,
+        turn: from.turn + (to.turn - from.turn) * ease }
+      if (t < 1) requestDraw()
+      else transition = null
+    }
+    yard.render(view, size)
+    if (!overlay.hidden) ui.render(view, size, selected, hovered)
+  }
+  function requestDraw() {
+    if (!frame) frame = requestAnimationFrame(draw)
+  }
+  function move(next: View) {
+    transition = null
+    view = next
+    highlight(null)
+    requestDraw()
+  }
+  function settle() {
+    if (transition) move(transition.to)
+    return view
+  }
+  function showSite(site: Site | null, center = false) {
+    selected = site
+    settle()
+    if (site && center) move({ ...view, x: site.x, z: clamp(site.z, -limit, limit) })
+    else move(site ? reveal(view, size, site) : view)
+  }
+  function turn(direction: number) {
+    const target = transition?.to ?? view
+    let to = { ...target, turn: target.turn + direction }
+    if (selected && !overlay.hidden) to = reveal(to, size, selected)
+    highlight(null)
+    if (motion.matches) move(to)
+    else {
+      transition = { from: view, to, start: performance.now() }
+      requestDraw()
+    }
+  }
+  function zoom(factor: number) {
+    const next = zoomAt(settle(), size, factor)
+    move(selected && !overlay.hidden ? reveal(next, size, selected) : next)
+  }
+  function highlight(site: Site | null) {
+    if (site === hovered) return
+    hovered = site
+    canvas.toggleAttribute('data-hover', !!site)
+    requestDraw()
+  }
+  function action(key: Action) {
+    switch (key) {
+      case 'previous': showSite(adjacentSite(selected, -1)); break
+      case 'next': showSite(adjacentSite(selected, 1)); break
+      case 'focus': showSite(selected, true); break
+      case 'rotateLeft': turn(-1); break
+      case 'rotateRight': turn(1); break
+      case 'zoomIn': zoom(1.16); break
+      case 'zoomOut': zoom(1 / 1.16); break
+      case 'zoomReset': zoom(1 / view.zoom); break
+      case 'reset': move({ ...home }); break
+      case 'help': ui.dialog.showModal(); break
+      case 'close': ui.dialog.close(); break
+      case 'photo':
+        overlay.hidden = !overlay.hidden
+        canvas.focus()
+        highlight(null)
+        requestDraw()
+        break
+    }
+  }
+
+  overlay.addEventListener('click', event => {
+    const target = (event.target as Element).closest<HTMLButtonElement>('[data-action]')
+    if (target) {
+      action(target.dataset.action as Action)
+      if (event.detail && !ui.dialog.open) canvas.focus()
+    }
+  })
+  ui.map.addEventListener('pointerdown', event => {
+    const rect = ui.map.querySelector('svg')!.getBoundingClientRect()
+    const x = ((event.clientX - rect.x) / rect.width - .5) * mapWidth
+    const z = (.5 - (event.clientY - rect.y) / rect.height) * mapHeight
+    move({ ...settle(), x: clamp(x, -limit, limit), z: clamp(z, -limit, limit) })
+    canvas.focus()
+  })
+  ui.dialog.addEventListener('click', e => {
+    if (e.target !== ui.dialog) return
+    const { left, right, top, bottom } = ui.dialog.getBoundingClientRect()
+    if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) ui.dialog.close()
+  })
+
+  let drag: { id: number; x: number; y: number; start: View; moved: boolean } | null = null
+  canvas.addEventListener('pointerdown', e => {
+    if (drag || (e.button !== 0 && e.button !== 1)) return
+    canvas.focus()
+    canvas.setPointerCapture(e.pointerId)
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: settle(), moved: false }
+  })
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) {
+      if (!transition && !overlay.hidden) highlight(yard.pick(e.clientX, e.clientY))
+      return
+    }
+    if (drag.id !== e.pointerId) return
+    const dx = drag.x - e.clientX, dy = drag.y - e.clientY
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return
+    drag.moved = true
+    canvas.classList.add('dragging')
+    move(pan(drag.start, size, dx, dy))
+  })
+  canvas.addEventListener('pointerup', e => {
+    if (e.pointerId !== drag?.id) return
+    if (!drag.moved && e.button === 0) {
+      if (overlay.hidden) action('photo')
+      else showSite(yard.pick(e.clientX, e.clientY))
+    }
+    drag = null
+  })
+  canvas.addEventListener('lostpointercapture', () => {
+    drag = null
+    canvas.classList.remove('dragging')
+  })
+  canvas.addEventListener('pointerleave', () => highlight(null))
+  canvas.addEventListener('wheel', event => {
+    event.preventDefault()
+    const d = event.deltaY * (event.deltaMode ? 30 : 1)
+    move(zoomAt(settle(), size, Math.exp(-clamp(d, -200, 200) * .0014),
+      event.clientX - size.width / 2, event.clientY - size.height / 2))
+  }, { passive: false })
+
+  const bindings: Record<string, Action> = {
+    q: 'rotateLeft', e: 'rotateRight', '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut',
+    r: 'reset', home: 'reset', ' ': 'focus', p: 'photo', h: 'help', '?': 'help',
+  }
+  const steps: Record<string, [number, number]> = {
+    arrowup: [0,-1], w: [0,-1], arrowdown: [0,1], s: [0,1],
+    arrowleft: [-1,0], a: [-1,0], arrowright: [1,0], d: [1,0],
+  }
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || drag) return
+    const key = e.key.toLowerCase()
+    if (ui.dialog.open) {
+      if (key === 'h' || key === '?') ui.dialog.close()
+      return
+    }
+    if (key === ' ' && e.target instanceof HTMLButtonElement) return
+    if (key === 'escape') {
+      if (overlay.hidden) action('photo')
+      else showSite(null)
+      canvas.focus()
+    } else if (Object.hasOwn(steps, key)) {
+      const [x,z] = steps[key]
+      move(pan(settle(), size, x * 44, z * 44))
+    } else if (/^[1-4]$/.test(key) && !overlay.hidden) {
+      showSite(sites[Number(key) - 1])
+    } else if (Object.hasOwn(bindings, key)) {
+      if (e.repeat && !['+','=','-'].includes(key)) return
+      if (overlay.hidden && ['h', '?', ' '].includes(key)) return
+      action(bindings[key])
+    } else return
+    e.preventDefault()
+  })
+
+  function resize() {
+    size.width = canvas.clientWidth
+    size.height = canvas.clientHeight
+    yard.resize(size)
+    if (selected) move(reveal(settle(), size, selected))
+    else requestDraw()
+  }
+  window.addEventListener('resize', resize)
+  yard.onRestore(resize)
+  resize()
+}
