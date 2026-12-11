@@ -10,7 +10,7 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Completed work](docs/roadmap.md#progress-log)
 
-**Preproduction** · This repository contains concept art and design documents. There is no playable build yet. The images are AI-generated studies. They do not show a running engine or serve as historical evidence.
+**Phase 1 · Visual prototype approved** · The first [browser demo](docs/decisions.md#what-to-try) will let you explore the Stalingrad yard and select a shed from four angles. This repository currently contains concept art and design documents. There is no playable build yet. The images are AI-generated studies. They do not show a running engine or serve as historical evidence.
 
 [![The Last Train · German gameplay interface over the rail yard](docs/concepts/06-gameplay.png)](docs/concepts/06-gameplay.png)
 

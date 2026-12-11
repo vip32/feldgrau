@@ -4,18 +4,18 @@
 
 ## Current position
 
-**11 December 2026 · Phase 0 · Awaiting design approval**
+**11 December 2026 · Phase 1 · Ready to start**
 
-The game design, pilot mission, campaign outline and visual references are in the repository. There is no executable game, playable mission or measured performance result yet.
+The owner approved the [visual prototype and tools](decisions.md#phase-1-prototype-review). Preproduction is complete. There is no executable game, playable mission or measured performance result yet.
 
-**Next decision · 0.7** — The project owner reviews the [Stalingrad yard](concepts/03-stalingrad.png), [gameplay HUD](concepts/06-gameplay.png) and [proposed engine](technical-design.md). The recommendation is to build one interactive 3D yard with Babylon.js, strict TypeScript, Vite and WebGL 2. Approval would start Phase 1. The ten-wave mission and its balance remain proposals.
+**Next task · 1.1** — Set up the browser project with Babylon.js, strict TypeScript, Vite and WebGL 2. From a clean checkout, follow the documented commands to launch the page, build it and run the checks. Verify that the automated checks also run on GitHub.
 
-**First demonstration after approval · 1.1–1.3** — Open the yard in a desktop browser, rotate it four times, zoom to the platform and select the same shed from each angle. Use simple shapes until the layout works. This gives us an early way to judge scale and visibility before detailed modeling.
+**First demonstration · After 1.3** — Open the yard in a desktop browser, rotate it four times, zoom to the platform and select the same shed from each angle. Use the [review guide](decisions.md#what-to-try) to judge scale and visibility while the buildings are still simple shapes.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
-| [0 · Preproduction](#phase-0) | In review | 6 / 7 | Design record, concept art and a decision on the prototype |
-| [1 · Visual prototype](#phase-1) | Planned | 0 / 8 | An interactive freight yard with measured laptop performance |
+| [0 · Preproduction](#phase-0) | Complete | 7 / 7 | Design record, concept art and a decision on the prototype |
+| [1 · Visual prototype](#phase-1) | Ready to start | 0 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Planned | 0 / 6 | A short tower defense game that can be won, lost, saved and replayed |
 | [3 · The Last Train](#phase-3) | Planned | 0 / 7 | One complete mission with German audio and consequences |
 | [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
@@ -34,7 +34,7 @@ The counts reflect checked tasks. Tasks vary in size, so use the review criteria
 - [x] **0.4** Draft [The Last Train](the-last-train.md), including the proposed Stuka radio choice, final carriage outcomes and playtest cases.
 - [x] **0.5** Write the [technical proposal](technical-design.md) covering engine responsibilities, graphics presets, saves and test strategy.
 - [x] **0.6** Create the [project icon](../favicon.png) and [browser favicon](../favicon.ico) and document their [source artwork](concepts/13-favicon.png).
-- [ ] **0.7** Obtain and record the owner's approval of the visual prototype scope and stack in [Decisions](decisions.md). If revisions are requested, list them here and keep Phase 0 open.
+- [x] **0.7** Obtain and record the owner's approval of the visual prototype scope and stack in [decision 17](decisions.md#phase-1-prototype-review).
 
 **Pass when** the owner has approved the scope and engine for Phase 1. Start game implementation only after that approval.
 
@@ -128,7 +128,8 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-11 | 0.1, 0.3 | Established the [language policy](https://github.com/vip32/feldgrau/commit/f8760a67cf4ddc7e248cfc64271b3b252e508dae) and [clarified costume references](https://github.com/vip32/feldgrau/commit/525e1f77f8d61f1e6f23dc9b6a1d971c7fc38ced). |
 | 2026-12-11 | 0.3–0.5 | Updated the [landscapes and HUD](https://github.com/vip32/feldgrau/commit/433f66f248c12df5b308c55cca37afe43180c3ca) and documented the proposed radio choice and its timing. |
 | 2026-12-11 | 0.6 | Added the [favicon and browser sizes](https://github.com/vip32/feldgrau/commit/9879f4e0cc9e10d6162cfe297c34ae3f212ebfa3). |
-| 2026-12-11 | Phase 0 | Expanded this plan and checked the completed items against the repository. Owner approval is pending. |
+| 2026-12-11 | Phase 0 | Expanded the [development plan](https://github.com/vip32/feldgrau/commit/71856465c7e9f3d8e1443be92eee97bb5834c8a4) and checked the completed items against the repository. |
+| 2026-12-11 | 0.7 | The owner approved [one interactive yard and the Phase 1 tools](decisions.md#phase-1-prototype-review). Phase 0 is complete. The first implementation task is 1.1. |
 
 ## How to update this plan
 

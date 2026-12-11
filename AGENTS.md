@@ -10,7 +10,7 @@
 
 1. Read the [overview](README.md), [decision log](docs/decisions.md) and [current position](docs/roadmap.md#current-position) in the development plan. Identify the next open task and its completion criteria.
 2. For the first mission, read [The Last Train](docs/the-last-train.md) and compare the [scene](docs/concepts/03-stalingrad.png) with the [HUD](docs/concepts/06-gameplay.png). The images establish the intended look. The [game design](docs/game-design.md) defines the rules.
-3. Check the working tree for existing changes. This is preproduction. There are no install, build or game test commands yet. Wait for the project owner to approve the design before implementing the game.
+3. Check the working tree for existing changes. The owner approved the [Phase 1 visual prototype and tools](docs/decisions.md#phase-1-prototype-review) on 11 December 2026. Follow the [phase checklist](docs/roadmap.md#phase-1) and document install, launch, build and test commands in task 1.1. Mission rules and balance remain proposals.
 
 ## Design constraints
 

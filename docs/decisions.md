@@ -24,10 +24,33 @@ These decisions record the intended game. The [roadmap](roadmap.md) tracks what 
 | 14 | English for development, German for the game | On 11 December 2026 the owner clarified decision 09. All code, documentation, paths, prompts and production labels use English. German belongs in player-facing content, including its appearance in screen and prop mockups. See the [agent guide](../AGENTS.md). |
 | 15 | Separate officer dress, field clothing and civilian tailoring | On 11 December 2026 the owner clarified the visual reference in decision 10. The [costume guide](costume-guide.md#ss-officer-dress-reference) distinguishes the illustrated SS officer silhouettes from Army field clothing and the stationmaster's suit. Use fictional insignia throughout. |
 | 16 | Stukas in the train opening, campaign landscapes and gameplay | On 11 December 2026 the owner requested a recurring aircraft motif with an active role. This extends decisions 05 and 06. The [art direction](art-direction.md#the-stuka-flyover) connects the opening to a choice during play. |
+| 17 | [Phase 1 visual prototype and tools](#phase-1-prototype-review) | On 11 December 2026 the owner approved one interactive Stalingrad yard using Babylon.js, strict TypeScript, Vite and WebGL 2. This extends decisions 11, 12 and 16. Test camera controls, readability and laptop performance before building the playable mission. |
+
+## Phase 1 prototype review
+
+**Task 0.7 · 11 December 2026 · Scope and tools approved by the project owner**
+
+Build one Stalingrad freight yard that the player can explore in a desktop browser. The first question is whether someone can find and select a building as the camera moves. The second is whether the scene keeps its winter atmosphere and stays readable on a laptop. These two concept images show the intended view.
+
+| [The yard](concepts/03-stalingrad.png) | [The same view with controls](concepts/06-gameplay.png) |
+| --- | --- |
+| ![The water tower, platform and train in the snow](concepts/03-stalingrad.png) | ![The shed outlined at lower right below the two aircraft](concepts/06-gameplay.png) |
+| Locate the water tower at the upper left and the lit platform beside the diagonal tracks. | Find the outlined shed and the gold train countdown. Both should stay visible during the flyover. |
+
+### What to try
+
+1. **First demonstration, tasks 1.1–1.3.** Start with simple shapes. Select the shed at the lower right, rotate the yard a quarter turn and find it again. Repeat from all four sides. Zoom in and out. Flag any roof that hides the selection or any turn that makes it hard to keep your bearings.
+2. **Detailed scene, tasks 1.4–1.8.** Watch the steam and snow against the platform lights at dusk. Select the shed during the Stuka flyover. With sound muted, read the German countdown and two subtitle lines together. Switch between the four graphics settings. The same controls and landmarks should remain usable.
+3. **Performance check.** Repeat the same camera movement on the two reference devices. Report any visible stutter alongside the measurements. The [targets](technical-design.md#performance-targets) are 30 frames per second at 720p on Low and 60 at 1080p on Medium. Both still need testing.
+
+### Tools and scope
+
+Babylon.js brings the camera, selection, animation and sound into one engine. That lets us test whether the same shed stays easy to select as the view rotates and the aircraft pass overhead. WebGL 2 is the browser graphics baseline. Keep the rules in strict TypeScript so they can be tested separately from the scene. Use Vite to run and package the browser build. The [technical design](technical-design.md) explains how these parts fit together.
+
+The [Phase 1 checklist](roadmap.md#phase-1) covers one interactive scene. The interface uses sample values. Building, waves and a working economy start in [Phase 2](roadmap.md#phase-2). The radio choice and the final carriage decision belong to [Phase 3](roadmap.md#phase-3).
 
 ## For review
 
-- **Technology.** The proposed stack is Babylon.js, TypeScript and Vite with WebGL 2 as the baseline. The [technical design](technical-design.md) lists responsibilities and measurements still needed.
 - **Mission.** The pilot proposes a fictional local train journey in Stalingrad, ten test waves, a carriage choice and specific mission conditions. The logistics are a gameplay abstraction.
 - **Stuka event.** In [Thirty seconds](the-last-train.md#thirty-seconds), a flight crew can relay one timetable change. Test whether a second workshop at dusk is worth a command point and a later delivery.
 - **Artwork.** Three chimneys over two rails form the proposed factory emblem. The studies suggest material and scale. Other departments and fictional collar tabs still need their own designs.

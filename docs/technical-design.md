@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Roadmap](roadmap.md) · [Pilot mission](the-last-train.md)
 
-**Recommendation for review** · Babylon.js, TypeScript in strict mode and Vite. The first technical test should establish whether the freight yard runs smoothly and remains readable on integrated graphics. No packages have been installed and no versions have been selected.
+**[Approved for Phase 1](decisions.md#phase-1-prototype-review) · 11 December 2026** · Babylon.js, TypeScript in strict mode, Vite and WebGL 2. The first technical test should establish whether the freight yard runs smoothly and remains readable on integrated graphics. [Task 1.1](roadmap.md#phase-1) covers package selection, setup and reproducible checks. The layout and additional tools below remain proposals.
 
 ## Engine responsibilities
 
