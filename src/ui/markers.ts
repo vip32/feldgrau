@@ -4,7 +4,7 @@ import { groupPosition, positions, routes } from '../content/field'
 import { de } from '../content/de'
 import { signalHeight } from '../presentation/defenses'
 import { project, type Size, type View } from '../presentation/view'
-import type { Run } from '../simulation/run'
+import { workshopOpen, type Run } from '../simulation/run'
 import { siteName } from './orders'
 import { icon } from './icons'
 
@@ -16,6 +16,11 @@ export function battleMarkers(overlay: HTMLElement) {
   map.insertAdjacentHTML('beforeend', `<g>${routes.map(path => `<polyline points="${path.map(p => [p.x,-p.z].join(',')).join(' ')}"
     stroke="#fc8568" stroke-dasharray="2 1" stroke-width=".8" fill="none"/>`).join('')}</g><g id="units"></g>`)
   const units = map.querySelector('#units')!
+  // Keep the roof buttons reachable beneath the clock, including its news row.
+  // Cache layout outside the draw loop to avoid a style flush per post and tick.
+  const clock = overlay.querySelector<HTMLElement>('.console')!
+  let bounds = clock.getBoundingClientRect()
+  new ResizeObserver(() => { bounds = clock.getBoundingClientRect() }).observe(clock)
   let roster = ''
   return (view: View, size: Size, run: Run, ready: boolean) => {
     const key = run.posts.map(p => p.id + p.upgrade).join(',') + '/' + run.groups.map(g => g.id).join(',')
@@ -36,8 +41,13 @@ export function battleMarkers(overlay: HTMLElement) {
       if (size.height < 440 && target.height && !post) {
         pixel.y = Math.max(pixel.y, target.id === 'tower' ? 82 : 130)
       }
-      flag.hidden = (!post && (!ready || !target.height)) || pixel.y < 34 || pixel.y > size.height || pixel.x < 0 || pixel.x > size.width
+      const spare = target.id === 'workshop'
+      const available = spare ? workshopOpen(run) : ready && target.height
+      flag.hidden = (!post && !available) || pixel.y < 34 || pixel.y > size.height || pixel.x < 0 || pixel.x > size.width
       if (flag.hidden) return
+      if (target.height && pixel.x > bounds.left - 14 && pixel.x < bounds.right + 14) {
+        pixel.y = Math.max(pixel.y, bounds.bottom + (size.height < 540 ? 26 : 36))
+      }
       const state = post?.upgrade ?? (post ? 'occupied' : 'available')
       if (flag.dataset.state !== state) {
         flag.dataset.state = state

@@ -1,14 +1,16 @@
 /** @file Connects the mission clock, live controls, order sheets and browser checkpoint storage. */
 
 import { de } from '../content/de'
+import { story as text } from '../content/story'
 import { mission } from '../content/mission'
 import { sites, type Site } from '../content/yard'
 import type { Size, View } from '../presentation/view'
 import { nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
 import { Session } from '../simulation/session'
 import { battleMarkers } from './markers'
-import { clock, money, points, type Sheet } from './mission'
+import { clock, money, points, schedule, type Sheet } from './mission'
 import { earlySheet, orderSheet, report, restartSheet, siteName } from './orders'
+import { carriageSheet, guide, journal, radioSheet } from './story'
 import { icon } from './icons'
 
 const saveKey = 'feldgrau.stalingrad.checkpoint'
@@ -28,6 +30,12 @@ export function openSession() {
 export function play(overlay: HTMLElement, requestDraw: () => void, state: ReturnType<typeof openSession>) {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => overlay.querySelector<T>(selector)!
   const dialog = get<HTMLDialogElement>('#order')
+  const radio = get<HTMLDialogElement>('#transmission')
+  const hint = get('#guide')
+  let lastHint = ''
+  let skipFlight = false
+  let journalKey = ''
+  radio.addEventListener('cancel', event => event.preventDefault())
   const briefing = get<HTMLDialogElement>('#briefing')
   const detail = get('.order-detail')
   const toggle = get<HTMLButtonElement>('[data-play="toggle"]')
@@ -43,7 +51,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   const { session } = state
   let local = state.local
   // An invalid slot still needs removal on a confirmed restart.
-  let lastSave = state.invalid ? undefined : session.saved
+  let lastAttempt = state.invalid ? undefined : session.saved
   let notice = state.invalid ? de.expired : ''
   if (session.saved) notice = de.checkpoint + ' · ' + de.wave + ' ' + session.run.cleared
   let noticeUntil = session.run.tick + ticksPerSecond * 6
@@ -58,13 +66,17 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   }
 
   function persist() {
-    if (session.saved === lastSave) return
-    lastSave = session.saved
+    if (session.saved === lastAttempt) return
+    lastAttempt = session.saved
     try {
-      if (lastSave) localStorage.setItem(saveKey, lastSave)
+      if (lastAttempt) localStorage.setItem(saveKey, lastAttempt)
       else localStorage.removeItem(saveKey)
       local = true
-    } catch { local = false }
+    } catch {
+      // Retry with the next checkpoint. Never write on every animation frame.
+      local = false
+    }
+    hudChanged = true
   }
 
   function running() {
@@ -80,6 +92,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     const retry = detail.querySelector<HTMLButtonElement>('[data-play="retry"]')
     if (retry) retry.disabled = !session.saved
     if (!dialog.open) dialog.showModal()
+    dialog.scrollTop = 0
   }
 
   function openSheet(key: Sheet, id: string) {
@@ -91,6 +104,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
 
   function openReport() {
     show(de.result, report(session.run), 'result')
+    requestDraw()
   }
 
   function sync() {
@@ -101,16 +115,25 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       if (previous !== null) session.advance(now - previous)
       previous = now
     } else previous = null
+    if (run.radio === 'pending' && !radio.open) {
+      previous = null
+      skipFlight = false
+      persist()
+      radio.innerHTML = radioSheet(run)
+      if (!local) radio.insertAdjacentHTML('beforeend', `<p class="missing">${de.unsaved}</p>`)
+      radio.showModal()
+      radio.querySelector<HTMLButtonElement>('[data-reply="schedule"]')!.focus()
+    }
+    if (session.saved) persist()
     if (run.tick === lastTick) return
     if (before !== run.station) announce(de.breach + ' · −' + (before - run.station))
     if (run.cleared > cleared) {
-      persist()
-      const save = run.cleared < waves.length ? ' · ' + (local ? de.saved : de.unsaved) : ''
+      const save = run.cleared < waves.length && local ? ' · ' + de.saved : ''
       announce(de.wave + ' ' + run.cleared + ' · +' + money(rules.waveReward) + save)
     }
     if (state !== run.delivery) announce(run.delivery === 'arrived'
       ? de.delivery + ' · +' + money(rules.deliveryReward) : de.deliveryState[run.delivery])
-    if (run.status !== 'holding') openReport()
+    if (run.status === 'stationLost') openReport()
   }
 
   function refresh() {
@@ -143,17 +166,36 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       : label + ' · ' + de.groups + ' ' + entered + '/' + waves[wave - 1].count
     undo.hidden = !queue.length
     if (queue.length) undo.innerHTML = de.pending + ' · ' + queue.length + icon('close')
-    const arriving = seconds < delivery.arrivalSeconds
+    const arriving = seconds < run.arrivalSeconds
+    const key = [run.radio, run.carriage, run.delivery, seconds >= run.arrivalSeconds,
+      seconds >= mission.story.duskSeconds, seconds >= mission.story.archiveSeconds].join('/')
+    if (key !== journalKey) {
+      get('#schedule').innerHTML = schedule(run.arrivalSeconds)
+      get('#journal').innerHTML = journal(run)
+      journalKey = key
+    }
+    const lesson = guide(run)
+    if (lesson !== lastHint) {
+      hint.innerHTML = lesson
+      lastHint = lesson
+    }
+    overlay.dataset.cleared = String(run.cleared)
+    overlay.dataset.radio = run.radio
+    overlay.dataset.carriage = run.carriage
+    overlay.dataset.status = run.status
     get('.timetable small').textContent = arriving ? de.train : de.departure
-    get('.timetable strong').textContent = clock((arriving ? delivery.arrivalSeconds : departureSeconds) - seconds)
+    get('.timetable strong').textContent = clock((arriving ? run.arrivalSeconds : departureSeconds) - seconds)
     get('.booking').textContent = run.delivery === 'open' ? de.bookingCountdown + ' ' +
-      clock(delivery.bookingClosesSeconds - seconds) : de.deliveryState[run.delivery]
+      clock(delivery.bookingClosesSeconds - seconds) : arriving || run.carriage === 'open' ?
+        de.deliveryState[run.delivery] : text[run.carriage]
     train.dataset.delivery = run.delivery
     get('#remaining').textContent = run.station + ' / ' + station.initial
     get('#brief-state').textContent = clock(elapsed) + ' · ' + label + ' · ' + de.deliveryState[run.delivery]
     get<HTMLButtonElement>('#briefing [data-play="retry"]').disabled = !session.saved
     const info = []
-    if (notice && run.tick <= noticeUntil) info.push(notice)
+    if (!local && session.saved) info.push(de.unsaved)
+    else if (notice && run.tick <= noticeUntil) info.push(notice)
+    else if (run.delivery === 'booked' && mode === 'ready' && run.posts.some(post => post.upgrade)) info.push(text.ready)
     else if (!run.posts.length && mode === 'ready' && !session.saved) info.push(de.startHint)
     if (run.priorityUntil > run.tick) info.push(de.priority + ' · ' + clock((run.priorityUntil-run.tick)/ticksPerSecond))
     news.textContent = info.join(' · ')
@@ -165,7 +207,6 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
 
   function update(view: View, size: Size, site: Site | null, dirty: boolean) {
     selected = site
-    sync()
     const run = session.run
     if (lastTick !== run.tick || dirty) {
       if (hudChanged || lastSecond !== Math.floor(run.tick / ticksPerSecond)
@@ -179,7 +220,16 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   function command(action: string) {
     const { run } = session
     hudChanged = true
-    if (action === 'toggle') {
+    if (action === 'skip') {
+      skipFlight = true
+      get('[data-play="skip"]').hidden = true
+      get('[data-reply="schedule"]').focus()
+    } else if (action === 'carriage') {
+      const now = run.tick / ticksPerSecond
+      if (run.status === 'holding' && run.carriage === 'open' && now >= mission.story.choiceSeconds && now < mission.story.defaultSeconds) {
+        show(text.last, carriageSheet(), 'carriage')
+      }
+    } else if (action === 'toggle') {
       if (run.status !== 'holding') return openReport()
       session.toggle()
     } else if (action === 'speed') {
@@ -187,8 +237,11 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     } else if (action === 'early') {
       if (nextWave(run) !== null) show(de.early, earlySheet(session.preview), 'early')
     } else if (action === 'jump') {
+      const before = session.preview.delivery
       if (session.early()) {
-        const result = run.cleared === 1 ? ' · ' + de.deliveryState[run.delivery] : ''
+        persist()
+        const result = run.delivery === before ? '' : run.delivery === 'arrived'
+          ? ' · ' + de.delivery + ' +' + money(rules.deliveryReward) : ' · ' + de.deliveryState[run.delivery]
         announce(de.early + ' · +' + money(rules.earlyReward) + result)
         dialog.close()
       }
@@ -197,6 +250,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       notice = ''
     } else if (action === 'retry') {
       if (session.retry()) {
+        lastTick = -1
         briefing.close()
         dialog.close()
         announce(de.checkpoint + ' · ' + de.wave + ' ' + session.run.cleared)
@@ -206,6 +260,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       show(de.restart, restartSheet(), 'restart')
     } else if (action === 'reset') {
       session.restart()
+      lastTick = -1
       notice = ''
       persist()
       dialog.close()
@@ -226,8 +281,27 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   overlay.addEventListener('click', event => {
     const button = (event.target as Element).closest('button')
     if (!button) return
-    const { play, order, issue, siteChoice, position, sheet: change } = button.dataset
-    if (play) command(play)
+    const { play, order, issue, siteChoice, position, sheet: change, reply, cargo, confirm } = button.dataset
+    const task = button.dataset.instruct
+    if (task === 'briefing') briefing.showModal()
+    else if (task === 'store' || task === 'workshop') openSheet('build', task)
+    else if (task === 'request' || task === 'upgrade') get(`.orders [data-order="${task}"]`).click()
+    else if (reply === 'schedule' || reply === 'hold') {
+      if (!session.reply(reply)) return
+      persist()
+      announce(text[reply] + ' · ' + text.train + ' ' + clock(session.run.arrivalSeconds))
+      radio.close()
+      resetClock()
+    } else if (cargo === 'passengers' || cargo === 'archive') {
+      show(text.last, carriageSheet(cargo), 'carriage')
+      get('[data-confirm]').focus()
+    } else if (confirm === 'passengers' || confirm === 'archive') {
+      if (!session.assign(confirm)) return
+      persist()
+      announce(text.last + ' · ' + text[confirm])
+      dialog.close()
+      resetClock()
+    } else if (play) command(play)
     else if (issue) submit(issue as Order['kind'])
     else if (order) {
       const id = selected?.id ?? sites[0].id
@@ -251,5 +325,5 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   for (const modal of overlay.querySelectorAll('dialog')) modal.addEventListener('close', resetClock)
   get('#settings').addEventListener('toggle', resetClock)
   document.addEventListener('visibilitychange', resetClock)
-  return { session, update, running, command, resetClock }
+  return { session, sync, update, running, command, resetClock, openReport, skipped: () => skipFlight }
 }

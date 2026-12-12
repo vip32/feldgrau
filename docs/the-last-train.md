@@ -2,19 +2,19 @@
 
 **Chapter VI · Stalingrad · December 1942**
 
-A fictional pilot mission for the browser. The journey, the people on the platform and all values below are proposals for the first playtest. Dialogue examples are English translations for the design team.
+A fictional ten-wave pilot for the browser. The prices and timings are provisional game values. Dialogue below is an English rendering of the scene. The [voice script](../src/content/voice.ts) contains the actual game lines.
 
 [![Two Stukas cross the snowy freight yard above a steam train](concepts/03-stalingrad.png)](concepts/06-gameplay.png)
 
-**Scope.** The [Phase 2 playtest](three-wave-playtest.md) uses this yard for three waves. Its station points, 03:30 departure and single delivery are provisional. The ten-wave pilot below retains its own open balance questions, radio decision and carriage choice.
+**Scope.** The [playable pilot](pilot-review.md) supersedes the [three-wave exercise](three-wave-playtest.md). The train at the platform departs at 10:30. A separate local service can bring cargo and electricians from a nearby siding.
 
 ## Playable opening
 
-The [title screen](prototype/title.jpg) leads into an [eight-second arrival](prototype/arrival.jpg) in the 3D yard. The locomotive rolls to a stop while two Stukas cross overhead. The train, the platform announcement and the journey are fictional. The [chapter dossier](prototype/dossier.jpg) gives historical context beside a sketch, the objective and times taken from the current three-wave exercise. Read the [entry controls](three-wave-playtest.md#enter-the-yard) to play, skip or revisit it. The opening consumes no mission time. The later radio choice and carriage decision remain proposals.
+The [title screen](prototype/title.jpg) leads into an [eight-second arrival](prototype/arrival.jpg) in the 3D yard. The locomotive rolls to a stop while two Stukas cross overhead. The train, the platform announcement and the journey are fictional. The [chapter dossier](prototype/dossier.jpg) gives historical context beside a sketch, the objective and times taken from the ten-wave timetable. Read the [entry controls](../README.md#run-the-demo-locally) to play, skip or revisit it. The opening consumes no mission time.
 
 ## What the player should see immediately
 
-The water tower stands at the upper left. A railway cuts diagonally through the center. Warm platform lights lead the eye to the train. One shed is selectable. Only the outer walls of the factory remain. Side roads stay visible even in falling snow.
+The water tower stands at the upper left. A railway cuts diagonally through the center. Warm platform lights lead the eye to the train. Three buildings are available at setup. A fourth, the workshop, is selectable but locked. Only the outer walls of the factory remain. Side roads stay visible even in falling snow.
 
 > **Fictional announcement**
 >
@@ -22,9 +22,9 @@ The water tower stands at the upper left. A railway cuts diagonally through the 
 
 ## Historical setting
 
-In December 1942 the German Sixth Army under [Friedrich Paulus](https://www.dhm.de/lemo/biografie/friedrich-paulus) was already encircled at Stalingrad. The station is fictional. The train moves to a second gathering point within the scene. The story must avoid implying that scheduled supplies could arrive from outside or that this journey offered a historical escape from the encirclement. The [German Historical Museum's account of Stalingrad](https://www.dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/schlacht-um-stalingrad-194243) provides context for the debrief.
+In December 1942 the German Sixth Army under [Friedrich Paulus](https://www.dhm.de/lemo/biografie/friedrich-paulus) was already encircled at Stalingrad. The station is fictional. The train moves to a second gathering point within the scene. The story must avoid implying that scheduled supplies could arrive from outside or that this journey offered a historical escape from the encirclement. The [German Historical Museum's account of Stalingrad](https://www.dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/schlacht-um-stalingrad-194243) provides context for the debrief. The [United States Holocaust Memorial Museum](https://encyclopedia.ushmm.org/content/en/timeline-event/holocaust/1942-1945/german-defeat-at-stalingrad) documents the German defeat in February 1943.
 
-## Proposed sequence on Soldier difficulty
+## Playable sequence on Soldier difficulty
 
 | Stage | Decision | Visible result |
 | --- | --- | --- |
@@ -35,13 +35,13 @@ In December 1942 the German Sixth Army under [Friedrich Paulus](https://www.dhm.
 | Waves 8–9 | Assign the last carriage to people or files. Show both consequences before the player commits. | The platform reflects the selected cargo. The other task is marked incomplete. |
 | Wave 10 | Keep the station running until departure. | The countdown ends. The train leaves. A report and a letter reflect the decision. |
 
-**Primary objective.** Keep the station operational until the train leaves. The carriage options produce different secondary outcomes. If the player makes no choice, the playtest defaults to taking the waiting passengers. Announce this default in advance. The player loses if the station stops operating before departure. Playtesting will determine the exact failure threshold.
+**Primary objective.** Keep the station operational until the train leaves. The carriage options produce different secondary outcomes. If the player makes no choice, the playtest defaults to taking the waiting passengers. Announce this default in advance. The player loses if the station stops operating before departure. A breach costs ten of the initial hundred station points. Zero ends the mission immediately.
 
-**Aftermath.** The historical timeline changes the letter. The alternate timeline may also unlock a different follow-up mission. Replaying a chapter from the selection screen must preserve the ongoing campaign.
+**Aftermath.** The stationmaster’s letter records the reply, assignment or default and whether the train left. Historical context appears separately. Campaign timelines, unlocks and standalone chapter replays remain proposals.
 
 ## Thirty seconds
 
-**Proposed Stuka event · Wave 4.** The yard telephone has gone dead. As the two aircraft from the opening pass the water tower, a crew relays a call from the next siding. Two electricians are still making their way to the train. The flight can pass back one reply before it moves on. This incident and the radio exchange are fictional.
+**Stuka event · Wave 4.** The yard telephone has gone dead. As the two aircraft from the opening pass the water tower, a crew relays a call from the next siding. Two electricians are still making their way to the train. The flight can pass back one reply before it moves on. This incident and the radio exchange are fictional.
 
 [![The crew asks whether to hold the local train for the electricians](concepts/06b-radio.png)](concepts/06b-radio.png)
 
@@ -54,13 +54,15 @@ When the countdown to the incoming local delivery reaches **01:20**, pause the s
 | Reply | Cost | Delivery from the siding | At dusk |
 | --- | --- | --- | --- |
 | Keep the timetable | Free | All booked cargo arrives in 80 seconds. | Only the caretaker's lamp is lit. The spare workshop stays closed. |
-| Hold for the electricians | 1 command point | All booked cargo and the crew arrive in 110 seconds. | Lamps come on in the spare workshop. It becomes a second usable building site. |
+| Hold for the electricians | 1 command point | All booked cargo and the crew arrive in 110 seconds. | Lamps come on in the spare workshop. It becomes an additional building site. |
 
 Outline the spare workshop at the lower right while the message is open. On confirmation, update the clock and order book together. Resume at the previous speed. The 30-second delay applies only to this delivery. Dusk, the waves and the final departure keep their original times. The electricians ride with the train crew. Both choices leave the final carriage decision intact.
 
 At dusk the lights come on window by window if the crew arrived. Otherwise, a closed sign appears beside the single lit window. A line in the stationmaster's letter recalls the choice. Schedule dusk after both possible delivery times. The mission must remain winnable with the original shed alone.
 
 ## Playtest criteria
+
+See the [pilot review](pilot-review.md) for reproduction steps, outcomes, measurements and remaining usability questions.
 
 - A new player can identify the objective, free building sites, budget and arrival time within the first minute. A second attempt permits a different specialization.
 - Both carriage choices are playable and produce distinct reports. Loading a checkpoint never duplicates a delivery, payout or letter.

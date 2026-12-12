@@ -6,22 +6,26 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { cpus, platform, release, totalmem } from 'node:os'
 import { chromium } from '@playwright/test'
 import { replay } from './camera.mjs'
+import { benchmarkWave } from './wave.mjs'
 import { summarize, summarizeBearings } from './stats.mjs'
 
 const profile = process.argv[2]
+const wave = process.argv[3] === 'wave'
 const resolutions = {
   low: { width: 1280, height: 720 },
   medium: { width: 1920, height: 1080 },
   high: { width: 2560, height: 1440 },
   ultra: { width: 3840, height: 2160 },
 }
-if (!Object.hasOwn(resolutions, profile)) throw new Error('Usage: npm run benchmark -- low|medium|high|ultra')
+if (!Object.hasOwn(resolutions, profile) || (process.argv[3] && !wave)) {
+  throw new Error('Usage: npm run benchmark -- low|medium|high|ultra [wave]')
+}
 const viewport = resolutions[profile]
-const output = 'benchmark-results/flyover/' + profile
+const output = 'benchmark-results/' + (wave ? 'wave/' : 'flyover/') + profile
 const revision = process.env.BENCHMARK_REVISION ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 if (!/^[\da-f]{40}$/.test(revision)) throw new Error('Expected the full source revision')
 
-// Replay the same production files on each machine without a network or server.
+// Hash the same production files on each machine before choosing a route.
 const origin = 'http://127.0.0.1/feldgrau/'
 const assets = new Map()
 const hash = createHash('sha256')
@@ -49,34 +53,7 @@ if (adapter) {
   }
   args.push('--use-adapter-luid=' + adapter)
 }
-const visible = process.env.BENCHMARK_VISIBLE === '1'
-const browser = await chromium.launch({ executablePath, channel, args, headless: !visible })
-// A minimized browser may suspend the callbacks used by both sampling loops.
-const watchdog = setTimeout(() => {
-  console.error('Benchmark timed out. Keep the desktop unlocked and the test window visible.')
-  void browser.close()
-}, 120_000)
-try {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'no-preference' })
-  // Compare the browser's own callback cadence with a moving camera. Sample
-  // the empty page before loading the game so weather cannot affect the control.
-  const emptyPage = visible ? summarize(await page.evaluate(async () => {
-    const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
-    for (let i = 0; i < 10; i++) await frame()
-    const times = []
-    for (let i = 0; i <= 120; i++) times.push(await frame())
-    return times.slice(1).map((time, i) => time - times[i])
-  })) : undefined
-  if (emptyPage) console.log('Empty page', emptyPage)
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('crash', () => errors.push('Browser page crashed'))
-  await page.route('**/*', route => {
-    const path = assets.get(route.request().url())
-    return path ? route.fulfill({ path }) : route.abort()
-  })
-  await page.goto(origin + '#yard')
-  await page.locator('#selected').waitFor({ state: 'visible' })
+async function configure(page) {
   // Apply the real preset through the settings control, even with its panel closed.
   // Wait for dusk and any preset resize before checking the drawing buffer.
   await page.locator('#quality').selectOption(profile, { force: true })
@@ -103,7 +80,57 @@ try {
   if (graphics.width !== viewport.width || graphics.height !== viewport.height) {
     throw new Error('Unexpected WebGL drawing buffer size')
   }
+  return graphics
+}
 
+const visible = process.env.BENCHMARK_VISIBLE === '1'
+const browser = await chromium.launch({ executablePath, channel, args, headless: !visible })
+// A minimized browser may suspend the callbacks used by both sampling loops.
+const watchdog = setTimeout(() => {
+  console.error('Benchmark timed out. Keep the desktop unlocked and the test window visible.')
+  void browser.close()
+}, wave ? 330_000 : 120_000)
+try {
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'no-preference' })
+  // Compare the browser's own callback cadence with a moving camera. Sample
+  // the empty page before loading the game so weather cannot affect the control.
+  const emptyPage = visible ? summarize(await page.evaluate(async () => {
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
+    for (let i = 0; i < 10; i++) await frame()
+    const times = []
+    for (let i = 0; i <= 120; i++) times.push(await frame())
+    return times.slice(1).map((time, i) => time - times[i])
+  })) : undefined
+  if (emptyPage) console.log('Empty page', emptyPage)
+  const metadata = {
+    revision, buildSha256: hash.digest('hex'), profile, visible, emptyPage,
+    os: platform() + ' ' + release(), cpu: cpus()[0].model, memoryGiB: Number((totalmem() / 2 ** 30).toFixed(1)),
+    browser: (channel === 'msedge' ? 'Edge ' : 'Chromium ') + browser.version(),
+    args: args.map(arg => arg.startsWith('--use-adapter-luid=') ? '--use-adapter-luid=<selected>' : arg),
+    lighting: 'dusk',
+  }
+  if (wave) {
+    await page.close()
+    const record = await benchmarkWave(browser, assets, viewport, configure)
+    await mkdir(output, { recursive: true })
+    await writeFile(output + '/waves.json', JSON.stringify({ ...metadata, ...record }) + '\n')
+  } else await camera(page, metadata)
+} finally {
+  clearTimeout(watchdog)
+  await browser.close()
+}
+
+async function camera(page, metadata) {
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('crash', () => errors.push('Browser page crashed'))
+  await page.route('**/*', route => {
+    const path = assets.get(route.request().url())
+    return path ? route.fulfill({ path }) : route.abort()
+  })
+  await page.goto(origin + '#yard')
+  await page.locator('#selected').waitFor({ state: 'visible' })
+  const graphics = await configure(page)
   await page.evaluate(replay, 'lap')
   const runs = []
   for (let i = 0; i < 3; i++) {
@@ -115,11 +142,7 @@ try {
   const summary = summarize(runs.flatMap(run => Object.values(run.intervalsMs).flat()))
   const { byBearing, slowestBearings } = summarizeBearings(runs)
   const result = {
-    route: 'yard-v1', revision, buildSha256: hash.digest('hex'), profile, visible, emptyPage,
-    os: platform() + ' ' + release(), cpu: cpus()[0].model, memoryGiB: Number((totalmem() / 2 ** 30).toFixed(1)),
-    browser: (channel === 'msedge' ? 'Edge ' : 'Chromium ') + browser.version(),
-    args: args.map(arg => arg.startsWith('--use-adapter-luid=') ? '--use-adapter-luid=<selected>' : arg),
-    graphics, lighting: 'dusk', warmupLaps: 1, summary, byBearing, slowestBearings, runs,
+    ...metadata, route: 'yard-v1', graphics, warmupLaps: 1, summary, byBearing, slowestBearings, runs,
   }
   await mkdir(output, { recursive: true })
   for (const stop of ['wide', 'close']) {
@@ -131,7 +154,4 @@ try {
   console.log('All passes', summary)
   console.table(byBearing)
   console.log('Slowest starting bearings in degrees', slowestBearings)
-} finally {
-  clearTimeout(watchdog)
-  await browser.close()
 }

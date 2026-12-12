@@ -4,7 +4,7 @@
 
 **[Watch the opening](https://vip32.github.io/feldgrau/)** · **[Go straight to the yard](https://vip32.github.io/feldgrau/#yard)** · Use a desktop browser with WebGL 2. Press **H** in the yard for controls.
 
-**A single-player, historical 3D tower defense game for desktop browsers.** The interface is in German, as planned for dialogue and optional subtitles. Code and documentation are in English.
+**A single-player, historical 3D tower defense game for desktop browsers.** The interface is in German, including speech and optional subtitles. Code and documentation are in English.
 
 The platform lights are still on. People wait in the freight shed for the last train. A second order lies on the desk. There is enough money for both requests and only one carriage left.
 
@@ -14,11 +14,11 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **Phase 3 · The Last Train** · Press **Enter** to watch the locomotive arrive under two Stukas. **Esc** opens the [chapter dossier](docs/prototype/dossier.jpg). A saved game opens directly in tactical pause. To watch again without disturbing a save, use a private window.
 
-**Three-wave defense** · Keep the station operating until 03:30. Open the [three-wave playtest guide](docs/three-wave-playtest.md) for a first run, both endings and a checkpoint exercise. The ten-wave story and campaign are still in design.
+**Ten waves · 10:30** · Keep the station running through the final departure. The [pilot guide](docs/pilot-review.md) explains the two trains, the radio call, the last carriage and how to retry a decision.
 
-[![Prepare the station with four free buildings and both train deadlines in view](docs/prototype/setup.jpg)](https://vip32.github.io/feldgrau/)
+[![Three open sites and the delivery and departure clocks in the winter yard](docs/prototype/pilot-setup.jpg)](https://vip32.github.io/feldgrau/)
 
-**First game.** Choose a plus over a building and confirm the price. Click the new marker to specialize the post. Open the train clock to book the carriage before 01:00. Press **V** to start. Watch the red markers on both approaches and keep the station above zero. The first two completed waves each leave a local checkpoint.
+**First game.** Start with the guide on the left. Occupy the warehouse, choose a specialization and book the local delivery before 03:30. Press **V** to start. At 03:35, answer the crew. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after each of the first nine waves and at story decisions. Old three-wave checkpoints cannot be resumed.
 
 ## Run the demo locally
 
@@ -37,10 +37,13 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | --- | --- |
 | Watch or skip the opening | **Enter** or **Space** starts the eight-second film. **M** enables sound and **U** toggles subtitles. **Esc** goes to the dossier. The rightmost button goes straight to setup. |
 | Open the mission briefing | **B** or the objective at the top right. The header opens the dossier. **Esc** goes back one screen. |
-| Build and upgrade | First two order buttons. The plan shows buildings 1–4, prepared grid sites A–D and coverage. **Esc** cancels a preview. |
-| Book cargo or spend a command point | Third order button or train clock. Delivery is due at 01:20. A priority order doubles post activity for 12 seconds. |
+| Build and upgrade | **Z** and **X** or the first two order buttons. Use **Tab** and **Enter** to choose and confirm. The plan shows buildings 1–4, prepared grid sites A–D and coverage. **Esc** cancels a preview. |
+| Book cargo or spend a command point | **L**, the third order button or the train clock. Delivery is due at 04:55 or 05:25. A priority order doubles post activity for 12 seconds. |
 | Start, pause and resume | **V** or the main button under the budget. Paused orders reserve resources until you resume. Undo cancels the last reservation. |
-| Change speed | Click the multiplier by the mission clock to cycle through 1×, 2×, 3× and 0.5×. |
+| Change speed | Press **J** or click the multiplier by the mission clock to cycle through 1×, 2×, 3× and 0.5×. |
+| Answer the radio | **Tab** and **Enter** choose a reply. **G** skips the aircraft. The clock stays stopped until you reply. |
+| Assign the last carriage | **C** or the left guide during waves eight and nine. Review both outcomes and confirm. Without an order the waiting passengers board at 09:30. |
+| Skip the departure | **Esc**, **V** or the report button. The report can be reopened after closing it. |
 | Start the next wave early | **N** or the wave countdown. Review the warning before confirming. |
 | Retry or restart | **B** or the result screen. Loading the last checkpoint pauses the game. Confirming a restart clears the slot. |
 | Pan | Drag, use the arrow keys or **W A S D**, or click the minimap |
@@ -52,13 +55,13 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Switch between afternoon and dusk | **T** or the sun icon on the right |
 | Pause or resume weather and aircraft | **F** or the button under the lighting control |
 | Replay the flyover from the current view | **G** or the aircraft icon |
-| Toggle engine sound, initially muted | **M** or the speaker |
-| Toggle the two-line radio text | **U** or the caption icon |
+| Toggle speech and effects, initially muted | **M** or the speaker |
+| Toggle German subtitles | **U** or the caption icon |
 | Change graphics quality | Monitor icon on the right, then choose a preset |
 | Photo mode | **P** hides the interface and outlines. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
 | Help | **H** or **?** opens the German controls guide. **Esc** closes it. |
 
-The [briefing](docs/prototype/mission.jpg) shows all deadlines in mission time. Opening a dialog, entering photo mode or hiding the tab suspends that clock. The [site plan](docs/prototype/sites.jpg) previews the balance after each purchase. Focus the chevrons beside the budget for the full command point label. Local development and GitHub Pages use separate [checkpoint slots](docs/architecture.md#checkpoint-replay).
+The [briefing](docs/prototype/pilot-journal.jpg) shows all deadlines in mission time. Opening a dialog, entering photo mode or hiding the tab suspends that clock. The [site plan](src/ui/orders.ts) previews the balance after each purchase. Focus the chevrons beside the budget for the full command point label. Local development and GitHub Pages use separate [checkpoint slots](docs/architecture.md#checkpoint-replay).
 
 With reduced motion enabled the title leads directly to the dossier or setup. The yard then opens at dusk with the aircraft paused overhead. Press **F** to resume or **G** for a fresh pass. Sound and subtitles work independently. Photo mode keeps the keyboard shortcuts for lighting, sound and motion. The demo starts on High each time. Try Low for a 720p rendering budget with full-resolution controls.
 
@@ -81,18 +84,19 @@ For individual steps, run these from the same folder.
 | `npm run test:browser` | Exercise the opening and dossier, then play through victory, defeat and checkpoint recovery in Chromium and check the yard controls. Build first and leave port 4173 free for the test server. |
 | `npm run check` | Run the unit tests, build and browser tests in order. |
 | `npm run benchmark -- low` | After a build, replay the camera route on Low at 1280 × 720 on a real GPU. Use `medium`, `high` and `ultra` for 1080p, 1440p and 2160p. See the [setup and results](docs/flyover-review.md#repeat-the-test). |
+| `npm run benchmark -- low wave` | Measure wave eight at 1× and 3× with cold and warm caches. Use `medium wave` for the desktop. See the [procedure](docs/pilot-review.md#repeat-the-measurement). |
 
 The [automated workflow](.github/workflows/checks.yml) installs the browser and its Linux dependencies before running the same checks. After a push to `main` passes, it publishes the tested build to [GitHub Pages](docs/architecture.md#build-and-delivery). Pull requests run the checks without publishing.
 
-## Story mission planned
+## From the concept to the playable mission
 
 The [title artwork](docs/concepts/01-title.png) and interface below are AI-generated concept studies. Compare the [first interactive yard](docs/prototype/yard.png) with the [winter scene](docs/prototype/winter-dusk.jpg) and the [Phase 1 flyover](docs/prototype/flight.jpg). See the [mission's historical sources](docs/the-last-train.md#historical-setting) for background.
 
 [![The Last Train · German gameplay interface over the rail yard](docs/concepts/06-gameplay.png)](docs/concepts/06-gameplay.png)
 
-**Chapter VI · Stalingrad · The Last Train** expands the three-wave test into a proposed ten-wave story mission in Phase 3. The campaign itself opens in 1939. The camera stays above the freight yard.
+**Chapter VI · Stalingrad · The Last Train** is the first playable story mission. The planned campaign opens in 1939. The camera stays above the freight yard.
 
-The two Stukas from the title return in wave four. A crew radios from overhead. The electricians can still catch the local train if the driver waits. In the proposed [Thirty seconds](docs/the-last-train.md#thirty-seconds) event, the player weighs a late delivery against a second working shed at dusk.
+The two Stukas from the title return in wave four. A crew radios from overhead. The electricians can still catch the local train if the driver waits. In the [Thirty seconds](docs/the-last-train.md#thirty-seconds) event, the player weighs a late delivery against a second working shed at dusk.
 
 [Freight yard](docs/concepts/03-stalingrad.png) · [Gameplay HUD](docs/concepts/06-gameplay.png) · [Radio choice](docs/concepts/06b-radio.png) · [French river valley](docs/concepts/12-river-valley.png) · [Full gallery](docs/concepts/README.md)
 
@@ -103,7 +107,7 @@ The two Stukas from the title return in wave four. A crew radios from overhead. 
 | Agreed direction, proposals and open questions | [Decision log](docs/decisions.md) |
 | Play loop, economy, progression and defeat | [Game design](docs/game-design.md) |
 | Historical and alternate timelines across twelve chapters | [Campaign](docs/campaign.md) |
-| Current objective, three waves, timetable and costs | [Short playtest](docs/three-wave-playtest.md) |
+| Current objective, ten waves, timetable and choices | [Pilot playtest](docs/pilot-review.md) · [Voice production](docs/voices.md) |
 | Story mission and playtest criteria | [The Last Train](docs/the-last-train.md) |
 | Visual direction, sound, camera and interface | [Art direction](docs/art-direction.md) |
 | Tailoring, materials, insignia and sources | [Costume guide](docs/costume-guide.md) |

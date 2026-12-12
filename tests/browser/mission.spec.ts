@@ -1,25 +1,57 @@
-/** @file Plays the three-wave yard through victory, defeat and checkpoint recovery in Chromium. */
+/** @file Plays the yard, four story branches, passenger default and checkpoint recovery in Chromium. */
 
 import { expect, test, type Page } from '@playwright/test'
 import { de } from '../../src/content/de'
 import { mission } from '../../src/content/mission'
-import { rules } from '../../src/simulation/run'
+import { story as text } from '../../src/content/story'
+import { rules, ticksPerSecond } from '../../src/simulation/run'
+import { Session } from '../../src/simulation/session'
+import { clock, money, points } from '../../src/ui/mission'
 
-const { budget, costs, station, waves, departureSeconds } = mission
-const money = (amount: number) => amount + ' ' + de.currency
+const { budget, costs, station, waves, departureSeconds, delivery, story } = mission
 const toggle = '[data-play="toggle"]'
+const slot = 'feldgrau.stalingrad.checkpoint'
 
 test.use({ reducedMotion: 'reduce' })
 
-test.beforeEach(async ({ page }) => {
+async function fresh(page: Page) {
   await page.goto('./#yard')
   await expect(page.locator(toggle)).toHaveText(de.mode.ready)
-})
+}
 
-// Step performance.now independently of WebGL. Native animation frames still render the
-// yard while a slow software renderer cannot change the time available to choose orders.
+// Make real checkpoints with the same public commands as the player. The browser
+// validates and replays them at the normal entry point, including on later reloads.
+function prepared(book = true) {
+  const session = new Session()
+  for (const id of ['store', 'depot']) {
+    expect(session.order({ kind: 'occupy', id })).toBe(true)
+    expect(session.order({ kind: 'capacity', id })).toBe(true)
+  }
+  if (book) expect(session.order({ kind: 'delivery' })).toBe(true)
+  session.speed = 3
+  session.toggle()
+  return session
+}
+
+async function restore(page: Page, session: Session) {
+  expect(session.saved).toBeTruthy()
+  await page.addInitScript(({ key, saved }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, saved)
+  }, { key: slot, saved: session.saved! })
+  await page.goto('./')
+  await expect(page.locator(toggle)).toHaveText(de.mode.paused)
+  await expect(page.locator('#opening')).toBeHidden()
+  await expect(page.locator('#dossier')).toBeHidden()
+  await advance(page, 0)
+}
+
+// Step wall time independently of WebGL. Let modal close listeners and the first
+// resumed frame set a fresh reference before advancing. Browser draws remain real.
 async function advance(page: Page, ms: number) {
-  await page.evaluate(elapsed => {
+  await page.evaluate(async elapsed => {
+    if (elapsed) {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    }
     const now = performance.now() + elapsed
     performance.now = () => now
   }, ms)
@@ -27,115 +59,104 @@ async function advance(page: Page, ms: number) {
 
 async function play(page: Page) {
   await advance(page, 0)
-  await page.locator(toggle).click()
-  // The frame that first draws this label establishes the mission clock reference.
+  await page.keyboard.press('v')
   await expect(page.locator(toggle)).toHaveText(de.mode.playing)
 }
 
-async function defend(page: Page, id: 'workshop' | 'store') {
-  await page.locator('[data-order="build"]').click()
-  await page.locator(`[data-site-choice="${id}"]`).click()
-  await page.locator('[data-issue="occupy"]').click()
-  await page.locator('[data-order="upgrade"]').click()
-  await page.locator(`[data-site-choice="${id}"]`).click()
-  await page.locator('[data-issue="capacity"]').click()
-  await expect(page.locator(`[data-position="${id}"]`)).toHaveAttribute('data-state', 'capacity')
+// Traverse the real focus order, including disabled controls, without calling focus().
+async function enterByTab(page: Page, selector: string) {
+  const button = page.locator(selector)
+  await expect(button).toBeEnabled()
+  for (let tab = 0; tab < 16; tab++) {
+    if (await button.evaluate(element => element === document.activeElement)) break
+    await page.keyboard.press('Tab')
+  }
+  await expect(button).toBeFocused()
+  await page.keyboard.press('Enter')
 }
 
-test('a booking survives a reload before delivery and pays once through victory and retry', async ({ page }) => {
-  const funds = page.locator('#money')
-  const train = page.locator('.timetable')
-  const booking = page.locator('[data-issue="delivery"]')
-  const balance = budget.rm - 2 * (costs.occupy + costs.capacity) - costs.delivery
-  await defend(page, 'workshop')
-  await defend(page, 'store')
-  await train.click()
-  await booking.click()
-  await expect(funds).toHaveText(money(balance))
-  await train.click()
-  await expect(booking).toBeDisabled()
+async function keyboardSetup(page: Page) {
+  await fresh(page)
+  for (const id of ['store', 'depot']) {
+    await page.keyboard.press('z')
+    await enterByTab(page, '[data-site-choice="' + id + '"]')
+    await enterByTab(page, '[data-issue="occupy"]')
+    await page.keyboard.press('x')
+    await enterByTab(page, '[data-issue="capacity"]')
+  }
+  await page.keyboard.press('l')
+  await enterByTab(page, '[data-issue="delivery"]')
+  await expect(page.locator('#money')).toHaveText(money(0))
+  await page.keyboard.press('j')
+  await page.keyboard.press('j')
+}
+
+test('the three guide steps prepare an original site, specialization and a single booking', async ({ page }) => {
+  await fresh(page)
+  const starts = page.locator('#flags [data-state="available"]')
+  await expect(starts).toHaveCount(3)
+  for (const button of await starts.all()) await button.click({ trial: true })
+  await expect(page.locator('.wave')).toContainText(de.objective)
+  await expect(page.locator('.booking')).toContainText(de.bookingCountdown)
+  await expect(page.locator('.timetable strong')).toHaveText(clock(delivery.arrivalSeconds))
+  await expect(page.locator('#departure')).toHaveText(clock(departureSeconds))
+  await page.locator('.orders [data-order="build"]').click()
+  await page.locator('[data-site-choice="workshop"]').click()
+  await expect(page.locator('[data-issue="occupy"]')).toBeDisabled()
+  await page.keyboard.press('Escape')
+
+  const guide = page.locator('#guide button')
+  for (const [label, order] of [[text.build, 'occupy'], [text.upgrade, 'capacity'], [text.book, 'delivery']]) {
+    await expect(guide).toContainText(label)
+    await guide.click()
+    await page.locator('[data-issue="' + order + '"]').click()
+  }
+  await expect(page.locator('#flags [data-position="store"]')).toHaveAttribute('data-state', 'capacity')
+  await expect(page.locator('#money')).toHaveText(money(budget.rm - costs.occupy - costs.capacity - costs.delivery))
+  await page.locator('.timetable').click()
+  await expect(page.locator('[data-issue="delivery"]')).toBeDisabled()
   await page.locator('[data-issue="priority"]').click()
-  await expect(page.locator('#points')).toHaveText((budget.commandPoints - costs.priorityPoints) + ' ' + de.pointUnit)
+  await expect(page.locator('#points')).toHaveText(points(budget.commandPoints - costs.priorityPoints))
   await play(page)
   await advance(page, 62_000)
-  await expect(funds).toHaveText(money(balance + rules.waveReward))
-
-  // Reload the public entry point without the explicit yard shortcut.
+  await expect(page.locator('#overlay')).toHaveAttribute('data-cleared', '1')
   await page.evaluate(() => history.replaceState(null, '', './'))
   await page.reload()
   await expect(page.locator(toggle)).toHaveText(de.mode.paused)
   await expect(page.locator('#opening')).toBeHidden()
-  await expect(page.locator('#dossier')).toBeHidden()
-  await expect(train).toHaveAttribute('data-delivery', 'booked')
-  await expect(funds).toHaveText(money(balance + rules.waveReward))
-  await play(page)
-  await advance(page, 30_000)
-  await expect(train).toHaveAttribute('data-delivery', 'arrived')
-  const delivered = balance + rules.deliveryReward
-  await expect(funds).toHaveText(money(delivered + rules.waveReward))
-  await advance(page, departureSeconds * 1000)
-  const report = page.locator('#outcome[data-status="departed"]')
-  await expect(report).toContainText(de.departedReason)
-  await expect(funds).toHaveText(money(delivered + waves.length * rules.waveReward))
-  await page.locator('#order [data-play="retry"]').click()
-  await expect(page.locator(toggle)).toHaveText(de.mode.paused)
-  await expect(funds).toHaveText(money(delivered + 2 * rules.waveReward))
-  await play(page)
-  await advance(page, departureSeconds * 1000)
-  await expect(report).toContainText(de.departedReason)
-  await expect(funds).toHaveText(money(delivered + waves.length * rules.waveReward))
+  await expect(page.locator('.timetable')).toHaveAttribute('data-delivery', 'booked')
+  await expect(page.locator('#flags [data-position="store"]')).toHaveAttribute('data-state', 'capacity')
 })
 
-test('pause allows reservations, an early start warns of a missed delivery and a lost station can restart', async ({ page }) => {
-  const funds = page.locator('#money')
-  const early = page.locator('[data-play="early"]')
-  const undo = page.locator('[data-play="undo"]')
-  const available = budget.rm + rules.waveReward
+test('speed changes respect fractional steps and the briefing suspends the clock', async ({ page }) => {
+  await fresh(page)
+  const speed = page.locator('[data-play="speed"]')
   await play(page)
-  await advance(page, 62_000)
-  await expect(funds).toHaveText(money(available))
-  // Return to the exact first checkpoint, one second before the booking deadline.
+  let seconds = 0
+  for (const factor of [2, 3, 0.5, 1]) {
+    await speed.click()
+    await expect(speed).toHaveText(String(factor).replace('.', ',') + '×')
+    await advance(page, 2000)
+    seconds += 2 * factor
+    await expect(page.locator('#elapsed')).toHaveText(clock(seconds))
+  }
   await page.keyboard.press('b')
-  await page.locator('#briefing [data-play="retry"]').click()
-  await expect(page.locator(toggle)).toHaveText(de.mode.paused)
-  await advance(page, 30_000)
-  await expect(page.locator('#health')).toHaveText(String(station.initial - station.lossPerBreach * waves[0].count))
-  await page.locator('.timetable').click()
-  await page.locator('[data-issue="delivery"]').click()
-  await expect(undo).toContainText(de.pending)
-  await expect(funds).toHaveText(money(available - costs.delivery))
-  await early.click()
-  await expect(page.locator('#order')).not.toContainText(de.earlyRisk)
-  await page.locator('[data-play="cancel"]').click()
-  await undo.click()
-  await expect(funds).toHaveText(money(available))
-  await early.click()
-  await expect(page.locator('#order')).toContainText(de.earlyRisk)
-  await page.locator('[data-play="jump"]').click()
-  await expect(page.locator('.timetable')).toHaveAttribute('data-delivery', 'missed')
-  await expect(page.locator('#groups i')).toHaveCount(1)
-  await expect(page.locator('#units circle')).toHaveCount(1)
-  await expect(funds).toHaveText(money(available + rules.earlyReward))
-  await advance(page, 50_000)
-  await expect(page.locator('#outcome[data-status="stationLost"]')).toContainText(de.stationLostReason)
-  await page.locator('#order [data-play="restart"]').click()
-  await expect(page.locator('#order')).toContainText(de.resetWarning)
-  await page.locator('[data-play="reset"]').click()
-  await expect(page.locator(toggle)).toHaveText(de.mode.ready)
-  await expect(funds).toHaveText(money(budget.rm))
-  await expect(page.locator('#health')).toHaveText(String(station.initial))
-  await page.keyboard.press('b')
-  await expect(page.locator('#briefing [data-play="retry"]')).toBeDisabled()
-  expect(await page.evaluate(() => localStorage.getItem('feldgrau.stalingrad.checkpoint'))).toBeNull()
+  await expect(page.locator('#briefing')).toBeVisible()
+  await advance(page, 70000)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#briefing')).toBeHidden()
+  await expect(page.locator('#elapsed')).toHaveText(clock(seconds))
+  await expect(page.locator('.timetable')).toHaveAttribute('data-delivery', 'open')
 })
 
 test('a queued grid post can specialize in range and cannot buy a second upgrade', async ({ page }) => {
+  await fresh(page)
   const funds = page.locator('#money')
-  const grid = page.locator('[data-position="grid2"]')
+  const grid = page.locator('#flags [data-position="grid2"]')
   await play(page)
   await page.keyboard.press('v')
   await expect(page.locator(toggle)).toHaveText(de.mode.paused)
-  await page.locator('[data-order="build"]').click()
+  await page.locator('.orders [data-order="build"]').click()
   await page.locator('[data-site-choice="grid2"]').click()
   await expect(page.locator('[data-issue="build"]')).toContainText(money(costs.build))
   await page.locator('[data-issue="build"]').click()
@@ -153,28 +174,240 @@ test('a queued grid post can specialize in range and cannot buy a second upgrade
   await expect(funds).toHaveText(money(budget.rm - costs.build - costs.range))
 })
 
-test('the setup screen exposes all four sites, both train times and the working speed control', async ({ page }) => {
-  const starts = page.locator('#flags [data-state="available"]')
-  await expect(starts).toHaveCount(4)
-  for (const button of await starts.all()) await button.click({ trial: true })
-  await expect(page.locator('.wave')).toContainText(de.objective)
-  await expect(page.locator('.booking')).toContainText(de.bookingCountdown)
-  await expect(page.locator('.timetable')).toContainText(de.train)
-  const speed = page.locator('[data-play="speed"]')
-  await play(page)
-  let seconds = 0
-  for (const factor of [2, 3, 0.5, 1]) {
-    await speed.click()
-    await expect(speed).toHaveText(String(factor).replace('.', ',') + '×')
-    await advance(page, 2000)
-    seconds += 2 * factor
-    await expect(page.locator('#elapsed')).toHaveText('00:' + String(seconds).padStart(2, '0'))
+test.describe('decision and recovery paths', () => {
+  test.use({ viewport: { width: 640, height: 360 } })
+
+  test('an unprotected station can retry after defeat and restart with an empty slot', async ({ page }) => {
+    await fresh(page)
+    await play(page)
+    await advance(page, 150_000)
+    await expect(page.locator('#outcome[data-status="stationLost"]')).toContainText(de.stationLostReason)
+    await expect(page.locator('#letter')).toContainText(text.lostLetter)
+    await page.locator('#order [data-play="retry"]').press('Enter')
+    await expect(page.locator(toggle)).toHaveText(de.mode.paused)
+    await expect(page.locator('#health')).toHaveText(String(station.initial - station.lossPerBreach * waves[0].count))
+    await page.keyboard.press('b')
+    await page.locator('#briefing [data-play="restart"]').press('Enter')
+    await expect(page.locator('#order')).toContainText(de.resetWarning)
+    await page.locator('[data-play="reset"]').press('Enter')
+    await expect(page.locator(toggle)).toHaveText(de.mode.ready)
+    await expect(page.locator('#money')).toHaveText(money(budget.rm))
+    await expect(page.locator('#health')).toHaveText(String(station.initial))
+    await page.keyboard.press('b')
+    await expect(page.locator('#briefing [data-play="retry"]')).toBeDisabled()
+    expect(await page.evaluate(key => localStorage.getItem(key), slot)).toBeNull()
+  })
+
+  test('an early jump to wave four warns of losing an unbooked space and respects queued orders', async ({ page }) => {
+    const session = prepared(false)
+    session.advance((delivery.bookingClosesSeconds - 1) * 1000 / session.speed)
+    await restore(page, session)
+    const undo = page.locator('[data-play="undo"]')
+    const available = session.run.rm
+    await page.locator('.timetable').press('Enter')
+    await page.locator('[data-issue="delivery"]').press('Enter')
+    await expect(undo).toContainText(de.pending)
+    await expect(page.locator('#money')).toHaveText(money(available - costs.delivery))
+    await page.keyboard.press('n')
+    await expect(page.locator('#order')).not.toContainText(de.earlyRisk)
+    await page.keyboard.press('Escape')
+    await undo.press('Enter')
+    await expect(page.locator('#money')).toHaveText(money(available))
+    await page.keyboard.press('n')
+    await expect(page.locator('#order')).toContainText(de.earlyRisk)
+    await page.locator('[data-play="jump"]').press('Enter')
+    await expect(page.locator('.timetable')).toHaveAttribute('data-delivery', 'missed')
+    await expect(page.locator('#groups i')).toHaveCount(1)
+    await expect(page.locator('#units circle')).toHaveCount(1)
+    await expect(page.locator('#money')).toHaveText(money(available + rules.earlyReward))
+  })
+
+  test('zero points keep the free reply accessible on a restored pending call', async ({ page }) => {
+    const session = prepared()
+    for (const second of [180, 193, 206]) {
+      session.advance((second - session.run.tick / ticksPerSecond) * 1000 / session.speed)
+      expect(session.order({ kind: 'priority' })).toBe(true)
+    }
+    session.advance(60_000)
+    await restore(page, session)
+    await expect(page.locator('#transmission')).toContainText(text.noPoint)
+    await expect(page.locator('[data-reply="hold"]')).toBeDisabled()
+    await expect(page.locator('[data-reply="schedule"]')).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#overlay')).toHaveAttribute('data-radio', 'schedule')
+    await expect(page.locator('#points')).toHaveText(points(0))
+    await expect(page.locator(toggle)).toHaveText(de.mode.playing)
+  })
+
+  test('a failed decision write is visible and the next checkpoint recovers', async ({ page }) => {
+    const session = prepared()
+    session.advance(100_000)
+    await restore(page, session)
+    await page.evaluate(() => {
+      const set = Storage.prototype.setItem
+      Storage.prototype.setItem = function () {
+        Storage.prototype.setItem = set
+        throw new DOMException('Storage full', 'QuotaExceededError')
+      }
+    })
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#news')).toContainText(de.unsaved)
+    expect(await page.evaluate(key => localStorage.getItem(key), slot)).toBe(session.saved)
+    await advance(page, 18_000)
+    await expect(page.locator('#overlay')).toHaveAttribute('data-cleared', '4')
+    await expect(page.locator('#news')).not.toContainText(de.unsaved)
+    await page.reload()
+    await expect(page.locator('#overlay')).toHaveAttribute('data-radio', 'schedule')
+    await expect(page.locator(toggle)).toHaveText(de.mode.paused)
+  })
+
+  for (const reply of ['schedule', 'hold'] as const) {
+    for (const cargo of ['passengers', 'archive'] as const) {
+      const fullRun = reply === 'schedule' && cargo === 'passengers'
+      const start = fullRun ? 'keyboard only from setup' : 'checkpoint before wave four'
+      test(start + ' at 3× through the letter with ' + reply + ' and ' + cargo, async ({ page }) => {
+        const session = prepared()
+        if (fullRun) await keyboardSetup(page)
+        else {
+          session.advance((story.radioSeconds - 1) * 1000 / session.speed)
+          await restore(page, session)
+        }
+        const arrival = delivery.arrivalSeconds + (reply === 'hold' ? story.delaySeconds : 0)
+        const balance = reply === 'hold' ? budget.commandPoints - rules.holdPoints : budget.commandPoints
+        const overlay = page.locator('#overlay')
+        const delay = page.locator('.timetable strong')
+        const radio = page.locator('#transmission')
+        const exerciseReload = reply === 'hold' && cargo === 'archive'
+        await expect(page.locator('.speed')).toHaveText('3×')
+        await expect(page.locator('[data-action="audio"]')).toHaveAttribute('aria-pressed', 'false')
+        await play(page)
+        await advance(page, 90_000)
+        await expect(radio).toBeVisible()
+        await expect(overlay).toHaveAttribute('data-radio', 'pending')
+        await expect(page.locator('#elapsed')).toHaveText(clock(story.radioSeconds))
+        await expect(delay).toHaveText('01:20')
+        await expect(page.locator('#points')).toHaveText(points(budget.commandPoints))
+        if (exerciseReload) {
+          await page.reload()
+          await expect(radio).toBeVisible()
+          await advance(page, 0)
+          await page.keyboard.press('g')
+          await expect(radio.locator('[data-play="skip"]')).toBeHidden()
+          await page.keyboard.press('Escape')
+          await advance(page, 25_000)
+          await expect(radio).toBeVisible()
+          await expect(delay).toHaveText('01:20')
+        }
+        await enterByTab(page, '[data-reply="' + reply + '"]')
+        await expect(overlay).toHaveAttribute('data-radio', reply)
+        await expect(page.locator(toggle)).toHaveText(de.mode.playing)
+        await expect(delay).toHaveText(clock(arrival - story.radioSeconds))
+        await expect(page.locator('#points')).toHaveText(points(balance))
+        if (exerciseReload) {
+          await page.reload()
+          await expect(radio).toBeHidden()
+          await expect(page.locator(toggle)).toHaveText(de.mode.paused)
+          await expect(page.locator('#points')).toHaveText(points(balance))
+          await expect(delay).toHaveText(clock(arrival - story.radioSeconds))
+          await play(page)
+        }
+
+        await advance(page, (arrival - story.radioSeconds) * 1000 / session.speed)
+        await expect(page.locator('.timetable')).toHaveAttribute('data-delivery', 'arrived')
+        await expect(page.locator('#elapsed')).toHaveText(clock(arrival))
+        await expect(delay).toHaveText(clock(departureSeconds - arrival))
+        await advance(page, (story.duskSeconds - arrival) * 1000 / session.speed)
+        await expect(page.locator('#elapsed')).toHaveText(clock(story.duskSeconds))
+        await expect(page.locator('#guide')).toContainText(reply === 'hold' ? text.opened : text.closed)
+        const useWorkshop = reply === 'hold' && cargo === 'passengers'
+        if (useWorkshop) {
+          await page.locator('#guide [data-instruct="workshop"]').press('Enter')
+          await page.locator('[data-issue="occupy"]').press('Enter')
+          await expect(page.locator('#flags [data-position="workshop"]')).toHaveAttribute('data-state', 'occupied')
+        } else if (fullRun) {
+          await page.keyboard.press('z')
+          await enterByTab(page, '[data-site-choice="workshop"]')
+          await expect(page.locator('[data-issue="occupy"]')).toBeDisabled()
+          await page.keyboard.press('Escape')
+          await expect(page.locator('#order')).toBeHidden()
+        }
+        await advance(page, (story.archiveSeconds - story.duskSeconds) * 1000 / session.speed)
+        await expect(page.locator('#guide')).toContainText(text.archiveRequest)
+        await advance(page, (story.choiceSeconds - story.archiveSeconds) * 1000 / session.speed)
+        await expect(page.locator('#guide')).toContainText(text.due)
+        await page.keyboard.press('c')
+        await expect(page.locator('[data-confirm]')).toBeDisabled()
+        await expect(page.locator('[data-cargo="archive"]')).toContainText(text.filesResult)
+        await expect(page.locator('[data-cargo="passengers"]')).toContainText(text.peopleResult)
+        await enterByTab(page, '[data-cargo="' + cargo + '"]')
+        if (fullRun) {
+          // An auto-repeating key from the selection must not confirm the next button.
+          expect(await page.locator('[data-confirm]').evaluate(button =>
+            button.dispatchEvent(new KeyboardEvent('keydown', {
+              key: 'Enter', repeat: true, cancelable: true, bubbles: true,
+            })))).toBe(false)
+        }
+        await expect(overlay).toHaveAttribute('data-carriage', 'open')
+        await enterByTab(page, '[data-confirm="' + cargo + '"]')
+        await expect(overlay).toHaveAttribute('data-carriage', cargo)
+        await expect(page.locator('#journal')).toContainText(text[cargo])
+        await expect(page.locator('#journal')).toContainText(text[reply])
+        if (reply === 'schedule' && cargo === 'archive') {
+          await page.reload()
+          await expect(page.locator(toggle)).toHaveText(de.mode.paused)
+          await expect(overlay).toHaveAttribute('data-carriage', cargo)
+          await page.keyboard.press('c')
+          await expect(page.locator('#order')).toBeHidden()
+          await play(page)
+        }
+        await advance(page, departureSeconds * 1000)
+        const report = page.locator('#outcome[data-status="departed"]')
+        const funds = money(rules.deliveryReward + waves.length * rules.waveReward - (useWorkshop ? costs.occupy : 0))
+        await expect(report).toContainText(de.departedReason)
+        await expect(page.locator('#money')).toHaveText(funds)
+        await expect(page.locator('#letter')).toContainText(reply === 'hold' ? text.fromCrew : text.withoutCrew)
+        await expect(page.locator('#letter')).toContainText(cargo === 'archive' ? text.filesLetter : text.peopleLetter)
+        await expect(page.locator('.historical')).toContainText(text.context)
+        if (fullRun) {
+          await page.keyboard.press('u')
+          await expect(report.locator('.transcript')).toBeHidden()
+          await page.keyboard.press('Escape')
+          await expect(page.locator('#finish')).toBeVisible()
+          await page.locator('#finish').press('Enter')
+          await expect(report).toBeVisible()
+          await expect(report.locator('.transcript')).toBeHidden()
+        }
+        if (exerciseReload) {
+          await page.locator('#order [data-play="retry"]').press('Enter')
+          await expect(page.locator(toggle)).toHaveText(de.mode.paused)
+          await expect(overlay).toHaveAttribute('data-carriage', cargo)
+          await play(page)
+          await advance(page, departureSeconds * 1000)
+          await expect(report).toBeVisible()
+          await expect(page.locator('#letter')).toHaveCount(1)
+          await expect(page.locator('#money')).toHaveText(funds)
+        }
+      })
+    }
   }
-  await page.keyboard.press('b')
-  await expect(page.locator('#briefing')).toBeVisible()
-  await advance(page, 70000)
-  await page.keyboard.press('Escape')
-  await expect(page.locator('#briefing')).toBeHidden()
-  await expect(page.locator('#elapsed')).toHaveText('00:13')
-  await expect(page.locator('.timetable')).toHaveAttribute('data-delivery', 'open')
+
+  test('an unclaimed carriage defaults to passengers at the announced deadline', async ({ page }) => {
+    const session = prepared()
+    session.advance(100_000)
+    expect(session.reply('schedule')).toBe(true)
+    session.advance((story.defaultSeconds - 1 - story.radioSeconds) * 1000 / session.speed)
+    await restore(page, session)
+    await expect(page.locator('#guide')).toContainText(text.due)
+    await page.keyboard.press('n')
+    await expect(page.locator('#order')).toContainText(text.warning)
+    await page.locator('[data-play="jump"]').press('Enter')
+    await expect(page.locator('#elapsed')).toHaveText(clock(story.defaultSeconds))
+    await expect(page.locator('#guide')).toContainText(text.default)
+    await page.reload()
+    await expect(page.locator('#overlay')).toHaveAttribute('data-carriage', 'passengers')
+    await play(page)
+    await advance(page, departureSeconds * 1000)
+    await expect(page.locator('#letter')).toContainText(text.defaultLetter)
+    await expect(page.locator('.manifest')).toContainText(text.automatic)
+  })
 })

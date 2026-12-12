@@ -150,6 +150,7 @@ export function panel(overlay: HTMLElement) {
     time.setAttribute('aria-busy', String(fading))
     const action = paused ? 'resume' : 'freeze'
     freeze.innerHTML = icon(action)
+    freeze.setAttribute('aria-pressed', String(paused))
     freeze.title = de[action] + ' (F)'
     freeze.setAttribute('aria-label', freeze.title)
   }

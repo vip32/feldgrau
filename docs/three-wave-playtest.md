@@ -1,6 +1,8 @@
 # Stalingrad · Three-wave playtest
 
-[Play the mission](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Phase 2 checklist](roadmap.md#phase-2) · [Simulation](architecture.md#mission-briefing)
+**Phase 2 archive.** These instructions describe the [three-wave build](https://github.com/vip32/feldgrau/tree/07e2b36). The current game has a new timetable and incompatible checkpoints.
+
+[Play the ten-wave pilot](pilot-review.md) · [Local setup](../README.md#run-the-demo-locally) · [Phase 2 checklist](roadmap.md#phase-2) · [Simulation](architecture.md#mission-briefing)
 
 **Hold the station until 03:30.** The station starts with 100 points. Each group that gets through costs 10. The tenth breach ends the run immediately, even at the departure deadline. With one or more points left at departure, you win. Clearing the last group early leaves the clock running until the train is due to leave.
 

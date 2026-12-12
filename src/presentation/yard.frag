@@ -13,6 +13,7 @@ uniform vec3 brazier;
 uniform vec3 toEye;
 uniform float dusk;
 uniform float lampPower;
+uniform float workshopLights;
 uniform float samples;
 uniform vec2 flightAxis;
 uniform vec3 lead;
@@ -46,9 +47,14 @@ vec2 lighting(vec3 n) {
     vec4 angled = texture2D(shadows,sun);
     // The moving train occupies blue and alpha. At rest both lookups are shared.
     vec2 train = vec2(vertical.b, angled.a);
-    if (trainOffset > 0. && abs(pos.z) < 7.) {
-      vec2 shift = vec2(trainOffset / span, 0.);
-      train = vec2(texture2D(shadows,above-shift).b,texture2D(shadows,sun-shift).a);
+    if (trainOffset != 0.) {
+      // Only sample within the shifted consist, so its shadow cannot wrap
+      // back into the opposite end of the yard when the train leaves.
+      train = vec2(0.);
+      if (abs(pos.z) < 7. && abs(pos.x - trainOffset - 10.) < 22.) {
+        vec2 shift = vec2(trainOffset / span, 0.);
+        train = vec2(texture2D(shadows,above-shift).b,texture2D(shadows,sun-shift).a);
+      }
     }
     float h = max(vertical.r, train.x)*21.25;
     float shade = max(angled.g, train.y)*21.25;
@@ -146,7 +152,11 @@ void main() {
   float warmth = 1. - smoothstep(.1,6.25,dot(coal,coal));
   color += vec3(.54,.207,.048)*warmth*(.28+max(0.,dot(-coal,n)))*mix(.35,1.,dusk);
   if(kind>4.5 && kind<5.5) color = surface.rgb * mix(.91,1.12,dusk);
-  if(kind>6.5) color = mix(vec3(.207,.256,.294),surface.rgb * 1.16,lampPower);
+  if(kind>6.5) {
+    // Surface 7 follows the street lamps. Higher values number the workshop circuits.
+    float lit = kind < 7.5 ? lampPower : step(kind - 7., workshopLights);
+    color = mix(vec3(.207,.256,.294),surface.rgb * 1.16,lit);
+  }
   // Cool aerial perspective and subtle film grain.
   float mist = smoothstep(19.,69.,distanceToYard);
   if (samples > 2.) mist += .13*mist*(1.-mist)*(1.-smoothstep(0.,8.,pos.y))*dirt;

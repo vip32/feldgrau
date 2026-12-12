@@ -1,0 +1,123 @@
+/* A dispatch on the left keeps orders clear of the rolling clock and the spare workshop. */
+#guide {
+  position: absolute; top: 30vh; left: var(--pad);
+  width: min(230px, 20vw); z-index: 1;
+}
+#guide button {
+  position: relative; display: block; width: 100%; height: auto; text-align: left;
+  background: linear-gradient(110deg, #1a1e1ff7, #101719ea); border-left: 3px solid #aa4030;
+  pointer-events: auto; padding: 10px 24px 12px 12px; font: 500 13px/1.45 var(--mono);
+  box-shadow: 1px 3px 8px #0005;
+}
+#guide [data-play="carriage"] { border-color: var(--gold); background: #48211df7 }
+#guide small { display: block; color: var(--gold); text-transform: uppercase; margin-bottom: 4px; font: 600 16px/1.2 'Oswald',sans-serif; letter-spacing: .06em }
+#guide svg { position: absolute; right: 3px; top: calc(50% - 9px); width: 18px; height: 18px }
+#guide button:is(:hover,:focus-visible) { color: #ffe4ab; box-shadow: inset 0 0 0 2px var(--gold) }
+#spoken {
+  width: max-content; max-width: 100%; margin: 0 auto 10px; padding: 8px 14px;
+  color: #fff5dc; background: #0c1114f5; font: 500 clamp(13px,1.15vw,19px)/1.44 var(--mono);
+  border-left: 3px solid #a93c2e; text-wrap: balance;
+}
+#spoken b, .transcript b { color: var(--gold); text-transform: uppercase }
+#overlay[data-radio="pending"] #selected { stroke: #ffe3a2; stroke-width: 3px; fill: #ffc15628 }
+#transmission {
+  position: fixed; inset: auto auto max(6vh, 30px) 6vw; margin: 0;
+  width: min(605px,55vw); max-height: 88dvh; padding: 0 20px 10px;
+  border: 1px solid #baab8e; box-shadow: 0 8px 48px #020508a8;
+  background: linear-gradient(110deg,#252827fa,#131b1cfa), repeating-linear-gradient(#170f0905 0 1px, transparent 1px 4px);
+}
+#transmission::backdrop { background: linear-gradient(20deg,#0b0d1199,transparent 58%) }
+#transmission header { padding: 0; gap: 5px; border-bottom: 2px solid #a24033 }
+#transmission h2 {
+  margin: 0 0 0 -20px; display: flex; align-items: center; gap: 10px;
+  padding: 7px 36px 7px 18px; font-size: 21px; letter-spacing: .09em; background: #873429;
+  clip-path: polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);
+}
+#transmission svg { width: 28px; height: 28px }
+#transmission header small, #transmission footer { font: 500 12px/1.4 var(--mono); color: var(--gold) }
+#transmission p { margin: 12px 0 0; font-size: 14px; color: var(--ivory) }
+#transmission .transcript { color: #c9c4b8; font-size: 13px }
+#transmission #radio-question { font: 600 clamp(17px,1.45vw,22px)/1.32 'Oswald',sans-serif }
+#transmission .answers, .cargo-options { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-top: 13px }
+#transmission .answers button {
+  display: block; height: auto; padding: 9px; border: 1px solid var(--edge);
+  background: #090d0d80; text-align: center;
+}
+#transmission .answers button:enabled:is(:hover,:focus-visible), .cargo-options [aria-pressed=true] {
+  border-color: var(--gold); color: var(--gold); background: #55432e66;
+}
+#transmission .answers strong { display: block; font-size: clamp(14px,1.32vw,20px); font-weight: inherit; text-transform: uppercase; letter-spacing: .035em }
+#transmission .answers small { display: block; margin-top: 5px; font: 500 12px/1.35 var(--mono); color: #ddd4c2 }
+#transmission .answers button:disabled { opacity: .63; border-style: dashed }
+#transmission footer { margin-top: 8px; display: flex; align-items: center; justify-content: space-between }
+#transmission footer button { height: 30px; color: var(--ivory); text-decoration: underline; text-underline-offset: 3px }
+#transmission .missing { color: #ffb196 }
+#order .plan .locked { background: #252523; color: #e6a99a; border: 1px dashed #e6a99a }
+#order[data-sheet="carriage"] { width: min(94vw,620px) }
+#order [data-confirm]:disabled { filter: grayscale(1); opacity: .58 }
+#briefing #journal { border-top: 2px solid var(--rule) }
+#briefing #journal span { text-align: right; color: var(--red) }
+#briefing .trial { position: sticky; bottom: 0 }
+#briefing li { font-size: 13px; padding-block: 4px; gap: 8px }
+#briefing .instructions { padding-block: 10px }
+#briefing .wave-list li[data-active] { background: #f1e7cf; color: var(--red) }
+#finish {
+  position: absolute; bottom: 6vh; left: 50%; transform: translateX(-50%); pointer-events: auto; z-index: 1;
+  background: #161a1bef; color: var(--gold); width: max-content; max-width: 90vw; padding: 8px 20px; border: 1px solid var(--edge);
+}
+#overlay:has(#order[open]) #finish { display: none }
+#overlay[data-status="departed"] > :is(.dispatch,.console,.tools,.map-area,.selection,.timetable,.wave,.funds,#markers,#flags) { display: none }
+#order[data-sheet="result"] { width: min(95vw,930px); padding: 0 }
+#order[data-sheet="result"] > header { padding: 0 24px }
+#order[data-sheet="result"] .order-detail { padding: 0 24px 16px }
+#order .debrief { display: grid; grid-template-columns: 39% 1fr; gap: 4px 24px }
+.debrief .manifest { grid-column: 1; border-top: 1px solid var(--hairline); padding-bottom: 10px }
+.debrief .manifest h3 { font-size: 16px; color: var(--gold) }
+#order .debrief dl div { padding: 5px 0; font: 500 13px/1.32 var(--mono); gap: 4px }
+#order .debrief dd { margin: 0; text-align: right; color: var(--gold) }
+#order #outcome { padding-block: 12px 4px }
+#order #outcome p { margin-top: 6px }
+#order #letter {
+  grid-column: 2; grid-row: 1/3; margin-top: 16px; align-self: stretch;
+  padding: 18px 26px; color: #302a22; box-shadow: 2px 6px 12px #08070888;
+  background: linear-gradient(179deg,transparent 48%,#94714623 49.4%,#fff5cd50 50%,transparent 54%),
+    repeating-linear-gradient(130deg,#63461505 0 1px,transparent 1px 3px),linear-gradient(112deg,#eee4cf,#d5c7a6);
+}
+#order #letter header { border-bottom: 3px double #6f5446; padding-bottom: 6px }
+#order #letter h3 { margin: 0; font-size: 25px; letter-spacing: .16em }
+#letter header span { color: #842e20; text-transform: uppercase; padding: 4px 10px; transform: rotate(-4deg); border: 2px solid; letter-spacing: .07em }
+#order #letter p, #order #letter small { color: inherit; font: 500 14px/1.47 var(--mono); margin-top: 10px }
+#order #letter small { font-size: 12px; margin: 0 }
+.debrief .historical { grid-column: 1/-1; border-left: 3px solid #984234; padding: 0 12px; margin-top: 12px }
+#order .historical h3 { margin: 0; font-size: 15px; color: var(--gold) }
+#order .historical p { font-size: 12px; margin: 4px 0 0 }
+#order[data-sheet="result"] footer { justify-content: flex-end; position: sticky; bottom: 0; background: #1b2022 }
+@media (max-height:700px) {
+  #order[data-sheet="result"] > header { min-height: 58px }
+  #order .debrief dl div, #order #letter p { font-size: 12px }
+  #order .debrief dl div { padding: 4px 0 }
+  #order #letter { padding: 14px 20px }
+  #briefing header { height: 70px }
+  #briefing .trial { padding-block: 8px }
+}
+@media (max-width:900px), (max-height:540px) {
+  #guide { width: 23vw; left: 6px }
+  #guide button { padding: 5px 16px 6px 6px; font-size: 11px }
+  #guide small { font-size: 13px }
+  #transmission { left: 3vw; width: min(72vw,525px); bottom: 4vh; padding: 0 12px 5px }
+  #transmission h2 { margin-left: -12px; font-size: 16px; padding-block: 2px }
+  #transmission p, #transmission .answers { margin-top: 6px }
+  #transmission .answers button { padding: 5px }
+  #transmission .answers small, #transmission header small, #transmission .transcript { font-size: 11px }
+  #transmission footer { font-size: 11px; margin-top: 3px }
+  #order .debrief { display: block }
+  #spoken { font-size: 11px; padding: 5px; width: min(85vw,520px); max-width: none; position: relative; left: 50%; transform: translateX(-50%) }
+}
+@media (max-width:575px) {
+  #guide { width: 38vw; top: 108px }
+  #transmission { width: 94vw }
+  #transmission .answers, .cargo-options { grid-template-columns: 1fr }
+  #transmission footer { flex-wrap: wrap }
+  #order[data-sheet="result"] .order-detail { padding-inline: 12px }
+  #order[data-sheet="result"] footer, #order[data-sheet="carriage"] footer { flex-wrap: wrap }
+}

@@ -110,17 +110,24 @@ function figure(b: Batch, role: keyof typeof clothes, pose: Pose, origin: XYZ, y
   }
 }
 
+const platform = .895
+
+/** Build the waiting passengers separately so a booking can clear them from the platform. */
+export function waitingPassengers(b: Batch) {
+  figure(b, 'passenger', 'carrying', [-12.9, platform, 2.92], -.36, .97)
+  figure(b, 'passenger', 'warming', [-3.1, platform, 3.19], -.63, .94)
+  figure(b, 'passenger', 'waiting', [5.66, platform, 2.88], -.2, .92)
+  figure(b, 'passenger', 'carrying', [6.82, platform, 2.93], .23, .99)
+}
+
 /**
  * Append unarmed personnel, railway staff and travelers to a non-selectable
  * scenery batch. Origins are boot locations in yard metres, with Y on the
  * platform deck or the snow. Yaw is in radians and size scales the whole pose.
  */
 export function winterFigures(b: Batch) {
-  const platform = .895
-  figure(b, 'passenger', 'carrying', [-12.9, platform, 2.92], -.36, .97)
   figure(b, 'porter', 'waiting', [-11.5, platform, 3.04], -1.32, 1.02)
   figure(b, 'railway', 'walking', [-4.6, platform, 2.96], 1.45, 1)
-  figure(b, 'passenger', 'warming', [-3.1, platform, 3.19], -.63, .94)
   figure(b, 'railway', 'waiting', [8.14, platform, 3.04], -.3, 1.04)
 
   // Keep the central track bed, workshop entrances and approach lanes clear.

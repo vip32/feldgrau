@@ -44,6 +44,8 @@ During play, let the familiar engine sound fall away as a German voice breaks in
 
 ## Navigation
 
+The [playable pilot](pilot-review.md) enters through the station arrival and dossier. Its radio decision frames the spare workshop. At dusk, lit windows or closed signs carry the reply into the scene. The departure shows the consequences on the platform. The following bunker navigation belongs to Phase 4.
+
 The projector starts, the title appears and a short historical introduction leads into the bunker. Players can skip the entire sequence or resume a save directly. Show the map and briefing while the mission loads.
 
 | Object | Action |

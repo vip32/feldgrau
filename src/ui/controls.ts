@@ -1,5 +1,8 @@
 /** @file Connects pointer and keyboard input to the yard camera, selection and overlay. */
 
+import { mission } from '../content/mission'
+import { ticksPerSecond } from '../simulation/run'
+import { playback } from './playback'
 import { sites, type Site } from '../content/yard'
 import { adjacentSite } from '../simulation/selection'
 import type { makeYard } from '../presentation/scene'
@@ -24,7 +27,8 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   state: ReturnType<typeof openSession>, entry?: Entry) {
   const ui = panel(overlay)
   const game = play(overlay, requestDraw, state)
-  ui.briefing.querySelector('[data-entry="dossier"]')!.addEventListener('click', () => showDossier())
+  const media = playback(overlay, requestDraw, game.openReport)
+  ui.briefing.querySelector('[data-entry="dossier"]')!.addEventListener('click', () => showDossier(undefined, game.session.run.arrivalSeconds))
   const size = { width: canvas.clientWidth, height: canvas.clientHeight }
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let selected: Site | null = sites[0]
@@ -49,6 +53,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   // The opening fades slowly. An explicit time change needs prompt visual feedback.
   let fadeDurationMs = 7000
   let previousTime: number | null = null
+  let lastRun = game.session.run
+  let previousMissionTime = -1
+  let prior: { view: View; site: Site | null } | null = null
+  let skipped = false
   function updateSky() {
     ui.atmosphere(dusk, paused, phase !== Number(dusk))
   }
@@ -59,7 +67,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   function draw(time: number) {
     frame = 0
     const elapsed = previousTime === null ? 0 : Math.min(100, time - previousTime)
-    if (!dirty && !transition && elapsed < 32) {
+    if (!dirty && !transition && !game.running() && elapsed < 32) {
       frame = requestAnimationFrame(draw)
       return
     }
@@ -76,16 +84,63 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       if (t === 1) transition = null
       dirty = true
     }
+    game.sync()
+    const { run, mode } = game.session
+    const now = run.tick / ticksPerSecond
+    const { duskSeconds } = mission.story
+    const changed = lastRun !== run
+    if (changed) {
+      prior = null
+      skipped = false
+      previousMissionTime = -1
+      lastRun = run
+    }
+    if (mode === 'ready') previousMissionTime = -1
+    else {
+      if (previousMissionTime < 0 || (previousMissionTime < duskSeconds && now >= duskSeconds)) {
+        dusk = now >= duskSeconds
+        fadeDurationMs = 1800
+        if (reducedMotion || changed) phase = Number(dusk)
+        updateSky()
+      }
+      if (run.status === 'departed' && previousMissionTime < now) {
+        move({ ...home })
+        selected = null
+      }
+      previousMissionTime = now
+    }
+    // The flight has a real-time clock. Its message is an exact mission tick,
+    // independent of speed, weather, camera position and the visible aircraft.
+    if (run.radio === 'pending' && !prior) {
+      prior = { view: settle(), site: selected }
+      selected = sites[0]
+      move({ ...home })
+      skipped = false
+      pass = { origin: view, start: paused ? seconds - crossing : seconds - 2.8 }
+    } else if (prior && run.radio !== 'pending') {
+      const restore = prior
+      prior = null
+      selected = restore.site
+      move(restore.view)
+    }
+    if (run.radio === 'pending' && game.skipped() && !skipped) {
+      skipped = true
+      pass = { origin: view, start: seconds - duration }
+      sound.silence()
+    }
     const planes = formation(pass, seconds)
     const age = seconds - pass.start
     game.update(view, size, selected, dirty)
-    yard.render(view, size, seconds, phase * phase * (3 - 2 * phase), planes, game.session.run)
-    ui.radio(planes.length > 0, age >= 2.25 && age < 9, subtitles)
+    const departure = media.update(run, elapsed, reducedMotion, subtitles)
+    yard.render(view, size, seconds, phase * phase * (3 - 2 * phase), planes, run, departure)
+    ui.radio(planes.length > 0, mode === 'ready' && age >= 2.25 && age < 9, subtitles)
     if (audible && !paused) sound.update(engineSources(planes, view))
     if (fading && phase === Number(dusk)) updateSky()
     if (dirty && !overlay.hidden) ui.render(view, size, selected, hovered)
     dirty = false
-    if (transition || !paused || phase !== Number(dusk) || game.running()) frame = requestAnimationFrame(draw)
+    if (transition || !paused || phase !== Number(dusk) || game.running() || media.exiting()) {
+      if (!frame) frame = requestAnimationFrame(draw)
+    }
     else previousTime = null
   }
   function requestDraw() {
@@ -165,12 +220,14 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   async function toggleSound(replayIfNeeded = true) {
     audible = !audible
     ui.sound(audible)
+    media.mute(!audible)
     if (!audible) return sound.silence()
     const ready = await sound.enable()
     if (!audible) return
     if (!ready) {
       audible = false
       ui.sound(false, true)
+      media.mute(true)
     } else if (replayIfNeeded && !paused && seconds - pass.start > crossing + 1) replay()
   }
   function action(key: Action) {
@@ -185,7 +242,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       case 'zoomReset': zoom(1 / view.zoom); break
       case 'reset': move({ ...home }); break
       case 'flight': replay(); break
-      case 'audio': void toggleSound(); break
+      case 'audio': void toggleSound(game.session.mode === 'ready'); break
       case 'captions':
         subtitles = !subtitles
         requestDraw()
@@ -290,13 +347,43 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   window.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || drag) return
     const key = e.key.toLowerCase()
-    if (ui.briefing.open || ui.order.open || ui.settings.matches(':popover-open')) return
+    if (game.session.run.radio === 'pending' || ui.order.open) {
+      // A held key must not also activate the newly focused confirmation.
+      if (e.repeat && key === 'enter') {
+        e.preventDefault()
+        return
+      }
+      if (key === 'm' || key === 'u' || key === 'g' && game.session.run.radio === 'pending') {
+        e.preventDefault()
+        if (e.repeat) return
+        if (key === 'g') game.command('skip')
+        else action(key === 'm' ? 'audio' : 'captions')
+      }
+      return
+    }
+    if (ui.briefing.open || ui.settings.matches(':popover-open')) return
+    if (media.exiting()) {
+      if (key === 'escape' || key === 'v') {
+        e.preventDefault()
+        media.showReport()
+      } else if (key === 'm') action('audio')
+      else if (key === 'u') action('captions')
+      return
+    }
     if (ui.dialog.open) {
       if (key === 'h' || key === '?') ui.dialog.close()
       return
     }
     if (key === ' ' && e.target instanceof HTMLButtonElement) return
-    if ((key === 'v' || key === 'n') && !overlay.hidden) {
+    if (!overlay.hidden && ['z','x','l','c','j'].includes(key)) {
+      if (!e.repeat) {
+        if (key === 'c' || key === 'j') game.command(key === 'c' ? 'carriage' : 'speed')
+        else {
+          const order = key === 'z' ? 'build' : key === 'x' ? 'upgrade' : 'request'
+          overlay.querySelector<HTMLButtonElement>(`.orders [data-order="${order}"]`)!.click()
+        }
+      }
+    } else if ((key === 'v' || key === 'n') && !overlay.hidden) {
       if (!e.repeat) game.command(key === 'v' ? 'toggle' : 'early')
     } else if (key === 'escape') {
       if (overlay.hidden) action('photo')

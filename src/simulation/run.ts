@@ -1,16 +1,19 @@
-/** @file Deterministic three-wave yard rules, independent of the renderer and wall clock. */
+/** @file Deterministic rules for The Last Train, independent of the renderer and wall clock. */
 
 import { groupPosition, positions, routes } from '../content/field'
 import { mission } from '../content/mission'
 import { sites } from '../content/yard'
-import { missionStatus } from './mission'
+import { missionStatus, travelSeconds } from './mission'
 
 export const ticksPerSecond = 20
 export const rules = {
-  travelSeconds: 14, actionSeconds: 2, prioritySeconds: 12, rechargeSeconds: 60,
+  travelSeconds, actionSeconds: 2, prioritySeconds: 12, rechargeSeconds: 60,
   deliveryReward: 350, waveReward: 100, earlyReward: 50,
-  baseRadius: 18, extendedRadius: 27,
+  baseRadius: 18, extendedRadius: 27, holdPoints: 1,
 } as const
+
+export type Reply = 'schedule' | 'hold'
+export type Carriage = 'passengers' | 'archive'
 
 export type Order =
   | { kind: 'occupy' | 'build' | 'capacity' | 'range'; id: string }
@@ -30,7 +33,10 @@ export type Group = {
   maxHealth: number
 }
 
-/** All clocks are mission ticks. Spawned and cleared are cumulative counts of groups and waves. */
+/**
+ * Time and priority expiry use mission ticks. Arrival uses absolute mission seconds.
+ * Spawned and cleared are cumulative counts of groups and waves.
+ */
 export type Run = {
   tick: number
   seed: number
@@ -41,16 +47,20 @@ export type Run = {
   spawned: number
   cleared: number
   delivery: 'open' | 'booked' | 'missed' | 'arrived'
+  arrivalSeconds: number
+  radio: 'waiting' | 'pending' | Reply
+  carriage: 'open' | Carriage
+  defaulted: boolean
   posts: Post[]
   groups: Group[]
   priorityUntil: number
 }
 
-const { costs, budget, station, waves, delivery } = mission
-const entries = waves.flatMap((wave, index) =>
+const { costs, budget, station, waves, delivery, story } = mission
+const entries = waves.flatMap(wave =>
   Array.from({ length: wave.count }, (_, i) => ({
     tick: (wave.startSeconds + i * wave.intervalSeconds) * ticksPerSecond,
-    health: 5 + 3 * index,
+    health: wave.health,
     last: i === wave.count - 1,
   })))
 const interval = rules.actionSeconds * ticksPerSecond
@@ -60,18 +70,51 @@ export function createRun(seed = 1942): Run {
   return {
     tick: 0, seed: seed >>> 0, station: station.initial, ...budget,
     status: 'holding', spawned: 0, cleared: 0, delivery: 'open',
+    arrivalSeconds: delivery.arrivalSeconds, radio: 'waiting', carriage: 'open', defaulted: false,
     posts: [], groups: [], priorityUntil: 0,
   }
 }
 
-/** Return the post's circular coverage in yard units, including the water tower's height advantage. */
+/**
+ * Resolve the mandatory radio pause once. Either train carries any booked freight.
+ * Holding also brings the electricians even if no freight was booked.
+ */
+export function reply(run: Run, choice: Reply): boolean {
+  if (run.radio !== 'pending' || (choice !== 'schedule' && choice !== 'hold')) return false
+  if (choice === 'hold') {
+    if (run.commandPoints < rules.holdPoints) return false
+    run.commandPoints -= rules.holdPoints
+    run.arrivalSeconds += story.delaySeconds
+  }
+  run.radio = choice
+  return true
+}
+
+/** Report whether the electricians have powered the spare workshop at dusk. */
+export function workshopOpen(run: Run): boolean {
+  return run.radio === 'hold' && run.tick >= story.duskSeconds * ticksPerSecond
+}
+
+/** Commit one carriage choice during the two-wave window. The clock resolves silence at its close. */
+export function assign(run: Run, cargo: Carriage): boolean {
+  if (run.status !== 'holding' || run.carriage !== 'open' || (cargo !== 'passengers' && cargo !== 'archive')
+    || run.tick < story.choiceSeconds * ticksPerSecond || run.tick >= story.defaultSeconds * ticksPerSecond) return false
+  run.carriage = cargo
+  return true
+}
+
+// Extend the rear sites across both approaches. A prepared shed can hold on
+// its own with well-timed priority orders even if the spare workshop stays closed.
+const reachBonus = new Map([['store', 12], ['depot', 8], ['tower', 10]])
+
+/** Return effective coverage in yard units, including the site's reach bonus. */
 export function radius(post: Pick<Post, 'id' | 'upgrade'>): number {
-  return (post.upgrade === 'range' ? rules.extendedRadius : rules.baseRadius) + (post.id === 'tower' ? 10 : 0)
+  return (post.upgrade === 'range' ? rules.extendedRadius : rules.baseRadius) + (reachBonus.get(post.id) ?? 0)
 }
 
 /** Apply one order immediately. Return false on rejection without changing the run or its balances. */
 export function issue(run: Run, order: Order): boolean {
-  if (run.status !== 'holding') return false
+  if (run.status !== 'holding' || run.radio === 'pending') return false
   switch (order.kind) {
     case 'priority':
       if (run.commandPoints < costs.priorityPoints || run.priorityUntil > run.tick) return false
@@ -85,6 +128,7 @@ export function issue(run: Run, order: Order): boolean {
       break
     case 'occupy':
     case 'build': {
+      if (order.id === 'workshop' && !workshopOpen(run)) return false
       if (run.rm < costs[order.kind] || !positions.some(site => site.id === order.id)) return false
       if (sites.some(site => site.id === order.id) !== (order.kind === 'occupy')) return false
       if (run.posts.some(post => post.id === order.id)) return false
@@ -142,17 +186,22 @@ function advanceGroups(run: Run) {
   run.groups = run.groups.filter(group => group.health > 0)
 }
 
-/** Advance by 50 ms of mission time, settling breaches before departure. Terminal runs stay frozen. */
+/** Advance by 50 ms of mission time, settling breaches before departure. Pending decisions and terminal runs stay frozen. */
 export function tick(run: Run): void {
-  if (run.status !== 'holding') return
+  if (run.status !== 'holding' || run.radio === 'pending') return
   run.tick++
+  if (run.tick === story.radioSeconds * ticksPerSecond) run.radio = 'pending'
+  if (run.tick === story.defaultSeconds * ticksPerSecond && run.carriage === 'open') {
+    run.carriage = 'passengers'
+    run.defaulted = true
+  }
   if (run.tick % (rules.rechargeSeconds * ticksPerSecond) === 0) {
     run.commandPoints = Math.min(budget.commandPoints, run.commandPoints + 1)
   }
   if (run.tick === delivery.bookingClosesSeconds * ticksPerSecond && run.delivery === 'open') {
     run.delivery = 'missed'
   }
-  if (run.tick === delivery.arrivalSeconds * ticksPerSecond && run.delivery === 'booked') {
+  if (run.tick === run.arrivalSeconds * ticksPerSecond && run.delivery === 'booked') {
     run.delivery = 'arrived'
     run.rm += rules.deliveryReward
   }
@@ -169,7 +218,7 @@ export function tick(run: Run): void {
 /** Return the next start in absolute mission seconds, or null during a wave or after the last one. */
 export function nextWave(run: Run): number | null {
   const start = waves[run.cleared]?.startSeconds
-  return run.status === 'holding' && start !== undefined && run.tick < start * ticksPerSecond ? start : null
+  return run.status === 'holding' && run.radio !== 'pending' && start !== undefined && run.tick < start * ticksPerSecond ? start : null
 }
 
 /** Trade the remaining preparation time for a bonus, settling every skipped tick. Return false outside a gap. */
@@ -177,6 +226,6 @@ export function earlyStart(run: Run): boolean {
   const start = nextWave(run)
   if (start === null) return false
   run.rm += rules.earlyReward
-  while (run.tick < start * ticksPerSecond) tick(run)
+  while (run.tick < start * ticksPerSecond && run.status === 'holding' && run.radio !== 'pending') tick(run)
   return true
 }

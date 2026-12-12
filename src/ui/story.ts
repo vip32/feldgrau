@@ -1,0 +1,111 @@
+/** @file Builds the mission's progressive instructions, two decision sheets and debrief letter. */
+
+import { lines } from '../content/voice'
+import { de } from '../content/de'
+import { mission } from '../content/mission'
+import { story as text } from '../content/story'
+import { rules, ticksPerSecond, workshopOpen, type Run } from '../simulation/run'
+import { clock, points } from './mission'
+import { icon } from './icons'
+import './story.css'
+
+const { story, delivery } = mission
+const time = (run: Run) => run.tick / ticksPerSecond
+
+/** Return the current workshop status, including crew travel and the delay before opening. */
+export function workshopState(run: Run) {
+  if (workshopOpen(run)) return text.opened
+  if (run.radio === 'schedule') return text.closed
+  if (run.radio === 'hold') return time(run) < run.arrivalSeconds ? text.crewEnRoute : text.crewHere
+  return text.locked
+}
+
+/** Offer the next relevant task. Always announce the passenger default before the deadline. */
+export function guide(run: Run) {
+  const now = time(run)
+  if (run.status !== 'holding' || run.radio === 'pending') return ''
+  function prompt(title: string, label: string, action: string) {
+    return `<button ${action}><small>${title}</small>${label}${icon('right')}</button>`
+  }
+  if (now >= story.choiceSeconds) {
+    if (run.carriage === 'open') return prompt(text.choose + ' · C', text.due + ' ' + clock(story.defaultSeconds), 'data-play="carriage"')
+    return prompt(text.last, run.defaulted ? text.default : text[run.carriage], 'data-instruct="briefing"')
+  }
+  if (now >= story.archiveSeconds) return prompt(text.archive, text.archiveRequest + ' ' + text.archiveHint + ' ' +
+    clock(story.choiceSeconds), 'data-instruct="briefing"')
+  if (now >= story.duskSeconds) return prompt(de.dusk, workshopState(run), workshopOpen(run) ? 'data-instruct="workshop"' : 'data-instruct="briefing"')
+  if (now >= story.radioSeconds) return prompt(text.train + ' · ' + clock(run.arrivalSeconds), workshopState(run), 'data-instruct="request"')
+  if (run.delivery === 'open' && now >= mission.waves[2].startSeconds) {
+    return prompt(text.cargo, text.book + ' ' + clock(delivery.bookingClosesSeconds), 'data-instruct="request"')
+  }
+  if (!run.posts.length) return prompt('01 · ' + de.build, text.build, 'data-instruct="store"')
+  if (!run.posts.some(p => p.upgrade)) return prompt('02 · ' + de.upgrade, text.upgrade, 'data-instruct="upgrade"')
+  if (run.delivery === 'open') return prompt('03 · ' + text.cargo, text.book + ' ' + clock(delivery.bookingClosesSeconds), 'data-instruct="request"')
+  return ''
+}
+
+/** Present the exact paused countdown and two costs independently of flight visibility or voice. */
+export function radioSheet(run: Run) {
+  const enough = run.commandPoints >= rules.holdPoints
+  const remaining = delivery.arrivalSeconds - story.radioSeconds
+  return `<header><h2 id="radio-title">${icon('flight')}${text.signal}</h2><small>${text.halted} · ${clock(time(run))}</small></header>
+    <p class="transcript"><b>${lines.radio.source}</b> ${lines.radio.text}</p>
+    <p id="radio-question">${text.radio} ${clock(mission.departureSeconds)}.</p>
+    <div class="answers">
+      <button data-reply="schedule"><strong>${text.schedule} · ${clock(remaining)} · ${points(0)}</strong><small>${text.closed}</small></button>
+      <button data-reply="hold" ${enough ? '' : 'disabled'}><strong>${text.hold} · ${clock(remaining + story.delaySeconds)} · ${points(rules.holdPoints)}</strong><small>${text.opens}</small></button>
+    </div>
+    ${enough ? '' : `<p class="missing">${text.noPoint}</p>`}
+    <footer><span>${text.train} · ${clock(remaining)}</span><button data-play="skip">${text.skipFlight} · G</button></footer>`
+}
+
+/** Show both exclusive carriage outcomes and require explicit confirmation of the selected one. */
+export function carriageSheet(choice?: 'passengers' | 'archive') {
+  return `<p>${text.archiveRequest}</p>
+    <p class="warning">${text.due} · ${clock(story.defaultSeconds)}</p>
+    <div class="cargo-options">
+      ${(['passengers','archive'] as const).map(key => {
+        const people = key === 'passengers'
+        return `<button class="choice" data-cargo="${key}" aria-pressed="${choice === key}">
+          <span>${people ? text.people : text.files}${icon(people ? 'train' : 'request')}</span>
+          <small>${people ? text.peopleResult : text.filesResult}</small></button>`
+      }).join('')}
+    </div>
+    <p>${text.irreversible}</p>
+    <footer><button data-play="cancel">${text.later}</button>
+    <button class="go" data-confirm="${choice ?? ''}" ${choice ? '' : 'disabled'}>${text.decide}</button></footer>`
+}
+
+/** Render a chronological order book from current decisions and absolute mission times. */
+export function journal(run: Run) {
+  const items: string[][] = [[text.workshop, workshopState(run)]]
+  if (run.radio === 'hold' || run.radio === 'schedule') {
+    items.unshift([text.answer, text[run.radio] + ' · ' + clock(run.arrivalSeconds)])
+  }
+  if (time(run) >= story.archiveSeconds) {
+    items.push([text.last, run.carriage === 'open' ? text.undecided + ' · ' + clock(story.defaultSeconds) :
+      run.defaulted ? text.default : text[run.carriage]])
+  }
+  return items.map(([name,value]) => `<li>${name}<span>${value}</span></li>`).join('')
+}
+
+/** Derive a single letter and manifest from the final state so re-opening a report has no side effects. */
+export function aftermath(run: Run) {
+  const departed = run.status === 'departed'
+  const first = run.radio === 'hold' ? time(run) < run.arrivalSeconds ? text.beforeDelivery :
+    workshopOpen(run) ? text.fromCrew : text.beforeDusk : run.radio === 'schedule' ? text.withoutCrew : text.beforeReply
+  const ending = !departed ? text.lostLetter : run.defaulted ? text.defaultLetter :
+    run.carriage === 'passengers' ? text.peopleLetter : text.filesLetter
+  const result = (key: 'passengers' | 'archive') => !departed ? text.noDeparture : run.carriage === key ? text.done : text.left
+  return `<section class="manifest">
+    <h3>${text.manifest}${run.defaulted ? ' · ' + text.automatic : ''}</h3>
+    <dl>${(['passengers','archive'] as const).map(k => `<div><dt>${text[k]}</dt><dd>${result(k)}</dd></div>`).join('')}</dl>
+    <small>${workshopState(run)}</small>
+    </section>
+    <article id="letter">
+      <header><h3>${text.letter}</h3><span>${text.fiction}</span></header>
+      <p>${text.greeting}</p><p>${first}</p><p>${ending}</p><p>${text.farewell}</p>
+      <small>${text.author}</small>
+    </article>
+    <aside class="historical"><h3>${text.history}</h3><p>${text.context}</p></aside>`
+}

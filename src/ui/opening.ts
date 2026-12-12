@@ -5,6 +5,7 @@ import { dossierText } from '../content/dossier'
 import { openingText as text } from '../content/opening'
 import { engineSources } from '../presentation/flight'
 import { openingDuration, openingShot } from '../presentation/openingShot'
+import { voice } from '../presentation/voice'
 import { openingSound } from '../presentation/openingSound'
 import type { makeYard } from '../presentation/scene'
 import type { Run } from '../simulation/run'
@@ -59,6 +60,7 @@ export function opening(canvas: HTMLCanvasElement, yard: Awaited<ReturnType<type
   let elapsed = 0
   let previous: number | null = null
   let sound = openingSound()
+  const speech = voice()
   let audible = false
   let subtitles = true
   let watched = false
@@ -67,6 +69,7 @@ export function opening(canvas: HTMLCanvasElement, yard: Awaited<ReturnType<type
     function stop() {
       cancelAnimationFrame(frame)
       sound.dispose()
+      speech.stop()
       get('.film-error').hidden = true
     }
 
@@ -112,7 +115,10 @@ export function opening(canvas: HTMLCanvasElement, yard: Awaited<ReturnType<type
         yard.render(view, size, elapsed, .78, planes, run, shot)
         if (audible) sound.update(elapsed, engineSources(planes, view))
         const cue = elapsed < 4 ? text.first : text.last
-        if (line.textContent !== cue) line.textContent = cue
+        if (line.textContent !== cue || step < delta || delta === 0) {
+          line.textContent = cue
+          if (audible) speech.play(elapsed < 4 ? 'first' : 'last', elapsed % 4)
+        }
         progress.style.transform = 'scaleX(' + elapsed / openingDuration + ')'
       }
       frame = requestAnimationFrame(draw)
@@ -138,6 +144,8 @@ export function opening(canvas: HTMLCanvasElement, yard: Awaited<ReturnType<type
 
     function setSound(enabled: boolean) {
       audible = enabled
+      speech.mute(!enabled)
+      if (enabled && root.dataset.stage === 'film') speech.play(elapsed < 4 ? 'first' : 'last', elapsed % 4)
       audio.setAttribute('aria-pressed', String(enabled))
       audio.innerHTML = icon(enabled ? 'audio' : 'silent')
     }
@@ -191,7 +199,7 @@ export function opening(canvas: HTMLCanvasElement, yard: Awaited<ReturnType<type
       if (root.dataset.stage !== 'film') return
       cancelAnimationFrame(frame)
       previous = null
-      if (document.hidden) sound.silence()
+      if (document.hidden) { sound.silence(); speech.stop() }
       else frame = requestAnimationFrame(draw)
     }, { signal })
     titleScreen()

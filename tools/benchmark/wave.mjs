@@ -1,0 +1,196 @@
+/** @file Measures wave eight through the production UI with cold and warm browser caches. */
+
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { extname } from 'node:path'
+import { once } from 'node:events'
+import { summarize } from './stats.mjs'
+
+// Recorded through Session on the Soldier timetable. The production loader must
+// regenerate this exact checkpoint, including the wave boundary and balances.
+function seventhWave(speed) {
+  return JSON.stringify({
+    version: 2, seed: 1942, wave: 7, tick: 8784, speed,
+    commands: [
+      { tick: 0, order: { kind: 'occupy', id: 'store' } },
+      { tick: 0, order: { kind: 'capacity', id: 'store' } },
+      { tick: 0, order: { kind: 'occupy', id: 'depot' } },
+      { tick: 0, order: { kind: 'capacity', id: 'depot' } },
+      { tick: 0, order: { kind: 'delivery' } },
+      { tick: 4300, order: { kind: 'reply', choice: 'schedule' } },
+    ],
+  })
+}
+
+// Playwright routing turns off the HTTP cache. Serve only the already hashed
+// production files, over loopback, and cache fingerprinted assets between visits.
+async function localBuild(assets) {
+  const types = {
+    '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html',
+    '.mp3': 'audio/mpeg', '.woff': 'font/woff', '.woff2': 'font/woff2',
+    '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
+  }
+  const files = new Map([...assets].map(([url, file]) => [new URL(url).pathname, file]))
+  const server = createServer(async (req, res) => {
+    const file = files.get(req.url.split('?')[0])
+    if (!file) return res.writeHead(404).end()
+    try {
+      const body = await readFile(file)
+      res.writeHead(200, {
+        'Content-Type': types[extname(file)] ?? 'application/octet-stream',
+        'Content-Length': body.length,
+        'Cache-Control': file.endsWith('.html') ? 'no-store' : 'public,max-age=3600,immutable',
+      }).end(body)
+    } catch { res.writeHead(500).end() }
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  return server
+}
+
+// Executed inside the page. A callback can fire even when the game skips its
+// draw. Count only callbacks with a WebGL colour clear as rendered intervals.
+async function sample(speed) {
+  const get = selector => document.querySelector(selector)
+  const hud = get('#overlay')
+  const elapsed = get('#elapsed')
+  const zoom = get('[data-action="zoomReset"]')
+  const needle = get('#needle')
+  const key = value => window.dispatchEvent(new KeyboardEvent('keydown', { key: value }))
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
+  if (hud.dataset.mode !== 'paused' || hud.dataset.cleared !== '7' || hud.dataset.radio !== 'schedule'
+    || get('.speed').textContent !== speed + '×' || get('.timetable').dataset.delivery !== 'arrived') {
+    throw new Error('Expected the verified wave seven checkpoint at ' + speed + 'x')
+  }
+
+  key('r')
+  key('2')
+  key('-')
+  key('-')
+  await frame()
+  await frame()
+  key('n')
+  const start = get('[data-play="jump"]')
+  if (!start || start.disabled) throw new Error('Cannot start wave eight')
+  const gl = get('#yard').getContext('webgl2')
+  const clear = gl.clear
+  let drawn = false
+  gl.clear = function (mask) {
+    if (mask & this.COLOR_BUFFER_BIT) drawn = true
+    return clear.call(this, mask)
+  }
+
+  try {
+    let lastFrame, lastDraw, current = 0, activeFrames = 0
+    const checked = new Set()
+    const cadenceMs = []
+    const intervalsMs = {}
+    const deadline = performance.now() + 70000
+    start.click()
+    for (;;) {
+      const time = await frame()
+      if (document.hidden || performance.now() > deadline || hud.dataset.mode !== 'playing') {
+        throw new Error('Wave eight stalled, paused or left the foreground')
+      }
+      if (lastFrame !== undefined) cadenceMs.push(Number((time - lastFrame).toFixed(3)))
+      lastFrame = time
+      if (!drawn) continue
+      drawn = false
+      if (!get('[data-action="time"][aria-pressed="true"][aria-busy="false"]') ||
+          !get('[data-action="freeze"][aria-pressed="false"]')) {
+        throw new Error('Expected dusk with snow running')
+      }
+      const angle = 34 + Math.floor(current / 2) * 90
+      const scale = current % 2 ? 185 : 80
+      const leg = angle + '-' + scale
+      if (lastDraw !== undefined) {
+        const times = intervalsMs[leg] ??= []
+        times.push(Number((time - lastDraw).toFixed(3)))
+      }
+      lastDraw = time
+      if (get('#groups i')) activeFrames++
+      if (Math.abs(needle.transform.baseVal.getItem(0).angle + angle) < .001 &&
+          zoom.textContent === scale + '%') checked.add(leg)
+      if (hud.dataset.cleared === '8') break
+
+      // Change shot every five mission seconds. Include the turn in the
+      // incoming view's timing, then verify the actual heading and zoom.
+      const [minutes, seconds] = elapsed.textContent.split(':').map(Number)
+      if (current < 7 && minutes * 60 + seconds >= 450 + (current + 1) * 5) {
+        current++
+        if (current % 2 === 0) key('e')
+        for (let i = 0; i < 6; i++) key(current % 2 ? '+' : '-')
+      }
+    }
+    const save = JSON.parse(localStorage.getItem('feldgrau.stalingrad.checkpoint'))
+    if (checked.size !== 8 || !activeFrames || save.wave !== 8 || save.tick !== 9884) {
+      throw new Error('Camera route or wave result did not match the recorded playthrough')
+    }
+    return { activeFrames, intervalsMs, cadenceMs, endTick: save.tick }
+  } finally { delete gl.clear }
+}
+
+/**
+ * Run one complete wave at 1× and 3× with cold and warm HTTP caches.
+ * Returns browser and draw timings in milliseconds, heap usage in bytes,
+ * and verified hardware metadata. Throws on cache, gameplay or graphics drift.
+ * All pages, contexts and the loopback file server are temporary.
+ */
+export async function benchmarkWave(browser, assets, viewport, configure) {
+  const session = await browser.newBrowserCDPSession()
+  const { gpu } = await session.send('SystemInfo.getInfo')
+  const devices = gpu.devices.map(({ vendorId, deviceId, driverVendor, driverVersion }) =>
+    ({ vendorId, deviceId, driverVendor, driverVersion }))
+  await session.detach()
+  const server = await localBuild(assets)
+  const runs = []
+  let graphics
+  try {
+    for (const speed of [1, 3]) {
+      const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'no-preference' })
+      try {
+        await context.addInitScript(save => {
+          localStorage.setItem('feldgrau.stalingrad.checkpoint', save)
+        }, seventhWave(speed))
+        const page = await context.newPage()
+        const errors = []
+        page.on('pageerror', error => errors.push(error.message))
+        const cdp = await context.newCDPSession(page)
+        for (const cache of ['cold', 'warm']) {
+          const base = 'http://127.0.0.1:' + server.address().port + '/feldgrau/'
+          await page.goto(base + '?cache=' + cache + '#yard')
+          await page.locator('#overlay[data-mode="paused"]').waitFor({ state: 'attached' })
+          const load = await page.evaluate(async () => {
+            await document.fonts.ready
+            const scripts = performance.getEntriesByType('resource').filter(r => r.name.endsWith('.js'))
+            return {
+              loadMs: Math.round(performance.now()),
+              scripts: scripts.length,
+              cachedScripts: scripts.filter(r => r.transferSize === 0 && r.decodedBodySize > 0).length,
+            }
+          })
+          if (!load.scripts || (cache === 'cold' ? load.cachedScripts : !load.cachedScripts)) {
+            throw new Error('Unexpected browser cache state ' + JSON.stringify(load))
+          }
+          const device = await configure(page)
+          if (graphics && device.renderer !== graphics.renderer) throw new Error('Renderer changed between runs')
+          graphics = device
+          const readyMs = await page.evaluate(() => Math.round(performance.now()))
+          const heapBefore = await cdp.send('Runtime.getHeapUsage')
+          const data = await page.evaluate(sample, speed)
+          const heapAfter = await cdp.send('Runtime.getHeapUsage')
+          if (errors.length) throw new Error(errors.join('\n'))
+          const summary = summarize(Object.values(data.intervalsMs).flat())
+          const byView = Object.fromEntries(Object.entries(data.intervalsMs).map(([k, v]) => [k, summarize(v)]))
+          const cadence = summarize(data.cadenceMs)
+          console.log(cache, speed + 'x', load, summary)
+          runs.push({ speed, cache, ...load, readyMs, heapBefore, heapAfter, summary, cadence, byView, ...data })
+        }
+      } finally { await context.close() }
+    }
+  } finally {
+    server.close()
+    server.closeAllConnections()
+  }
+  return { route: 'wave-v1', wave: 8, startTick: 9000, graphics, devices, runs }
+}

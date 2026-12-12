@@ -2,6 +2,7 @@
 
 import { de, objectiveText } from '../content/de'
 import { openingText } from '../content/opening'
+import { story as text } from '../content/story'
 import { mission } from '../content/mission'
 import { positions } from '../content/field'
 import { icon } from './icons'
@@ -30,11 +31,14 @@ function priceList(key: Sheet) {
   return `<dl>${prices[key].map(([label, price]) => `<div><dt>${label}</dt><dd>${price}</dd></div>`).join('')}</dl>`
 }
 
-export const schedule = `
-  <li><time>${clock(delivery.bookingClosesSeconds)}</time>${de.booking}</li>
-  <li><time>${clock(delivery.arrivalSeconds)}</time>${de.delivery}
-    <span>${delivery.spaces} ${de.carriage}</span></li>
-  <li><time>${clock(departureSeconds)}</time>${de.departure}</li>`
+/** Render the current local arrival separately from the fixed departure and decision deadlines. */
+export function schedule(arrival: number) {
+  return [
+    [delivery.bookingClosesSeconds, de.booking], [arrival, text.fromSiding],
+    [mission.story.duskSeconds, text.atDusk], [mission.story.defaultSeconds, text.last],
+    [departureSeconds, text.destination],
+  ].map(([seconds, label]) => `<li><time>${clock(Number(seconds))}</time>${label}</li>`).join('')
+}
 
 const closeButton = `<form method="dialog"><button aria-label="${de.close}">${icon('close')}</button></form>`
 export const recovery = `<button data-play="retry">${de.load}</button><button data-play="restart">${de.restart}</button>`
@@ -63,7 +67,7 @@ function briefingSheet() {
         </section>
         <section>
           <h3>${icon('train')}${de.schedule}</h3>
-          <ol>${schedule}</ol>
+          <ol id="schedule"></ol><ol id="journal"></ol>
         </section>
       </div>
       <div class="costs">
@@ -77,6 +81,8 @@ function briefingSheet() {
 /** Return the localized markup shared by the live HUD, radio cue and mission dialogs. */
 export function missionDisplay() {
   return `
+    <aside id="guide" aria-live="polite"></aside>
+    <dialog id="transmission" aria-labelledby="radio-title" aria-describedby="radio-question"></dialog>
     <div id="flags">${positions.map(p => `<button data-position="${p.id}" hidden></button>`).join('')}</div>
     <div id="groups" aria-hidden="true"></div>
     <div class="plate funds" aria-label="${de.money}">
@@ -100,6 +106,7 @@ export function missionDisplay() {
       <div id="news" role="status" hidden></div>
     </section>
     <div class="dispatch">
+      <div id="spoken" role="status" hidden></div>
       <div id="subtitle" role="status" hidden>
         <span><b>${de.crew}</b> ${de.message[0]}</span><span>${de.message[1]}</span>
       </div>

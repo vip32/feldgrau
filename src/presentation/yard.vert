@@ -12,7 +12,7 @@ varying vec4 surface;
 void main(){
   vec3 p = position;
   norm = normal;
-  if (paint.w < 0. && trainOffset > 0.) {
+  if (paint.w < 0. && trainOffset != 0.) {
     // Roll by distance / radius. All four crankpins drive the same rod.
     float angle = -trainOffset / .69;
     mat2 roll = mat2(cos(angle), sin(angle), -sin(angle), cos(angle));

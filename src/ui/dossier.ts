@@ -1,5 +1,6 @@
 /** @file Renders the illustrated chapter file and a briefing for the current yard mission. */
 
+import { story } from '../content/story'
 import { de } from '../content/de'
 import { dossierText as text } from '../content/dossier'
 import { routes } from '../content/field'
@@ -36,13 +37,13 @@ function yardSketch() {
 }
 
 /** Return a static chapter spread. During play, the only exit returns to the current mission. */
-export function dossierContent(inMission: boolean): string {
+export function dossierContent(inMission: boolean, arrival: number = mission.delivery.arrivalSeconds): string {
   const { waves, costs, delivery, departureSeconds } = mission
   const times = [
     [clock(waves[0].startSeconds), text.firstWave],
     [clock(delivery.bookingClosesSeconds), de.booking],
-    [clock(delivery.arrivalSeconds), de.delivery],
-    [clock(departureSeconds), de.departure],
+    [clock(arrival), story.train],
+    [clock(departureSeconds), story.outbound],
   ]
   return `<div class="chapter-file">
     <aside class="personnel">
@@ -83,9 +84,9 @@ export function dossierContent(inMission: boolean): string {
  * Open the chapter file above the title or the paused briefing. Only the
  * pre-mission confirmation enters the yard. Escape returns to the caller.
  */
-export function showDossier(enterMission?: () => void) {
+export function showDossier(enterMission?: () => void, arrival?: number) {
   const dialog = document.querySelector<HTMLDialogElement>('#dossier')!
-  dialog.innerHTML = dossierContent(!enterMission)
+  dialog.innerHTML = dossierContent(!enterMission, arrival)
   dialog.returnValue = ''
   dialog.onclick = event => {
     const button = (event.target as Element).closest<HTMLButtonElement>('[data-entry]')

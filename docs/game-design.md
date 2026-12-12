@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Campaign](campaign.md) · [Pilot mission](the-last-train.md)
 
-**Current playtest.** The [three-wave scenario](three-wave-playtest.md) implements preparation, timed waves, placement, upgrades, priority, one booking, station outcomes and local retries. The longer story, mobile groups, experience, carriage choice and campaign progression below remain proposals.
+**Current playtest.** The [ten-wave pilot](pilot-review.md) implements preparation, timed waves, placement, upgrades, priority, one incoming booking, the radio decision, the last carriage, letters and local retries. Mobile groups, experience and campaign progression remain proposals.
 
 ## The central decision
 
@@ -42,7 +42,7 @@ RM represents the period currency as an abstract game budget. It has no real-mon
 
 The pair of Stukas in the opening gives players a cue they can learn. When they cross a playable landscape, a crew can relay one message from a place that has lost contact. The player answers through the [radio panel](concepts/06b-radio.png). The order book records the reply. Keep the choice available if the player is looking elsewhere or skips the flyover.
 
-In the proposed [Stalingrad encounter](the-last-train.md#thirty-seconds), an order asks the player to delay an incoming train for two electricians. At dusk, the windows of a second workshop show whether they made it. Later, the stationmaster mentions that night in a letter. Holding the train costs one command point. Both choices leave the last carriage available for the final decision.
+In the [Stalingrad encounter](the-last-train.md#thirty-seconds), an order asks the player to delay an incoming train for two electricians. At dusk, the windows of a second workshop show whether they made it. Later, the stationmaster mentions that night in a letter. Holding the train costs one command point. Both choices leave the last carriage available for the final decision.
 
 ## Locations and objectives
 

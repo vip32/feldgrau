@@ -4,20 +4,20 @@
 
 ## Current position
 
-**12 December 2026 · Phase 3 in progress · Chapter VI opening complete**
+**12 December 2026 · Phase 3 in progress · Ten-wave pilot playable**
 
-[Watch the opening](https://vip32.github.io/feldgrau/), [go straight to the yard](https://vip32.github.io/feldgrau/#yard) or [run locally](../README.md#run-the-demo-locally). Press **Enter** to watch the train arrive, **M** for sound or **Esc** for the [dossier](prototype/dossier.jpg). A saved run opens in tactical pause. Use a private window to see the title without disturbing the save. The [three-wave playtest](three-wave-playtest.md) remains the playable mission while the longer story is in development.
+[Play The Last Train](https://vip32.github.io/feldgrau/), [go straight to the yard](https://vip32.github.io/feldgrau/#yard) or [run locally](../README.md#run-the-demo-locally). Press **Enter** to watch the train arrive, **M** for German speech and **U** for subtitles. The [playtest guide](pilot-review.md) explains the two trains, the decisions and the final letter. Checkpoints from the Phase 2 exercise are incompatible.
 
-**Next task · 3.2** — Teach placement, specialization and booking in waves 1–3. Make the local delivery and the final departure easy to distinguish on the timetable. Invite a first-time player to find a free site and both deadlines within one minute. Prices and balance remain provisional.
+**Next task · 3.7** — Finish the full-wave measurements on the reference laptop and desktop. Review the [branch results](pilot-review.md#results-and-recovery) with the timings before starting the campaign.
 
-**Performance follow-up** — Review the [frame times and captures](flyover-review.md). Before expanding the scene, test Medium on a Windows setup that delivers 60 fps on an empty page and investigate the laptop's 4K stalls.
+**Performance follow-up** — Review the [earlier measurements](flyover-review.md). The Windows empty-page limit and laptop 4K stalls remain separate from the mission review.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
 | [0 · Preproduction](#phase-0) | Complete | 7 / 7 | Design record, concept art and a decision on the prototype |
 | [1 · Visual prototype](#phase-1) | Complete | 8 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Complete | 6 / 6 | A short tower defense game that can be won, lost, saved and replayed |
-| [3 · The Last Train](#phase-3) | In progress | 1 / 7 | One complete mission with German audio and consequences |
+| [3 · The Last Train](#phase-3) | In progress | 6 / 7 | One complete mission with German audio and consequences |
 | [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
 | [5 · Content production](#phase-5) | Planned | 0 / 5 | Tested chapters, difficulty settings and additional modes |
 | [6 · Release](#phase-6) | Planned | 0 / 6 | A reproducible browser release with offline play and save recovery |
@@ -72,14 +72,14 @@ The counts reflect checked tasks. Tasks vary in size, so use the review criteria
 
 ### Can the player complete The Last Train and see the consequences?
 
-Use the [pilot script and playtest criteria](the-last-train.md) as the working specification. The following sequence assumes the proposed ten waves on Soldier difficulty.
+Use the [pilot script and playtest criteria](the-last-train.md) as the working specification. The [pilot review](pilot-review.md) covers ten waves on Soldier difficulty.
 
 - [x] **3.1** Add the skippable [train opening](concepts/01-title.png) with the two Stukas, a German briefing, the chapter dossier and a direct route into the mission. Allow a saved game to bypass the opening.
-- [ ] **3.2** Teach placement, specialization and booking in waves 1–3. Make the incoming local delivery and the final departure distinct on the timetable.
-- [ ] **3.3** Connect the wave 4 flyover to [Thirty seconds](the-last-train.md#thirty-seconds). Test both replies, zero available points, a skipped flyover and loading before and after the decision. Verify the [radio panel](concepts/06b-radio.png) pauses at 01:20 even at 3×.
-- [ ] **3.4** In waves 5–7, show the workshop outcome at dusk and introduce the archive request. Confirm the original shed alone can still support a winning run.
-- [ ] **3.5** In waves 8–10, present the passenger and archive choices, announce the default and show the result on the platform. End with a report, a letter and separate historical context.
-- [ ] **3.6** Complete German voices, optional German subtitles, sound controls and keyboard navigation. Replay muted with effects reduced. Every deadline and consequence must still be understandable.
+- [x] **3.2** Teach placement, specialization and booking in waves 1–3. Make the incoming local delivery and the final departure distinct on the timetable.
+- [x] **3.3** Connect the wave 4 flyover to [Thirty seconds](the-last-train.md#thirty-seconds). Test both replies, zero available points, a skipped flyover and loading before and after the decision. Verify the [radio panel](concepts/06b-radio.png) pauses at 01:20 even at 3×.
+- [x] **3.4** In waves 5–7, show the workshop outcome at dusk and introduce the archive request. Confirm the original shed alone can still support a winning run.
+- [x] **3.5** In waves 8–10, present the passenger and archive choices, announce the default and show the result on the platform. End with a report, a letter and separate historical context.
+- [x] **3.6** Complete German voices, optional German subtitles, sound controls and keyboard navigation. Replay muted with effects reduced. Every deadline and consequence must still be understandable.
 - [ ] **3.7** Play both radio replies with both carriage outcomes. Test the default, defeat, retry and checkpoint recovery separately. Record full-wave performance on both reference devices using the [benchmark procedure](technical-design.md#performance-targets).
 
 **Pass when** the four choice combinations produce the expected delivery, workshop, platform and letter states. A player can explain what changed and why. Report the measured duration and any confusing choices before building campaign progression.
@@ -156,6 +156,10 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | Phase 2 | All 42 unit tests, 14 Chromium tests, strict TypeScript and the production build passed locally. Rendered all 12 Mermaid diagrams. A fresh agent located the objective, resources, sites and delivery in nine seconds across two screenshots. The review prompted clearer site labels and booking countdown. This is a proxy for the one-minute check. A human usability trial remains open. Next is [task 3.1](#phase-3). |
 | 2026-12-12 | 3.1 | Added the [title](prototype/title.jpg), [eight-second arrival with two Stukas](prototype/arrival.jpg), optional synthesized sound and German [dossier](prototype/dossier.jpg). Verified direct entry, reduced motion, automatic checkpoint restore and confirmed reset of a corrupt slot. All 46 unit tests, 18 [Chromium tests](../tests/browser/opening.spec.ts), strict TypeScript and the production build passed locally. Rendered all 13 Mermaid diagrams. Checked the dossier at 1024 × 640 with 125% scaling and held an active mission clock while reading it. German voice recording remains in 3.6. |
 | 2026-12-12 | 3.1 follow-up | The [first hosted check](https://github.com/vip32/feldgrau/actions/runs/48954026210) missed the second caption. Simulating a 9.1-second gap reproduced the failure locally. Capped each [film step](architecture.md#chapter-entry) at 500 ms and resynchronized the sound. The [browser regression test](../tests/browser/opening.spec.ts) now observes both captions and automatic completion across that gap. |
+| 2026-12-12 | 3.2–3.3 | Added [guided setup](prototype/pilot-setup.jpg), two railway clocks and the [radio decision](prototype/pilot-radio.jpg). Chromium stopped at 03:35 with 01:20 remaining at 3×. Verified both costs, zero points, skip and pending and resolved reloads. [Version 2 replay](architecture.md#checkpoint-replay) replaces the short exercise. |
+| 2026-12-12 | 3.4–3.5 | Verified both workshop states, the archive request and [four outcomes](pilot-review.md#results-and-recovery). The [single-shed test](../tests/unit/run.test.ts) wins without electricians. Checked the default, departure, defeat, [letter](prototype/pilot-letter.jpg) and retry. |
+| 2026-12-12 | 3.6 | Added [thirteen German clips](voices.md), captions, mute and keyboard controls. A muted keyboard run reached the report. At 720p Low with motion reduced, verified both branches from four angles at 80% zoom. Moved the guide and roof markers clear of the controls. |
+| 2026-12-12 | 3.7 in progress | [Measured a continuous playthrough](pilot-review.md#timed-playthrough) at 3× and added the [cold and warm wave runner](../tools/benchmark/wave.mjs). Hardware timings pending. |
 
 ## How to update this plan
 

@@ -10,10 +10,10 @@ export const lamps: XYZ[] = [
 ]
 
 // Recessed glazing sits behind a snow sill and the iron bars of a tall sash.
-function windowPane(b: Batch, x: number, y: number, z: number, side: number, lit: boolean) {
+function windowPane(b: Batch, x: number, y: number, z: number, side: number, light: number) {
   const offset = (depth: number) => z + side * depth
   b.box(x, y, z, 1.48, 1.68, .15, trim)
-  b.box(x, y, offset(.08), 1.25, 1.43, .04, lit ? glass : 0x27323a, lit ? mat.switched : 0)
+  b.box(x, y, offset(.08), 1.25, 1.43, .04, light ? glass : 0x27323a, light)
   for (const dx of [-.21, .21]) b.box(x + dx, y, offset(.12), .055, 1.45, .05, iron)
   for (const dy of [-.25, .25]) b.box(x, y + dy, offset(.13), 1.26, .06, .06, iron)
   b.box(x, y + .89, z, 1.73, .19, .29, 0x6a483d, mat.brick)
@@ -94,7 +94,10 @@ function roofSlope(b: Batch, site: Site, side: number, random: () => number) {
   // has a boarded repair on the same exposed pitch instead.
   if (site.id === 'workshop') {
     panel(-.68, 1.43, .16, [3.58, .22, 1.4], iron)
-    panel(-.68, 1.43, .275, [3.34, .05, 1.17], 0x435362, mat.steel)
+    // After both walls, the four roof bays light in sequence on both pitches.
+    for (let i = 0; i < 4; i++) {
+      panel(-.68 + (i - 1.5) * .84, 1.43, .275, [.84, .05, 1.17], glass, mat.workshop + 3 + i)
+    }
     for (const dx of [-1, 0, 1]) panel(-.68 + dx * .84, 1.43, .31, [.08, .09, 1.22], iron)
     panel(-.68, 1.43, .33, [3.45, .06, .075], iron)
     panel(-.68, 2.09, .29, [3.65, .12, .21], snow)
@@ -156,10 +159,13 @@ export function warehouse(b: Batch, site: Site) {
     const count = depot ? 5 : 2
     for (let i = 0; i < count; i++) {
       const px = x + (i - (count - 1) / 2) * 6
-      const workshopWindow = site.id === 'workshop' && i === 1
-      if (workshopWindow) windowPane(b, px - 1.04, floor + 1.64, sideZ, side, false)
+      const workshop = site.id === 'workshop'
+      if (workshop && i === 1) windowPane(b, px - 1.04, floor + 1.64, sideZ, side, mat.workshop + 1)
       else door(b, px - 1, floor, sideZ, side, depot ? 2.8 : 2.15)
-      windowPane(b, px + 1.66, floor + 1.64, sideZ, side, (side < 0 && i === 0) || (depot && i % 2 === 0))
+      // Only the caretaker's south window follows ordinary dusk lighting.
+      const light = (side < 0 && i === 0) || (depot && i % 2 === 0)
+        ? mat.switched : workshop ? mat.workshop + 2 * i : 0
+      windowPane(b, px + 1.66, floor + 1.64, sideZ, side, light)
       if (i < count - 1) b.box(px + 2.84, (eave + floor) / 2, sideZ, .3, eave - floor, .32, 0x775042, mat.brick)
     }
     const pipe = x - w / 2 + .4

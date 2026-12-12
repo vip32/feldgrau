@@ -1,0 +1,17 @@
+# German chapter voices
+
+The [transcript](../src/content/voice.ts) contains thirteen original lines for the fictional crew and station staff. Each English cue key matches a [local MP3](../src/voices/). The first two share the [opening text](../src/content/opening.ts). All speech is synthetic. No line represents a quotation, historical recording or performance by a historical figure.
+
+## Source and production
+
+On 12 December 2026 we synthesized the lines locally with Piper TTS 1.9.1 using [Thorsten Medium](https://huggingface.co/rhasspy/piper-voices/tree/5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7/de/de_DE/thorsten/medium). The [model card](https://huggingface.co/rhasspy/piper-voices/blob/5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7/de/de_DE/thorsten/medium/MODEL_CARD) identifies the [Thorsten-Voice dataset](https://github.com/thorstenMueller/Thorsten-Voice) and the underlying Flemish voice data as CC0. Credit goes to Thorsten Müller and Dominik Kreutz for the [German speech data](https://doi.org/10.5281/zenodo.5525342). The provider [explains the project and its intended uses](https://www.thorsten-voice.de/en/). The voice model, training material and synthesis tool stay outside the game.
+
+For replacement takes, use the same model and configuration at 22,050 Hz. Its ONNX SHA-256 is `fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f`. Expand the opening track number to a spoken numeral. Start at a length scale of 0.98 with 80 ms between sentences. Leave room inside each four-second opening cue. Regeneration can vary by take.
+
+We processed the three roles with FFmpeg 9.1. The station loudspeaker has a short reflection. The flight crew has a narrow radio band, soft clipping and faint synthetic static. The stationmaster uses a clearer, closer sound. All use one source voice. Final media are mono 64 kbps MP3 at 22,050 Hz. These are pilot performances. Review the delivery, speaker distinction and balance against the engine sounds with a German listener before production.
+
+## Playback and checks
+
+The [player](../src/presentation/voice.ts) starts muted. It loads a clip on demand, reuses one channel, supports a real-time offset and stops the previous line when another takes priority. Playback never advances the mission. Text and decision controls work with speech unavailable.
+
+Run `npm test` to check clip inventory and [player behaviour](../tests/unit/voice.test.ts). Run `npm run build` and `npm run preview` to check the packaged version. Enable sound, watch the opening, test each crew reply and compare the two assignments. Repeat muted and with captions off. Check the sounds independently of mission speed and skip the opening halfway through each line to listen for sound continuing after the cut.

@@ -83,6 +83,12 @@ The [setup screen](../prototype/setup.jpg), [site plan](../prototype/sites.jpg) 
 
 The [posts, shelters, cases and walking pairs](../../src/presentation/defenses.ts), [walking shader](../../src/presentation/approach.vert) and [site diagram](../../src/ui/orders.ts) are original procedural work for this fictional exercise. [03](03-stalingrad.png) and [06](06-gameplay.png) guide the composition. The two unmarked figures use the padded jacket, long coat and winter hats from [09](09-winter.png). They stand for an incoming group. The marker bars, routes and coverage circles are game information. The visible cases indicate delivery. The locomotive stays fixed.
 
+## Playable story captures
+
+On 12 December 2026 we captured the original WebGL scene and German interface in Chromium at 1280 × 720, High preset, against the [yard](03-stalingrad.png), [HUD](06-gameplay.png) and [radio](06b-radio.png) studies. The [setup](../prototype/pilot-setup.jpg) shows three available buildings. The [radio call](../prototype/pilot-radio.jpg) and [journal](../prototype/pilot-journal.jpg) distinguish the incoming service from the last train. The [workshop](../prototype/pilot-workshop.jpg), [carriage choice](../prototype/pilot-carriage.jpg), [departure](../prototype/pilot-departure.jpg) and [letter](../prototype/pilot-letter.jpg) follow the electricians and passenger branch.
+
+These are unretouched game screenshots. The journal was opened with stepped mission time. The other captures follow a continuous 3× run. The scenery, signs, archive cases, figures and carriage inserts are procedural project geometry. The figures indicate who travelled at an elevated camera distance. They are illustrative, with simplified clothing and lighting. The game uses no external models or historical recordings. See the [synthetic voice credits](../voices.md).
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

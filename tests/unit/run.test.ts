@@ -1,20 +1,23 @@
-/** @file Exercise the whole short mission, including purchases, clock boundaries and repeatable outcomes. */
+/** @file Exercises the ten-wave yard rules, story decisions, economy and boundaries without a renderer. */
 
 import { expect, test } from 'vitest'
 import { grid, groupPosition, routes } from '../../src/content/field'
 import { mission } from '../../src/content/mission'
 import {
-  createRun, earlyStart, issue, nextWave, radius, rules, tick, ticksPerSecond,
+  assign, createRun, earlyStart, issue, nextWave, radius, reply, rules, tick, ticksPerSecond, workshopOpen,
   type Order, type Run,
 } from '../../src/simulation/run'
 
-const { costs, delivery, budget, station, waves, departureSeconds } = mission
+const { costs, delivery, budget, station, waves, departureSeconds, story } = mission
 const workshop = { kind: 'occupy', id: 'workshop' } as const
+const store = { kind: 'occupy', id: 'store' } as const
 const build = { kind: 'build', id: grid[0].id } as const
+const booking = { kind: 'delivery' } as const
+const step = 1 / ticksPerSecond
 
 function advance(run: Run, seconds: number) {
   const end = seconds * ticksPerSecond
-  while (run.tick < end && run.status === 'holding') tick(run)
+  while (run.tick < end && run.status === 'holding' && run.radio !== 'pending') tick(run)
 }
 
 function reject(run: Run, order: Order) {
@@ -25,11 +28,10 @@ function reject(run: Run, order: Order) {
 
 function defended() {
   const run = createRun()
-  for (const id of ['workshop', 'store']) {
+  for (const id of ['store', 'depot']) {
     expect(issue(run, { kind: 'occupy', id })).toBe(true)
     expect(issue(run, { kind: 'capacity', id })).toBe(true)
   }
-  expect(issue(run, { kind: 'delivery' })).toBe(true)
   return run
 }
 
@@ -37,27 +39,28 @@ test('only prepared cells can be built on and occupied sites can specialize exac
   const run = createRun()
   reject(run, { kind: 'build', id: 'tracks' })
   reject(run, { kind: 'occupy', id: build.id })
-  reject(run, { kind: 'build', id: workshop.id })
-  reject(run, { kind: 'range', id: workshop.id })
-  expect(issue(run, workshop)).toBe(true)
-  expect(issue(run, build)).toBe(true)
+  reject(run, { kind: 'build', id: store.id })
+  reject(run, { kind: 'range', id: store.id })
   reject(run, workshop)
+  expect(issue(run, store)).toBe(true)
+  expect(issue(run, build)).toBe(true)
+  reject(run, store)
   reject(run, build)
-  expect(radius(run.posts[0])).toBe(rules.baseRadius)
-  expect(issue(run, { kind: 'range', id: workshop.id })).toBe(true)
-  expect(radius(run.posts[0])).toBe(rules.extendedRadius)
-  reject(run, { kind: 'capacity', id: workshop.id })
-  expect(issue(run, { kind: 'capacity', id: build.id })).toBe(true)
-  reject(run, { kind: 'range', id: build.id })
+  expect(radius(run.posts[1])).toBe(rules.baseRadius)
+  expect(issue(run, { kind: 'range', id: build.id })).toBe(true)
+  expect(radius(run.posts[1])).toBe(rules.extendedRadius)
+  reject(run, { kind: 'capacity', id: build.id })
+  expect(issue(run, { kind: 'capacity', id: store.id })).toBe(true)
+  reject(run, { kind: 'range', id: store.id })
   expect(run.rm).toBe(budget.rm - costs.occupy - costs.build - costs.range - costs.capacity)
-  reject(run, { kind: 'occupy', id: 'store' })
-  reject(run, { kind: 'delivery' })
+  reject(run, { kind: 'occupy', id: 'depot' })
+  reject(run, booking)
 })
 
 test('entry times and breaches use exact ticks and all lanes end at the same station', () => {
   const run = createRun()
   const first = waves[0].startSeconds
-  advance(run, first - 1 / ticksPerSecond)
+  advance(run, first - step)
   expect(run.groups).toHaveLength(0)
   tick(run)
   const group = run.groups[0]
@@ -84,23 +87,23 @@ test('same seed reproduces lane choices and a different seed changes the approac
   expect(new Set(approaches(1942)).size).toBe(routes.length)
 })
 
-test('range reaches the first group sooner while capacity shortens the action interval', () => {
+test('range reaches a distant group sooner while capacity shortens the action interval', () => {
   const basic = createRun()
-  expect(issue(basic, workshop)).toBe(true)
+  expect(issue(basic, store)).toBe(true)
   const range = structuredClone(basic)
   const capacity = structuredClone(basic)
-  expect(issue(range, { kind: 'range', id: workshop.id })).toBe(true)
-  expect(issue(capacity, { kind: 'capacity', id: workshop.id })).toBe(true)
-  for (const run of [range, capacity, basic]) advance(run, waves[0].startSeconds)
+  expect(issue(range, { kind: 'range', id: store.id })).toBe(true)
+  expect(issue(capacity, { kind: 'capacity', id: store.id })).toBe(true)
+  for (const run of [range, capacity, basic]) advance(run, waves[0].startSeconds + 3)
   expect(range.groups[0].health).toBeLessThan(basic.groups[0].health)
   expect(capacity.groups[0].health).toBe(basic.groups[0].health)
-  for (const run of [capacity, basic]) advance(run, waves[0].startSeconds + 3.5)
-  expect(capacity.groups[0].health).toBeLessThan(basic.groups[0].health)
+  for (const run of [capacity, basic]) advance(run, waves[0].startSeconds + 8.5)
+  expect(capacity.posts[0].lastAction).toBeGreaterThan(basic.posts[0].lastAction)
 })
 
-test('paid priority doubles post cadence, cannot stack or overdraw and recharges to the limit', () => {
+test('priority doubles post cadence, cannot stack or overdraw and recharges to the limit', () => {
   const run = createRun()
-  expect(issue(run, workshop)).toBe(true)
+  expect(issue(run, { kind: 'build', id: 'grid4' })).toBe(true)
   advance(run, waves[0].startSeconds)
   const ordinary = structuredClone(run)
   const priority = { kind: 'priority' } as const
@@ -108,7 +111,7 @@ test('paid priority doubles post cadence, cannot stack or overdraw and recharges
   reject(run, priority)
   expect(run.rm).toBe(ordinary.rm)
   expect(run.commandPoints).toBe(budget.commandPoints - costs.priorityPoints)
-  const firstAction = waves[0].startSeconds + rules.travelSeconds / 4
+  const firstAction = waves[0].startSeconds + 1
   advance(run, firstAction)
   advance(ordinary, firstAction)
   expect(run.groups[0].health).toBeLessThan(ordinary.groups[0].health)
@@ -126,48 +129,63 @@ test('paid priority doubles post cadence, cannot stack or overdraw and recharges
 })
 
 test('the last tick before closing accepts one booking and the arrival pays only once', () => {
-  const run = createRun()
-  advance(run, delivery.bookingClosesSeconds - 1 / ticksPerSecond)
+  const run = defended()
+  advance(run, delivery.bookingClosesSeconds - step)
   const tooLate = structuredClone(run)
   tick(tooLate)
   expect(tooLate.delivery).toBe('missed')
-  reject(tooLate, { kind: 'delivery' })
-  expect(issue(run, { kind: 'delivery' })).toBe(true)
-  reject(run, { kind: 'delivery' })
-  const balance = budget.rm + rules.waveReward - costs.delivery
-  advance(run, delivery.arrivalSeconds - 1 / ticksPerSecond)
-  expect(run.delivery).toBe('booked')
-  expect(run.rm).toBe(balance)
-  tick(run)
-  expect(run.delivery).toBe('arrived')
-  reject(run, { kind: 'delivery' })
-  advance(run, waves[1].startSeconds)
-  advance(tooLate, waves[1].startSeconds)
-  expect(run.rm).toBe(balance + rules.deliveryReward)
-  expect(tooLate.rm).toBe(budget.rm + rules.waveReward)
+  reject(tooLate, booking)
+  expect(issue(run, booking)).toBe(true)
+  reject(run, booking)
+  for (const state of [run, tooLate]) {
+    advance(state, story.radioSeconds)
+    expect(reply(state, 'hold')).toBe(true)
+    advance(state, state.arrivalSeconds - step)
+    const balance = state.rm
+    tick(state)
+    expect(state.rm).toBe(balance + (state === run ? rules.deliveryReward : 0))
+    tick(state)
+    expect(state.rm).toBe(balance + (state === run ? rules.deliveryReward : 0))
+    expect(state.delivery).toBe(state === run ? 'arrived' : 'missed')
+    reject(state, booking)
+    expect(workshopOpen(state)).toBe(false)
+    reject(state, workshop)
+    advance(state, story.duskSeconds - step)
+    reject(state, workshop)
+    tick(state)
+    expect(workshopOpen(state)).toBe(true)
+    expect(issue(state, workshop)).toBe(true)
+    reject(state, workshop)
+  }
 })
 
-test('early starts settle bookings, deadlines and one bonus through the same simulation steps', () => {
-  const run = createRun()
+test('an early start charges neither extra time nor duplicate bonuses and settles the booking cutoff', () => {
+  const run = defended()
   expect(nextWave(run)).toBe(waves[0].startSeconds)
+  const before = run.rm
   expect(earlyStart(run)).toBe(true)
   expect(run.tick).toBe(waves[0].startSeconds * ticksPerSecond)
   expect(run.spawned).toBe(1)
   expect(nextWave(run)).toBeNull()
   expect(earlyStart(run)).toBe(false)
-  expect(run.rm).toBe(budget.rm + rules.earlyReward)
-  advance(run, 59)
-  expect(nextWave(run)).toBe(waves[1].startSeconds)
+  expect(run.rm).toBe(before + rules.earlyReward)
+  advance(run, delivery.bookingClosesSeconds - 1)
+  expect(nextWave(run)).toBe(waves[3].startSeconds)
   const booked = structuredClone(run)
-  expect(issue(booked, { kind: 'delivery' })).toBe(true)
+  expect(issue(booked, booking)).toBe(true)
   for (const gap of [run, booked]) {
     const regular = structuredClone(gap)
-    advance(regular, waves[1].startSeconds)
+    advance(regular, waves[3].startSeconds)
     expect(earlyStart(gap)).toBe(true)
     expect(gap).toEqual({ ...regular, rm: regular.rm + rules.earlyReward })
+    advance(gap, departureSeconds)
+    expect(gap.radio).toBe('pending')
+    expect(earlyStart(gap)).toBe(false)
+    tick(gap)
+    expect(gap.tick).toBe(story.radioSeconds * ticksPerSecond)
   }
   expect(run.delivery).toBe('missed')
-  expect(booked.delivery).toBe('arrived')
+  expect(booked.delivery).toBe('booked')
 })
 
 test('an unattended station loses on the tenth breach and all further input stops', () => {
@@ -180,34 +198,55 @@ test('an unattended station loses on the tenth breach and all further input stop
   const lost = structuredClone(run)
   tick(run)
   expect(earlyStart(run)).toBe(false)
-  reject(run, workshop)
+  reject(run, store)
+  expect(assign(run, 'archive')).toBe(false)
+  expect(reply(run, 'schedule')).toBe(false)
   expect(run).toEqual(lost)
 })
 
-test('a defended station survives reloading before delivery without duplicate rewards', () => {
+test('only a decision during waves eight or nine can displace the passenger default', () => {
   const run = defended()
-  expect(run.rm).toBe(0)
-  advance(run, 59)
-  expect(run.cleared).toBe(1)
-  expect(run.delivery).toBe('booked')
-  expect(run.rm).toBe(rules.waveReward)
-  const before = JSON.parse(JSON.stringify(run)) as Run
-  advance(run, waves[2].startSeconds - 1)
-  expect(run.cleared).toBe(2)
-  expect(run.rm).toBe(2 * rules.waveReward + rules.deliveryReward)
-  const after = JSON.parse(JSON.stringify(run)) as Run
-  for (const replay of [run, before, after]) {
-    advance(replay, departureSeconds - 1 / ticksPerSecond)
-    expect(replay.status).toBe('holding')
-    expect(replay.cleared).toBe(waves.length)
-    expect(nextWave(replay)).toBeNull()
-    tick(replay)
-    expect(replay.status).toBe('departed')
-    expect(replay.station).toBeGreaterThan(station.failureAt)
-    expect(replay.rm).toBe(waves.length * rules.waveReward + rules.deliveryReward)
-    expect(replay).toEqual(run)
+  advance(run, story.radioSeconds)
+  expect(reply(run, 'schedule')).toBe(true)
+  advance(run, story.choiceSeconds - step)
+  expect(assign(run, 'archive')).toBe(false)
+  tick(run)
+  const first = structuredClone(run)
+  expect(assign(first, 'archive')).toBe(true)
+  advance(run, story.defaultSeconds - step)
+  const last = structuredClone(run)
+  expect(assign(last, 'archive')).toBe(true)
+  for (const state of [first, last, run]) {
+    advance(state, story.defaultSeconds)
+    expect(assign(state, 'passengers')).toBe(false)
+    expect(assign(state, 'archive')).toBe(false)
+    expect(state.defaulted).toBe(state === run)
+    expect(state.carriage).toBe(state === run ? 'passengers' : 'archive')
   }
+})
+
+test.each(['store', 'depot'])('a single specialized %s can hold through departure without electricians', id => {
+  const run = createRun()
+  expect(issue(run, { kind: 'occupy', id })).toBe(true)
+  expect(issue(run, { kind: 'capacity', id })).toBe(true)
+  advance(run, story.radioSeconds)
+  expect(reply(run, 'schedule')).toBe(true)
+  advance(run, story.duskSeconds)
+  expect(workshopOpen(run)).toBe(false)
+  reject(run, workshop)
+  for (const wave of waves.slice(5)) {
+    advance(run, wave.startSeconds + 25)
+    expect(issue(run, { kind: 'priority' })).toBe(true)
+  }
+  advance(run, departureSeconds - step)
+  expect(run.cleared).toBe(waves.length)
+  expect(nextWave(run)).toBeNull()
+  expect(run.status).toBe('holding')
+  expect(run.station).toBeGreaterThan(station.failureAt)
+  tick(run)
+  expect(run.status).toBe('departed')
+  const result = structuredClone(run)
   tick(run)
   reject(run, { kind: 'priority' })
-  expect(run).toEqual(before)
+  expect(run).toEqual(result)
 })

@@ -83,7 +83,14 @@ void main() {
     bool stack = kind > 1.5;
     float life = stack ? 4.6 : 2.65;
     float age = fract(seed.y + seconds / life);
-    p.x += trainOffset + trainSpeed * age * life;
+    if (trainOffset < 0.) {
+      // Reconstruct the accelerating train's location when the puff was emitted.
+      // Under constant acceleration the elapsed trip time is twice distance / speed.
+      float fraction = max(0., 1. + .5 * trainSpeed * age * life / trainOffset);
+      p.x += trainOffset * fraction * fraction;
+    } else {
+      p.x += trainOffset + trainSpeed * age * life;
+    }
     float flow = age * age;
     float sway = sin(seconds * 1.6 - age * 8. + a);
     // Each puff carries the wind it has encountered since leaving the train.
@@ -96,6 +103,8 @@ void main() {
     radius = pixels * size * (stack ? vec2(1., .94) : vec2(1.34, .68));
     float alpha = smoothstep(0.,.09,age) * (1. - smoothstep(.18,1.,age));
     vec3 light = mix(vec3(1.,.96,.87),vec3(.50,.615,.79),dusk);
+    // Fade distant emissions as the consist disappears into the yard fog.
+    alpha *= smoothstep(-90., -50., trainOffset);
     tint = vec4(light,alpha * (stack ? .49 : .43));
     vapor = vec3(a * 31., b * 31., age + .1);
   } else {
@@ -107,6 +116,7 @@ void main() {
     radius = pixels * (lamp ? vec2(1.8, .83) : vec2(.58 + 1.38 * t));
     float alpha = lamp ? .43 * mix(t, 1., lampPower)
       : (.16 * (1. - t) + (t == 0. ? .66 : 0.)) * mix(.18,1.,dusk);
+    if (!lamp) alpha *= smoothstep(-69., -19., trainOffset);
     tint = vec4(1.,.61,.21,alpha);
   }
   // Expand in the image plane while retaining the source's depth. Opaque roofs,

@@ -1,13 +1,13 @@
-/** @file Checks the short mission's timetable, balance constraints and objective boundaries. */
+/** @file Checks the pilot's timetable, balance constraints and objective boundaries. */
 
 import { expect, test } from 'vitest'
 import { mission } from '../../src/content/mission'
 import { assertMission, missionStatus } from '../../src/simulation/mission'
 
-const { station, waves, budget, costs, delivery, departureSeconds } = mission
+const { station, waves, budget, costs, delivery, departureSeconds, story } = mission
 
 test('the playtest allows a shed, either upgrade and a booking on the initial budget', () => {
-  expect(waves).toHaveLength(3)
+  expect(waves).toHaveLength(10)
   expect(delivery.spaces).toBe(1)
   expect(costs.occupy + Math.max(costs.capacity, costs.range) + costs.delivery).toBeLessThanOrEqual(budget.rm)
   expect(costs.priorityPoints).toBeLessThanOrEqual(budget.commandPoints)
@@ -32,11 +32,11 @@ test('the station must survive the departure tick, including any breach on that 
 })
 
 test('the objective uses the mission threshold and departure time', () => {
-  const changed = { ...mission, station: { ...station, failureAt: 20 }, departureSeconds: 240 }
+  const changed = { ...mission, station: { ...station, failureAt: 20 }, departureSeconds: 660 }
   assertMission(changed)
   expect(missionStatus(changed, 210, 21)).toBe('holding')
-  expect(missionStatus(changed, 240, 20)).toBe('stationLost')
-  expect(missionStatus(changed, 240, 21)).toBe('departed')
+  expect(missionStatus(changed, 660, 20)).toBe('stationLost')
+  expect(missionStatus(changed, 660, 21)).toBe('departed')
 })
 
 test('invalid readings cannot yield a mission result', () => {
@@ -60,15 +60,33 @@ test('bookings need space and must close before a delivery that precedes departu
   expect(() => assertMission({ ...mission, departureSeconds: delivery.arrivalSeconds })).toThrow(/Delivery/)
 })
 
-test('spawn schedules are nonempty, ordered, disjoint and finish before departure', () => {
-  const wave = { startSeconds: 10, count: 3, intervalSeconds: 5 }
-  const next = { ...wave, startSeconds: 21 }
-  assertMission({ ...mission, waves: [wave, next] })
+test('spawn schedules leave time for all groups to reach the station before each new wave and departure', () => {
+  const wave = waves[0]
+  assertMission(mission)
   expect(() => assertMission({ ...mission, waves: [] })).toThrow(/wave/)
   expect(() => assertMission({ ...mission, waves: [{ ...wave, count: 0 }] })).toThrow(/count/)
+  expect(() => assertMission({ ...mission, waves: [{ ...wave, health: 0 }] })).toThrow(/health/)
   expect(() => assertMission({ ...mission, waves: [{ ...wave, intervalSeconds: 0 }] })).toThrow(/intervalSeconds/)
-  expect(() => assertMission({ ...mission, waves: [next, wave] })).toThrow(/startSeconds/)
-  expect(() => assertMission({ ...mission, waves: [wave, { ...next, startSeconds: 20 }] })).toThrow(/startSeconds/)
-  const late = { ...wave, startSeconds: departureSeconds - 10 }
+  expect(() => assertMission({ ...mission, waves: [waves[1], wave] })).toThrow(/startSeconds/)
+  const overlap = { ...wave, startSeconds: wave.startSeconds + 20 }
+  expect(() => assertMission({ ...mission, waves: [wave, overlap] })).toThrow(/startSeconds/)
+  const late = { ...wave, startSeconds: departureSeconds - 20 }
   expect(() => assertMission({ ...mission, waves: [late] })).toThrow(/departure/)
+})
+
+test('the radio interrupts wave four with both arrivals before dusk, leaving two waves to assign the carriage', () => {
+  expect(story.radioSeconds).toBeGreaterThan(waves[3].startSeconds)
+  expect(delivery.arrivalSeconds - story.radioSeconds).toBe(80)
+  expect(delivery.arrivalSeconds + story.delaySeconds - story.radioSeconds).toBe(110)
+  expect(story.choiceSeconds).toBe(waves[7].startSeconds)
+  expect(story.defaultSeconds).toBe(waves[9].startSeconds)
+  for (const invalid of [
+    { radioSeconds: delivery.bookingClosesSeconds - 1 }, { radioSeconds: delivery.arrivalSeconds },
+    { radioSeconds: waves[3].startSeconds }, { radioSeconds: waves[4].startSeconds - 1 }, { delaySeconds: 0 },
+    { duskSeconds: delivery.arrivalSeconds + story.delaySeconds }, { archiveSeconds: story.duskSeconds },
+    { choiceSeconds: story.archiveSeconds }, { defaultSeconds: story.choiceSeconds },
+    { defaultSeconds: departureSeconds },
+  ]) {
+    expect(() => assertMission({ ...mission, story: { ...story, ...invalid } })).toThrow(RangeError)
+  }
 })

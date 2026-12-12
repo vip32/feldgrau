@@ -1,14 +1,20 @@
-/** @file Drives the fixed mission clock, tactical orders and replayable checkpoints. */
+/** @file Drives the fixed mission clock, tactical orders, story decisions and replayable checkpoints. */
 
 import { mission } from '../content/mission'
-import { createRun, earlyStart, issue, nextWave, tick, ticksPerSecond, type Order, type Run } from './run'
+import {
+  assign, createRun, earlyStart, issue, nextWave, reply, tick, ticksPerSecond,
+  type Carriage, type Order, type Reply, type Run,
+} from './run'
 
 type Speed = 0.5 | 1 | 2 | 3
-type Command = { tick: number; order: Order | { kind: 'early' } }
+type Command = {
+  tick: number
+  order: Order | { kind: 'early' } | { kind: 'reply'; choice: Reply } | { kind: 'assign'; cargo: Carriage }
+}
 type Checkpoint = { version: number; seed: number; wave: number; tick: number; speed: Speed; commands: Command[] }
 const stepMs = 1000 / ticksPerSecond
 // Increment when rules, map or save format change. A checkpoint replays under one ruleset.
-const version = 1
+const version = 2
 
 /** Owns one playthrough. The caller supplies active elapsed time and persists saved when it changes. */
 export class Session {
@@ -32,9 +38,9 @@ export class Session {
     return this.planned ?? this.run
   }
 
-  /** Pause immediately, or start/resume with every confirmed order applied at the current tick. */
+  /** Pause, start or apply queued orders and resume. A pending radio pause needs an explicit reply. */
   toggle(): void {
-    if (this.run.status !== 'holding') return
+    if (this.run.status !== 'holding' || this.run.radio === 'pending') return
     if (this.mode === 'playing') {
       this.mode = 'paused'
       return
@@ -65,29 +71,53 @@ export class Session {
     if (this.planned) for (const order of this.queue) issue(this.planned, order)
   }
 
+  /** Confirm a pending reply and resume at the previous speed. An unaffordable hold leaves the question open. */
+  reply(choice: Reply): boolean {
+    if (!reply(this.run, choice)) return false
+    this.commands.push({ tick: this.run.tick, order: { kind: 'reply', choice } })
+    this.mode = 'playing'
+    this.checkpoint()
+    return true
+  }
+
+  /** Commit the last carriage once during waves eight and nine. Preserve any unconfirmed tactical orders. */
+  assign(cargo: Carriage): boolean {
+    if (!assign(this.run, cargo)) return false
+    if (this.planned) this.planned.carriage = cargo
+    this.commands.push({ tick: this.run.tick, order: { kind: 'assign', cargo } })
+    this.checkpoint()
+    return true
+  }
+
   /** Start the next wave now, applying queued orders first. Outside a gap nothing changes. */
   early(): boolean {
     if (nextWave(this.run) === null) return false
     if (this.mode !== 'playing') this.toggle()
     this.commands.push({ tick: this.run.tick, order: { kind: 'early' } })
     this.carryMs = 0
-    return earlyStart(this.run)
+    const cargo = this.run.carriage
+    earlyStart(this.run)
+    if (cargo !== this.run.carriage) this.checkpoint()
+    return true
   }
 
-  /** Consume positive finite wall milliseconds at the chosen speed, saving only between waves. */
+  /** Advance by positive finite wall milliseconds. Discard excess time on entering the radio pause. */
   advance(ms: number): void {
     if (this.mode !== 'playing' || this.run.status !== 'holding' || !Number.isFinite(ms) || ms <= 0) return
     this.carryMs += ms * this.speed
     // Allow for floating point rounding when a tick spans several fractional frames.
     while (this.carryMs >= stepMs - 1e-8 && this.run.status === 'holding') {
       this.carryMs -= stepMs
-      const before = this.run.cleared
+      const { cleared, carriage } = this.run
       tick(this.run)
-      const { cleared, tick: at, seed } = this.run
-      if (cleared !== before && cleared < mission.waves.length) {
-        this.saved = JSON.stringify({
-          version, seed, wave: cleared, tick: at, speed: this.speed, commands: this.commands,
-        } satisfies Checkpoint)
+      if (this.run.radio === 'pending') {
+        this.mode = 'paused'
+        this.carryMs = 0
+        this.checkpoint()
+        return
+      }
+      if (carriage !== this.run.carriage || (cleared !== this.run.cleared && this.run.cleared < mission.waves.length)) {
+        this.checkpoint()
       }
     }
   }
@@ -116,6 +146,13 @@ export class Session {
     this.speed = 1
   }
 
+  private checkpoint() {
+    const { seed, cleared, tick } = this.run
+    this.saved = JSON.stringify({
+      version, seed, wave: cleared, tick, speed: this.speed, commands: this.commands,
+    } satisfies Checkpoint)
+  }
+
   private clearQueue() {
     this.queue.length = 0
     this.planned = null
@@ -137,10 +174,20 @@ function replay(saved: string): Session | null {
   session.toggle()
   const advanceTo = (at: number) => session.advance((at - session.run.tick) * stepMs / data.speed)
   for (const command of data.commands) {
-    if (!command || !Number.isInteger(command.tick) || command.tick < session.run.tick || command.tick >= data.tick
+    // Reply and carriage commands are saved on their own tick. A command beyond
+    // a mandatory pause or inside an early jump can never be reached.
+    if (!command || !Number.isInteger(command.tick) || command.tick < session.run.tick || command.tick > data.tick
       || !command.order || typeof command.order !== 'object') return null
     advanceTo(command.tick)
-    const accepted = command.order.kind === 'early' ? session.early() : session.order(command.order)
+    if (session.run.tick !== command.tick) return null
+    const { order } = command
+    let accepted: boolean
+    switch (order.kind) {
+      case 'early': accepted = session.early(); break
+      case 'reply': accepted = session.reply(order.choice); break
+      case 'assign': accepted = session.assign(order.cargo); break
+      default: accepted = session.order(order)
+    }
     if (!accepted) return null
   }
   advanceTo(data.tick)

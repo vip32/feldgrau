@@ -20,6 +20,7 @@ import { brazier, district } from './district'
 import { bakeShadows } from './shadows'
 import { flyover } from './flyover'
 import { defenses } from './defenses'
+import { platform } from './platform'
 import type { Run } from '../simulation/run'
 import type { Plane } from './flight'
 import { initialQuality, pixelRatio, presets, type Quality } from './quality'
@@ -66,7 +67,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     attributes: ['position', 'normal', 'paint'],
     defines: ['#define LAMP_COUNT ' + lamps.length],
     uniforms: ['worldViewProjection', 'world', 'trainOffset', 'span', 'viewport', 'lamps', 'toEye', 'dusk', 'lampPower', 'brazier',
-      'samples', 'flightAxis', 'lead', 'wing'],
+      'workshopLights', 'samples', 'flightAxis', 'lead', 'wing'],
     samplers: ['snow', 'shadows'],
   })
   fixed.setArray3('lamps', lamps.flat()).setVector3('toEye', toEye)
@@ -87,6 +88,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   const air = weather(scene, viewport)
   const flight = flyover(scene, fixed, toEye)
   const field = defenses(scene, fixed)
+  const updatePlatform = platform(scene, fixed)
   function textures(key: Quality) {
     const { texture, density, shadows } = presets[key]
     const bytes = bakeShadows([station, streets, ...buildings], train, texture)
@@ -122,11 +124,12 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     resize(size)
   }
 
-  /** Draw the yard. Only the opening supplies an arrival offset (metres) and speed (metres per second). */
+  /** Draw the yard. The two train shots supply signed X in metres and speed in metres per second. */
   const render = (view: View, size: Size, seconds: number, dusk: number, planes: Plane[], run: Run,
-    arrival?: { offset: number; speed: number }) => {
-    const offset = arrival?.offset ?? 0
+    movement?: { offset: number; speed: number }) => {
+    const offset = movement?.offset ?? 0
     const fieldChanged = field.update(run, dusk)
+    const platformChanged = updatePlatform(run, offset)
     if (!last || last.x !== view.x || last.z !== view.z || last.zoom !== view.zoom || last.turn !== view.turn) {
       last = view
       const angle = bearing + view.turn * quarter
@@ -140,10 +143,11 @@ export async function makeYard(canvas: HTMLCanvasElement) {
       camera.orthoTop = size.height * units
       camera.orthoBottom = -size.height * units
       air.material.setFloat('pixels', scale(view, size) * viewport.x / size.width)
-    } else if (!fieldChanged && rolling.position.x === offset && lastDusk === dusk && lastSeconds === seconds && lastFlight === !!planes.length) return
+    } else if (!fieldChanged && !platformChanged && rolling.position.x === offset &&
+      lastDusk === dusk && lastSeconds === seconds && lastFlight === !!planes.length) return
     rolling.position.x = offset
     fixed.setFloat('trainOffset', offset)
-    air.material.setFloat('trainOffset', offset).setFloat('trainSpeed', arrival?.speed ?? 0)
+    air.material.setFloat('trainOffset', offset).setFloat('trainSpeed', movement?.speed ?? 0)
     lastDusk = dusk
     lastSeconds = seconds
     lastFlight = !!planes.length

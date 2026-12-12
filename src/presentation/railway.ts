@@ -5,6 +5,7 @@ import { Batch, randomSequence, surface as mat, type XYZ } from './geometry'
 
 const black = 0x191d21, iron = 0x3c4043, steel = 0x807d76, rust = 0x8e4733, snow = 0xc3cdd5
 const railTop = .267
+export const lastWagonX = 21.76
 
 function trackBed(b: Batch) {
   const random = randomSequence(42)
@@ -194,7 +195,7 @@ export function railway(b: Batch, train: Batch) {
   engine(train)
   tender(train)
   wagon(train, 13.18, 0, 0x844c3c)
-  wagon(train, 21.76, 0, 0x6a483d)
+  wagon(train, lastWagonX, 0, 0x6a483d)
   wagon(b, -39, -3.6, 0x716054)
   wagon(b, -47.6, -3.6, 0x694939)
 }
