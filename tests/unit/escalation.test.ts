@@ -89,7 +89,7 @@ test('a command car backs its own escort only, and the link ends on the same ste
   const game = opening()
   game.advance(215000)
   game.reply('hold')
-  game.advance(60000)
+  game.advance(59000)
   const { run } = game
   const car = run.groups.find(g => g.vehicle === 'car')!
   const escort = run.groups.find(g => g.escort === car.id)!
@@ -254,7 +254,7 @@ test('reserve moves are free after arrival, fire automatically and replay with o
   expect(game.run.posts[1].experience).toBe(rules.trainingExperience)
   game.toggle()
   expect(game.setTraining(false)).toBe(false)
-  game.advance(195000)
+  game.advance(204000)
   const { run } = game
   const cash = run.rm
   expect(game.order(send)).toBe(true)
@@ -265,7 +265,7 @@ test('reserve moves are free after arrival, fire automatically and replay with o
   expect(game.order({ kind: 'reserve', id: 'store' })).toBe(false)
   expect(game.order({ kind: 'reserve', id: 'grid1' })).toBe(true)
   expect(run.rm).toBe(cash - mission.costs.reserve)
-  game.advance(16000)
+  game.advance(7000)
   expect(new Session(game.saved).run).toEqual(run)
   game.reply('hold')
   game.advance(30000)
@@ -301,13 +301,13 @@ test('mixed finale is survivable, with or without air cover', () => {
     expect(run.cleared).toBe(10)
     expect(run.repelled + run.escaped + run.withdrawn).toBe(run.totalEnemies)
     expect(run.intercepted + run.disrupted).toBe(5)
-    expect(run.station).toBe({ none: 20, blackout: 50, tower: 30, double: 40 }[defense])
+    expect(run.station).toBe({ none: 10, blackout: 10, tower: 10, double: 20 }[defense])
     expect(run.wrecks.length).toBeLessThanOrEqual(6)
     expect(run.scars.length).toBeLessThanOrEqual(18)
   }
 })
 
-test('the tower and a late reserve keep the train moving across all six starting road rotations', () => {
+test('the tower and a late reserve keep the train moving on the first six timetables', () => {
   const conditions = []
   for (let seed = 1942; seed < 1948; seed++) {
     const game = new Session()
@@ -334,5 +334,5 @@ test('the tower and a late reserve keep the train moving across all six starting
     expect(game.run.status).toBe('departed')
     conditions.push(game.run.station)
   }
-  expect(conditions).toEqual([70, 100, 90, 100, 90, 100])
+  expect(conditions).toEqual([50, 70, 100, 90, 40, 100])
 })

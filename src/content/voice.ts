@@ -6,6 +6,8 @@ const station = openingText.source
 const flight = 'Flugbesatzung'
 const master = 'Bahnhofsvorsteher'
 
+const post = 'Posten'
+
 export const lines = {
   first: { source: station, text: openingText.first },
   last: { source: station, text: openingText.last },
@@ -18,6 +20,15 @@ export const lines = {
   choice: { source: master, text: 'Menschen oder Akten? Ohne Antwort fahren die Menschen mit.' },
   passengers: { source: station, text: 'Alle einsteigen. Die Akten bleiben hier.' },
   files: { source: station, text: 'Die Akten sind verladen. Die Reisenden bleiben hier.' },
+  ready: { source: post, text: 'Posten bezogen. Wir sind bereit.' },
+  relief: { source: post, text: 'Ablösung eingetroffen!' },
+  fixed: { source: post, text: 'Wir sind wieder einsatzbereit.' },
+  damaged: { source: post, text: 'Schäden am Posten! Wir brauchen Hilfe!' },
+  abandoned: { source: post, text: 'Keine Antwort mehr. Der Posten ist verwaist.' },
+  danger: { source: master, text: 'Die Lampen fallen aus. Haltet das Tor frei!' },
+  critical: { source: master, text: 'Notbeleuchtung! Zum Zug, schnell!' },
+  lastMinute: { source: station, text: 'Noch eine Minute bis zur Abfahrt. Den Bahnsteig räumen!' },
+  signal: { source: master, text: 'Ausfahrt frei! Türen schließen!' },
   departed: { source: station, text: 'Gleis zwei ist frei. Der letzte Zug ist fort.' },
   lost: { source: master, text: 'Der Bahnhof steht still. Der Zug kann nicht mehr abfahren.' },
 } as const

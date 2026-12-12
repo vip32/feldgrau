@@ -171,6 +171,63 @@ function disabledMarker() {
   return b
 }
 
+// Mute the lanterns with sooty hoods. A damaged post keeps one light,
+// an abandoned one goes dark and retains its sagging, snow-covered canvas.
+function damageMarker(abandoned: boolean) {
+  const b = new Batch()
+  for (const sign of abandoned ? [-1, 1] : [-1]) {
+    b.box(0, 1.364, sign * 1.529, .295, .302, .296, 0x292625)
+  }
+  for (let i = 0; i < 4; i++) {
+    const theta = -.84 - i * .47
+    b.box(1.51 * Math.cos(theta), 1.023, 1.51 * Math.sin(theta),
+      .72, .096, .56, i % 2 ? 0x5d4637 : 0x393131, 0, theta + 1.57, .08)
+  }
+  if (abandoned) {
+    b.box(.03, .74, 0, 1.83, .76, .93, 0x303030, 0, .28)
+    for (const sign of [-1, 1]) {
+      b.box(.03, 1.168, sign * .38, 1.84, .127, .81, 0x797e7a, 0, .28, sign * .35)
+      b.box(-.02, 1.23, sign * .285, 1.73, .075, .58, snow, surface.roof, .28, sign * .35)
+    }
+    b.beam([-.85, 1.02, -1.02], [1.01, 1.23, 1.13], .151, wood)
+    b.beam([-.87, 1.13, 1.03], [.92, 1.25, -1.07], .132, wood)
+  } else {
+    b.box(.812, .941, -1.263, .36, .86, .115, 0xc07e32, 0, -.62)
+    b.box(.812, 1.014, -1.263, .37, .168, .122, 0x403125, 0, -.62)
+  }
+  return b
+}
+
+// A wool cap and ochre scarf distinguish the visiting worker. The upper
+// body pivots at the hips above fixed feet and a case beside the rail.
+function worker() {
+  const b = new Batch()
+  const wool = 0x667065
+  for (const side of [-1, 1]) {
+    b.beam([.012, .54, side * .243], [.273, .331, side * .278], .207, wool)
+    b.beam([.273, .331, side * .278], [.512, .222, side * .119], .183, wool)
+    b.box(.506, .206, side * .122, .16, .183, .175, 0x482e1e)
+  }
+  b.cylinder(0, .308, 0, .222, .613, wool, 'y', 8, .288)
+  b.cylinder(.025, .631, 0, .253, .147, 0xb68349, 'y', 8, .211)
+  b.cylinder(.124, .786, 0, .16, .207, 0xbd946c, 'y', 8)
+  b.cylinder(.088, .9, 0, .218, .194, 0x373f3d, 'y', 8, .16)
+  b.box(.259, .849, 0, .177, .072, .294, 0x424440)
+  b.box(.058, .99, 0, .242, .028, .179, snow)
+  return b
+}
+
+function serviceCase() {
+  const b = new Batch()
+  for (const side of [-1, 1]) b.box(0, .249, .136 * side, .226, .494, .196, 0x322c27)
+  b.cylinder(0, .69, 0, .324, .53, 0x525d57, 'y', 8, .243)
+  b.box(.532, .656, 0, .42, .378, .607, 0x78492d, surface.timber)
+  b.box(.532, .916, .305, .42, .56, .092, wood)
+  b.box(.532, .858, 0, .376, .052, .53, iron)
+  b.box(.51, .903, 0, .232, .051, .133, 0xf6ba67, surface.lit)
+  return b
+}
+
 /** Prepare reusable post and squad geometry. Update from the committed run before scene caching. */
 export function defenses(scene: Scene, yard: ShaderMaterial) {
   function prepare(batch: Batch, name: string) {
@@ -186,6 +243,10 @@ export function defenses(scene: Scene, yard: ShaderMaterial) {
       upgrade, mastered, source: prepare(crew(upgrade, mastered), 'crew'),
     })))
   const warning = prepare(disabledMarker(), 'interrupted')
+  const damaged = prepare(damageMarker(false), 'damaged')
+  const abandoned = prepare(damageMarker(true), 'abandoned')
+  const visitor = prepare(worker(), 'worker')
+  const toolbox = prepare(serviceCase(), 'toolbox')
   const pennant = prepare(veteranPennant(), 'veteran')
   const rails = prepare(gallery(), 'gallery')
   const posts = positions.map(site => {
@@ -198,7 +259,14 @@ export function defenses(scene: Scene, yard: ShaderMaterial) {
     }
     const models = styles.filter(s => s.upgrade !== 'aa' || !site.height || site.id === 'tower')
       .map(({ upgrade, mastered, source }) => ({ upgrade, mastered, mesh: place(source) }))
+    const workerMesh = place(visitor)
+    const tools = place(toolbox)
+    // Keep the worker in the same place when the crew changes orientation.
+    tools.position.set(site.x - .89, deckHeight(site) + .21, site.z - 1.28)
+    workerMesh.position.copyFrom(tools.position)
+    workerMesh.position.y += .893
     return { site, base, models, stopped: place(warning), veteran: place(pennant),
+      worn: place(damaged), unused: place(abandoned), workerMesh, tools,
       platform: site.id === 'tower' ? place(rails) : null }
   })
   function update(run: Run, dusk: number, reduced = false) {
@@ -209,21 +277,34 @@ export function defenses(scene: Scene, yard: ShaderMaterial) {
       changed = true
     }
     visible(cargo, run.delivery === 'arrived')
-    for (const { site, base, models, stopped, veteran, platform } of posts) {
+    for (const { site, base, models, stopped, veteran, platform, worn, unused, workerMesh, tools } of posts) {
       const post = run.posts.find(p => p.id === site.id)
-      const disabled = !!post && post.disabledUntil > run.tick
+      const disabled = !!post && !post.lost && post.disabledUntil > run.tick
       visible(base, !!post)
       visible(stopped, disabled)
-      visible(veteran, !!post?.veteran)
+      visible(veteran, !!post?.veteran && !post.lost)
+      visible(worn, !!post?.damaged && !post.lost)
+      visible(unused, !!post?.lost)
+      const time = post && post.repairedAt >= 0 ? (run.tick - post.repairedAt) / ticksPerSecond : -1
+      const servicing = time >= 0 && time < 5 && !post?.damaged && !post?.lost
+      visible(tools, servicing)
+      visible(workerMesh, servicing)
+      if (servicing) {
+        const bend = reduced ? -.52 : -.46 - .27 * Math.sin(time * 5.2)
+        if (workerMesh.rotation.z !== bend) {
+          workerMesh.rotation.z = bend
+          changed = true
+        }
+      }
       if (platform) visible(platform, post?.upgrade === 'aa')
       for (const { upgrade, mastered, mesh } of models) {
         const showCrew = post?.mastered && !(upgrade === 'capacity' && post.reliefUsed)
-        const active = !!post && post.upgrade === upgrade && mastered === !!showCrew
+        const active = !!post && !post.lost && post.upgrade === upgrade && mastered === !!showCrew
         visible(mesh, active)
         if (!active) continue
         const elapsed = (run.tick - post.lastAction) / ticksPerSecond
-        const kick = disabled ? 0 : .082 * Math.max(0, 1 - elapsed * 4)
-        const height = deckHeight(site) - (disabled ? .63 : 0)
+        const kick = disabled || reduced ? 0 : .082 * Math.max(0, 1 - elapsed * 4)
+        const height = deckHeight(site) - (disabled ? .63 : post.damaged ? .155 : 0)
         const yaw = upgrade === 'aa' ? sweep(site, run.tick, reduced) : post.facing
         if (mesh.rotation.y !== yaw || mesh.position.y !== height || mesh.rotation.z !== kick) {
           mesh.rotation.set(0, yaw, kick)

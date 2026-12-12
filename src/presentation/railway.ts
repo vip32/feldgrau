@@ -7,6 +7,51 @@ import { Batch, randomSequence, surface as mat, type XYZ } from './geometry'
 const black = 0x191d21, iron = 0x3c4043, steel = 0x807d76, rust = 0x8e4733, snow = 0xc3cdd5
 const railTop = .267
 export const lastWagonX = 21.76
+export const semaphore: XYZ = [-13.9, 5.3, -1.84]
+
+// Timber extension between the masonry deck and the rear wagon. Leave the
+// track side open so the boarding figures can step right up to the doorway.
+function boardingDeck(b: Batch) {
+  for (let i = 0; i < 36; i++) {
+    const x = 12.23 + i * .33
+    b.box(x, .815, 3.32, .324, .16, 2.22, i % 3 ? 0x806854 : 0x6a5948)
+    if (i % 5 === 0) {
+      for (const z of [2.4, 4.26]) b.box(x, .38, z, .23, .76, .23, iron)
+      b.box(x, 1.49, 4.32, .128, 1.31, .128, iron)
+      b.box(x, 2.19, 4.32, .165, .16, .165, snow)
+    }
+  }
+  for (const z of [2.4, 4.26]) b.box(18, .66, z, 11.88, .18, .18, 0x4e3e32)
+  for (const y of [1.46, 2.04]) b.box(18, y, 4.32, 11.88, .11, .131, 0x716356)
+  b.box(18, 2.12, 4.32, 11.88, .062, .145, snow)
+}
+
+// The silhouette of the raised arm also tells colour-blind players when the
+// railway has cleared the train. Its pivot and halo share one world position.
+function departureSignal(b: Batch, moving: Batch) {
+  const [x, y, z] = semaphore
+  b.box(x, .28, z, .48, .56, .48, 0x776a57)
+  b.box(x, y / 2, z, .2, y, .23, iron)
+  b.box(x, y - .37, z, .63, 1.44, .42, black)
+  b.box(x, y + .41, z, .76, .13, .57, snow)
+  for (const sign of [-1, 1]) {
+    for (const [dy, kind] of [[0, mat.signalStop], [-.72, mat.signalGo]]) {
+      b.cylinder(x, y + dy, z + sign * .226, .269, .099, iron, 'z', 12)
+      b.cylinder(x, y + dy, z + sign * .288, .207, .083, 0xffffce, 'z', 12, .207, kind)
+    }
+    b.box(x + sign * .2, 2.25, z, .058, 4.5, .067, iron)
+  }
+  for (let i = 0; i < 11; i++) b.box(x, .61 + i * .35, z + .076, .5, .071, .07, iron)
+  moving.box(x - 1.4, y, z, 2.35, .39, .142, 0xb1503a, mat.signalArm)
+  for (const dx of [.64, 2]) moving.box(x - dx, y, z, .46, .4, .149, 0xffe6c6, mat.signalArm)
+  // A plain railway wind pennant waves on the exposed end of the rear deck.
+  b.box(23.78, 3.05, 4.29, .094, 4.34, .094, iron)
+  for (let i = 0; i < 6; i++) {
+    const x = 23.88 + i * .31
+    moving.box(x, 4.68 - i * .032, 4.29, .329, .78 - i * .07, .065,
+      i === 1 ? 0xe7daba : 0xb84937, mat.pennant)
+  }
+}
 
 function trackBed(b: Batch) {
   const random = randomSequence(42)
@@ -100,10 +145,14 @@ function wagon(b: Batch, x: number, z: number, color: number) {
       b.box(x + end * 4.01, 2.24, z + s * 1.27, .11, 2.4, .13, iron)
     }
     b.box(x, 1.16, side, 8.15, .16, .15, iron)
-    b.box(x, 2.25, side + s * .04, 2.12, 2.06, .09, 0x875648, mat.timber)
-    b.beam([x - 1, 1.23, side + s * .1], [x + 1, 3.22, side + s * .1], .1, iron)
     b.box(x + .9, 3.35, side, 4.34, .1, .24, iron)
-    b.box(x - .86, 2.15, side + s * .13, .09, .52, .085, steel)
+    if (x === lastWagonX) {
+      b.box(x, 2.25, side + s * .016, 2.12, 2.06, .026, black)
+    } else {
+      b.box(x, 2.25, side + s * .04, 2.12, 2.06, .09, 0x875648, mat.timber)
+      b.beam([x - 1, 1.23, side + s * .1], [x + 1, 3.22, side + s * .1], .1, iron)
+      b.box(x - .86, 2.15, side + s * .13, .09, .52, .085, steel)
+    }
   }
 }
 
@@ -214,10 +263,13 @@ function tender(b: Batch) {
 /**
  * Separate the arriving consist from the stationary track and siding. The rails run
  * along X, with the locomotive facing negative X on the track at Z = 0.
+ * A third batch holds the wind pennant and moving signal arm.
  */
-export function railway(b: Batch, train: Batch) {
+export function railway(b: Batch, train: Batch, moving: Batch) {
   trackBed(b)
   stationGate(b)
+  boardingDeck(b)
+  departureSignal(b, moving)
   engine(train)
   tender(train)
   wagon(train, 13.18, 0, 0x844c3c)

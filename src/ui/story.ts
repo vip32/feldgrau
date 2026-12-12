@@ -1,5 +1,6 @@
 /** @file Builds the mission's progressive instructions, two decision sheets and debrief letter. */
 
+import { bonusText } from './refinement'
 import { bunkerText } from '../content/bunker'
 import { lines } from '../content/voice'
 import { de } from '../content/de'
@@ -105,6 +106,7 @@ export function journal(run: Run) {
     items.push([text.last, run.carriage === 'open' ? text.undecided + ' · ' + clock(story.defaultSeconds) :
       run.defaulted ? text.default : text[run.carriage]])
   }
+  items.push([bonusText(run), ''])
   return items.map(([name,value]) => `<li>${name}<span>${value}</span></li>`).join('')
 }
 

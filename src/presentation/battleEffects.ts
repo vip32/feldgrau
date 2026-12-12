@@ -50,16 +50,18 @@ export function battleEffects(scene: Scene) {
   let tick = -1, eventCount = 0
   let raid: Run['raid'] = null
   let quiet = false, economy = false, blackout = false
-  let lights = 0
+  let condition = 0
   function update(run: Run, dusk: number, reduced: boolean, low: boolean) {
     material.setFloat('dusk', dusk)
-    // AA purchases, mastery and blackout orders can change a paused frame without a new tick.
+    // AA changes, repairs and blackout orders can alter a paused frame without a new tick.
     let active = 0
     for (const post of run.posts) {
-      if (post.upgrade === 'aa') active |= (post.mastered ? 2 : 1) << (positions.findIndex(p => p.id === post.id) * 2)
+      const lamps = post.upgrade === 'aa' ? (post.mastered ? 2 : 1) : 0
+      const state = post.lost ? 6 : lamps + (post.damaged ? 3 : 0)
+      if (state) active |= state << (positions.findIndex(p => p.id === post.id) * 3)
     }
     if (current === run && tick === run.tick && eventCount === run.events.length &&
-        raid === run.raid && reduced === quiet && economy === low && lights === active &&
+        raid === run.raid && reduced === quiet && economy === low && condition === active &&
         blackout === !!run.air?.blackout) return false
     current = run
     tick = run.tick
@@ -68,7 +70,7 @@ export function battleEffects(scene: Scene) {
     quiet = reduced
     economy = low
     blackout = !!run.air?.blackout
-    lights = active
+    condition = active
     const count = frame.draw(run, reduced, low)
     const wasVisible = mesh.isEnabled()
     if (count) {

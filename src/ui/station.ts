@@ -1,5 +1,6 @@
 /** @file Projects the six approaches and the station's remaining condition onto the yard. */
 
+import { incomingLanes } from '../simulation/column'
 import { de } from '../content/de'
 import { groupPosition, routes, station } from '../content/field'
 import { mission } from '../content/mission'
@@ -87,6 +88,15 @@ export function stationMarker(overlay: HTMLElement) {
     // Show the entire plan before play and in tactical pause, then only occupied routes.
     let mask = planning || !run.spawned ? (1 << lanes.length) - 1 : 0
     for (const group of run.groups) mask |= 1 << group.lane
+    const next = mission.waves[run.cleared]
+    const untilWave = next ? next.startSeconds - run.tick / ticksPerSecond : -1
+    const approaching = untilWave > 0 && untilWave <= 7 ? incomingLanes(run) : []
+    for (const lane of approaching) mask |= 1 << lane
+    const marked = approaching.reduce((bits, index) => bits | 1 << index, 0)
+    if (paths.dataset.incoming !== String(marked)) {
+      paths.dataset.incoming = String(marked)
+      lanes.forEach((lane, i) => lane.toggleAttribute('data-incoming', !!(marked & 1 << i)))
+    }
     if (visible !== mask) {
       visible = mask
       lanes.forEach((lane, i) => lane.setAttribute('display', mask & (1 << i) ? 'inline' : 'none'))

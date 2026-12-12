@@ -11,6 +11,7 @@ import { battleFrames, quadLimit, stride } from '../../src/presentation/battleFr
 import { createRun, rules, ticksPerSecond, type Group, type Post } from '../../src/simulation/run'
 
 const crew: Post = {
+  damaged: false, lost: false, repairedAt: -1, interruptions: 0, credited: 0,
   id: 'tower', upgrade: 'aa', mastered: false, veteran: false, reliefUsed: false,
   experience: 0, lastAction: -100, disabledUntil: 0, pressure: 0, facing: 0,
 }
@@ -74,7 +75,7 @@ test('a capture ring shrinks to the deadline while fire and smoke leave lasting 
   expect(full).toBeLessThan(quadLimit)
   expect(low).toBeLessThan(full)
   expect(frame.draw(run, true)).toBeLessThan(low)
-  run.tick += 16 * ticksPerSecond
+  run.tick += 91 * ticksPerSecond
   expect(frame.draw(run, false)).toBe(1)
   expect(frame.draw(createRun(), false)).toBe(0)
 })

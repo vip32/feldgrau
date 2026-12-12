@@ -1,5 +1,7 @@
 /** @file Builds the tactical site plan, price previews, requests and end-of-run reports. */
 
+import { refinement as extra } from '../content/refinement'
+import { historyPanel } from './refinement'
 import { endurance } from '../simulation/combat'
 import { story as text } from '../content/story'
 import { aftermath, workshopState } from './story'
@@ -52,7 +54,7 @@ function sitePlan(run: Run, id: string, sheet: Sheet) {
       if (reserve && p.height) return ''
       const occupied = run.posts.find(post => post.id === p.id)
       const locked = p.id === 'workshop' && !workshopOpen(run)
-      const title = siteName(p.id) + ' · ' + (locked ? text.locked : occupied ? de[occupied.upgrade ?? 'occupied'] : de.available)
+      const title = siteName(p.id) + ' · ' + (locked ? text.locked : occupied?.lost ? extra.lost : occupied?.damaged ? extra.damaged : occupied ? de[occupied.upgrade ?? 'occupied'] : de.available)
       return `<button ${reserve ? 'data-reserve-site' : 'data-site-choice'}="${p.id}" style="left:${50+p.x/78*100}%;top:${(24-p.z)/54*100}%"
           title="${title}" aria-label="${title}" aria-pressed="${p.id === id}" class="${locked ? 'locked' : occupied ? 'occupied' : ''}">
           ${i < sites.length ? i + 1 : cells[i - sites.length]}</button>`
@@ -95,21 +97,23 @@ function requests(run: Run, id: string) {
     </section></div>`
 }
 
-function crew(post: Post, tick: number) {
+function crew(post: Post, run: Run) {
+  const { tick } = run
   const air = post.upgrade === 'aa'
   const seconds = Math.ceil((post.disabledUntil - tick) / ticksPerSecond)
-  const status = seconds > 0 ? de.recovery + ' ' + seconds + ' ' + de.seconds :
-    de.back + (air ? '' : ' · ' + de.pressure + ' ' + post.pressure + '/' + endurance(post))
+  const status = post.lost ? extra.lost : seconds > 0 ? de.recovery + ' ' + seconds + ' ' + de.seconds :
+    (post.damaged ? extra.damaged : de.back) + (air ? '' : ' · ' + de.pressure + ' ' + post.pressure + '/' + endurance(post))
   const goal = air ? rules.veteranFlights : rules.veteranExperience
   return `<div class="experience" title="${air ? de.earnedInAir : de.earnedOnGround}">
-    <strong class="condition"${seconds > 0 ? ' data-recovering' : ''}>${status}</strong>
-    <small>${air ? de.protected : de.safety}</small>
+    <strong class="condition"${seconds > 0 || post.lost || post.damaged ? ' data-recovering' : ''}>${status}</strong>
+    <small>${post.lost ? extra.vacant : air ? de.protected : de.safety + ' ' + extra.level[run.difficulty]}</small>
     <strong>${post.veteran ? '★ ' + de.veteran : de.experience + ' · ' + post.experience + '/' + goal}</strong>
     <meter min="0" max="${goal}" value="${Math.min(goal, post.experience)}" aria-label="${de.experience}"></meter>
     <small>${post.veteran ? '' : de.veteran + ' · '}${air ? de.airBonus : de.groundBonus}</small></div>`
 }
 
 function specialization(run: Run, id: string, post?: Post) {
+  if (post?.lost) return choice('replace', run.rm, '', extra.vacant)
   const role = post?.upgrade
   const reason = !post ? de.requirePost : role ? de.fixed : ''
   const eligible = id === 'tower' || grid.some(p => p.id === id)
@@ -118,7 +122,7 @@ function specialization(run: Run, id: string, post?: Post) {
   return `<div class="branches${role ? ' fixed' : ''}">
     ${choice('capacity', run.rm, reason, de.capacityEffect)}
     ${choice('range', run.rm, reason, de.rangeEffect + ' · ' + radius({id,upgrade:null}) + ' → ' + radius({id,upgrade:'range'}))}
-    ${eligible ? choice('aa', run.rm, reason || (run.volley?.post === id ? de.volleyQueued : ''),
+    ${eligible ? choice('aa', run.rm, reason || (post?.damaged ? extra.damaged : run.volley?.post === id ? de.volleyQueued : ''),
       de.aaEffect + (post?.experience ? ' ' + de.aaReset : '')) : `<small>${de.aaSites}</small>`}
     </div>
     ${role ? choice('master', run.rm, gate, de.masteryEffect[role], de.mastery[role]) : ''}
@@ -130,13 +134,14 @@ function placement(run: Run, id: string, sheet: 'build' | 'upgrade') {
   const cell = grid.some(p => p.id === id)
   const upgrade = sheet === 'upgrade'
   const locked = id === 'workshop' && !workshopOpen(run)
-  const state = locked ? workshopState(run) : post?.upgrade ? de[post.upgrade] : post ? de.occupied : de.available
+  const state = locked ? workshopState(run) : post?.lost ? extra.lost : post?.damaged ? extra.damaged : post?.upgrade ? de[post.upgrade] : post ? de.occupied : de.available
   return `<p>${de.plans[sheet]}</p><div class="placement">
     <div>${sitePlan(run, id, sheet)}
       <small>${de.occupy} · ${money(costs.occupy)} &nbsp; / &nbsp; ${de.newSite} · ${money(costs.build)}</small>
-      ${post ? crew(post, run.tick) : ''}</div>
+      ${post ? crew(post, run) : ''}</div>
     <div>
       <h3>${siteName(id)} <em>${state}</em></h3>
+      ${upgrade && post?.damaged && !post.lost ? choice('repair', run.rm, '', extra.reduced + ' ' + extra.restore) : ''}
       ${upgrade ? specialization(run, id, post)
         : choice(cell ? 'build' : 'occupy', run.rm, locked ? text.untilDusk : post ? de.occupied : '', cell ? de.fortified : de.automatic)}
       ${post && !upgrade ? `<button class="switch" data-sheet="upgrade">${icon('upgrade')}${de.upgrade}</button>` : ''}
@@ -177,10 +182,10 @@ export function report(run: Run) {
     [de.held, held + ' / ' + run.totalEnemies], [de.escaped, run.escaped],
     [de.vehicles, run.vehicles], [de.withdrawn, run.withdrawn],
     [de.spent, run.strikes], [de.intercepted, run.intercepted], [de.disrupted, run.disrupted], [de.blackouts, run.blackouts],
-    [de.veteran, run.posts.filter(post => post.veteran).length], [de.delivery, de.deliveryState[run.delivery]], [de.money, money(run.rm)]]
+    [de.veteran, run.posts.filter(post => post.veteran).length], [de.delivery, de.deliveryState[run.delivery]], [extra.losses, run.losses], [extra.repairs, run.repairs], [extra.outlay, money(run.spent)], [de.money, money(run.rm)]]
   return `<div class="debrief"><div class="figures"><div id="outcome" data-status="${run.status}">
       <strong>${de[run.status]}</strong><p>${won ? de.departedReason : de.stationLostReason}</p>
     <p class="transcript">${won ? lines.departed.text : lines.lost.text}</p>
     </div><dl>${rows.map(([key,value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl>
-    </div>${aftermath(run)}</div><footer class="recover"><button data-action="bunker">${de.bunker}</button>${recovery}</footer>`
+    </div>${aftermath(run)}</div>${historyPanel(run, siteName)}<footer class="recover"><button data-action="bunker">${de.bunker}</button>${recovery}</footer>`
 }

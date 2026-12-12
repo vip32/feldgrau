@@ -1,6 +1,8 @@
 /** @file Keeps selectable posts and group condition markers aligned with the yard and minimap. */
 
 import { groupPosition, positions, routes } from '../content/field'
+import { refinement as extra } from '../content/refinement'
+import { mission } from '../content/mission'
 import { de } from '../content/de'
 import { signalHeight } from '../presentation/defenses'
 import { reservePose } from '../presentation/vehicles'
@@ -16,7 +18,22 @@ const transform = ({ x,y }: { x: number; y: number }) => `translate(${x}px,${y}p
 
 /** Bind reusable screen markers and the live layer of the minimap to the current view. */
 export function battleMarkers(overlay: HTMLElement) {
+  const details = overlay.querySelector<HTMLElement>('#post-action')!
   const flags = [...overlay.querySelectorAll<HTMLButtonElement>('[data-position]')]
+  for (const flag of flags) {
+    const show = () => {
+      const area = flag.getBoundingClientRect()
+      details.textContent = flag.dataset.hint ?? ''
+      details.style.left = Math.max(110, Math.min(innerWidth - 110, area.x + area.width / 2)) + 'px'
+      details.style.top = (area.y < 60 ? area.bottom + 5 : area.y - 48) + 'px'
+      details.hidden = false
+    }
+    flag.onpointerenter = show
+    flag.onfocus = () => { if (flag.matches(':focus-visible')) show() }
+    flag.onpointerleave = flag.onblur = flag.onclick = () => { details.hidden = true }
+  }
+  let pointer = { x: -1e4, y: -1e4 }
+  window.addEventListener('pointermove', event => { pointer = { x: event.clientX, y: event.clientY } })
   const reserve = overlay.querySelector<HTMLButtonElement>('#reserve-flag')!
   const links = overlay.querySelector<SVGSVGElement>('#escorts')!
   const groups = overlay.querySelector<HTMLElement>('#groups')!
@@ -88,16 +105,20 @@ export function battleMarkers(overlay: HTMLElement) {
       flagPoints.push(pixel)
       const remaining = post ? Math.ceil((post.disabledUntil - run.tick) / ticksPerSecond) : 0
       const state = post?.upgrade ?? (post ? 'occupied' : target.height ? 'available' : 'cell')
-      const alarm = remaining > 0 ? de.recovery + ' ' + remaining + ' ' + de.seconds : ''
+      const damage = post?.lost ? 'lost' : post?.damaged ? 'damaged' : ''
+      const alarm = !post?.lost && remaining > 0 ? de.recovery + ' ' + remaining + ' ' + de.seconds : ''
       const pressure = post && post.upgrade !== 'aa' ? de.pressure + ' ' + post.pressure + '/' + endurance(post) : ''
       const coverage = run.air?.targets.includes(target.id) ? run.air.covered.includes(target.id) ? 'covered' : 'exposed' : ''
       const mastered = post?.mastered || false
       const veteran = post?.veteran || false
       const relief = mastered && state === 'capacity' && !post?.reliefUsed
       flag.style.setProperty('--pressure', (post ? post.pressure / endurance(post) * 100 : 0) + '%')
-      if (flag.dataset.pressure !== pressure || flag.dataset.state !== state || flag.dataset.alarm !== alarm || (flag.dataset.coverage ?? '') !== coverage ||
+      if (flag.dataset.damage !== damage || flag.dataset.pressure !== pressure || flag.dataset.state !== state || flag.dataset.alarm !== alarm || (flag.dataset.coverage ?? '') !== coverage ||
           flag.hasAttribute('data-mastered') !== mastered || flag.hasAttribute('data-veteran') !== veteran ||
           flag.hasAttribute('data-relief') !== relief) {
+        flag.dataset.damage = damage
+        const action = post?.lost ? 'replace' : post?.damaged ? 'repair' : !post ? target.height ? 'occupy' : 'build' : null
+        flag.dataset.hint = siteName(target.id) + ' · ' + (action ? de[action] + ' ' + mission.costs[action] + ' ' + de.currency : post?.mastered ? extra.select : de.upgrade)
         flag.dataset.pressure = pressure
         flag.dataset.state = state
         flag.dataset.alarm = alarm
@@ -106,10 +127,10 @@ export function battleMarkers(overlay: HTMLElement) {
         flag.toggleAttribute('data-mastered', mastered)
         flag.toggleAttribute('data-veteran', veteran)
         flag.toggleAttribute('data-relief', relief)
-        flag.title = [siteName(target.id), state === 'cell' ? de.build : de[state], veteran && de.veteran,
+        const label = [siteName(target.id), state === 'cell' ? de.build : de[state], veteran && de.veteran, damage && extra[damage],
           post?.mastered && post.upgrade && de.mastery[post.upgrade], alarm || pressure, !alarm && coverage && de[coverage]].filter(Boolean).join(' · ')
-        flag.setAttribute('aria-label', flag.title)
-        flag.innerHTML = alarm ? remaining + 's' : coverage ? icon('flight') : state === 'cell' ? String.fromCharCode(65 + i - 4) + '+'
+        flag.setAttribute('aria-label', label)
+        flag.innerHTML = post?.lost ? '×' : alarm ? remaining + 's' : post?.damaged ? '!' : coverage ? icon('flight') : state === 'cell' ? String.fromCharCode(65 + i - 4) + '+'
           : icon(state === 'aa' ? 'flight' : state === 'range' ? 'home' : post ? post.upgrade ? 'command' : 'wave' : 'plus')
       }
       flag.style.transform = transform(pixel)
@@ -144,6 +165,8 @@ export function battleMarkers(overlay: HTMLElement) {
       const bar = groups.children[i] as HTMLElement
       bar.style.transform = transform(p)
       bar.style.setProperty('--health', g.health / g.maxHealth * 100 + '%')
+      bar.toggleAttribute('data-intact', !g.vehicle && g.health === g.maxHealth &&
+        Math.abs(pointer.x - p.x) + Math.abs(pointer.y - p.y - 9) > 31)
       if (g.vehicle) {
         bar.toggleAttribute('data-slow', (g.slowUntil ?? 0) > run.tick)
         const label = bar.lastElementChild as HTMLElement

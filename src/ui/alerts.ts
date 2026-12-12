@@ -1,5 +1,6 @@
 /** @file Displays mixed wave forecasts and mission-clock alerts independently of camera position or sound. */
 
+import { refinement as text } from '../content/refinement'
 import { de } from '../content/de'
 import { mission } from '../content/mission'
 import { rules, ticksPerSecond, type Run } from '../simulation/run'
@@ -53,11 +54,17 @@ export function alerts(overlay: HTMLElement) {
 
     const next = waiting ? wave : wave + 1
     forecast.hidden = !holding || !warning.hidden || !capture.hidden || next > mission.waves.length
-    if (!forecast.hidden && forecast.dataset.wave !== String(next)) {
+    const freight = run.bonus === 'active' || next === run.bonusWave && run.bonus === 'upcoming'
+    const state = [next, run.difficulty, run.bonus, freight, !run.spawned, !run.posts.length, run.bonusWave].join('/')
+    if (!forecast.hidden && forecast.dataset.key !== state) {
+      forecast.dataset.key = state
       forecast.dataset.wave = String(next)
-      forecast.innerHTML = `<small>${de.nextWave} · ${de.wave} ${next}<kbd>B</kbd></small>
-        <div class="composition">${composition(next)}</div>`
-      forecast.title = de.wavePlan + ' · ' + de.briefing + ' (B)'
+      const act = next <= 2 ? 0 : next <= 5 ? 1 : next <= 8 ? 2 : 3
+      const title = !run.spawned ? text[run.difficulty] : text.acts[act]
+      const detail = freight ? `<span>${de.wave} ${run.bonusWave} · ${text.bonusGoal} · +${rules.bonusReward} ${de.currency}</span>` : !run.spawned && !run.posts.length ? '<span class="setup-hint">' + text.setup + '</span>' : ''
+      forecast.innerHTML = `<small>${title} · ${de.wave} ${next}<kbd>B</kbd></small>
+        <div class="composition">${composition(next)}</div>${detail}`
+      forecast.title = (!run.spawned ? text.setup : de.wavePlan) + ' · ' + de.briefing + ' (B)'
     }
   }
 }

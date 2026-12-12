@@ -66,7 +66,9 @@ export function aftermath(scene: Scene, material: Material) {
   return (run: Run) => {
     let changed = false
     for (const { mesh, site } of patches) {
+      // Reinstating a crew restores the post. Broken glass still records the incident.
       const visible = run.scars.some(hit => hit.site === site.id && hit.tick <= run.tick)
+        || run.moments.some(item => item.id === site.id && item.kind === 'damage' && item.tick <= run.tick)
       if (mesh.isEnabled() === visible) continue
       mesh.setEnabled(visible)
       changed = true

@@ -201,7 +201,7 @@ test('an unattended station loses on the tenth breach and all further input stop
   advance(run, departureSeconds)
   expect(run.status).toBe('stationLost')
   expect(run.station).toBe(0)
-  expect(run.tick).toBe(105 * ticksPerSecond)
+  expect(run.tick).toBe((waves[1].startSeconds + 15) * ticksPerSecond)
   expect(run.rm).toBe(budget.rm + rules.waveReward)
   const lost = structuredClone(run)
   tick(run)
@@ -240,15 +240,16 @@ test.each(['store', 'depot'])('a specialized %s and two outposts can hold throug
   const run = createRun()
   expect(issue(run, { kind: 'occupy', id })).toBe(true)
   expect(issue(run, { kind: 'capacity', id })).toBe(true)
+  // Preparing the first outpost before the escort wave protects the single rooftop.
+  expect(issue(run, { kind: 'build', id: 'grid2' })).toBe(true)
+  expect(issue(run, { kind: 'range', id: 'grid2' })).toBe(true)
   advance(run, story.radioSeconds)
   expect(reply(run, 'schedule')).toBe(true)
   advance(run, story.duskSeconds)
   expect(workshopOpen(run)).toBe(false)
   reject(run, workshop)
-  for (const [site, upgrade] of [['grid2', 'range'], ['grid3', 'capacity']] as const) {
-    expect(issue(run, { kind: 'build', id: site })).toBe(true)
-    expect(issue(run, { kind: upgrade, id: site })).toBe(true)
-  }
+  expect(issue(run, { kind: 'build', id: 'grid3' })).toBe(true)
+  expect(issue(run, { kind: 'capacity', id: 'grid3' })).toBe(true)
   for (const wave of waves.slice(5)) {
     advance(run, wave.startSeconds + 25)
     expect(issue(run, { kind: 'priority' })).toBe(true)

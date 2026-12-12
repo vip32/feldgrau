@@ -18,7 +18,7 @@ function coalBasket(b: Batch) {
   }
 }
 
-function telegraph(b: Batch, z: number) {
+function telegraph(b: Batch, moving: Batch, z: number) {
   const wood = 0x4c3b32
   for (let x = -54; x <= 54; x += 18) {
     b.cylinder(x, 2.98, z, .14, 6, wood, 'y', 7, .093)
@@ -27,7 +27,7 @@ function telegraph(b: Batch, z: number) {
       b.cylinder(x, 5.9, z + side, .073, .33, wood, 'y', 6)
       if (x === 54 || Math.abs(side) < .4) continue
       const cable = (i: number): XYZ => [x + 18 * i / 8, 6 - .73 * Math.sin(Math.PI * i / 8), z + side]
-      for (let i = 0; i < 8; i++) b.beam(cable(i), cable(i + 1), .035, 0x28272a)
+      for (let i = 0; i < 8; i++) moving.beam(cable(i), cable(i + 1), .04, 0x28272a, .04, mat.cable)
     }
   }
 }
@@ -55,9 +55,10 @@ function tree(b: Batch, x: number, z: number, seed: number) {
 
 /**
  * Add the fixed scenery to a single batch. Seeded placement keeps ruins,
- * trees, freight and debris in the same positions across scene loads.
+ * trees, freight and debris in the same positions across scene loads. Send
+ * wires to the moving batch to avoid stippled shadows on the low preset.
  */
-export function district(b: Batch) {
+export function district(b: Batch, moving: Batch) {
   const random = randomSequence(519)
   const stack = (x: number, z: number, height: number) => {
     b.cylinder(x, height / 2, z, 1.26, height, 0x89503c, 'y', 16, .84, mat.brick)
@@ -77,8 +78,8 @@ export function district(b: Batch) {
   stack(21, 17.45, 13)
   stack(-25, 27, 16)
   stack(31, -30, 11)
-  telegraph(b, -6.25)
-  telegraph(b, 11.6)
+  telegraph(b, moving, -6.25)
+  telegraph(b, moving, 11.6)
   addLamps(b)
   coalBasket(b)
 

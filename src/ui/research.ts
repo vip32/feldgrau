@@ -33,7 +33,7 @@ export function research(briefing: HTMLElement, session: Session, redraw: () => 
     const run = session.run
     if (run.status === 'departed' && awardedRun !== run) {
       awardedRun = run
-      const veterans = run.posts.filter(post => post.veteran && post.upgrade !== 'aa')
+      const veterans = run.posts.filter(post => !post.lost && post.veteran && post.upgrade !== 'aa')
       const best = veterans.sort((a, b) => b.experience - a.experience)[0]
       award = { site: best?.id ?? null }
       try {

@@ -3,7 +3,7 @@
 import { groupPosition, positions } from '../content/field'
 import { mission } from '../content/mission'
 import { postOrigin } from '../content/post'
-import { credit, scar } from './crew'
+import { credit, interrupt, scar } from './crew'
 import { dismount } from './column'
 import { radius, rules, ticksPerSecond } from './rules'
 import type { BattleEvent, Group, Post, Run } from './run'
@@ -45,7 +45,7 @@ export function volleyTarget(run: Run, id?: number): Run['volley'] {
     const dueAt = deadline(group)
     if (dueAt <= run.tick + 1 || dueAt >= soonest) continue
     const at = groupPosition(group)
-    const post = run.posts.find(p => p.upgrade !== 'aa' && p.disabledUntil <= run.tick && distance(sites.get(p.id)!, at) <= radius(p) ** 2)
+    const post = run.posts.find(p => !p.lost && p.upgrade !== 'aa' && p.disabledUntil <= run.tick && distance(sites.get(p.id)!, at) <= radius(p) ** 2)
     if (!post) continue
     soonest = dueAt
     chosen = { group: group.id, post: post.id }
@@ -55,11 +55,11 @@ export function volleyTarget(run: Run, id?: number): Run['volley'] {
 
 // Resolve in stable placement order. Faster squads can overtake the front line.
 function defend(run: Run, post: Post, points: Location[]) {
-  if (post.upgrade === 'aa') return
+  if (post.lost || post.upgrade === 'aa') return
   const heavy = post.upgrade === 'range'
   const rapid = post.upgrade === 'capacity'
   const delay = rules.actionSeconds * ticksPerSecond * (heavy ? 2 : rapid ? .5 : 1)
-  const cadence = run.priorityUntil > run.tick ? delay / 2 : delay
+  const cadence = delay * (post.damaged ? rules.damageDelay : 1) / (run.priorityUntil > run.tick ? 2 : 1)
   const due = post.lastAction + cadence
   if (post.disabledUntil > run.tick || run.tick < due) return
   const site = sites.get(post.id)!
@@ -82,7 +82,7 @@ function defend(run: Run, post: Post, points: Location[]) {
   emit(run, heavy ? 'shell' : rapid ? 'burst' : 'gun', postOrigin(site, post.upgrade), { ...target, y: 1.15 })
   if (heavy) {
     run.groups.forEach((g, i) => {
-      if (g.health && distance(points[i], target) <= 5 ** 2) damage(run, g, 3, post)
+      if (g.health && distance(points[i], target) <= 5.5 ** 2) damage(run, g, 3, post)
     })
   } else damage(run, run.groups[chosen], 1, post)
 }
@@ -97,7 +97,7 @@ function respond(run: Run, group: Group, at: Location) {
   let nearest: Post | undefined
   let score = (guard ? 21 : 16) ** 2
   for (const post of run.posts) {
-    if (post.upgrade === 'aa' || post.disabledUntil > run.tick) continue
+    if (post.lost || post.upgrade === 'aa' || post.disabledUntil > run.tick) continue
     const d = distance(at, sites.get(post.id)!)
     if (d < score) {
       score = d
@@ -118,6 +118,7 @@ function respond(run: Run, group: Group, at: Location) {
       return
     }
     nearest.disabledUntil = run.tick + rules.rallySeconds * ticksPerSecond
+    interrupt(run, nearest)
   }
 }
 
@@ -146,7 +147,13 @@ function move(run: Run, group: Group) {
     if (group.captureUntil > run.tick) return point
   }
   const penalty = mission.station.lossPerBreach * (group.vehicle === 'tank' ? 2 : 1)
-  run.station = Math.max(0, run.station - penalty)
+  const amount = Math.min(run.station, penalty)
+  run.station -= amount
+  if (amount) run.moments.push({ tick: run.tick, kind: group.vehicle === 'tank' ? 'capture' : 'breach', amount })
+  if (run.bonus === 'active') {
+    run.bonus = 'missed'
+    run.moments.push({ tick: run.tick, kind: 'missed', amount: rules.bonusReward })
+  }
   group.health = 0
   run.escaped++
   emit(run, 'breach', { ...point, y: 0 }, { ...point, y: .2 })

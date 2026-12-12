@@ -6,9 +6,11 @@
 
 [![A truck and tank arrive from opposite roads with 34 seconds left](prototype/mixed-finale.jpg)](prototype/mixed-finale.jpg)
 
+**Current tuning.** See the [station walkthrough](station-review.md) for difficulty, crew loss, snowstorms and the new ending. The walkthrough below uses seed 1942. The earlier screenshots and performance results remain for comparison.
+
 ## Play a first game
 
-1. Choose the single mission on a fresh title, or Continue to return to a checkpoint. Open **B** for the timetable. The upcoming wave also appears on the left. Press **Shift+M** for the optional sound mix. The warning, exposed posts and countdown work when muted.
+1. Choose the single mission on a fresh title, or Continue to return to a checkpoint. Open **B** before the first order for the timetable, difficulty and seed. The upcoming wave also appears on the left. Press **Shift+M** for the optional sound mix. The warning, exposed posts and countdown work when muted.
 2. Use **Z** to occupy the warehouse and freight shed. Give each the rapid specialization with **X**. Use **L** to book the local train before 03:30. This spends the starting 850 RM. **V** starts or pauses. **J** cycles speeds. **N** offers a paid bonus for skipping a gap.
 3. At 03:35 answer the radio. Both replies deliver booked cargo before dusk. Only holding the service opens the spare workshop. The reply never changes the departure deadline.
 4. At 05:30, with five wave rewards and the freight, spend 500 RM on outpost C and its area upgrade. For air cover spend the remaining 350 RM on the water tower and AA. Choosing a role is permanent. A–D can also host AA. **O** spends one command point during a warning to shorten any uncovered interruptions.
@@ -46,7 +48,7 @@ The station starts at 100. A loss that takes it to zero stops the train immediat
 
 **Sound and camera.** Switch on sound with **Shift+M**. Try disabling combat cries or the combined zoom and slowdown. Subtitles, lighting, weather, flyover replay, graphics quality, photo mode and help are available in the same menu. Changes last for this page session.
 
-**Read a post.** Hover over a flag or open it to see pressure. The red strip fills as a crew comes under fire. A red number counts down to automatic recovery in mission seconds. Ground pressure costs two seconds. An uncovered raid costs six, or two with a blackout. The relief upgrade absorbs one ground interruption per wave. The mobile reserve stays available once parked. Scorch marks are cosmetic. The station alone can fail, from breaches and completed captures.
+**Read a post.** Hover for the action and price. Open the post to see pressure. The red strip fills as a crew comes under fire. A red number counts down to automatic recovery in mission seconds. Ground pressure costs two seconds. An uncovered raid costs six, or two with a blackout. The relief upgrade absorbs one ground interruption per wave. The mobile reserve stays available once parked. Scorch marks are cosmetic. [Five interruptions in one wave](balance.md#crew-rules) can cause lasting damage or a later crew loss. Only breaches and completed captures reduce station points.
 
 **Watch the first finish.** With the two rapid roofs above, no training or direct orders, the first wave ends at 00:50.4. The camera takes 1.35 seconds to move in, holds for 1.1 seconds and eases back over 1.4 seconds. It rises if the workshop masks the last group. Watch the fall at 0.22× until the pullback restores your chosen speed. Infantry stay on the ground and fade by about seven mission seconds. With sound enabled, listen for a drawn-out cry and impact for infantry or metal buckling and settling for a vehicle. Ordinary wrecks use a quicker, quieter crash.
 
@@ -65,10 +67,10 @@ Times run from mission start. A slot measures scheduled wave strength. Two slots
 | Wave | Start | Infantry | Vehicles and hostile flights | What to watch |
 | --- | --- | ---: | --- | --- |
 | 1 | 00:30 | 8 | — | Normal squads approach from different roads. |
-| 2 | 01:30 | 12 | — | Faster scouts overtake slower groups. |
-| 3 | 02:30 | 14 | 1 truck | At 02:40 the first truck enters beside foot squads. Two dots show the passengers. |
+| 2 | 01:10 | 20 | — | Faster scouts overtake slower groups. |
+| 3 | 02:30 | 18 | 1 truck | At 02:40 the first truck enters beside foot squads. Two dots show the passengers. |
 | 4 | 03:30 | 19 | 1 truck | The first heavy squad appears at 03:42, after the radio reply. |
-| 5 | 04:30 | 20 | 1 car, 1 truck | At 04:35 a line connects the first car to its escort. The forecast warns about wave six. |
+| 5 | 04:30 | 20 | 1 car, 1 truck | At 04:34 a line connects the first car to its escort. The forecast warns about wave six. |
 | 6 | 05:30 | 24 | 1 truck, 1 car, 1 flight | First siren at 05:32. The pass resolves at 05:50. |
 | 7 | 06:30 | 28 | 1 tank | The archive request has 15 seconds of its own before the tank appears. |
 | 8 | 07:30 | 30 | 2 trucks, 1 car | The carriage decision opens while familiar groups return. |
@@ -96,7 +98,7 @@ Times run from mission start. A slot measures scheduled wave strength. Two slots
 
 **Veterans.** A ground crew earns a star after 12 credited defeats. It tolerates one extra pressure mark. AA earns its star after two interceptions and recovers one command point on promotion, up to three. Crews keep their earned experience through the mission and checkpoint.
 
-**Training.** Departure unlocks an optional replay bonus in the same browser and origin. After restarting, open **B** in setup to enable it. The highest-experience veteran ground crew returns when its site is staffed again. Other ground crews start at four experience and AA starts at one interception of experience. A new run starts with the bonus off. The receiving mission still pays for each post and specialization. Blocked storage limits the award to the open page. Version 4 checkpoints start fresh on older formats. Cross-mission transfer belongs to Phase 4.
+**Training.** Departure unlocks an optional replay bonus in the same browser and origin. After restarting, open **B** in setup to enable it. The highest-experience veteran ground crew returns when its site is staffed again. Other ground crews start at four experience and AA starts at one interception of experience. A new run starts with the bonus off. The receiving mission still pays for each post and specialization. Blocked storage limits the award to the open page. Version 5 checkpoints start fresh on older formats. Cross-mission transfer belongs to Phase 4.
 
 [![A tank capture is underway with 22 seconds to departure](prototype/mixed-capture.jpg)](prototype/mixed-capture.jpg)
 
@@ -104,7 +106,7 @@ Times run from mission start. A slot measures scheduled wave strength. Two slots
 
 The [simulation cases](../tests/unit/escalation.test.ts) and [browser suite](../tests/browser/mission.spec.ts) exercise player orders. Run `npm test`, then `npm run build` and `npm run test:browser` from the repository root. The [setup guide](../README.md#build-and-test) includes the browser installation.
 
-The following scripted runs used seed 1942, no training, two rapid roofs, booked freight and the on-time reply. Except for the first row, all added C with its area upgrade at 05:30. No early starts, priority, directed bursts or friendly support were used. A second AA response was purchased at 07:30 and a late reserve was ordered to C at 09:30 where listed.
+Current results are in the [station balance report](balance.md). The following earlier version 4 runs used seed 1942, no training, two rapid roofs, booked freight and the on-time reply. Except for the first row, all added C with its area upgrade at 05:30. No early starts, priority, directed bursts or friendly support were used. A second AA response was purchased at 07:30 and a late reserve was ordered to C at 09:30 where listed.
 
 | Additional decisions | Station remaining out of 100 | Result |
 | --- | ---: | --- |
@@ -125,6 +127,8 @@ The initial final wave let the ordinary tower plan finish at 100. Raising the la
 For the next player review, ask when the truck, escort and timer first made sense, which crew the player expected to lose during the raid, and what they spent the final 200 RM on. Watch the eastern road at the opening angle and check the siren against the dialogue at 3×. If nearly everyone buys C and leaves the reserve parked there, test the other sites and arrival timings before changing the campaign economy. Repeat with training disabled and enabled. Preserve a viable ground-only route on the authored seed.
 
 ## Laptop check
+
+See the [new station run](station-review.md#laptop-check) for the refined yard. The measurements below cover the earlier mixed-wave build.
 
 The [wave runner](../tools/benchmark/wave.mjs) now measures the last mixed wave. Use `npm run benchmark -- low wave` after a production build. See the [repeat procedure](pilot-review.md#repeat-the-measurement). The earlier infantry timings apply only to their recorded builds.
 

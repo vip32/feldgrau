@@ -3,6 +3,7 @@ attribute vec3 position;
 attribute vec3 normal;
 attribute vec4 paint;
 attribute vec4 pose;
+attribute vec4 gait;
 attribute vec4 world0, world1, world2, world3;
 uniform mat4 viewProjection;
 uniform float dusk;
@@ -26,35 +27,49 @@ void main() {
   float stagger = sin(3.14159 * hit);
   float collapse = sin(3.14159 * fall);
   float roll = sin(phase * 2.8);
+  float lean = gait.x, effort = gait.y, limp = gait.z, variation = gait.w;
+  float weakLeg = variation < .5 ? -1. : 1.;
   float stepAngle = sin(phase), lift = cos(phase);
-  float lurch = .11 * stagger + .038 * shot;
+  float favour = limp * max(0., -lift * weakLeg);
+  float lurch = .22 * stagger + .045 * shot;
   float direction = roll < -.35 ? -1. : 1.;
 
   if (part < 4.5) {
     if (part > .5 && part < 2.5) {
       // The trailing boot folds up at the knee while the thigh pivots at
       // the hip. Leave the knees bent on contact with the ground.
+      float shortened = 1. - .39 * limp * step(.5, side * weakLeg);
+      float swing = max(0., side * lift) * brace;
+      float bend = (.77 + lean * 1.4) * swing + .13 * effort * brace;
       if (part < 1.5) {
-        float curl = max(0., -side * lift) * brace + .67 * collapse + (.26 + .12 * side) * fall;
-        mat2 knee = turn(-.9 * curl);
+        float curl = bend + .67 * collapse + (.26 + .12 * side) * fall;
+        mat2 knee = turn(-curl);
         p.xy = knee * (p.xy - vec2(0., .45)) + vec2(0., .45);
         n.xy = knee * n.xy;
       }
-      mat2 hip = turn(.52 * side * stepAngle * brace + .4 * collapse + (.18 - side * .14) * fall);
+      float stride = (.414 + lean * .58) * side * stepAngle * brace * shortened;
+      mat2 hip = turn(stride + .42 * bend + .4 * collapse + (.18 - side * .14) * fall);
       p.xy = hip * (p.xy - vec2(0., .85)) + vec2(0., .85);
       n.xy = hip * n.xy;
-      p.y += .14 * max(0., -side * lift) * brace;
     } else {
-      mat2 shoulder = turn(lurch + .049 * stepAngle * brace);
+      // The torso leans into the snow. The pack and arms turn with the
+      // shoulders as weight transfers from one planted foot to the other.
+      mat2 shoulder = turn(lurch - (lean + .21 * effort + .051 * stepAngle) * brace);
       p.xy = shoulder * (p.xy - vec2(0., .91)) + vec2(0., .91);
       n.xy = shoulder * n.xy;
+      mat2 sway = turn((.054 * lift + weakLeg * favour * .16) * brace);
+      p.yz = sway * (p.yz - vec2(.91, 0.)) + vec2(.91, 0.);
+      n.yz = sway * n.yz;
+      mat2 torso = turn((.141 * stepAngle - .25 * stagger) * brace);
+      p.xz = torso * p.xz;
+      n.xz = torso * n.xz;
       if (part > 2.5 && part < 3.5) {
         mat2 arm = turn(side * (.18 * collapse + .46 * fall));
         p.yz = arm * (p.yz - vec2(1.33, side * .27)) + vec2(1.33, side * .27);
         n.yz = arm * n.yz;
       }
     }
-    p.y -= .062 * stepAngle * stepAngle * brace;
+    p.y -= (.075 * stepAngle * stepAngle + .089 * favour + .061 * stagger) * brace;
     p.x -= .09 * stagger + .068 * shot;
     if (age > 0.) {
       // The body buckles, tips away and turns onto one shoulder. A short
@@ -90,19 +105,25 @@ void main() {
   vec3 sky = mix(vec3(.68, .69, .76), vec3(.49, .56, .71), dusk);
   float sun = max(0., dot(norm, normalize(vec3(-.85, 1., .5))));
   color = paint.rgb * (sky * (.8 + .31 * norm.y) + sun * mix(vec3(.67, .54, .4), vec3(.19, .16, .15), dusk));
+  // Vary cloth and fresh snow on exposed shoulders, leaving faces alone.
+  if (position.y < 1.49 && part < 3.5) {
+    color *= .9 + .18 * variation;
+    float snow = smoothstep(.61, .97, norm.y) * smoothstep(1.25, 1.46, position.y);
+    color = mix(color, sky, snow * (.16 + .34 * variation));
+  }
   color += vec3(.36, .141, .045) * (hit * hit + shot * shot * max(0., n.x));
   vec4 point = world * vec4(p, 1.);
   fade = smoothstep(5.5, 7., age);
   footprint = vec2(0.);
   if (part > 4.5) {
     footprint = position.xz / .47;
-    color = mix(vec3(.29, .263, .242), vec3(.063, .087, .122), dusk);
+    color = mix(vec3(.265, .252, .246), vec3(.047, .067, .105), dusk);
   }
   if (part > 5.5) {
     // Stretch a second patch in the same direction as the yard shadows.
     vec2 axis = vec2(.85, -.5);
     point.xz = world3.xz + axis * (.83 + 1.01 * footprint.x) + vec2(.5, .85) * position.z;
-    color = vec3(.401, .398, .443) + vec3(.092) * dot(footprint, footprint);
+    color = vec3(.385, .386, .432) + vec3(.1) * dot(footprint, footprint);
     fade += max(fall, dusk);
   }
   gl_Position = viewProjection * point;

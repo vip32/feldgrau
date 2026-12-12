@@ -49,10 +49,10 @@ void main() {
   p.y += .011 * road + .173 * buck - damage * .441;
   // The smoking silhouette crumples into broken, snow-dusted metal after
   // the fire fades. Later vehicles can pass over the remaining debris.
-  float scrap = smoothstep(12., 18., age);
+  float scrap = smoothstep(17., 29., age);
   if (scrap > 0.) {
-    p.y -= scrap * (1.21 + .26 * sin(p.x * 6. + p.z * 2.8));
-    p.y *= 1. - scrap * .62;
+    p.y -= scrap * (.36 + .24 * sin(p.x * 6. + p.z * 2.8));
+    p.y *= 1. - scrap * .57;
     p.xz *= 1. - .29 * scrap;
   }
   n.xy = pitch * n.xy;
@@ -67,7 +67,7 @@ void main() {
   if (part == 1. || part == 2.) color = paint.rgb;
   if (part == 4.) color = mix(color, paint.rgb, .63);
   color = mix(color, color * .28 + vec3(.055, .043, .048), damage);
-  color += vec3(.128, .15, .182) * max(0., norm.y) * scrap;
+  color += vec3(.17, .19, .22) * max(0., norm.y) * smoothstep(20., 108., age);
   color += vec3(.38, .13, .036) * (hit * hit + buck * .68);
   grain = vec3(position.x + position.z, position.y - position.z, -1.);
   if (part == 5.) grain = vec3(position.x + sign(.5 - position.y) * travel, position.z, 1.);

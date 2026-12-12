@@ -1,0 +1,76 @@
+/* Typewritten scenario slip, crew condition flags and end-of-shift records. */
+#briefing .mission-options {
+  background: #66573513; padding: 14px var(--gutter); border-bottom: 1px solid var(--rule);
+}
+#briefing .mission-options form { position: static; display: flex; flex-wrap: wrap; align-items: end; gap: 8px 13px }
+.mission-options label { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; flex: 1 }
+.mission-options :is(input,select) {
+  display: block; width: 100%; color-scheme: light; font: 500 14px var(--mono); color: #242923;
+  background: #faf2dd; border: 1px solid #857655; height: 35px; margin-top: 4px; padding: 0 8px;
+}
+.mission-options :disabled { opacity: 1; background: transparent; border-color: var(--rule) }
+#briefing .mission-options button {
+  height: 35px; min-width: 90px; font-size: 14px; background: #262b2c; color: var(--ivory);
+}
+#briefing #apply-setup { background: var(--red) }
+#briefing .mission-options button:enabled:is(:hover,:focus-visible) { color: #1b2022; background: #ffce84 }
+#briefing .mission-options #apply-setup:disabled { background: #716958; color: #f0eada }
+.mission-options small { font: 500 12px var(--mono); color: #5e5038 }
+#briefing .mission-options p { font-size: 13px; margin-top: 10px }
+#order .service-record { border-top: 1px solid var(--hairline); margin-block: 12px; padding: 0 0 6px }
+.service-record > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 10px }
+#order .service-record p { padding: 9px 14px; background: #101515; margin: 0 0 6px; font-size: 13px }
+.service-record strong { display: block; padding-top: 3px; color: var(--gold) }
+.service-record summary { cursor: pointer; margin-top: 12px }
+.service-record summary:is(:hover,:focus-visible) { color: var(--gold) }
+#order .service-record ol { margin-block: 6px; max-height: 12em; overflow-y: auto }
+#flags button[data-damage="damaged"], #flags button[data-damage="lost"] {
+  font: 600 18px/1 'Oswald',sans-serif; background: #ffb050; color: #241511;
+}
+#flags button[data-damage="lost"] { background: #8d291e; color: #fff3da; outline: 1px solid #ffe6ad }
+#flags button[data-damage]:not([data-damage=""]):is(:hover,:focus-visible) { background: #fff3d4; color: #241e19 }
+#order :is([data-issue="repair"],[data-issue="replace"]) { border-left: 3px solid #e2894a }
+#post-action {
+  position: absolute; transform: translateX(-50%); z-index: 3; background: #151a1cef; width: max-content;
+  max-width: 215px; padding: 6px 9px; color: var(--gold); border-top: 2px solid currentColor;
+  text-align: center; font: 500 12px/1.4 var(--mono); pointer-events: none;
+}
+#overlay:has(dialog[open], :popover-open) #post-action { display: none }
+#groups i[data-intact] { background: none; border-color: transparent; box-shadow: none }
+#groups i[data-intact][data-variant=line] { opacity: 0 }
+#forecast span { color: var(--gold); display: block; font-size: 11px; margin-top: 5px }
+#approaches [data-incoming] polyline { stroke: #fe814a; stroke-width: 3; stroke-dasharray: 6 4 }
+#approaches [data-incoming] path { fill: #ff7036; stroke: #fff9ce; stroke-width: .17 }
+#overlay[data-last-minute] .timetable { background: #c74027 }
+#overlay[data-last-minute] .timetable strong { color: #ffaf8a }
+.debit {
+  position: absolute; left: 50%; top: calc(var(--bar) + var(--pad) + 52px); transform: translateX(-50%);
+  font: 500 14px var(--mono); padding: 3px 8px; color: #ffc795; background: #351912dc; pointer-events: none;
+}
+#overlay[data-minimal] .debit { display: none }
+@media (prefers-reduced-motion:no-preference) {
+  .debit { animation: receipt 1.28s ease both }
+  @keyframes receipt { 100% { transform: translate(-50%, -40px); opacity: 0 } }
+  #approaches [data-incoming] polyline { animation: flow .9s linear infinite }
+  @keyframes flow { to { stroke-dashoffset: -20 } }
+}
+#settings #hud-scale {
+  margin-left: auto; font: 500 14px var(--mono); color: var(--gold); padding: 5px 8px; background: #101515;
+}
+/* Only edge controls scale. Projected UI must keep the canvas in CSS pixels. */
+#overlay > :is(.camera,.map-area,.selection,.tools,.funds,.timetable,.location,.wave,.console,#operations),
+#overlay:not([data-minimal]) > .dispatch { zoom: var(--hud, 1) }
+@media (max-width: 1120px), (max-height: 590px) {
+  #overlay > :is(.camera,.map-area,.selection,.tools,.funds,.timetable,.location,.wave,.console,#operations),
+  #overlay:not([data-minimal]) > .dispatch { zoom: min(1,var(--hud,1)) }
+}
+@media (max-height: 640px) and (min-width: 600px) {
+  #settings label[for="hud-scale"] { grid-row: 3; grid-column: 2 }
+}
+#overlay[data-status="stationLost"] > :not(#finish,dialog,.vignette) { display: none }
+#overlay[data-stranded] .vignette { animation: fade-station 4.2s ease-out both; background: #070d18 }
+#overlay[data-stranded] #finish { border-color: #c17968; color: #ffcab9 }
+@keyframes fade-station { from { opacity: 0 } to { opacity: .73 } }
+@media (max-height: 480px) {
+  #overlay[data-navigation="shown"] #forecast .setup-hint { display: none }
+}

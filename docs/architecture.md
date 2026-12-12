@@ -2,7 +2,7 @@
 
 [Open the demo](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Technical design](technical-design.md) · [Roadmap](roadmap.md)
 
-**Phase 4.1 · 12 December 2026.** The [ten-wave pilot](pilot-review.md) with [mixed waves](mixed-playtest.md) runs entirely in the browser. GitHub Pages serves the files. A player can retry from the latest local checkpoint without an account or a game server. Campaign progression remains a proposal.
+**Station refinement after 4.1 · 12 December 2026.** The [ten-wave pilot](pilot-review.md) with [mixed waves](mixed-playtest.md) runs entirely in the browser. GitHub Pages serves the files. A player can retry from the latest local checkpoint without an account or a game server. Campaign progression remains a proposal.
 
 **Start with the workshop.** [Open the game](https://vip32.github.io/feldgrau/), choose the single mission on a fresh title, press **1** to select the workshop and **E** to turn the yard. The building stays in the same place in the world. The camera moves and the interface draws a new outline. Follow that action through the code below.
 
@@ -218,7 +218,26 @@ flowchart TD
 
 **Mission models.** The [defense renderer](../src/presentation/defenses.ts) prepares snow-capped foundations and base, rapid, area and AA crews with optional final upgrades. A roof deck uses the building height. A free-standing outpost rests on the snow. Both the renderer and simulation use [common offsets](../src/content/post.ts) for the crew and effects. The station staff stay on the platform while workers clear the approaches at the first wave. Five cases mark a booked arrival. Dynamic models stay out of picking and the static shadow bake.
 
-[Squads](../src/presentation/infantry.ts) share a mesh per role. One instance matrix and four pose values control each figure. The [vertex shader](../src/presentation/approach.vert) bends knees and arms, turns a hit into a stagger and settles each member at a slightly different time. The fragment shader fades the remaining silhouette. This uses up to three infantry draws, including the fallen.
+**Winter squads.** [Formation sampling](../src/presentation/squadMotion.ts) reads the road just ahead of and behind a squad to smooth turns. Its three members share one arrival time. Spacing, stride, body size and posture vary by role and member. A wounded walker drops back a step, catches up and favours one leg. [Infantry](../src/presentation/infantry.ts) sends one matrix and two four-value vectors per figure to the [vertex shader](../src/presentation/approach.vert). The shader bends the knees, transfers weight between steps and settles each fall. All live and fallen figures share up to three draws.
+
+```mermaid
+flowchart LR
+    Run["Committed mission tick"] --> Group["Squad role, road and injury"]
+    Group --> Walk["Member spacing and gait"]
+    Walk --> Mesh["Instanced winter figures"]
+    Walk --> Breath["Breath and snow at the factory"]
+    Run --> Crew["Crew state and last repair"]
+    Crew --> Deck["Lanterns, canvas and visiting worker"]
+    Crew --> Smoke["Smoke from damaged posts"]
+    Run --> Road["Vehicle travel and wreck age"]
+    Road --> Tracks["Ruts, lamps and contact shadows"]
+    Road --> Spray["Snow spray and drifting smoke"]
+    Breath --> Batch["Shared battle effects buffer"]
+    Smoke --> Batch
+    Spray --> Batch
+```
+
+**Crew condition.** A suppressed crew ducks until its recovery tick. Damage leaves one deck lantern dark and smoke over the parapet. An abandoned post has two dark lanterns and a snow-covered frame in place of its crew. After repair or replacement a worker leans over a case for five mission seconds. [Broken glazing](../src/presentation/aftermath.ts) remains visible after service. A retry rebuilds each cue from the run, including the damage record and repair tick. Reduced motion still shows the worker and the condition of the post.
 
 **Train motion.** The train alone has a movable scenery transform. Negative material codes identify the driving spokes and pins by axle and distinguish the coupling rods. The vertex shader rotates the wheels by distance divided by radius. The shader keeps texture grain in local coordinates and computes lighting in world coordinates. Along the track the fragment shader shifts the train shadow lookup and takes the greater of the train and yard heights. At rest both use the same texture samples. The light cone, glow and steam follow the locomotive. Speed approximates the trailing displacement of older puffs. The wheel silhouettes in the baked shadow stay fixed relative to the train.
 
@@ -340,14 +359,14 @@ flowchart LR
 ```
 
 - **Camera and input.** Starting from the original setup view brings the approaches into frame at 88%, clearing the default workshop highlight. An explicit selection or an adjusted camera stays where the player left it. On wide screens the forecast takes the place of the chapter banner. **R** restores the combat framing during play. The air dialog temporarily projects all six roads at 80%, including squads outside a close-up. The previous view returns on close. Dragging still pans. Clicking near a squad takes precedence over selecting the building behind it.
-- **Return fire.** Hits add pressure to a nearby active crew. Four marks interrupt a roof post, seven interrupt a ground post. A veteran adds one to the threshold. A relief crew absorbs the first ground interruption in each wave. Ground interruptions last two seconds. [Post markers](../src/ui/markers.ts) show the remaining whole seconds, rounded up from `disabledUntil`. The [crew sheet](../src/ui/orders.ts) reads the same tick and pressure threshold. Damage marks never remove a crew. A shot toward the station without a nearby post is a visual cue. Breaches and completed captures cost station points. Clearing the last pack pays once and clears residual pressure.
+- **Return fire.** Hits add pressure to a nearby active crew. Four marks interrupt a roof post, seven interrupt a ground post. A veteran adds one to the threshold. A relief crew absorbs the first ground interruption in each wave. Ground interruptions last two seconds. [Post markers](../src/ui/markers.ts) show the remaining whole seconds, rounded up from `disabledUntil`. The [crew sheet](../src/ui/orders.ts) reads the same tick and pressure threshold. Repeated interruptions can damage a crew on Soldier and Veteran. On Veteran a damaged crew can be lost in a later wave. A shot toward the station without a nearby post is a visual cue. Breaches and completed captures cost station points. Clearing the last pack pays once and clears residual pressure.
 - **The station entrance.** The [railway](../src/presentation/railway.ts) places static striped posts, lamps and a crossing at the common [route endpoint](../src/content/field.ts). [The station overlay](../src/ui/station.ts) projects all six SVG paths with one transform and filters them by active lanes. It draws the destination ring, raises the sign for approaching vehicles, reads the capture deadline and accumulates observed losses over a five-second window. A replacement run clears the loss display. The overview diamond uses the same coordinates. These marks ignore pointer events. [The playtest guide](mixed-playtest.md#follow-the-approaches) explains the loss rules.
 - **Presentation.** The run retains defeated squads for 144 ticks and events for 46 ticks after their start. [Frame generation](../src/presentation/battleFrames.ts) writes up to 768 quads into one shared buffer. The [vertex](../src/presentation/battle.vert) and [fragment](../src/presentation/battle.frag) shaders render trails, snow spray, smoke, flashes, the warning and impact. The infantry shader fades bodies between 5.5 and 7 seconds after each stagger. A breach draws no fall or explosion. Overflow drops visuals only. Reduced motion keeps the warning and short hit feedback. The [support flight](../src/presentation/flight.ts) temporarily uses the same aircraft pair as the radio pass. Freezing weather hides that flight without changing the order.
 - **Sound.** A user gesture enables the battle mixer on the existing aircraft audio context. It synthesizes short buffers locally and varies pitch, level and stereo position. The mixer skips stale events, caps overlapping sources and stops on mute, suspension or a hidden page. Returning from a checkpoint never replays the entire sound history.
 
 ## Mixed waves and hostile flights
 
-[The wave mix](../src/content/escalation.ts) supplies one-based wave numbers and zero-based pack offsets. The schedule has 262 slots. Trucks and cars replace two slots each, tanks replace four. The slot cursor advances once for every replaced slot. A separate counter gives every actual arrival, including passengers, a unique ID. The first two roads have room for vehicles. A command car's escort stores its ID, so another car cannot inherit the link.
+[The wave mix](../src/content/escalation.ts) supplies one-based wave numbers and zero-based pack offsets. The schedule has 274 slots. Trucks and cars replace two slots each, tanks replace four. The slot cursor advances once for every replaced slot. A separate counter gives every actual arrival, including passengers, a unique ID. The first two roads have room for vehicles. A command car's escort stores its ID, so another car cannot inherit the link.
 
 ```mermaid
 flowchart TD
@@ -396,7 +415,9 @@ sequenceDiagram
 
 Each basic AA crew supplies one response and a mastered one supplies two. The marked locations stay fixed. Upgrades change coverage before impact. A blackout shortens every uncovered interruption in that raid. None of the flights deduct station points. The clock, pause queue and checkpoint replay use the same rules.
 
-Four vehicle batches and a shared ground pass draw original [models](../src/presentation/vehicleModels.ts), shadows, lamps and disturbed snow. The six most recent wrecks settle into debris over 12–18 seconds. The last 18 impact records drive craters, temporary fire and non-pickable roof and window overlays. Low reduces smoke layers. The shared aircraft material supports two friendly and two independently timed hostile models. Reduced motion holds beams and hostile poses steady. The mixer uses nine synthesized clips and caps concurrent voices at 17, including four engine loops. A support impact has an explicit source so a burning vehicle or a hostile pass never triggers the friendly flyout.
+Four vehicle batches and a [shared ground pass](../src/presentation/vehicles.ts) draw original [models](../src/presentation/vehicleModels.ts), shadows, lamps and disturbed snow. [Road motion](../src/presentation/roadMotion.ts) samples both axles and preserves a truck's stopping distance as it reverses. [Wheel marks](../src/presentation/vehicleGround.frag) follow each bend and stay fixed in the snow while the model moves. The six most recent wrecks settle into low hulls between 17 and 29 seconds after impact. Smoke thins over 90 seconds. The last 18 impact records drive craters and temporary fire. Low reduces the number of smoke layers and visible breaths. Reduced motion suppresses breath and retreating snow spray and keeps damage cues still.
+
+The shared aircraft material supports two friendly and two independently timed hostile models. Reduced motion holds beams and hostile poses steady. The mixer uses nine synthesized clips and caps concurrent voices at 17, including four engine loops. A support impact has an explicit source so a burning vehicle or a hostile pass never triggers the friendly flyout.
 
 ## Story decisions and playback
 
@@ -465,9 +486,42 @@ flowchart TD
 - **Sound.** The [mixer](../src/presentation/battleSound.ts) caches [three short calls, two extended cries and a mechanical crash](../src/presentation/reactionSound.ts). One in eleven group IDs is eligible for a call on an infantry fall within five ticks. A seven-second audio clock limit applies at every mission speed. The final defeat silences any short call and selects its sound by group type, independent of the camera setting. Ordinary wrecks reuse the crash at reduced gain and increased speed. Turning off cries leaves mechanical sounds intact. Muting, pausing and replay discard old events.
 - **Train.** The [playback controller](../src/ui/playback.ts) supplies visible departure seconds to both the flight and [rail mixer](../src/presentation/trainSound.ts). The latter samples distance from the same acceleration curve as the scene. The pass crosses at 4.25 seconds, even with ambient weather frozen. Hiding the page stops the sources. Returning resumes the train at the picture offset. The report stops the pass and rail track together.
 
+## Station refinement
+
+[The walkthrough](station-review.md) follows the tenth wave into the report. The diagram separates simulation ticks, visible frame time and local storage. All timings in the balance rules use 20 ticks per mission second.
+
+```mermaid
+flowchart LR
+    Setup["Briefing, seed and difficulty"] --> Session["Session and accepted orders"]
+    Session --> Run["Run at 20 Hz"]
+    Run --> Crew["Pressure and interruptions per wave"]
+    Crew --> Cost["Damage, repair or replacement"]
+    Cost --> Run
+    Run --> Arrival["Seeded arrivals and optional freight"]
+    Arrival --> Run
+    Run --> Check["Version 5 command checkpoint"]
+    Check -->|validate and replay| Session
+    Run --> Cues["Station condition and train clock"]
+    Cues --> Scene["Lights, boarding and winter front"]
+    Cues --> Mix["Wind, station effects and score"]
+    Run --> End["Departure or station loss"]
+    End --> Movie["Visible time or skip"]
+    Movie --> Report["Letter and chronology"]
+    End --> Scores["Last and best by difficulty and training"]
+    Scores --> Report
+```
+
+**Orders and replay.** [The briefing](../src/ui/refinement.ts) applies a difficulty and seed only before the first order. [The session](../src/simulation/session.ts) rejects changes once commands exist. [The column planner](../src/simulation/column.ts) derives a stable value per pack. The first pack also drives the seven-second route highlight. No renderer or sound generator consumes simulation randomness. [Crew rules](../src/simulation/crew.ts) count interruptions within a wave. The fifth damages a crew on Soldier or Veteran. Only Veteran can lose an unrepaired crew in a later wave. [The balance table](balance.md) covers the costs and cash flow. The paused preview replays queued orders on a copy. Only a resumed order debits the committed run.
+
+**Presentation.** [Station cues](../src/presentation/stationCues.ts) reconstruct wear at 75, 50, 25 and zero, night, storm intensity, boiler pulses, door and signal from the live run. The two squalls peak at 07:33–07:46 and 09:33–09:40. Station workers and boarding figures share a dynamic batch with the signal, pennant and moving wires. It stays outside the pick list and baked shadows. The late platform walk shows passengers or a porter. The signal changes at 10:00 and the shutter closes by 10:03. Reduced motion removes flicker and camera moves. The [departure view](../src/presentation/departureShot.ts) follows one of two ten-second paths. Failure uses a 4.2-second hold on the stopped train. Neither path advances the run.
+
+**Sound.** [Playback](../src/ui/playback.ts) prioritizes decisions and station announcements over crew events. The [station mixer](../src/presentation/yardSound.ts) shares the aircraft device. It pans short effects relative to the camera, schedules wind from the winter front and loads the looping score and departure theme on demand. Only an active draw may start a decoded track. Speech lowers the score and combat bus. Hiding the tab, returning to the bunker or muting stops the sources. The [music and voice notes](voices.md) document production and tests.
+
+**Interface and history.** The scale preference under `feldgrau.settings.scale` changes the edge controls only. It caps at 100% in windows at most 1120 pixels wide or 590 pixels tall. The projection still uses CSS pixels. The [results adapter](../src/ui/refinement.ts) caches one result per completed run. Keys begin with `feldgrau.stalingrad.record.`, followed by difficulty and an optional `.trained` suffix. A blocked write keeps results in memory. Previous and best points, spending, site credits and the incident list are separate from the letter. A seed changes the approaches within one difficulty bracket.
+
 ## Checkpoint replay
 
-The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Version 4 rejects older saves because the wave mix, rewards and combat have changed. The saved fields are the format version, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.
+The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Version 5 rejects older saves because arrival timing, persistent damage and the reward rules changed. The saved fields are the format version, difficulty, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.
 
 ```mermaid
 sequenceDiagram
@@ -481,7 +535,7 @@ sequenceDiagram
     UI->>Store: Read on reload
     Store-->>UI: Candidate checkpoint
     UI->>Session: Validate and replay
-    Session->>Rules: Recreate from seed, training choice and timed orders
+    Session->>Rules: Recreate from difficulty, seed, training choice and timed orders
     Rules-->>Session: Regenerated checkpoint
     alt Exact match
         Session-->>UI: Hold the restored run in tactical pause and offer Continue
@@ -490,7 +544,7 @@ sequenceDiagram
     end
 ```
 
-Replay is bounded to 32,768 characters, 320 commands including direct bursts and repeated reserve moves and the 10:30 mission duration. It validates the version, clock, seed, speed and order history, then requires an exact match to the regenerated checkpoint. Balances, groups and rewards are reconstructed. No arrival callback or reward is repeated on load. This is a consistency check, with no tamper protection. Bump the version if a rules, map or save change makes a replay incompatible.
+Replay is bounded to 32,768 characters, 320 commands including direct bursts and repeated reserve moves and the 10:30 mission duration. It validates the version, clock, difficulty, seed, speed and order history, then requires an exact match to the regenerated checkpoint. Balances, groups and rewards are reconstructed. No arrival callback or reward is repeated on load. This is a consistency check, with no tamper protection. Bump the version if a rules, map or save change makes a replay incompatible.
 
 A blocked write leaves retry available in memory and shows a warning. A confirmed restart clears the slot when storage is writable. Different browsers, profiles and origins have separate slots. Campaign saves, export, migration and offline recovery are future work.
 
@@ -634,6 +688,8 @@ flowchart TD
 | [Mission display tests](../tests/browser/yard.spec.ts) | Starting balances, wave and train times, prices, unchanged selection, two lines of muted text, command point label, unavailable audio and Low clearance at maximum zoom. | Independent usability testing. |
 | [Mixed-wave tests](../tests/unit/escalation.test.ts), [vehicles](../tests/unit/vehicleModels.test.ts) and [flights](../tests/unit/airRaid.test.ts) | Slot totals, passenger counts, escort links, capture, coverage and blackout, crew progression, reserve timing, replay and six route rotations. | Campaign transfer and balance with new players. |
 | [Combat](../tests/unit/combat.test.ts), [figures](../tests/unit/infantry.test.ts), [effects](../tests/unit/battleFrames.test.ts) and [audio](../tests/unit/battleSound.test.ts) | Timed orders, mixed squads, shell overlap, pressure, falls, long replays, instance transforms, bounded effects and mute. | Check spacing, action legibility and the balance with speech by playing at normal speed. |
+| [Difficulty and repair](../tests/unit/refinement.test.ts), [station cues](../tests/unit/stationCues.test.ts), [score](../tests/unit/score.test.ts) and [browser checks](../tests/browser/refinement.spec.ts) | Seeded runs, all difficulty levels, crew loss, repair, local scores, weather, delayed audio, layout and both ending states |
+| [Winter units](../tests/unit/winterUnits.test.ts) | Formation continuity on six routes, injury reactions, reversing truck tracks, smoke lifetime and deck recovery across retry. | Check clothing contrast, shadows and the visibility of damaged crews from all four bearings at dusk. |
 | [Run](../tests/unit/run.test.ts) and [session](../tests/unit/session.test.ts) | Timed orders at 30 and 60 fps, placement, upgrades, lane seeds, bookings, both endings, replay, queued orders, undo, speed changes and invalid saves. | Results on other rules versions. |
 | [Browser playthroughs](../tests/browser/mission.spec.ts) | Independent map and audio shortcuts, compact controls, station losses and tank clearance at 640 × 360, browser storage, reserved grid site, direct burst, cancelled and confirmed support, four branch combinations, a mixed finale, optional training after restart, keyboard navigation, zero points, default, defeat, retry and reloads around decisions. Advance the clock in controlled increments while Chromium draws ordinary frames. | Sustained hardware frame rate and campaign progression. |
 | [Platform](../tests/unit/platform.test.ts) and [speech](../tests/unit/voice.test.ts) | Sign, light and cargo state, train movement, local clip inventory and mute behaviour. | Visual legibility and German listening quality. |

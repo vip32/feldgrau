@@ -2,6 +2,8 @@
 
 import { mission } from '../content/mission'
 import { ticksPerSecond } from '../simulation/run'
+import { yardSound } from '../presentation/yardSound'
+import { departureView } from '../presentation/departureShot'
 import { playback } from './playback'
 import { sites, type Site } from '../content/yard'
 import { adjacentSite } from '../simulation/selection'
@@ -55,13 +57,16 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   let pass: Pass = { origin: view, start }
   const sound = engineSound()
   const battle = battleSound()
+  let bed: ReturnType<typeof yardSound> | undefined
   let train: ReturnType<typeof trainSound> | undefined
   let subtitles = true
   let audible = false
   let reactions = true
   let focusWave = true
+  let cinema = true
+  let music = true
   let shot: { point: Point; ms: number; speed: number; obscured: boolean } | null = null
-  ui.motion(reducedMotion, focusWave)
+  ui.motion(reducedMotion, focusWave, cinema)
   ui.sound(false)
   ui.toggle('captions', subtitles)
   let dusk = true
@@ -88,6 +93,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     shot = null
     sound.silence()
     battle.silence()
+    bed?.silence()
     media.stop()
     train?.silence()
   }
@@ -202,7 +208,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
         if (reducedMotion || changed) phase = Number(dusk)
         updateSky()
       }
-      if (run.status === 'departed' && previousMissionTime < now) {
+      if (run.status !== 'holding' && previousMissionTime < now) {
         move({ ...home })
         selected = null
       }
@@ -231,9 +237,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     const impact = attack && !run.raid ? run.events.find(event => event.cause === 'support') : undefined
     const support = attack && run.raid ? supportFlight(run.raid, (run.tick - run.raid.impactTick) / ticksPerSecond)
       : impact ? supportFlight(impact.to, (run.tick - impact.tick) / ticksPerSecond) : []
-    const departure = media.update(run, elapsed, reducedMotion, subtitles)
+    const departure = media.update(run, elapsed, reducedMotion || !cinema, subtitles)
     const exiting = media.exiting()
-    const planes = exiting ? formation({ origin: home, start: 0 }, media.exitSeconds()) :
+    const leaving = exiting && run.status === 'departed'
+    const planes = leaving ? formation({ origin: home, start: 0 }, media.exitSeconds()) :
       run.status !== 'holding' ? [] : support.length ? support : formation(pass, seconds)
     const age = seconds - pass.start
     const finish = finalDefeat(run, previousCleared)
@@ -246,6 +253,11 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       highlight(null)
     }
     let camera = game.aiming() ? supportView : view
+    if (exiting) {
+      camera = leaving ? departureView(view, media.exitSeconds(), run.carriage) :
+        { ...view, zoom: 1 + .21 * Math.sin(Math.min(1, media.exitSeconds() / 4.2) * Math.PI / 2) }
+      dirty = true
+    }
     if (shot) {
       camera = waveShot(view, shot.point, shot.ms, shot.obscured)
       if (shot.ms > 0 && camera === view) shot = null
@@ -259,11 +271,15 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     ui.radio(planes.length > 0, mode === 'ready' && age >= 2.25 && age < 9, subtitles)
     if (audible && (!paused || departure)) sound.update(engineSources(planes, camera))
     const device = sound.context()
-    if (audible && exiting && device?.state === 'running') {
+    if (audible && leaving && device?.state === 'running') {
       train ??= trainSound(device, 'departure')
       train.update(media.exitSeconds())
     } else train?.silence()
-    if (audible && live) battle.update(run, camera, reactions, finish)
+    if (audible && (live || leaving) && device?.state === 'running') {
+      bed ??= yardSound(device)
+      bed.update(run, camera, music, media.speaking(), exiting ? media.exitSeconds() : undefined)
+    } else bed?.silence()
+    if (audible && live) battle.update(run, camera, reactions, finish, media.speaking())
     else battle.silence()
     if (fading && phase === Number(dusk)) updateSky()
     if (dirty && !overlay.hidden) ui.render(camera, size, selected, hovered)
@@ -280,7 +296,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   motion.addEventListener('change', event => {
     reducedMotion = event.matches
     paused = reducedMotion
-    ui.motion(reducedMotion, focusWave)
+    ui.motion(reducedMotion, focusWave, cinema)
     if (reducedMotion) {
       settle()
       sound.silence()
@@ -294,6 +310,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       shot = null
       sound.silence()
       battle.silence()
+      bed?.silence()
       train?.silence()
       cancelAnimationFrame(frame)
       frame = 0
@@ -359,6 +376,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     media.mute(!audible, !overlay.dataset.lobby)
     if (!audible) {
       battle.silence()
+      bed?.silence()
       train?.silence()
       return sound.silence()
     }
@@ -379,13 +397,21 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
         headquarters()
         break
       case 'routes': ui.toggleRoutes(); break
+      case 'music':
+        music = !music
+        ui.toggle('music', music)
+        break
+      case 'cinema':
+        cinema = !cinema
+        ui.motion(reducedMotion, focusWave, cinema)
+        break
       case 'reactions':
         reactions = !reactions
         ui.toggle('reactions', reactions)
         break
       case 'focusWave':
         focusWave = !focusWave
-        ui.motion(reducedMotion, focusWave)
+        ui.motion(reducedMotion, focusWave, cinema)
         break
       case 'previous': showSite(adjacentSite(selected, -1)); break
       case 'next': showSite(adjacentSite(selected, 1)); break
@@ -507,7 +533,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
         if (key === ',') {
           e.preventDefault()
           ui.settings.hidePopover()
-        } else if (e.target !== ui.quality && (key === 'u' || key === 'm' && e.shiftKey)) {
+        } else if (!(e.target instanceof HTMLSelectElement) && (key === 'u' || key === 'm' && e.shiftKey)) {
           e.preventDefault()
           if (!e.repeat) action(key === 'u' ? 'captions' : 'audio')
         }
@@ -517,7 +543,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     if (game.aiming()) return
     // Keep sound available during radio calls and departure without changing the map behind them.
     if (key === 'm' && e.shiftKey) {
-      if (ui.briefing.open || ui.dialog.open || e.target === ui.quality) return
+      if (ui.briefing.open || ui.dialog.open || e.target instanceof HTMLSelectElement) return
       e.preventDefault()
       if (!e.repeat) action('audio')
       return
@@ -541,7 +567,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       if (key === ',') {
         e.preventDefault()
         if (!e.repeat) ui.settings.hidePopover()
-      } else if (['u', 't', 'f', 'g', 'p', 'h', '?'].includes(key) && e.target !== ui.quality) {
+      } else if (['u', 't', 'f', 'g', 'p', 'h', '?'].includes(key) && !(e.target instanceof HTMLSelectElement)) {
         e.preventDefault()
         if (!e.repeat) action(bindings[key])
       }

@@ -27,7 +27,7 @@ export const money = (value: number) => value + ' ' + de.currency
 /** Format command points in the short form used on the game clock. */
 export const points = (value: number) => value + ' ' + de.pointUnit
 const prices = {
-  build: [[de.occupy, money(costs.occupy)], [de.newSite, money(costs.build)]],
+  build: [[de.occupy, money(costs.occupy)], [de.newSite, money(costs.build)], [de.repair, money(costs.repair)], [de.replace, money(costs.replace)]],
   upgrade: [[de.capacity, money(costs.capacity)], [de.range, money(costs.range)],
     [de.aa, money(costs.aa)], [de.master, money(costs.master)]],
   request: [[de.delivery, money(costs.delivery)], [de.priority, points(costs.priorityPoints)],
@@ -109,6 +109,7 @@ export function missionDisplay() {
     <div id="flags">${positions.map(p => `<button data-position="${p.id}" hidden></button>`).join('')}
       <button id="reserve-flag" data-instruct="request" aria-label="${de.reserve}" hidden></button>
     </div>
+    <div id="post-action" hidden></div>
     <div id="groups" aria-hidden="true"></div>
     <div class="plate funds" aria-label="${de.money}">
       <span title="${de.money}">${icon('coins')}<b id="money"></b></span>

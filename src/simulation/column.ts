@@ -12,9 +12,52 @@ const entries = mission.waves.flatMap((wave, w) =>
     const vehicle: Vehicle | undefined = formations[w + 1]?.[pack]
     return {
       tick: (wave.startSeconds + pack * wave.intervalSeconds) * ticksPerSecond,
-      pack, index, offset: index % wave.pack, vehicle, health: wave.health, last: index === wave.count - 1,
+      wave: w, pack, index, offset: index % wave.pack, vehicle, health: wave.health, last: index === wave.count - 1,
+      flexible: w > 0 && !vehicle && pack > 0 && pack < wave.count / wave.pack - 1,
     }
   }))
+
+type Entry = typeof entries[number]
+
+// The original seed keeps authored introductions. Each other pack gets its
+// own stable integer, independent of render cadence, kills and player input.
+function variation(seed: number, entry: Entry) {
+  if (seed === 1942 || !entry.wave) return 0
+  let value = seed ^ ((entry.wave + 1) << 24) ^ ((entry.pack + 1) << 16)
+  value = Math.imul(value ^ (value >>> 16), 0x7feb352d)
+  value = Math.imul(value ^ (value >>> 15), 0x846ca68b)
+  return (value ^ (value >>> 16)) >>> 0
+}
+
+function arrivalTick(seed: number, entry: Entry) {
+  // Leave the first, last and vehicle packs on their public timetable.
+  if (!entry.flexible || seed === 1942) return entry.tick
+  return entry.tick + variation(seed, entry) % (ticksPerSecond * 2 + 1) - ticksPerSecond
+}
+
+function laneFor(seed: number, entry: Entry) {
+  const { wave, index, pack, vehicle, offset } = entry
+  const shift = variation(seed, entry) >>> 8
+  if (!vehicle) return (index + seed + 2 * wave + shift) % routes.length
+  // The final truck always approaches from the other side of the finale.
+  const road = (seed + wave + pack) % 2
+  if (!offset) return road
+  const spacing = wave === 4 && vehicle === 'car' ? 2 : 1
+  return (road + spacing + offset - slots[vehicle]) % routes.length
+}
+
+/** Return the first pack's actual route indices during setup and wave gaps, or an empty list in action. */
+export function incomingLanes(run: Run): number[] {
+  const first = entries[run.spawned]
+  if (!first || first.wave !== run.cleared || first.pack || run.status !== 'holding' || run.radio === 'pending' || run.tick >= first.tick) return []
+  const lanes: number[] = []
+  for (let i = run.spawned; entries[i]?.tick === first.tick;) {
+    const entry = entries[i]
+    lanes.push(laneFor(run.seed, entry))
+    i += entry.vehicle && !entry.offset ? slots[entry.vehicle] : 1
+  }
+  return lanes
+}
 
 function makeGroup(run: Run, lane: number, variant: Variant, maxHealth: number, seconds: number): Group {
   return {
@@ -26,25 +69,23 @@ function makeGroup(run: Run, lane: number, variant: Variant, maxHealth: number, 
 /** Admit one pack at its scheduled tick. Vehicles use only the two wide service roads. */
 export function enter(run: Run) {
   let escort: number | undefined
-  while (entries[run.spawned]?.tick === run.tick) {
-    const { index, pack, offset, vehicle, health } = entries[run.spawned]
-    const road = (run.seed + run.cleared + pack) % 2
+  while (run.spawned < entries.length && arrivalTick(run.seed, entries[run.spawned]) === run.tick) {
+    const entry = entries[run.spawned]
+    const { index, pack, offset, vehicle, health } = entry
+    const lane = laneFor(run.seed, entry)
     if (vehicle && offset === 0) {
-      const life = vehicle === 'tank' ? health * 5 + 4 : vehicle === 'car' ? health + 4 : health
+      const life = vehicle === 'tank' ? health * 5 + 7 : vehicle === 'car' ? health + 4 : health
       const seconds = vehicle === 'tank' ? 17 : vehicle === 'car' ? 14 : 13
-      const arrival = makeGroup(run, road, 'line', life, seconds)
+      const arrival = makeGroup(run, lane, 'line', life, seconds)
       arrival.vehicle = vehicle
       if (vehicle === 'car') escort = arrival.id
       run.groups.push(arrival)
       run.spawned += slots[vehicle]
       continue
     }
-    // Give the first car time to show its escort before either reaches the centre of the yard.
-    const spacing = run.cleared === 4 && vehicle === 'car' ? 2 : 1
-    const lane = vehicle ? (road + spacing + offset - slots[vehicle]) % routes.length
-      : (index + run.seed + 2 * run.cleared) % routes.length
-    const variant: Variant = run.cleared >= 3 && (run.cleared > 3 || pack > 0) && index % 5 === 2 ? 'guard'
-      : run.cleared >= 1 && index % 4 === 1 ? 'runner' : 'line'
+    const role = index + (variation(run.seed, entry) >>> 16)
+    const variant: Variant = run.cleared >= 3 && (run.cleared > 3 || pack > 0) && role % 5 === 2 ? 'guard'
+      : run.cleared >= 1 && role % 4 === 1 ? 'runner' : 'line'
     const life = Math.max(1, health + (variant === 'guard' ? 4 : variant === 'runner' ? -2 : 0))
     const seconds = variant === 'runner' ? 11 : variant === 'guard' ? rules.travelSeconds : 15
     const squad = makeGroup(run, lane, variant, life, seconds)

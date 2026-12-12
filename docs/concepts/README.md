@@ -109,6 +109,10 @@ On 12 December 2026 we captured the [command car and escort](../prototype/mixed-
 
 The [vehicle geometry](../../src/presentation/vehicleModels.ts), [aircraft](../../src/presentation/airRaid.ts), [crew models](../../src/presentation/defenses.ts), [broken roof and glazing overlays](../../src/presentation/aftermath.ts) and [wave symbols](../../src/ui/forecast.ts) are original procedural work. There are no imported vehicle assets. The silhouettes exaggerate role differences and the damage leaves the scenery intact. These captures illustrate play and cannot establish historical appearance, frame pacing or sound quality.
 
+## Station refinement captures
+
+On 12 December 2026 we captured the [briefing](../prototype/station-brief.jpg), [repair order](../prototype/station-repair.jpg), [last snowstorm](../prototype/station-last.jpg), [passenger departure](../prototype/station-fly.jpg) and [chronology](../prototype/station-record.jpg) directly from a scripted 1280 × 720 Chromium playthrough. These images show the original browser scene and German interface with Soldier seed 1942. The test advanced mission time between frames. The screenshots document composition and legibility. They cannot establish smoothness or speech timing. The references were the [yard](03-stalingrad.png), [interface](06-gameplay.png) and the [mission](../the-last-train.md). People, signs and damage are fictional.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

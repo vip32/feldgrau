@@ -633,7 +633,7 @@ test.describe('decision and recovery paths', () => {
         }
         await advance(page, departureSeconds * 1000)
         const report = page.locator('#outcome[data-status="departed"]')
-        const funds = money(rules.deliveryReward + waves.length * rules.waveReward - costs.build - costs.range - (useWorkshop ? costs.occupy : 0))
+        const funds = money(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - costs.build - costs.range - (useWorkshop ? costs.occupy : 0))
         await expect(report).toContainText(de.departedReason)
         await expect(page.locator('#money')).toHaveText(funds)
         await expect(page.locator('#letter')).toContainText(reply === 'hold' ? text.fromCrew : text.withoutCrew)

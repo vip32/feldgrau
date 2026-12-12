@@ -13,8 +13,9 @@ import { extent, sites } from '../content/yard'
 import { bearing, clamp, pitch, quarter, scale, type Size, type View } from './view'
 import { Batch, surface } from './geometry'
 import { lamps, warehouse, waterTower } from './buildings'
-import { railway } from './railway'
-import { winterFigures } from './figures'
+import { railway, semaphore } from './railway'
+import { stationCues } from './stationCues'
+import { platformWalkers } from './figures'
 import { weather } from './weather'
 import { brazier, district } from './district'
 import { bakeShadows } from './shadows'
@@ -54,9 +55,10 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   // Extend the ground past the textured yard, into fog on wide screens.
   terrain.box(0, -.05, 0, extent * 3, .1, extent * 3, 0xffffff, surface.ground)
   const train = new Batch()
-  railway(station, train)
-  winterFigures(station)
-  district(streets)
+  const moving = new Batch()
+  railway(station, train, moving)
+  district(streets, moving)
+  platformWalkers(moving)
   const buildings = sites.map(site => {
     const b = new Batch()
     if (site.id === 'tower') waterTower(b, site)
@@ -70,10 +72,13 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     attributes: ['position', 'normal', 'paint'],
     defines: ['#define LAMP_COUNT ' + lamps.length],
     uniforms: ['worldViewProjection', 'world', 'trainOffset', 'span', 'viewport', 'lamps', 'toEye', 'dusk', 'lampPower', 'brazier',
-      'workshopLights', 'samples', 'flightAxis', 'lead', 'wing', 'blackout'],
+      'workshopLights', 'samples', 'flightAxis', 'lead', 'wing', 'blackout',
+      'winter', 'station', 'semaphore', 'breeze', 'walkers'],
     samplers: ['snow', 'shadows'],
   })
-  fixed.setArray3('lamps', lamps.flat()).setVector3('toEye', toEye)
+  // The fourth channel gates each lamp's bulb, light pool and halo together.
+  const circuits = lamps.flatMap(lamp => [...lamp, 1])
+  fixed.setVector3('semaphore', new Vector3(...semaphore)).setVector3('toEye', toEye)
     .setVector3('brazier', new Vector3(...brazier))
     .setFloat('span', extent).setVector2('viewport', viewport)
   function scenery(name: string, group: Batch) {
@@ -84,6 +89,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   rolling.unfreezeWorldMatrix()
   scenery('railway', station)
   scenery('district', streets)
+  scenery('animated-scenery', moving)
   scenery('ground', terrain)
   const selectable = sites.map((site, i) => ({
     site, mesh: buildings[i].createMesh(site.id, scene, fixed),
@@ -108,6 +114,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   let maps = textures(quality)
   let last: View | null = null
   let lastDusk = -1, lastSeconds = -1
+  let lastTick = -1, lastStation = -1, lastMotion = false, breeze = 0
   let lastFlight = false
   let dark = false
 
@@ -140,7 +147,8 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     const damageChanged = damage(run)
     const effectsChanged = effects.update(run, dusk, reduced, quality === 'low')
     const fieldChanged = field.update(run, dusk, reduced)
-    const platformChanged = updatePlatform(run, offset)
+    const cues = stationCues(run, seconds, reduced)
+    const platformChanged = updatePlatform(run, offset, cues, reduced)
     if (!last || last.x !== view.x || last.z !== view.z || last.zoom !== view.zoom || last.turn !== view.turn ||
       last.elevation !== view.elevation) {
       last = view
@@ -158,20 +166,43 @@ export async function makeYard(canvas: HTMLCanvasElement) {
       air.material.setFloat('pixels', scale(view, size) * viewport.x / size.width)
     } else if (!attackChanged && !damageChanged && dark === blackout &&
       !effectsChanged && !fieldChanged && !platformChanged && rolling.position.x === offset &&
-      lastDusk === dusk && lastSeconds === seconds && lastFlight === !!planes.length) return
+      lastDusk === dusk && lastSeconds === seconds && lastFlight === !!planes.length &&
+      lastTick === run.tick && lastStation === run.station && lastMotion === reduced) return
     rolling.position.x = offset
     fixed.setFloat('trainOffset', offset)
     air.material.setFloat('trainOffset', offset).setFloat('trainSpeed', movement?.speed ?? 0)
+    // Integrate speed on the ambient clock. Multiplying absolute time by the
+    // current storm intensity would teleport particles when a squall starts.
+    breeze += Math.max(0, seconds - Math.max(0, lastSeconds)) * (.88 + cues.storm * .97)
     lastDusk = dusk
+    lastTick = run.tick
+    lastStation = run.station
+    lastMotion = reduced
     lastSeconds = seconds
     lastFlight = !!planes.length
     flight.update(planes, dusk)
     // Let daylight recede before the windows, pools of light and halos come on together.
     const level = clamp((dusk - .35) / .45, 0, 1)
     dark = blackout
-    const lampPower = level * level * (3 - 2 * level) * (dark ? .05 : 1)
+    const lampPower = level * level * (3 - 2 * level) * (dark ? .05 : 1) * (run.station > 0 ? 1 : 0)
+    const { wear, light } = cues
+    for (let i = 0; i < lamps.length; i++) {
+      let gain = 1
+      if (i === 1 && wear >= 1) gain = 0
+      if (i === 3 && wear >= 2) gain = light
+      if (i === 4 && wear >= 2) gain = 0
+      if (wear >= 3 && i < 5) gain = i === 2 ? .54 * light : 0
+      circuits[i * 4 + 3] = gain
+    }
+    for (const material of [fixed, air.material]) {
+      material.setArray4('lamps', circuits)
+        .setArray4('winter', [cues.storm, cues.cover, cues.night, cues.flash])
+        .setArray4('station', [wear, light, cues.signal, cues.pressure])
+        .setFloat('breeze', breeze)
+    }
     fixed.setFloat('dusk', dusk).setFloat('lampPower', lampPower).setFloat('blackout', Number(dark))
-    air.material.setFloat('seconds', seconds).setFloat('dusk', dusk).setFloat('lampPower', lampPower)
+    air.material.setFloat('staff', Number(cues.staff)).setFloat('seconds', seconds)
+      .setFloat('dusk', dusk).setFloat('lampPower', lampPower)
       .setFloat('blackout', Number(dark))
     scene.render()
   }

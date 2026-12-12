@@ -3,16 +3,16 @@
 import '@babylonjs/core/Meshes/thinInstanceMesh'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import type { Scene } from '@babylonjs/core/scene'
-import { groupHeading, groupPosition } from '../content/field'
 import { ticksPerSecond, type Group, type Run, type Variant } from '../simulation/run'
 import { Batch } from './geometry'
+import { march, squadSize, walker } from './squadMotion'
 import { vehicles } from './vehicles'
 import vertexSource from './approach.vert?raw'
 
 const outfits = {
-  line:   { cloth: 0xb48b51, trim: 0x684d39, cap: 0x59483b, pace: 10.1, size: 1.04 },
-  runner: { cloth: 0xd7d3c4, trim: 0x797267, cap: 0xd1cab6, pace: 13.8, size: 1 },
-  guard:  { cloth: 0x816347, trim: 0x473b32, cap: 0x34362f, pace: 8.6, size: 1.12 },
+  line:   { cloth: 0xb48b51, trim: 0x684d39, cap: 0x59483b, size: 1.04, lean: .079 },
+  runner: { cloth: 0xd7d3c4, trim: 0x797267, cap: 0xd1cab6, size: 1, lean: .209 },
+  guard:  { cloth: 0x816347, trim: 0x473b32, cap: 0x34362f, size: 1.12, lean: .042 },
 }
 const leather = 0x342826, boots = 0x302d28, iron = 0x262625
 
@@ -41,15 +41,26 @@ function infantryModel(variant: Variant) {
   b.cylinder(.022, .986, 0, .265, .099, leather, 'y', 8)
   b.box(-.176, 1.28, 0, guard ? .31 : .17, guard ? .51 : .34, .403, trim)
   b.beam([-.217, 1.41, -.21], [-.217, 1.03, .17], .067, 0xa68054)
-  if (guard) b.cylinder(-.265, 1.523, 0, .131, .6, 0xb79e7a, 'z', 8)
+  // Snow collects on the bedroll and raised collar, clear of the dark hem.
+  if (guard) {
+    b.cylinder(-.265, 1.523, 0, .145, .67, 0xb79e7a, 'z', 8)
+    b.box(-.266, 1.653, 0, .162, .039, .58, 0xd4d3c7)
+    b.cylinder(0, .476, 0, .35, .096, trim, 'y', 8, .337)
+    for (const sign of [-1, 1]) b.box(-.26, 1.513, sign * .2, .314, .315, .049, leather)
+  }
   b.cylinder(.1, 1.48, 0, .245, .135, runner ? trim : 0xbba683, 'y', 8, .19)
   b.cylinder(.156, 1.615, 0, .14, .2, 0xbe906e, 'y', 8)
   b.cylinder(.124, 1.75, 0, guard ? .253 : .211, guard ? .196 : .18, cap, 'y', 8, guard ? .149 : .191)
   if (runner) {
-    b.cylinder(.014, 1.646, 0, .2, .28, cap, 'y', 8)
+    b.cylinder(.014, 1.646, 0, .252, .3, cap, 'y', 8, .224)
+    b.cylinder(.116, 1.842, 0, .177, .087, 0xe7e6dc, 'y', 8, .117)
+    b.beam([.182, 1.479, .134], [-.174, 1.22, .294], .092, trim)
   } else if (!guard) {
     for (const side of [-1, 1]) b.box(.092, 1.615, .146 * side, .205, .217, .092, cap)
     b.box(.31, 1.751, 0, .058, .142, .287, 0x8c7c65)
+    // Padded jacket with quilting on the back and a repaired sleeve.
+    for (const y of [1.124, 1.247, 1.37]) b.box(-.268, y, 0, .052, .048, .395, 0x81694e)
+    b.box(.094, 1.17, .423, .162, .144, .037, trim, 3)
   }
   // An abstract, dark prop held across both mittens. On a fall it separates
   // from the coat, tumbles away and comes to rest in the snow.
@@ -65,13 +76,10 @@ varying float fade;
 varying vec2 footprint;
 void main() {
   // Dither only near the end, so the bodies can share the opaque depth pass.
-  float transparency = fade + smoothstep(.59, 1., dot(footprint, footprint));
+  float transparency = fade + smoothstep(.04, .94, dot(footprint, footprint));
   if (transparency > 0. && fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) < transparency) discard;
   gl_FragColor = vec4(color, 1.);
 }`
-
-// The leading figure and two flanks keep a loose triangle as the route turns.
-const formation = [[.38, 0], [-.46, -.77], [-.69, .77]]
 
 function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
   const mesh = infantryModel(variant).createMesh('infantry-' + variant, scene, material)
@@ -79,53 +87,56 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
   mesh.alwaysSelectAsActiveMesh = true
   mesh.doNotSyncBoundingInfo = true
   mesh.setEnabled(false)
-  const { pace, size } = outfits[variant]
+  const { lean, size } = outfits[variant]
   // All visible squads of the same kind share one draw. Reserve enough for
   // a complete wave including the last few seconds of falling figures.
   let matrices = new Float32Array(0)
   let poses = new Float32Array(0)
+  let gaits = new Float32Array(0)
   let count = 0
 
   function reserve(length: number) {
     if (length * 16 <= matrices.length) return
-    const capacity = Math.max(length, 64 * formation.length)
+    const capacity = Math.max(length, 64 * squadSize)
     matrices = new Float32Array(capacity * 16)
     poses = new Float32Array(capacity * 4)
+    gaits = new Float32Array(capacity * 4)
     mesh.thinInstanceSetBuffer('matrix', matrices, 16, false)
     mesh.thinInstanceSetBuffer('pose', poses, 4, false)
+    mesh.thinInstanceSetBuffer('gait', gaits, 4, false)
   }
   reserve(1)
 
-  function add(group: Group, tick: number, verge: ReturnType<typeof vehicles>['verge'], fellAt?: number) {
-    const position = groupPosition(group)
-    const yaw = groupHeading(group)
-    const cosine = Math.cos(yaw), sine = Math.sin(yaw)
-    const shot = (tick - group.lastShot) / ticksPerSecond
-    // Fix the final heading at impact. A returning fighter should not pivot
-    // back to the road after collapsing into the snow.
-    const facingAge = ((fellAt ?? tick) - group.lastShot) / ticksPerSecond
-    const turn = Math.max(0, Math.min(1, (1 - facingAge) * 2))
-    const aim = group.facing - yaw
-    const facing = yaw + Math.atan2(Math.sin(aim), Math.cos(aim)) * turn
-    const hit = (tick - group.lastHit) / ticksPerSecond
-    for (const [member, [x, z]] of formation.entries()) {
+  function add(group: Group, tick: number, verge: ReturnType<typeof vehicles>['verge'], reduced: boolean, fellAt?: number) {
+    // A fallen squad retains the formation and body orientation at impact.
+    const motion = march(group, fellAt ?? tick, reduced)
+    for (let member = 0; member < squadSize; member++) {
       const i = count * 16, a = count * 4
-      const angle = facing + z * .15
-      const c = Math.cos(angle) * size, s = Math.sin(angle) * size
+      const step = walker(motion, member)
+      const height = size * (.96 + step.variation * .08)
+      const c = Math.cos(step.angle) * size, s = Math.sin(step.angle) * size
       matrices[i] = c
       matrices[i + 2] = -s
-      matrices[i + 5] = size
+      matrices[i + 5] = height
       matrices[i + 8] = s
       matrices[i + 10] = c
-      const px = position.x + x * cosine + z * sine, pz = position.z - x * sine + z * cosine
-      matrices[i + 12] = px
-      matrices[i + 14] = group.lane < 2 ? verge(px, pz, z * cosine < 0 ? -1 : 1) : pz
-      matrices[i + 15] = 1
+      matrices[i + 12] = step.x
       const fall = fellAt === undefined ? -1 : (tick - fellAt) / ticksPerSecond - member * .08
-      poses[a] = (fellAt ?? tick) * pace / ticksPerSecond + group.id * 2.3 + member * 2.5
-      poses[a + 1] = fall
-      poses[a + 2] = Math.max(0, 1 - hit * 3)
-      poses[a + 3] = Math.max(0, 1 - shot * 4)
+      const age = Math.max(0, fall)
+      // Only a standing figure can step aside for traffic. Settle the
+      // fall against a fixed point before a passing truck can move it.
+      const sidestep = reduced && fellAt !== undefined ? 0 : Math.max(0, 1 - age * 1.6)
+      matrices[i + 14] = group.lane < 2 && sidestep > 0
+        ? step.z + (verge(step.x, step.z, step.verge) - step.z) * sidestep : step.z
+      matrices[i + 15] = 1
+      poses[a] = step.phase
+      poses[a + 1] = reduced && fellAt !== undefined ? Math.max(fall, 1.12) : fall
+      poses[a + 2] = step.reaction * Math.max(0, 1 - age * 3)
+      poses[a + 3] = motion.shot * Math.max(0, 1 - age * 4)
+      gaits[a] = lean
+      gaits[a + 1] = step.effort
+      gaits[a + 2] = step.limp
+      gaits[a + 3] = step.variation
       count++
     }
   }
@@ -136,6 +147,7 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
     if (count) {
       mesh.thinInstanceBufferUpdated('matrix')
       mesh.thinInstanceBufferUpdated('pose')
+      mesh.thinInstanceBufferUpdated('gait')
     }
     count = 0
   }
@@ -146,7 +158,7 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
 export function infantry(scene: Scene) {
   const fleet = vehicles(scene)
   const material = new ShaderMaterial('infantry', scene, { vertexSource, fragmentSource }, {
-    attributes: ['position', 'normal', 'paint', 'pose'],
+    attributes: ['position', 'normal', 'paint', 'pose', 'gait'],
     uniforms: ['viewProjection', 'dusk'],
   })
   const models = {
@@ -171,11 +183,11 @@ export function infantry(scene: Scene) {
     lastRun = run
     lastTick = run.tick
     const changed = fleet.update(run, dusk, reduced)
-    const maximum = (run.groups.length + run.fallen.length) * formation.length
+    const maximum = (run.groups.length + run.fallen.length) * squadSize
     if (!populated && !maximum) return changed
     for (const model of batches) model.reserve(maximum)
-    for (const g of run.groups) if (!g.vehicle) models[g.variant].add(g, run.tick, fleet.verge)
-    for (const g of run.fallen) if (!g.vehicle) models[g.variant].add(g, run.tick, fleet.verge, g.fellAt)
+    for (const g of run.groups) if (!g.vehicle) models[g.variant].add(g, run.tick, fleet.verge, reduced)
+    for (const g of run.fallen) if (!g.vehicle) models[g.variant].add(g, run.tick, fleet.verge, reduced, g.fellAt)
     for (const model of batches) model.flush()
     populated = maximum !== 0
     return true

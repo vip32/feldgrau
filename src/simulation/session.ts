@@ -4,8 +4,8 @@ import { positions } from '../content/field'
 import { mission } from '../content/mission'
 import { experience } from './crew'
 import {
-  assign, createRun, earlyStart, issue, nextWave, reply, tick, ticksPerSecond,
-  type Carriage, type Order, type Reply, type Run,
+  assign, createRun, earlyStart, issue, nextWave, reply, startingFunds, tick, ticksPerSecond,
+  type Carriage, type Difficulty, type Order, type Reply, type Run,
 } from './run'
 
 type Speed = 0.5 | 1 | 2 | 3
@@ -13,14 +13,22 @@ type Command = {
   tick: number
   order: Order | { kind: 'early' } | { kind: 'reply'; choice: Reply } | { kind: 'assign'; cargo: Carriage }
 }
-type Checkpoint = { version: number; seed: number; training: boolean; instructor: string | null; wave: number; tick: number; speed: Speed; commands: Command[] }
+type Checkpoint = {
+  version: number; seed: number; difficulty: Difficulty; training: boolean; instructor: string | null
+  wave: number; tick: number; speed: Speed; commands: Command[]
+}
 const stepMs = 1000 / ticksPerSecond
 // Increment when rules, map or save format change. A checkpoint replays under one ruleset.
-const version = 4
+const version = 5
+
+function validSetup(difficulty: Difficulty, seed: number) {
+  return typeof difficulty === 'string' && Object.hasOwn(startingFunds, difficulty)
+    && Number.isInteger(seed) && seed === (seed >>> 0)
+}
 
 /** Owns one playthrough. The caller supplies active elapsed time and persists saved when it changes. */
 export class Session {
-  run = createRun()
+  run: Run
   mode: 'ready' | 'playing' | 'paused' = 'ready'
   speed: Speed = 1
   saved: string | null
@@ -30,9 +38,17 @@ export class Session {
   private carryMs = 0
 
   /** Restore a valid checkpoint into tactical pause. Missing or invalid data leaves a fresh setup. */
-  constructor(saved?: string | null) {
+  constructor(saved?: string | null, difficulty: Difficulty = 'soldier', seed = 1942) {
+    this.run = validSetup(difficulty, seed) ? createRun(seed, false, null, difficulty) : createRun()
     this.saved = saved || null
     if (this.saved && !this.retry()) this.saved = null
+  }
+
+  /** Change rules and route seed only in an empty setup. Reject existing purchases without silently erasing them. */
+  configure(difficulty: Difficulty, seed: number): boolean {
+    if (this.mode !== 'ready' || this.commands.length || !validSetup(difficulty, seed)) return false
+    this.run = createRun(seed, this.run.training, this.run.instructor, difficulty)
+    return true
   }
 
   /** Read the projected balances and placements after all queued orders, without committing them. */
@@ -153,10 +169,10 @@ export class Session {
     return true
   }
 
-  /** Reset to setup with the same scenario seed, no saved progress and normal speed. */
+  /** Reset to setup with the same difficulty and scenario seed, no saved progress and normal speed. */
   restart(): void {
     this.clearQueue()
-    this.run = createRun(this.run.seed)
+    this.run = createRun(this.run.seed, false, null, this.run.difficulty)
     this.commands = []
     this.saved = null
     this.mode = 'ready'
@@ -165,9 +181,9 @@ export class Session {
   }
 
   private checkpoint() {
-    const { seed, training, instructor, cleared, tick } = this.run
+    const { seed, difficulty, training, instructor, cleared, tick } = this.run
     this.saved = JSON.stringify({
-      version, seed, training, instructor, wave: cleared, tick, speed: this.speed, commands: this.commands,
+      version, seed, difficulty, training, instructor, wave: cleared, tick, speed: this.speed, commands: this.commands,
     } satisfies Checkpoint)
   }
 
@@ -183,13 +199,13 @@ function replay(saved: string): Session | null {
   if (saved.length > 32768) return null
   let data: Checkpoint
   try { data = JSON.parse(saved) } catch { return null }
-  if (!data || data.version !== version || typeof data.training !== 'boolean' || !Number.isInteger(data.seed) || data.seed !== (data.seed >>> 0)
+  if (!data || data.version !== version || typeof data.training !== 'boolean' || !validSetup(data.difficulty, data.seed)
     || (data.instructor !== null && (!data.training || !positions.some(p => p.id === data.instructor)))
     || !Number.isInteger(data.tick) || data.tick <= 0 || data.tick >= mission.departureSeconds * ticksPerSecond
     || ![0.5, 1, 2, 3].includes(data.speed) || !Array.isArray(data.commands) || data.commands.length > 320) return null
 
-  const session = new Session()
-  session.run = createRun(data.seed, data.training, data.instructor)
+  const session = new Session(null, data.difficulty, data.seed)
+  session.setTraining(data.training, data.instructor)
   session.speed = data.speed
   session.toggle()
   const advanceTo = (at: number) => session.advance((at - session.run.tick) * stepMs / data.speed)

@@ -35,11 +35,13 @@ In December 1942 the German Sixth Army under [Friedrich Paulus](https://www.dhm.
 | Waves 8–9 | Assign the last carriage to people or files. Show both consequences before the player commits. | The platform reflects the selected cargo. Two hostile flights mark crews in wave nine. |
 | Wave 10 | Survive the two-flight pass and [mixed finale](mixed-playtest.md) with a tank and truck on opposite roads. | The countdown ends. The train leaves. A report and a letter reflect the decision. |
 
+**Station replay.** Choose the [difficulty and seed](station-review.md) before staffing a post. The run selects a secondary freight opportunity on one wave between four and eight. Holding every approach during that wave earns 50 RM. A missed bonus leaves the scheduled delivery intact. Damage to a crew and damage to the station have separate consequences.
+
 **Primary objective.** Keep the station operational through the 10:30 departure. The attackers follow six approaches to the [gate](mixed-playtest.md#follow-the-approaches) beside the train. A squad or command car crossing the gate costs ten of the initial hundred points. An eight-second tank capture costs twenty. Zero ends the mission immediately, including on the departure tick. The carriage options produce different secondary outcomes. If the player makes no choice, the playtest defaults to taking the waiting passengers.
 
-**Departure.** A whistle and a rush of steam precede the first wheel knocks. As the train picks up speed, the pair from the opening crosses the yard one last time. This fictional pass costs no points and changes no orders. The player can skip to the letter. Reduced motion goes directly to that result.
+**Departure.** In the last minute two people board or a porter takes the case aboard. The signal changes at 10:00. A whistle and a rush of steam precede the first wheel knocks. The elevated camera follows the lit compartment or stays with the people left behind. The failure shot leaves the train at the dark platform. As the train picks up speed, the pair from the opening crosses the yard one last time. This fictional pass costs no points and changes no orders. The player can skip to the letter. Reduced motion goes directly to that result.
 
-**Aftermath.** The stationmaster’s letter records the reply, assignment or default and whether the train left. Historical context appears separately. Winning unlocks optional training for a replay of the yard. Campaign timelines and chapter selection remain proposals.
+**Aftermath.** The stationmaster’s letter records the reply, assignment or default and whether the train left. Historical context appears separately. The service record compares station points by difficulty and training, without grading the carriage choice. Winning unlocks optional training for a replay of the yard. Campaign timelines and chapter selection remain proposals.
 
 ## Thirty seconds
 

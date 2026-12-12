@@ -1,6 +1,6 @@
 # German chapter voices
 
-The [transcript](../src/content/voice.ts) contains thirteen original lines for the fictional crew and station staff. Each English cue key matches a [local MP3](../src/voices/). The first two share the [opening text](../src/content/opening.ts). All speech is synthetic. No line represents a quotation, historical recording or performance by a historical figure.
+The [transcript](../src/content/voice.ts) contains twenty-two original lines for the fictional crew and station staff. Each English cue key matches a [local MP3](../src/voices/). The first two share the [opening text](../src/content/opening.ts). All speech is synthetic. No line represents a quotation, historical recording or performance by a historical figure.
 
 ## Source and production
 
@@ -8,13 +8,19 @@ On 12 December 2026 we synthesized the lines locally with Piper TTS 1.9.1 using 
 
 For replacement takes, use the same model and configuration at 22,050 Hz. Its ONNX SHA-256 is `fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f`. Expand the opening track number to a spoken numeral. Start at a length scale of 0.98 with 80 ms between sentences. Leave room inside each four-second opening cue. Regeneration can vary by take.
 
-We processed the three roles with FFmpeg 9.1. The station loudspeaker has a short reflection. The flight crew has a narrow radio band, soft clipping and faint synthetic static. The stationmaster uses a clearer, closer sound. All use one source voice. Final media are mono 64 kbps MP3 at 22,050 Hz. These are pilot performances. Review the delivery, speaker distinction and balance against the engine sounds with a German listener before production.
+We processed the four roles with FFmpeg 9.1. The station loudspeaker has a short reflection. The flight crew has a narrow radio band, soft clipping and faint synthetic static. The stationmaster uses a lower register and slightly slower delivery. Ground crews speak slightly faster through a separate filtered channel. The nine added cues cover staffing, damage, repair, losses, relief, two station warnings and two final announcements. All use one source voice. Final media are mono 64 kbps MP3 at 22,050 Hz. These are pilot performances. Review the delivery, speaker distinction and balance against the engine sounds with a German listener before production.
 
 ## Playback and checks
 
 The [player](../src/presentation/voice.ts) starts muted. It loads a clip on demand, reuses one channel, supports a real-time offset and stops the previous line when another takes priority. Playback never advances the mission. Text and decision controls work with speech unavailable.
 
-The [combat mixer](../src/presentation/battleSound.ts) synthesizes shots and impacts on the flyover audio context. **Shift+M** controls speech and all effects. During the mandatory radio pause the combat mixer stops. Check the station announcements against late-wave sound separately. They can coincide with a support pass or a cluster of shots. The [mixer tests](../tests/unit/battleSound.test.ts) exercise scheduling and cleanup. They cannot assess intelligibility.
+The [combat mixer](../src/presentation/battleSound.ts) synthesizes shots and impacts on the flyover audio context. **Shift+M** controls speech and all effects. During the mandatory radio pause the combat mixer stops. Check the station announcements against late-wave sound separately. They can coincide with a support pass or a cluster of shots. The [mixer tests](../tests/unit/battleSound.test.ts) exercise scheduling and cleanup. They cannot assess intelligibility. The mission prioritizes story lines over optional reports. Optional calls are at least 8.5 seconds apart. A visible cue reduces the battle and music levels even if subtitles are off.
+
+## Music and station ambience
+
+[The score generator](../tools/score.mjs) renders two original stereo tracks using synthesized strings and piano. Run `node tools/score.mjs` with FFmpeg on the path to rebuild the [music files](../src/music/). This step is optional. The shipped files require no external sample library. The shorter cue follows the ten-second departure. The longer cue builds from dusk and station damage and fades during gaps between groups.
+
+The [station mixer](../src/presentation/yardSound.ts) synthesizes snow underfoot, distant echoes, wind, steam, a signal and a whistle. The wind follows the same two squalls as the scene. The music setting leaves announcements and effects available. Muting the master silences them all. [Regression checks](../tests/unit/score.test.ts) cover skipped time, relative levels and stopping sources before a late decode.
 
 The [wordless reactions](../src/presentation/reactionSound.ts) are original Web Audio synthesis. Three short vowels use changing pitch, resonances and breath noise. They last 0.43, 0.71 and 0.56 seconds. A fallen squad can trigger one call, with at least seven real seconds between ordinary calls.
 

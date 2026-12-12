@@ -1,7 +1,7 @@
-/** @file Shapes the stationary winter crowd from original coat, headwear and luggage profiles. */
+/** @file Shapes the winter crowd from original coat, headwear and luggage profiles. */
 
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
-import { type Batch, type XYZ } from './geometry'
+import { type Batch, surface, type XYZ } from './geometry'
 import { brazier } from './district'
 
 // Local +X runs across the shoulders. The face and the toes point towards -Z.
@@ -15,14 +15,14 @@ const clothes = {
   porter: { wool: 0x7d7059, scarf: 0x423e37, hem: .76, hat: 'fur' },
 }
 
-function figure(b: Batch, role: keyof typeof clothes, pose: Pose, origin: XYZ, yaw: number, size: number) {
+function figure(b: Batch, role: keyof typeof clothes, pose: Pose, origin: XYZ, yaw: number, size: number, motion = 0) {
   const { wool, scarf, hem, hat } = clothes[role]
   const c = Math.cos(yaw), s = Math.sin(yaw)
   const point = (x: number, y: number, z: number): XYZ => [
     origin[0] + size * (c * x - s * z), origin[1] + size * y, origin[2] + size * (s * x + c * z),
   ]
   function box(x: number, y: number, z: number, w: number, h: number, d: number, color: number) {
-    b.box(...point(x, y, z), w * size, h * size, d * size, color, 0, yaw)
+    b.box(...point(x, y, z), w * size, h * size, d * size, color, motion, yaw)
   }
 
   // Offset each horizontal section to give the wool a fitted waist, a flared
@@ -41,11 +41,11 @@ function figure(b: Batch, role: keyof typeof clothes, pose: Pose, origin: XYZ, y
         const up = new Vector3(...ring[i]).subtract(a)
         const across = new Vector3(...previous[j]).subtract(a)
         const normal = Vector3.Cross(up, across).normalize()
-        b.face([previous[i], ring[i], ring[j], previous[j]], normal.asArray() as XYZ, color)
+        b.face([previous[i], ring[i], ring[j], previous[j]], normal.asArray() as XYZ, color, motion)
       }
       previous = ring
     }
-    b.face(previous, [0, 1, 0], color)
+    b.face(previous, [0, 1, 0], color, motion)
   }
 
   const step = pose === 'walking' ? .24 : pose === 'carrying' ? -.15 : .045
@@ -66,7 +66,7 @@ function figure(b: Batch, role: keyof typeof clothes, pose: Pose, origin: XYZ, y
   if (role === 'field') {
     profile(leather, [.97, .233, .181, .01], [1.05, .231, .181, .016])
     for (const side of [-1, 1]) {
-      b.beam(point(.13 * side, 1.47, -.219), point(.045 * side, 1.22, -.225), .057, felt, .029)
+      b.beam(point(.13 * side, 1.47, -.219), point(.045 * side, 1.22, -.225), .057, felt, .029, motion)
       box(.077 * side, 1.11, -.19, .035, .035, .032, 0x918674)
       box(.077 * side, 1.23, -.212, .035, .035, .032, 0x918674)
     }
@@ -77,7 +77,7 @@ function figure(b: Batch, role: keyof typeof clothes, pose: Pose, origin: XYZ, y
   profile(scarf, [1.46, .157, .163, .098], [1.52, .19, .18, .11], [1.59, .156, .155, .125])
   if (hat === 'hood') {
     profile(scarf, [1.51, .192, .173, .036], [1.71, .15, .155, .077], [1.8, .107, .114, .093])
-    b.beam(point(.11, 1.51, -.23), point(.075, 1.2, -.24), .095, scarf, .038)
+    b.beam(point(.11, 1.51, -.23), point(.075, 1.2, -.24), .095, scarf, .038, motion)
   } else if (hat === 'fur') {
     profile(felt, [1.65, .178, .18, .11], [1.78, .164, .164, .11], [1.83, .116, .108, .11])
     for (const side of [-1, 1]) box(side * .128, 1.61, -.08, .069, .206, .168, felt)
@@ -100,9 +100,11 @@ function figure(b: Batch, role: keyof typeof clothes, pose: Pose, origin: XYZ, y
     profile(0x858786, [1.395, .115, .142, .05, side * .245], [1.465, .081, .097, .055, side * .211])
     profile(leather, [handY - .069, .053, .078, reach, handX], [handY + .074, .072, .096, reach, handX])
     if (carrying) {
-      box(handX, .465, 0, .236, .414, .648, 0x89583b)
+      // The boarding porter has the red tape of the archive cart on his case.
+      const files = motion === surface.walker + 4
+      box(handX, .465, 0, .236, .414, .648, files ? 0xbc9063 : 0x89583b)
       for (const end of [-1, 1]) {
-        box(handX, .465, end * .207, .252, .428, .04, leather)
+        box(handX, .465, end * .207, .252, .428, files ? .08 : .04, files ? 0xa82d21 : leather)
         box(handX, .728, end * .09, .038, .132, .038, leather)
       }
       box(handX, .787, 0, .038, .035, .216, leather)
@@ -126,8 +128,15 @@ export function waitingPassengers(b: Batch) {
  */
 export function winterFigures(b: Batch) {
   figure(b, 'porter', 'waiting', [-11.5, platform, 3.04], -1.32, 1.02)
-  figure(b, 'railway', 'walking', [-4.6, platform, 2.96], 1.45, 1)
   figure(b, 'railway', 'waiting', [8.14, platform, 3.04], -.3, 1.04)
+}
+
+/** Bind the inspectors and the two alternative boarding parties to the platformActivity slots. */
+export function platformWalkers(b: Batch) {
+  const roles = ['railway', 'porter', 'passenger', 'passenger', 'porter'] as const
+  roles.forEach((role, i) => {
+    figure(b, role, i < 2 ? 'waiting' : 'carrying', [0, 0, 0], 0, i === 3 ? .94 : 1, surface.walker + i)
+  })
 }
 
 /** Add the off-platform workers who leave the yards before the first wave. */

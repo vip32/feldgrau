@@ -6,7 +6,7 @@ import { Batch, randomSequence, surface as mat, type XYZ } from './geometry'
 const iron = 0x3a3835, snow = 0xc3ced8, trim = 0x554940, glass = 0xffc477
 const platformLights = [-17, -11, -5, 1, 7]
 export const lamps: XYZ[] = [
-  ...platformLights.map((x): XYZ => [x, 3.42, 3.35]), [7.5, 2.95, -17.35], [-12, 2.8, -22],
+  ...platformLights.map((x): XYZ => [x, 3.42, 3.35]), [18.5, 4.1, 3.25], [7.5, 2.95, -17.35], [-12, 2.8, -22],
 ]
 
 // Recessed glazing sits behind a snow sill and the iron bars of a tall sash.
@@ -245,11 +245,16 @@ export function waterTower(b: Batch, { x, z }: Site) {
 
 /** Place shaded pendant lamps and wall brackets at the shader's {@link lamps} positions. */
 export function addLamps(b: Batch) {
-  for (const [x, y, z] of lamps) {
+  for (const [index, [x, y, z]] of lamps.entries()) {
+    if (x === 18.5) {
+      b.box(x, 2.71, 4.24, .145, 3.67, .145, iron)
+      b.box(x, 4.52, 3.75, .145, .145, 1.19, iron)
+      b.beam([x, 3.76, 4.24], [x, 4.5, 3.45], .097, iron)
+    }
     b.box(x, y + .24, z, .08, .42, .08, iron)
     if (z < 0) b.box(x, y + .32, z + .2, .08, .08, .48, iron)
     b.cylinder(x, y + .08, z, .32, .16, iron, 'y', 8, .09)
-    b.cylinder(x, y - .07, z, .155, .2, 0xffedb5, 'y', 8, .155, mat.switched)
+    b.cylinder(x, y - .07, z, .155, .2, 0xffedb5, 'y', 8, .155, mat.bulb + index)
     b.cylinder(x, y - .21, z, .098, .08, iron, 'y', 8, .16)
   }
 }

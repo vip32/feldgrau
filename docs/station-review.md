@@ -1,0 +1,49 @@
+# The Last Train · station review
+
+[Play](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Measured balance](balance.md) · [Roadmap](roadmap.md#station-refinement) · [Runtime](architecture.md#station-refinement)
+
+**12 December 2026.** This is a review of the existing Stalingrad station. The next campaign mission stays on hold. The timetable, damage and bonuses are game values. The people and letters are fictional.
+
+## Start a comparison
+
+Before placing anything, open **B**. Pick a difficulty and type a seed or draw another one. Apply the choice. The starting balance changes immediately. Restart preserves the difficulty and seed so you can change one order and repeat the same wave. Use a fresh game after an incompatible checkpoint warning. Version 5 cannot reproduce orders from version 4 on the new timetable.
+
+[![The difficulty and replay seed on the printed timetable](prototype/station-brief.jpg)](prototype/station-brief.jpg)
+
+Try **Soldier, 1942**, with training off. Give the warehouse and freight shed the rapid role, book the local train and press **V**. Turn sound on with **Shift+M**. Try the quieter layout with **Tab**. Use **M** independently for the map, compass and camera buttons. Comma opens settings. The 80–110% scale changes the edge controls and leaves projected markers aligned with the yard. Small windows cap enlargement at 100%.
+
+| Mission time | What to watch |
+| --- | --- |
+| 00:23 | The first occupied approaches brighten seven seconds before arrival. Switch route guidance off and the gate stays visible. |
+| 01:10 | The second wave reaches the yard sooner. Squads arrive in staggered groups. Watch their spacing, the different gaits and the way a wounded group moves. |
+| 02:40–04:34 | The first truck leaves tracks. Answer the radio at 03:35. Hold for the crew to see the spare workshop open at dusk. Watch for the first escort at 04:34. |
+| 04:56–05:30 | The warehouse takes lasting damage. At 05:09 two breaches cost 20 points. Compare repairing immediately with saving for outpost C and air cover at the tower. |
+| 06:30–07:30 | Seed 1942 offers 50 RM for keeping wave seven out of the gate. The first squall peaks as the last carriage becomes available. |
+| 09:30–10:30 | The last squall builds, the platform clears and the snow thins again. Look for steam at 09:45, the signal at 10:00 and the last whistle at 10:15. |
+
+## Read the yard
+
+A red countdown means a temporary interruption. An amber **!** means damage will remain after that countdown. Select the post to see the effect and cost. On Veteran a red **×** marks a vacant position. Repairs preserve experience. Replacement crews inherit the site and upgrades. **V** pauses play so you can plan and undo an order before paying. See the [difficulty table](balance.md#crew-rules) for the exact rules.
+
+| A damaged crew at dusk | The last snow squall |
+| --- | --- |
+| [![The warehouse offers a repair with its price and balance](prototype/station-repair.jpg)](prototype/station-repair.jpg) | [![A snow squall, two damaged crews and an air warning during the final wave](prototype/station-last.jpg)](prototype/station-last.jpg) |
+
+The railway changes at 75, 50, 25 and zero station points. Watch the roof, lights, smoke and remaining workers. Crossing these thresholds changes the picture. The weather, emergency lights and wrecks do not change routes or combat. The moving train and passing aircraft use the same elevated camera. The closing shot follows the lit compartment when passengers board and lingers over the platform when the files leave. Failure holds on a dark station with a stationary train. **Esc** skips either shot. Reduced motion or disabling closing scenes takes you directly to the result.
+
+| The passenger departure | The service record below the letter |
+| --- | --- |
+| [![A passing aircraft over the lit passenger carriage](prototype/station-fly.jpg)](prototype/station-fly.jpg) | [![The report lists points, best post and timed events](prototype/station-record.jpg)](prototype/station-record.jpg) |
+
+Scroll below the letter for the best-performing post and open the chronology. It includes breaches, captures, damage, repairs, crew loss, replacement and the freight result. A departure scores the remaining station points. Failure scores zero. Last and best scores stay in this browser, separated by difficulty and training. They never reward one carriage choice over the other.
+
+## Laptop check
+
+Build with `npm run build`, then run `npm run benchmark -- low` and `npm run benchmark -- low wave` separately. The second benchmark restores version 5 at tick 11,188, runs the tenth wave at 1× and 3× with sound and exercises four bearings at two zoom levels. Capture frame intervals, stalls and hardware identity before comparing results across machines.
+
+## What still needs a player
+
+- Compare **Recruit** and **Soldier**. Is the first damaged crew obvious without opening the guide? Does the next purchase feel worth delaying?
+- Try **Veteran**. Does the possibility of losing an experienced crew change when you repair it? Compare an additional ground position with air cover and blackouts on the same seed.
+- Turn music off, then back on. Check the [four processed voices](voices.md) during a busy wave, especially on laptop speakers. Can you hear the station signal and identify who is speaking?
+- Compare both departures. Check that the carriage choice is clear from the platform and camera before reading the letter. Keep campaign balance provisional until this review.

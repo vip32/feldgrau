@@ -8,6 +8,8 @@ import { sites, type Site } from '../content/yard'
 import type { Size, View } from '../presentation/view'
 import { nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
 import { Session } from '../simulation/session'
+import { missionOptions, recordAttempt } from './refinement'
+import { refinement as extra } from '../content/refinement'
 import { research } from './research'
 import { support } from './support'
 import { stationMarker } from './station'
@@ -57,6 +59,13 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   let sheet: Sheet = 'build'
   const { session } = state
   const training = research(briefing, session, requestDraw)
+  const options = missionOptions(briefing, session, () => {
+    lastTick = -1
+    hudChanged = true
+    journalKey = ''
+    refresh()
+    requestDraw()
+  })
   let local = state.local
   // An invalid slot still needs removal on a confirmed restart.
   let lastAttempt = state.invalid ? undefined : session.saved
@@ -148,7 +157,8 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   function sync(timeScale = 1) {
     const now = performance.now()
     const { run } = session
-    const { station: before, cleared, delivery: state } = run
+    const { station: before, cleared, delivery: state, bonus } = run
+    const eventCount = run.moments.length
     if (running()) {
       if (previous !== null) session.advance((now - previous) * timeScale)
       previous = now
@@ -173,11 +183,23 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     }
     if (state !== run.delivery) announce(run.delivery === 'arrived'
       ? de.delivery + ' · +' + money(rules.deliveryReward) : de.deliveryState[run.delivery])
-    if (run.status === 'stationLost') openReport()
+    if (run.bonus !== bonus) {
+      if (run.bonus === 'earned') announce(extra.bonus + ' · +' + money(rules.bonusReward))
+      if (run.bonus === 'missed') announce(extra.bonus + ' · ' + extra.missed)
+    }
+    if (run.moments.length > eventCount) {
+      const entry = run.moments.at(-1)!
+      if (entry.id && (entry.kind === 'loss' || entry.kind === 'damage')) {
+        announce(siteName(entry.id) + ' · ' + (entry.kind === 'loss' ? extra.lost : extra.damaged) + ' (X)')
+      }
+    }
   }
 
   function refresh() {
     training.update()
+    options()
+    const committed = session.run
+    if (committed.status !== 'holding') recordAttempt(committed)
     const run = session.preview
     const { mode, speed, queue } = session
     const seconds = run.tick / ticksPerSecond
@@ -205,6 +227,9 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       : run.cleared === waves.length ? de.departure + ' · ' + clock(departureSeconds - seconds)
       : label + ' · ' + de.present + ' ' + run.groups.length
     signals(run, wave, waiting)
+    overlay.toggleAttribute('data-last-minute', seconds >= departureSeconds - 60 && !finished)
+    overlay.dataset.difficulty = run.difficulty
+    overlay.dataset.seed = String(run.seed)
     if (overlay.dataset.wave !== String(wave)) {
       overlay.dataset.wave = String(wave)
       briefing.querySelectorAll('.wave-list li').forEach((row, i) => row.toggleAttribute('data-active', i === wave - 1))
@@ -212,7 +237,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     undo.hidden = !queue.length
     if (queue.length) undo.innerHTML = de.pending + ' · ' + queue.length + icon('close')
     const arriving = seconds < run.arrivalSeconds
-    const key = [run.radio, run.carriage, run.delivery, seconds >= run.arrivalSeconds,
+    const key = [run.bonus, run.bonusWave, run.radio, run.carriage, run.delivery, seconds >= run.arrivalSeconds,
       seconds >= mission.story.duskSeconds, seconds >= mission.story.archiveSeconds].join('/')
     if (key !== journalKey) {
       get('#schedule').innerHTML = schedule(run.arrivalSeconds)
@@ -315,6 +340,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       session.restart()
       lastTick = -1
       notice = ''
+      journalKey = ''
       persist()
       dialog.close('reset')
     } else if (action === 'cancel') dialog.close()
@@ -324,7 +350,17 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
 
   function submit(kind: Exclude<Order['kind'], 'raid' | 'volley'>) {
     const order: Order = kind === 'delivery' || kind === 'priority' || kind === 'blackout' ? { kind } : { kind, id: target }
+    const before = session.preview.rm
     if (!session.order(order)) return
+    const delta = session.preview.rm - before
+    if (delta && !overlay.dataset.lobby) {
+      const node = document.createElement('span')
+      node.className = 'debit'
+      node.textContent = money(delta)
+      overlay.querySelector('.debit')?.remove()
+      overlay.append(node)
+      window.setTimeout(() => node.remove(), 1300)
+    }
     const label = 'id' in order ? siteName(target) : ''
     announce(kind === 'priority' ? '' : [label, kind === 'delivery' ? de.deliveryState.booked : de[kind]].filter(Boolean).join(' · '))
     dialog.close()
@@ -362,8 +398,10 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       const id = selected?.id ?? sites[0].id
       const posts = session.preview.posts
       const current = posts.find(p => p.id === id)
-      const first = posts.find(p => !p.upgrade) ?? current ?? posts.find(p => !p.mastered) ?? posts[0]
-      const upgradeId = current && !current.upgrade ? id : first?.id ?? id
+      const first = posts.find(p => !p.upgrade && !p.lost)
+      const repair = posts.find(p => p.lost) ?? posts.find(p => p.damaged)
+      const upgradeId = current && (!current.upgrade || current.damaged || current.lost) ? id :
+        first?.id ?? repair?.id ?? current?.id ?? posts.find(p => !p.mastered)?.id ?? posts[0]?.id ?? id
       openSheet(order as Sheet, order === 'upgrade' ? upgradeId : id)
     } else if (position) {
       openSheet(session.preview.posts.some(p => p.id === position) ? 'upgrade' : 'build', position)

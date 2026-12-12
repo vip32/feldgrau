@@ -13,7 +13,7 @@ const actions = {
   zoomOut: ['minus', '−'], zoomIn: ['plus', '+'], reset: ['home', 'R'], photo: ['camera', 'P'],
   help: ['help', 'H'], close: ['close', 'Esc'],
   routes: ['routes', ''], bunker: ['map', 'F2'],
-  reactions: ['reactions', ''], focusWave: ['plus', ''],
+  music: ['audio', ''], cinema: ['camera', ''], reactions: ['reactions', ''], focusWave: ['plus', ''],
   time: ['dusk', 'T'], freeze: ['freeze', 'F'],
   flight: ['flight', 'G'], audio: ['silent', de.soundKey], captions: ['captions', 'U'],
 } as const
@@ -92,6 +92,10 @@ export function panel(overlay: HTMLElement) {
         <select id="quality">${(Object.keys(presets) as (keyof typeof presets)[]).map(key =>
           `<option value="${key}" ${key === initialQuality ? 'selected' : ''}>${de.qualities[key]}</option>`).join('')}</select>
       </label>
+      <label for="hud-scale">${icon('plus')}${de.scale}
+        <select id="hud-scale">${[80,90,100,110].map(n => `<option value="${n}">${n} %</option>`).join('')}</select>
+      </label>
+      ${option('music', true)}${option('cinema', true)}
       ${option('time')}${option('freeze')}${option('focusWave', true)}
       ${option('routes', true)}${option('bunker')}
       <small hidden>${de.motionOff}</small>
@@ -146,17 +150,38 @@ export function panel(overlay: HTMLElement) {
   const captions = get('[data-action="captions"]')
   const subtitle = get('#subtitle')
   const error = get('#sound-error')
-  function toggle(key: 'routes' | 'audio' | 'captions' | 'focusWave' | 'reactions', enabled: boolean) {
+  function toggle(key: 'music' | 'cinema' | 'routes' | 'audio' | 'captions' | 'focusWave' | 'reactions', enabled: boolean) {
     const button = get('[data-action="' + key + '"]')
     button.setAttribute('aria-pressed', String(enabled))
     button.querySelector('b')!.textContent = enabled ? de.enabled : de.disabled
   }
-  function motion(reduced: boolean, enabled: boolean) {
+  function motion(reduced: boolean, enabled: boolean, cinema: boolean) {
+    toggle('cinema', cinema && !reduced)
+    get<HTMLButtonElement>('[data-action="cinema"]').disabled = reduced
     toggle('focusWave', enabled && !reduced)
     get<HTMLButtonElement>('[data-action="focusWave"]').disabled = reduced
     get('#settings small').hidden = !reduced
   }
   toggle('reactions', true)
+  toggle('music', true)
+  const hudScale = get<HTMLSelectElement>('#hud-scale')
+  const scaleKey = 'feldgrau.settings.scale'
+  const compact = matchMedia('(max-width: 1120px), (max-height: 590px)')
+  let preference = '100'
+  function applyScale(value: string) {
+    hudScale.value = value
+    if (!hudScale.value) hudScale.value = '100'
+    preference = hudScale.value
+    hudScale.querySelector<HTMLOptionElement>('[value="110"]')!.disabled = compact.matches
+    if (compact.matches && preference === '110') hudScale.value = '100'
+    overlay.style.setProperty('--hud', String(Number(hudScale.value) / 100))
+  }
+  try { applyScale(localStorage.getItem(scaleKey) ?? '100') } catch { applyScale('100') }
+  compact.addEventListener('change', () => applyScale(preference))
+  hudScale.onchange = () => {
+    applyScale(hudScale.value)
+    try { localStorage.setItem(scaleKey, hudScale.value) } catch { /* Use the session value. */ }
+  }
   const routeKey = 'feldgrau.settings.routes'
   const viewer = overlay.parentElement!
   function routes(enabled: boolean) {

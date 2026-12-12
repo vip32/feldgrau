@@ -73,7 +73,7 @@ test('identical timed orders at 30 and 60 fps produce the same victory, checkpoi
   expect(result.run.status).toBe('departed')
   expect(result.run.tick).toBe(departureSeconds * ticksPerSecond)
   expect(result.run.rm).toBe(budget.rm - 2 * (costs.occupy + costs.capacity)
-    - costs.delivery - outpostCost + waves.length * rules.waveReward + rules.deliveryReward)
+    - costs.delivery - outpostCost + waves.length * rules.waveReward + rules.deliveryReward + rules.bonusReward)
 })
 
 test('setup and pause stop the clock, preserving fractions across speeds and invalid elapsed times', () => {
@@ -250,6 +250,7 @@ for (const reply of ['schedule', 'hold'] as const) {
     test('replay through departure with ' + reply + ' and ' + cargo + ' preserves every outcome and reward', () => {
       const session = throughDusk(reply)
       reinforce(session)
+      expect(session.order({ kind: 'reserve', id: 'grid2' })).toBe(true)
       advanceTo(session, story.choiceSeconds)
       session.toggle()
       expect(session.order(priority)).toBe(true)
@@ -265,7 +266,7 @@ for (const reply of ['schedule', 'hold'] as const) {
         advanceTo(run, departureSeconds)
         expect(run.run).toMatchObject({
           status: 'departed', radio: reply, carriage: cargo, defaulted: false,
-          delivery: 'arrived', rm: rules.deliveryReward + waves.length * rules.waveReward - outpostCost,
+          delivery: 'arrived', rm: rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - outpostCost - costs.reserve,
         })
       }
       expect(after.run).toEqual(session.run)
@@ -296,7 +297,7 @@ test('the automatic choice and an early jump to wave ten both leave a recoverabl
     after.toggle()
     advanceTo(after, departureSeconds)
     expect(after.run.status).toBe('departed')
-    expect(after.run.rm).toBe(rules.deliveryReward + waves.length * rules.waveReward - outpostCost + (skip ? rules.earlyReward : 0))
+    expect(after.run.rm).toBe(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - outpostCost + (skip ? rules.earlyReward : 0))
   }
 })
 
@@ -341,6 +342,7 @@ test('invalid, incompatible or impossible checkpoint histories are discarded saf
   })
   for (const value of [
     '', '{', 'null', '[]', 'x'.repeat(32769), change({ version: 1 }), change({ version: 2 }), change({ version: 3 }),
+    change({ version: 4 }), change({ difficulty: 'invalid' }), change({ difficulty: ['recruit'] }), change({ difficulty: '__proto__' }),
     change({ training: 'yes' }), change({ seed: -1 }),
     change({ tick: valid.tick + 1 }), change({ tick: 1e15 }), change({ wave: 4 }), change({ speed: 0 }),
     change({ commands: null }), change({ commands: [null] }), change({ commands: Array(321).fill(null) }),

@@ -6,17 +6,18 @@ import { mission } from '../content/mission'
 import { sites } from '../content/yard'
 import { missionStatus } from './mission'
 import { enter, lastPack } from './column'
-import { airStep, cover, dispatch, experience } from './crew'
+import { airStep, cover, dispatch, experience, restoreCrew } from './crew'
 import { fight, volleyTarget } from './combat'
-import { rules, ticksPerSecond } from './rules'
+import { rules, startingFunds, ticksPerSecond } from './rules'
 
-export { rules, ticksPerSecond, radius } from './rules'
+export { rules, startingFunds, ticksPerSecond, radius } from './rules'
 
+export type Difficulty = keyof typeof startingFunds
 export type Reply = 'schedule' | 'hold'
 export type Carriage = 'passengers' | 'archive'
 
 export type Order =
-  | { kind: 'occupy' | 'build' | 'capacity' | 'range' | 'aa' | 'master' | 'reserve'; id: string }
+  | { kind: 'occupy' | 'build' | 'capacity' | 'range' | 'aa' | 'master' | 'reserve' | 'repair' | 'replace'; id: string }
   | { kind: 'delivery' | 'priority' | 'blackout' }
   | { kind: 'volley'; group: number }
   | { kind: 'raid'; lane: number; progress: number }
@@ -27,6 +28,11 @@ export type Post = {
   mastered: boolean
   veteran: boolean
   reliefUsed: boolean
+  damaged: boolean
+  lost: boolean
+  repairedAt: number
+  interruptions: number
+  credited: number
   experience: number
   lastAction: number
   disabledUntil: number
@@ -56,6 +62,13 @@ export type Group = {
 
 type Location = { x: number; z: number }
 type Point = { x: number; y: number; z: number }
+export type Moment = {
+  tick: number
+  kind: 'breach' | 'capture' | 'damage' | 'loss' | 'repair' | 'replacement' | 'bonus' | 'missed'
+  id?: string
+  amount: number
+}
+
 export type BattleEvent = {
   id: number
   tick: number
@@ -72,6 +85,13 @@ export type BattleEvent = {
 export type Run = {
   tick: number
   seed: number
+  difficulty: Difficulty
+  bonusWave: number
+  bonus: 'upcoming' | 'active' | 'earned' | 'missed'
+  spent: number
+  repairs: number
+  losses: number
+  moments: Moment[]
   station: number
   rm: number
   commandPoints: number
@@ -119,9 +139,11 @@ const { costs, budget, station, waves, delivery, story } = mission
 const initialAction = -2 * rules.actionSeconds * ticksPerSecond
 
 /** Return a fresh mission. The seed is normalized to an unsigned 32-bit integer and never advances. */
-export function createRun(seed = 1942, training = false, instructor: string | null = null): Run {
+export function createRun(seed = 1942, training = false, instructor: string | null = null, difficulty: Difficulty = 'soldier'): Run {
+  seed >>>= 0
   return {
-    tick: 0, seed: seed >>> 0, station: station.initial, ...budget,
+    tick: 0, seed, difficulty, station: station.initial, rm: startingFunds[difficulty], commandPoints: budget.commandPoints,
+    bonusWave: 4 + (seed + 1) % 5, bonus: 'upcoming', spent: 0, repairs: 0, losses: 0, moments: [],
     status: 'holding', spawned: 0, cleared: 0, delivery: 'open',
     arrivalSeconds: delivery.arrivalSeconds, radio: 'waiting', carriage: 'open', defaulted: false,
     training, instructor, intercepted: 0, disrupted: 0, vehicles: 0, blackouts: 0, totalEnemies: 0, escaped: 0, withdrawn: 0,
@@ -165,6 +187,10 @@ export function issue(run: Run, order: Order): boolean {
   if (run.status !== 'holding' || run.radio === 'pending') return false
   switch (order.kind) {
     case 'reserve': return dispatch(run, order.id)
+    case 'repair':
+    case 'replace':
+      if (!restoreCrew(run, order.id, order.kind)) return false
+      break
     case 'blackout': {
       const air = run.air
       if (!air || air.blackout || run.tick >= air.impactTick || air.covered.length >= air.targets.length
@@ -176,7 +202,7 @@ export function issue(run: Run, order: Order): boolean {
     }
     case 'master': {
       const post = run.posts.find(p => p.id === order.id)
-      if (!post?.upgrade || post.mastered || run.tick < story.duskSeconds * ticksPerSecond || run.rm < costs.master) return false
+      if (!post?.upgrade || post.lost || post.mastered || run.tick < story.duskSeconds * ticksPerSecond || run.rm < costs.master) return false
       post.mastered = true
       cover(run)
       break
@@ -217,6 +243,7 @@ export function issue(run: Run, order: Order): boolean {
       if (run.posts.some(post => post.id === order.id)) return false
       run.posts.push({
         id: order.id, upgrade: null, lastAction: initialAction, pressure: 0, disabledUntil: 0, facing: 0,
+        damaged: false, lost: false, repairedAt: -1, interruptions: 0, credited: 0,
         mastered: false, reliefUsed: false, ...experience(run, order.id),
       })
       break
@@ -225,10 +252,10 @@ export function issue(run: Run, order: Order): boolean {
     case 'capacity':
     case 'range': {
       const post = run.posts.find(post => post.id === order.id)
-      if (!post || post.upgrade || run.rm < costs[order.kind]) return false
+      if (!post || post.lost || post.upgrade || run.rm < costs[order.kind]) return false
       if (order.kind === 'aa') {
         if (post.id !== 'tower' && !post.id.startsWith('grid')) return false
-        if (run.volley?.post === post.id) return false
+        if (post.damaged || run.volley?.post === post.id) return false
         Object.assign(post, experience(run, post.id, true))
         post.pressure = 0
         post.disabledUntil = 0
@@ -240,6 +267,7 @@ export function issue(run: Run, order: Order): boolean {
     default: return false
   }
   run.rm -= costs[order.kind]
+  run.spent += costs[order.kind]
   return true
 }
 
@@ -263,14 +291,21 @@ export function tick(run: Run): void {
     run.rm += rules.deliveryReward
   }
   airStep(run)
+  if (run.tick === waves[run.bonusWave - 1].startSeconds * ticksPerSecond) run.bonus = 'active'
   enter(run)
   const active = run.groups.length > 0
   if (active || run.events.length || run.fallen.length || run.departedTrucks.length || run.raid) fight(run)
   if (active && !run.groups.length && lastPack(run) && run.station > station.failureAt) {
     run.cleared++
     run.rm += rules.waveReward
+    if (run.bonus === 'active') {
+      run.bonus = 'earned'
+      run.rm += rules.bonusReward
+      run.moments.push({ tick: run.tick, kind: 'bonus', amount: rules.bonusReward })
+    }
     for (const post of run.posts) {
       post.pressure = 0
+      post.interruptions = 0
       post.reliefUsed = false
     }
   }

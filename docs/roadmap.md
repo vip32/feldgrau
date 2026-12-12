@@ -4,13 +4,13 @@
 
 ## Current position
 
-**12 December 2026 · Task 4.1 complete · Station review next**
+**12 December 2026 · Station refinement · B.1–B.9 complete · B.10 verification**
 
 Every launch now opens the [title](prototype/title.jpg). With a valid save select [Continue](prototype/continue.jpg). Choose Campaign for the [command bunker](art-direction.md#command-bunker), then use **1** for the [map](prototype/campaign.jpg) and **Enter** for the station briefing. Press **F2** to revisit the room from the yard. The [settings](prototype/yard-settings.jpg) switch for the red routes persists separately from the save.
 
-[Play the yard](https://vip32.github.io/feldgrau/) or [run locally](../README.md#run-the-demo-locally). The [mixed-wave guide](mixed-playtest.md) covers vehicles, hostile flights, upgrades and the mobile reserve. **B** opens the wave list, **X** selects a role, **L** moves the reserve and **O** orders a blackout. Winning unlocks optional training for a replay. Version 4 starts fresh on older checkpoints.
+[Play the yard](https://vip32.github.io/feldgrau/) or [run locally](../README.md#run-the-demo-locally). The [mixed-wave guide](mixed-playtest.md) covers vehicles, hostile flights, upgrades and the mobile reserve. **B** opens the wave list, **X** selects a role, **L** moves the reserve and **O** orders a blackout. Winning unlocks optional training for a replay. Checkpoint version 5 starts fresh on older saves. Training remains separate.
 
-**Next review** — [Follow the six approaches](mixed-playtest.md#follow-the-approaches) to the striped gate. Try an unprotected start to see the first loss at 00:45. Then defend with two upgraded roofs, enable sound with **Shift+M** and use **Tab** to command crews. Try **M** to show the map, compass and camera controls independently in both layouts. Check the [longer finish](mixed-playtest.md#watch-a-wave) at 1× and 3× and listen for the difference between a fall and a wreck. Compare the same wave with route guidance on and off. **Hold 4.2 onward and all work on new missions until the owner is satisfied with this station.** Keep [campaign tuning](campaign.md#lessons-from-the-train-yard) open.
+**Next review** — [Play the station](station-review.md) with seed 1942. Compare the damaged warehouse on Soldier with the same wave on Recruit and Veteran. Listen to the final announcement, compare the two boarding scenes and inspect the service record below the letter. **Hold 4.2 onward and all work on new missions until the owner is satisfied with this station.** Keep [campaign tuning](campaign.md#lessons-from-the-train-yard) open.
 
 **Performance follow-up** — The [mixed finale](mixed-playtest.md#laptop-check) averaged 60.00 FPS on the Iris Xe laptop at 720p Low. Retest the new workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
@@ -20,6 +20,7 @@ Every launch now opens the [title](prototype/title.jpg). With a valid save selec
 | [1 · Visual prototype](#phase-1) | Complete | 8 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Complete | 6 / 6 | A short tower defense game that can be won, lost, saved and replayed |
 | [3 · The Last Train](#phase-3) | Complete | 7 / 7 | One complete mission with German audio and consequences |
+| [Station refinement](#station-refinement) | Laptop verification | 9 / 10 | Difficulty, repair, the final minute and a repeatable comparison |
 | [4 · Campaign](#phase-4) | Paused for station review | 1 / 4 | A decision that carries between missions and survives a reload |
 | [5 · Content production](#phase-5) | Planned | 0 / 5 | Tested chapters, difficulty settings and additional modes |
 | [6 · Release](#phase-6) | Planned | 0 / 6 | A reproducible browser release with offline play and save recovery |
@@ -110,6 +111,23 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] Add an independent, persistent switch for the red approaches and keep the station marker visible.
 - [ ] Review gate clarity, compact controls, camera comfort and listening balance with the owner before starting 4.2. Retain the open economy checks in the [playtest notes](mixed-playtest.md#what-to-tune-before-expanding-the-campaign).
 
+## Station refinement
+
+**Scope approved 12 December 2026.** Refine the existing mission through B.10 before returning to the campaign. Read the [station review](station-review.md) and [balance checks](balance.md). Keep the 10:30 departure, the elevated camera and a common simulation across graphics settings.
+
+- [x] **B.1** Shorten the first two gaps. Group the ten waves into four acts and compare six seeds across all four ground sites.
+- [x] **B.2** Give persistent damage, repairs, lost crews and replacements distinct rules and flags. Test costs, experience, undo, later damage and checkpoint replay.
+- [x] **B.3** Change the roof, lights, smoke and remaining workers at 75, 50, 25 and zero station points without changing paths.
+- [x] **B.4** Vary squad spacing, stride and injury reactions. Keep tracks, wrecks and visiting repair workers in view.
+- [x] **B.5** Build two cosmetic snow squalls into the day, dusk and night progression. Check Low and reduced motion.
+- [x] **B.6** Show boarding, pressure releases, door closure and the signal. Give each carriage decision its own departure view and hold on the stopped train after defeat. Test skip.
+- [x] **B.7** Add spatial ambience, role-specific speech processing and original music. Keep captions, master sound, music and reactions independently controllable.
+- [x] **B.8** Add contextual actions, a seven-second route warning, quieter condition markers, cost feedback and scalable edge controls. Check the short landscape layout and map switch.
+- [x] **B.9** Add three difficulty levels, repeatable seeds, optional bonus freight and records per difficulty and training state. Keep the chronology and station score separate from the letter.
+- [ ] **B.10** Run the full automated suite, replay both choices, check the screens and measure the final wave and camera on the laptop. Record evidence in the [review](station-review.md#laptop-check).
+
+**Owner review still open.** Check whether repairs, the air-cover trade-off, spoken lines and closing shots feel right. Keep all later missions on hold.
+
 ## Phase 4
 
 ### Do decisions carry into another mission?
@@ -196,6 +214,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-12 | Train map clarity | Marked the [gate and approaches](mixed-playtest.md#follow-the-approaches), kept live orders in compact view and extended the final defeat with slow motion and separate sounds. Verified four crossings at 00:45, the eight-second tank deadline at 640 × 360 and a continuous 3× Chromium run with sound at 1280 × 720. Ten waves ended with infantry, twelve vehicles crashed during the waves, the train departed with 100 points and retry restored 09:18. Checked the full vehicle ending separately in unit tests. The build, 100 unit tests and 33 local browser tests passed. |
 | 2026-12-12 | Navigation shortcut | Added **M** for the [map, compass and camera buttons](mixed-playtest.md#watch-a-wave) and **Shift+M** for sound. Verified separate full and compact choices, held keys, tactical pause, the 640 × 360 layout, title audio and the departure. The production build, 100 unit tests and 35 Chromium tests passed. |
 | 2026-12-12 | 4.1 | Connected the [eight room objects](art-direction.md#command-bunker) and Chapter VI map to one station session. Restored the title for all launches and added Continue and a persistent route switch. Verified the production build, 100 unit tests and 40 Chromium tests, including [room navigation and save protection](../tests/browser/bunker.spec.ts). Inspected 640 × 360 and 1280 × 720 layouts. A separate accelerated browser playthrough reached departure at 10:30 with 100 station points and returned to setup. Further missions are on hold for owner review. |
+| 2026-12-12 | B.1–B.9 | Completed the [station refinements](station-review.md). All 125 unit tests and 45 Chromium tests passed against the local production build and simulation. The [24 balance runs](balance.md) completed with 30–100 points. Replayed both carriage decisions, verified damage and loss from checkpoints and corrected a map overlap at 640 × 360. |
 
 ## How to update this plan
 

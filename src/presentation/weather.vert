@@ -11,6 +11,11 @@ uniform float trainSpeed;
 uniform float dusk;
 uniform float lampPower;
 uniform float blackout;
+uniform vec4 lamps[LAMP_COUNT];
+uniform vec4 winter;
+uniform vec4 station;
+uniform float breeze;
+uniform float staff;
 varying vec2 local;
 varying vec4 tint;
 varying vec3 vapor;
@@ -35,8 +40,8 @@ void main() {
   vec2 radius;
   local = uv;
   vapor = vec3(0.);
-  float drift = travel(seconds);
-  float speed = meanSpeed + dot(amplitude * frequency, cos(windPhase(seconds)));
+  float drift = travel(breeze);
+  float speed = (meanSpeed + dot(amplitude * frequency, cos(windPhase(breeze)))) * (.88 + .97 * winter.x);
   float gust = smoothstep(1.6, 6.8, speed);
   if (kind < .5) {
     float fall = 1.15 + 1.45*a;
@@ -58,27 +63,61 @@ void main() {
     vec2 screen = (worldViewProjection * vec4(velocity,0.)).xy * viewport * .5;
     float rate = length(screen);
     vec2 along = rate > .01 ? screen / rate : vec2(0., 1.);
-    float flake = max(1.1, pixels * (.046 + .078 * b * b));
+    float flake = max(1.1, pixels * (.046 + .078 * b * b)) * (.96 + .46 * winter.x);
     float trail = min(rate * (.017 + .017 * b), 5. * flake);
     vec2 offset = uv.x * (flake + trail) * along + uv.y * flake * vec2(-along.y, along.x);
     gl_Position = worldViewProjection * vec4(p,1.);
     gl_Position.xy += offset * 2. / viewport;
     float alpha = (.39 + .47*b) * (.7 + .3*gust) * (.86 + .14*sin(phase));
-    tint = vec4(.93,.96,1.,alpha * visibility);
+    tint = vec4(.93,.96,1.,alpha * visibility * (.94 + .24 * winter.x));
     return;
+  } else if (kind > 9.5) {
+    bool emergency = kind > 10.5;
+    bool stop = seed.y == 0.;
+    p.z -= .34;
+    float lit = emergency ? (station.x == 3. ? station.y : 0.) : (stop ? 1.-station.z : station.z);
+    radius = pixels * (emergency ? vec2(2.35,1.34) : vec2(1.16));
+    vec3 glow = stop ? vec3(1.,.165,.04) : vec3(.24,1.,.61);
+    tint = vec4(glow, .62 * lit * (1.-blackout));
+  } else if (kind > 5.5) {
+    bool smoke = kind < 6.5;
+    bool breath = kind == 7.;
+    bool valve = kind == 8.;
+    float strength = smoke ? step(p.x < 0. ? 1. : 2.,station.x) : step(3.,station.x);
+    float age = fract(seed.y + seconds * (smoke ? .36 : breath ? 1.38 : .84));
+    if (breath) strength = staff * smoothstep(.18,.72,sin(seconds * 1.86 + p.x));
+    if (valve) {
+      strength = max(station.w, smoothstep(.85,1.,cos(seconds * .54)) * .45);
+      p.x += trainOffset + trainSpeed * 1.19 * age;
+      strength *= smoothstep(-90., -50., trainOffset);
+    }
+    if (strength == 0.) {
+      gl_Position = vec4(2.,2.,2.,1.);
+      return;
+    }
+    float spread = smoke ? 1. : breath ? .15 : .62;
+    float flow = drift - travel(breeze - age * (smoke ? 2.45 : .89));
+    p.xz += downwind * (flow * spread * .71) + across * ((a-.5)*spread*age);
+    p.y += age * spread * (smoke ? 4.8 + b : valve ? 5.1 + b : 2.2 + b);
+    radius = pixels * vec2(spread * (.27 + age * (1.51 + a)));
+    float opacity = strength * sin(age * 3.14159) * (smoke ? .42 : .29);
+    vec3 plume = mix(vec3(.115,.114,.121),vec3(.244,.262,.312),dusk);
+    plume += vec3(.68,.21,.023) * (1.-smoothstep(.05,.46,age)) * station.y;
+    tint = vec4(smoke ? plume : mix(vec3(.96),vec3(.69,.78,.9),dusk),opacity);
+    vapor = vec3(a * 31., b * 31., age + .1);
   } else if (kind > 4.5) {
     // Lift loose powder in long, shallow patches. Both ends have real depth
     // so the snow slips behind wagons and walls as it crosses the tracks.
     float life = 2.4 + 1.4 * b;
     float age = fract(seed.y + seconds / life);
     float lift = sin(age * 3.14159);
-    float flow = drift - travel(seconds - age * life);
+    float flow = drift - travel(breeze - age * life);
     p.xz += downwind * (.76 * flow + uv.x * (4.2 + 5.8*a));
     p.xz += across * (uv.y * (.75 + .83*b) + .55 * sin(flow*.41 + seed.y*12.));
-    p.y = .32 + lift * (.26 + .54*a) + uv.y * .28;
+    p.y = .32 + lift * (.26 + .54*a + winter.x * .66) + uv.y * .28;
     gl_Position = worldViewProjection * vec4(p,1.);
     vapor = vec3(a*26., b*29., -age - .1);
-    tint = vec4(.81,.89,1., lift * (.04 + .37*gust));
+    tint = vec4(.81,.89,1., lift * (.04 + .34*gust + .26*winter.x));
     return;
   } else if (kind < 2.5) {
     bool stack = kind > 1.5;
@@ -95,18 +134,18 @@ void main() {
     float flow = age * age;
     float sway = sin(seconds * 1.6 - age * 8. + a);
     // Each puff carries the wind it has encountered since leaving the train.
-    float swept = drift - travel(seconds - age * life);
+    float swept = drift - travel(breeze - age * life);
     p.xz += downwind * swept * (.34 + .47 * age);
     p.x += age * (.74 * sway + 2. * a - 1.);
     p.y += age * (stack ? 6.8 + b : .85 + b) - flow * (stack ? 2.3 : .4);
     p.z += age * (b * 2. - 1.) + .42 * age * sway;
     float size = stack ? .38 + age * (2.6 + a) : .21 + age * (.88 + b);
-    radius = pixels * size * (stack ? vec2(1., .94) : vec2(1.34, .68));
+    radius = pixels * size * (stack ? vec2(1., .94) : vec2(1.34, .68) * (1. + station.w * .88));
     float alpha = smoothstep(0.,.09,age) * (1. - smoothstep(.18,1.,age));
     vec3 light = mix(vec3(1.,.96,.87),vec3(.50,.615,.79),dusk);
     // Fade distant emissions as the consist disappears into the yard fog.
     alpha *= smoothstep(-90., -50., trainOffset);
-    tint = vec4(light,alpha * (stack ? .49 : .43));
+    tint = vec4(light,alpha * (stack ? .49 : .43 + station.w * .24));
     vapor = vec3(a * 31., b * 31., age + .1);
   } else {
     bool lamp = kind < 3.5;
@@ -115,9 +154,9 @@ void main() {
     // Keep the fixed halos under the platform canopy when viewed from above.
     if (lamp) p.y -= .14;
     radius = pixels * (lamp ? vec2(1.8, .83) : vec2(.58 + 1.38 * t));
-    float alpha = lamp ? .43 * mix(t, 1., lampPower)
+    float alpha = lamp ? .43 * (t < 1. ? mix(t,1.,lampPower) : lamps[int(t)-1].w * lampPower)
       : (.16 * (1. - t) + (t == 0. ? .66 : 0.)) * mix(.18,1.,dusk);
-    if (!lamp) alpha *= smoothstep(-69., -19., trainOffset);
+    if (!lamp) alpha *= smoothstep(-69., -19., trainOffset) * (1.-step(4.,station.x));
     tint = vec4(1.,.61,.21,alpha * (1.-blackout));
   }
   // Expand in the image plane while retaining the source's depth. Opaque roofs,

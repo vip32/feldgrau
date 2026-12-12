@@ -1,0 +1,119 @@
+/** @file Configures a fresh station, announces bonus freight and records local scores per ruleset. */
+
+import { refinement as text } from '../content/refinement'
+import { de } from '../content/de'
+import { rules, startingFunds, ticksPerSecond, type Difficulty, type Run } from '../simulation/run'
+import type { Session } from '../simulation/session'
+import { clock, money } from './mission'
+import './refinement.css'
+
+const levels = ['recruit', 'soldier', 'veteran'] as const
+const scoreKey = 'feldgrau.stalingrad.record.'
+
+/** Briefing controls apply only before any purchases. An active checkpoint never changes in place. */
+export function missionOptions(briefing: HTMLElement, session: Session, refresh: () => void) {
+  const block = document.createElement('section')
+  block.className = 'mission-options'
+  block.innerHTML = `<form>
+    <label>${text.difficulty}
+      <select id="difficulty">${levels.map(d => `<option value="${d}">${text[d]}</option>`).join('')}</select>
+    </label>
+    <label>${text.seed}
+      <input id="seed" required type="number" step="1" min="1" max="999999" title="${text.seedHint}">
+    </label>
+    <button type="button" id="shuffle">${text.shuffle}</button>
+    <button id="apply-setup">${text.apply}</button>
+    </form><p></p><small></small>`
+  briefing.querySelector('header')!.after(block)
+  const form = block.querySelector('form')!
+  const seed = block.querySelector('input')!
+  const level = block.querySelector('select')!
+  const apply = block.querySelector<HTMLButtonElement>('#apply-setup')!
+  const shuffle = block.querySelector<HTMLButtonElement>('#shuffle')!
+  const description = block.querySelector('p')!
+  const caption = block.querySelector('small')!
+  let key = ''
+  function explain() {
+    const difficulty = level.value as Difficulty
+    description.textContent = money(startingFunds[difficulty]) + ' · ' + text.level[difficulty]
+    apply.disabled = level.value === session.run.difficulty && seed.valueAsNumber === session.run.seed
+  }
+  form.oninput = explain
+  shuffle.onclick = () => {
+    seed.value = String(1 + (session.run.seed + Math.floor(Math.random() * 999998)) % 999999)
+    explain()
+  }
+  form.onsubmit = event => {
+    event.preventDefault()
+    if (!apply.disabled && session.configure(level.value as Difficulty, seed.valueAsNumber)) refresh()
+  }
+  function update(reset = false) {
+    const run = session.run
+    const editable = session.mode === 'ready' && !run.posts.length && run.delivery === 'open' && !run.reserve && !run.priorityUntil
+    const state = [run.seed, run.difficulty, editable].join('/')
+    if (!reset && state === key) return
+    key = state
+    seed.value = String(run.seed)
+    level.value = run.difficulty
+    seed.disabled = level.disabled = !editable
+    apply.hidden = shuffle.hidden = !editable
+    caption.textContent = editable ? text.beforeSetup : text.locked
+    explain()
+  }
+  briefing.addEventListener('close', () => update(true))
+  return update
+}
+
+/** Describe the seeded one-wave delivery condition wherever the player reviews upcoming orders. */
+export function bonusText(run: Run) {
+  const amount = money(rules.bonusReward)
+  const condition = run.bonus === 'earned' || run.bonus === 'missed' ? text[run.bonus] : text.bonusGoal
+  return `${text.bonus} · ${de.wave} ${run.bonusWave} · ${condition} ${run.bonus === 'missed' ? '' : '(+' + amount + ')'}`
+}
+
+type Score = { previous: number | null; best: number; temporary: boolean }
+const records = new WeakMap<Run, Score>()
+const temporaryRecords = new Map<string, { last: number; best: number }>()
+
+/** Record a terminal attempt once, even when the letter is reopened. Never score a carriage choice. */
+export function recordAttempt(run: Run): Score | null {
+  if (run.status === 'holding') return null
+  const recorded = records.get(run)
+  if (recorded) return recorded
+  const key = scoreKey + run.difficulty + (run.training ? '.trained' : '')
+  let old = temporaryRecords.get(key)
+  let temporary = false
+  const valid = (value: number) => Number.isInteger(value) && value >= 0 && value <= 100
+  if (!old) {
+    try {
+      const row = JSON.parse(localStorage.getItem(key) ?? 'null')
+      if (row && valid(row.last) && valid(row.best) && row.best >= row.last) old = row
+    } catch { /* Ignore damaged optional history. */ }
+  }
+  const last = run.status === 'departed' ? run.station : 0
+  const best = Math.max(last, old?.best ?? 0)
+  temporaryRecords.set(key, { last, best })
+  try { localStorage.setItem(key, JSON.stringify({ last, best })) } catch { temporary = true }
+  const result = { previous: old?.last ?? null, best, temporary }
+  records.set(run, result)
+  return result
+}
+
+/** Render a separate chronological log so station scores never grade the letter or manifest. */
+export function historyPanel(run: Run, siteName: (id: string) => string) {
+  const record = recordAttempt(run)
+  if (!record) return ''
+  const winner = run.posts.reduce<typeof run.posts[number] | undefined>((top, post) =>
+    post.credited > (top?.credited ?? 0) ? post : top, undefined)
+  const log = run.moments.map(m => {
+    const detail = m.id ? siteName(m.id) : m.kind === 'breach' || m.kind === 'capture'
+      ? '−' + Math.abs(m.amount) : m.kind === 'bonus' ? '+' + money(m.amount) : ''
+    return `<li><time>${clock(Math.floor(m.tick / ticksPerSecond))}</time>${text.moments[m.kind]}<span>${detail}</span></li>`
+  })
+  return `<section class="service-record"><h3>${text[run.difficulty]} · ${text.seed} ${run.seed}${run.training ? ' · ' + text.training : ''}</h3>
+    <div><p>${text.record} <strong>${text.previous} ${record.previous ?? '—'} · ${text.best} ${record.best}</strong></p>
+    <p>${text.strongest} <strong>${winner ? siteName(winner.id) + ' · ' + winner.credited : '—'}</strong></p></div>
+    <small>${text.comparison} ${record.temporary ? text.temporary : ''}</small>
+    <details><summary>${text.highlights} · ${log.length}</summary>
+    <ol>${log.join('') || '<li>' + text.empty + '</li>'}</ol></details></section>`
+}

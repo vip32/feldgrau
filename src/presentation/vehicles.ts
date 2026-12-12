@@ -3,9 +3,10 @@
 import '@babylonjs/core/Meshes/thinInstanceMesh'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import type { Scene } from '@babylonjs/core/scene'
-import { groupPosition, routes } from '../content/field'
+import { routes } from '../content/field'
 import { ticksPerSecond, type Group, type Run } from '../simulation/run'
 import { Batch } from './geometry'
+import { roadPose, withdrawal } from './roadMotion'
 import { vehicleModels } from './vehicleModels'
 import vertexSource from './vehicles.vert?raw'
 import groundSource from './vehicleGround.frag?raw'
@@ -27,36 +28,38 @@ const roadVertex = `
 precision highp float;
 attribute vec3 position;
 attribute vec4 drive;
+attribute vec3 route;
+attribute vec2 trace;
 attribute vec4 world0, world1, world2, world3;
 uniform mat4 viewProjection;
 varying vec2 road;
 varying vec4 shape;
 varying vec2 sun;
 varying float fade;
+varying float ruts;
 void main() {
-  road = position.xz;
   shape = drive;
-  sun = vec2(dot(world0.xz, vec2(.85, -.5)), dot(world2.xz, vec2(.85, -.5)));
-  fade = smoothstep(32., 34., abs(world3.x));
-  gl_Position = viewProjection * mat4(world0, world1, world2, world3) * vec4(position, 1.);
+  sun = vec2(0.);
+  ruts = trace.x < .5 ? -1. : 0.;
+  fade = 0.;
+  if (route.x > 0.) {
+    // The full road stays in world space while the vehicle turns. Collapse
+    // the other road's strip outside the clip volume for this instance.
+    road = route.yz;
+    ruts = trace.y;
+    gl_Position = route.x == trace.x && ruts > .001
+      ? viewProjection * vec4(position, 1.) : vec4(2.,2.,2.,1.);
+  } else {
+    road = position.xz;
+    sun = vec2(dot(world0.xz, vec2(.85, -.5)), dot(world2.xz, vec2(.85, -.5)));
+    fade = smoothstep(32., 34., abs(world3.x));
+    gl_Position = viewProjection * mat4(world0, world1, world2, world3) * vec4(position, 1.);
+  }
 }`
 
 type Model = keyof typeof vehicleModels
 type Location = { x: number; z: number }
 type Pose = Location & { yaw: number; travel: number }
-const lengths = routes.map(route => route.slice(1).reduce((total, point, i) =>
-  total + Math.hypot(point.x - route[i].x, point.z - route[i].z), 0))
-
-function roadPose(lane: number, progress: number): Pose {
-  // Sample both axles so long vehicles round the bends instead of snapping.
-  const half = 1.56 / lengths[lane]
-  const rear = groupPosition({ lane, progress: progress - half })
-  const nose = groupPosition({ lane, progress: progress + half })
-  return {
-    ...groupPosition({ lane, progress }), yaw: Math.atan2(rear.z - nose.z, nose.x - rear.x),
-    travel: lengths[lane] * progress,
-  }
-}
 
 /**
  * Return the staff car's pose in yard metres and radians for a mission tick.
@@ -101,6 +104,7 @@ function pool(scene: Scene, name: string, model: Batch, material: ShaderMaterial
   let count = 0
   let matrices = new Float32Array(0)
   let values = new Float32Array(0)
+  let traces = new Float32Array(0)
 
   function reserve(length: number) {
     if (length * 16 <= matrices.length) return
@@ -109,10 +113,14 @@ function pool(scene: Scene, name: string, model: Batch, material: ShaderMaterial
     values = new Float32Array(capacity * 4)
     mesh.thinInstanceSetBuffer('matrix', matrices, 16, false)
     mesh.thinInstanceSetBuffer('drive', values, 4, false)
+    if (name === 'ground') {
+      traces = new Float32Array(capacity * 2)
+      mesh.thinInstanceSetBuffer('trace', traces, 2, false)
+    }
   }
   reserve(1)
 
-  function add(pose: Pose, first: number, second: number, third: number) {
+  function add(pose: Pose, first: number, second: number, third: number, lane = -1, strength = 0) {
     const i = count * 16, j = count * 4
     const c = Math.cos(pose.yaw), s = Math.sin(pose.yaw)
     matrices[i] = c
@@ -127,6 +135,10 @@ function pool(scene: Scene, name: string, model: Batch, material: ShaderMaterial
     values[j + 1] = first
     values[j + 2] = second
     values[j + 3] = third
+    if (traces.length) {
+      traces[count * 2] = lane + 1
+      traces[count * 2 + 1] = strength
+    }
     count++
   }
 
@@ -136,10 +148,34 @@ function pool(scene: Scene, name: string, model: Batch, material: ShaderMaterial
     if (count) {
       mesh.thinInstanceBufferUpdated('matrix')
       mesh.thinInstanceBufferUpdated('drive')
+      if (traces.length) mesh.thinInstanceBufferUpdated('trace')
     }
     count = 0
   }
   return { mesh, add, flush, reserve }
+}
+
+// Keep the contact patch and ruts in the same instanced pass. The two
+// service roads run along X. Each corner has a distance and lateral offset
+// so the individual tread prints remain stationary even around a bend.
+function roadSurface(scene: Scene, material: ShaderMaterial) {
+  const patch = new Batch()
+  patch.face([[-8, .009, -2.7], [-8, .009, 2.7], [8, .009, 2.7], [8, .009, -2.7]], [0, 1, 0], 0)
+  const coordinates = Array<number>(12).fill(0)
+  for (const [lane, points] of routes.slice(0, 2).entries()) {
+    let distance = 0
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i]
+      const end = distance + Math.hypot(b.x - a.x, b.z - a.z)
+      patch.face([[a.x, .011, a.z - 2], [a.x, .011, a.z + 2],
+        [b.x, .011, b.z + 2], [b.x, .011, b.z - 2]], [0, 1, 0], 0)
+      coordinates.push(lane + 1, distance, -2, lane + 1, distance, 2, lane + 1, end, 2, lane + 1, end, -2)
+      distance = end
+    }
+  }
+  const ground = pool(scene, 'ground', patch, material)
+  ground.mesh.setVerticesData('route', coordinates, false, 3)
+  return ground
 }
 
 /**
@@ -152,12 +188,10 @@ export function vehicles(scene: Scene) {
     attributes: ['position', 'normal', 'paint', 'drive'], uniforms: ['viewProjection', 'dusk', 'seconds'],
   })
   const road = new ShaderMaterial('vehicleGround', scene, { vertexSource: roadVertex, fragmentSource: groundSource }, {
-    attributes: ['position', 'drive'], uniforms: ['viewProjection', 'dusk'], needAlphaBlending: true,
+    attributes: ['position', 'drive', 'route', 'trace'], uniforms: ['viewProjection', 'dusk'], needAlphaBlending: true,
   })
   road.disableDepthWrite = true
-  const patch = new Batch()
-  patch.face([[-8, .009, -2.7], [-8, .009, 2.7], [8, .009, 2.7], [8, .009, -2.7]], [0, 1, 0], 0)
-  const ground = pool(scene, 'ground', patch, road)
+  const ground = roadSurface(scene, road)
   const build = (key: Model) => pool(scene, key, vehicleModels[key].build(), body)
   const models = { truck: build('truck'), car: build('car'), tank: build('tank'), reserve: build('reserve') }
   const batches = [...Object.values(models), ground]
@@ -166,13 +200,16 @@ export function vehicles(scene: Scene) {
   let populated = false
   const obstacles: { pose: Pose; width: number; length: number }[] = []
 
-  function place(model: Model, pose: Pose, age: number, flash: number, look = 0) {
+  function place(model: Model, pose: Pose, age: number, flash: number, look = 0,
+    lane = -1, strength = 1, distance = pose.travel) {
     const { nose, offset, trail } = vehicleModels[model]
     models[model].add(pose, age, flash, look)
     // After the smoke clears, the remaining scrap fits inside its scorch
     // mark. Leave a clear path for the next formation down the same road.
-    const bulk = 1 - Math.min(1, Math.max(0, (age - 12) / 6))
-    if (bulk > 0) ground.add(pose, nose * bulk, offset * bulk, age < 0 ? trail : -trail)
+    const bulk = 1 - Math.min(1, Math.max(0, (age - 17) / 12))
+    const size = .69 + .31 * bulk
+    ground.add(distance === pose.travel ? pose : { ...pose, travel: distance },
+      nose * size, offset, age < 0 ? trail : -trail, lane, strength * Math.min(1, Math.max(0, (45 - age) / 34)))
     if (model !== 'reserve' && bulk > 0) {
       obstacles.push({ pose, width: (offset + trail * .5 + .31) * bulk, length: nose * bulk })
     }
@@ -194,7 +231,7 @@ export function vehicles(scene: Scene) {
     if (!group.vehicle) return
     const age = fellAt === undefined ? -1 : (tick - fellAt) / ticksPerSecond
     const hit = Math.max(0, 1 - (tick - group.lastHit) * 3 / ticksPerSecond)
-    place(group.vehicle, roadPose(group.lane, group.progress), age, hit)
+    place(group.vehicle, roadPose(group.lane, group.progress), age, hit, 0, group.lane)
   }
   function update(run: Run, dusk: number, reduced: boolean) {
     body.setFloat('dusk', dusk).setFloat('seconds', reduced ? -1 : run.tick / ticksPerSecond)
@@ -208,12 +245,8 @@ export function vehicles(scene: Scene) {
     for (const group of run.groups) approach(group, run.tick)
     for (const wreck of run.wrecks) approach(wreck, run.tick, wreck.fellAt)
     for (const truck of run.departedTrucks) {
-      // Brake while the passengers step down, then ease into reverse and
-      // disappear into the snow at the road entrance after seven seconds.
-      const age = (run.tick - truck.tick) / ticksPerSecond
-      const t = Math.max(0, Math.min(1, (age - .8) / 6.2))
-      const progress = truck.progress * (1 - t * t * (3 - 2 * t))
-      place('truck', roadPose(truck.lane, progress), -1, 0)
+      const { pose, distance, strength } = withdrawal(truck, run.tick)
+      place('truck', pose, -1, 0, 0, truck.lane, strength, distance)
     }
     if (run.reserve) {
       const pose = reservePose(run.reserve, run.tick)

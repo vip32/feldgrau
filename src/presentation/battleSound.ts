@@ -117,7 +117,15 @@ function mix(context: AudioContext) {
   // A soft ceiling keeps room for the flyover and speech during crowded waves.
   const ceiling = context.createWaveShaper()
   ceiling.curve = Float32Array.from({ length: 1025 }, (_, i) => .58 * Math.tanh((i / 512 - 1) / .58))
-  ceiling.connect(context.destination)
+  const bus = context.createGain()
+  ceiling.connect(bus)
+  bus.connect(context.destination)
+  let ducked = false
+  function dialogue(speaking: boolean) {
+    if (ducked === speaking) return
+    ducked = speaking
+    bus.gain.setTargetAtTime(speaking ? .43 : 1, context.currentTime, speaking ? .05 : .25)
+  }
   const clips = new Map<Cue, AudioBuffer>()
   for (const cue of Object.keys(levels) as Cue[]) {
     clips.set(cue, cue === 'incoming' ? whistle(context) : cue === 'siren' ? siren(context)
@@ -236,7 +244,7 @@ function mix(context: AudioContext) {
     for (const voices of active) for (const voice of voices) voice.release()
     last.fill(-Infinity)
   }
-  return { play, approach, traffic, react, stop }
+  return { play, approach, traffic, react, stop, dialogue }
 }
 
 /**
@@ -267,8 +275,9 @@ export function battleSound() {
     if (previous) mixer?.stop()
     previous = undefined
   }
-  function update(run: Run, view: View, calls = true, finish?: Defeat) {
+  function update(run: Run, view: View, calls = true, finish?: Defeat, speaking = false) {
     if (!context || context.state !== 'running' || !mixer) return silence()
+    mixer.dialogue(speaking)
     const { tick, events, raid } = run
     if (previous === run && tick === lastTick) return
     const reset = previous !== run || tick < lastTick

@@ -12,7 +12,9 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Architecture and diagrams](docs/architecture.md) · [Completed work](docs/roadmap.md#progress-log)
 
-**Phase 4.1 · The command bunker** · The [title screen](docs/prototype/title.jpg) opens on every visit. With a valid save, **Enter** selects [Continue](docs/prototype/continue.jpg) and restores tactical pause. With a fresh start, **Enter** plays the arrival under two Stukas and **Esc** opens the [chapter dossier](docs/prototype/dossier.jpg). You can watch the film again without touching the save. Restart requires confirmation.
+**Station playtest · 12 December 2026** · Before your first order, press **B** to choose Recruit, Soldier or Veteran. Apply a seed to replay the same approaches. Try Soldier with seed **1942**, watch the warehouse in wave five and decide whether to spend 50 RM on repairs. [See the station changes](docs/station-review.md) and [compare the tested openings](docs/balance.md).
+
+**The command bunker** · The [title screen](docs/prototype/title.jpg) opens on every visit. With a valid save, **Enter** selects [Continue](docs/prototype/continue.jpg) and restores tactical pause. With a fresh start, **Enter** plays the arrival under two Stukas and **Esc** opens the [chapter dossier](docs/prototype/dossier.jpg). You can watch the film again without touching the save. Restart requires confirmation.
 
 Choose Campaign to visit the [command bunker](docs/prototype/bunker.jpg). Press **1** to unfold the [map](docs/prototype/campaign.jpg), then **Enter** on the Stalingrad pin to open the briefing. Select the station button to enter the yard. The single mission button on a fresh title skips the tour. Stalingrad remains the only playable mission. Further missions are on hold for station playtesting.
 
@@ -24,9 +26,9 @@ Choose Campaign to visit the [command bunker](docs/prototype/bunker.jpg). Press 
 
 **Try the fighting.** Press **Shift+M** for sound. Click **B+** on the snow or press **Z** and choose outpost B. Confirm construction, press **N** and confirm the early wave. Crews fire automatically. Click a squad or press **I** for an extra burst. Press **K** to pause over the yard, pick a squad with the mouse or arrows, then confirm with **Enter**. **Esc** cancels for free.
 
-**Try the new roles.** The first truck appears at 02:40. The command car joins at 04:35. Use **X** at the water tower or a ground post to choose AA before the first hostile pass at 05:50. From dusk each role can buy a final upgrade. **L** dispatches a mobile reserve after wave three. A tank joins the infantry at 06:45. Watch for the capture ring at the station.
+**Try the new roles.** The first truck appears at 02:40. The command car joins at 04:34. Use **X** at the water tower or a ground post to choose AA before the first hostile pass at 05:50. From dusk each role can buy a final upgrade. **L** dispatches a mobile reserve after wave three. A tank joins the infantry at 06:45. Watch for the capture ring at the station.
 
-**Play for departure.** Follow the left guide to occupy the warehouse, choose a specialization and book the local delivery before 03:30. Reinforce the approaches as the waves grow. Answer the radio at 03:35. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after the first nine waves and at story decisions. Version 4 starts fresh on older checkpoints. Winning unlocks optional training and a returning veteran in **B** during setup.
+**Play for departure.** Follow the left guide to occupy the warehouse, choose a specialization and book the local delivery before 03:30. Reinforce the approaches as the waves grow. Answer the radio at 03:35. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after the first nine waves and at story decisions. Checkpoint version 5 starts fresh on older saves. Training remains separate. Winning unlocks optional training and a returning veteran in **B** during setup.
 
 ## Run the demo locally
 
@@ -77,7 +79,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Photo mode | **P** hides the interface and suspends the mission. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
 | Help | **H** or **?** opens the German controls guide. **Esc** closes it. |
 
-**Can a crew be destroyed?** Crews recover automatically. A red bar shows mounting pressure. A red number counts down the seconds until the crew is ready again. Click the post to see its current condition. Only the station loses operating points. See the [crew and camera guide](docs/mixed-playtest.md#watch-a-wave).
+**Can a crew be lost?** All crews can be interrupted. Recruit crews recover automatically. On Soldier and Veteran, five interruptions in one wave leave lasting damage. An amber **!** opens a 50 RM repair. On Veteran, five more interruptions in a later wave can leave an unrepaired post vacant. Select **×** to spend 100 RM on a replacement. The site keeps its upgrades. New crews start without experience. See the [crew guide](docs/balance.md#crew-rules).
 
 The [briefing](docs/prototype/pilot-journal.jpg) shows all deadlines in mission time. Opening a dialog, entering photo mode or hiding the tab suspends that clock. The [site plan](src/ui/orders.ts) previews the balance after each purchase. Focus the chevrons beside the budget for the full command point label. Local development and GitHub Pages use separate [checkpoint slots](docs/architecture.md#checkpoint-replay).
 

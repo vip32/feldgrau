@@ -7,7 +7,13 @@ import type { Scene } from '@babylonjs/core/scene'
 import type { Material } from '@babylonjs/core/Materials/material'
 
 export type XYZ = [number, number, number]
-export const surface = { plain: 0, ground: 1, brick: 2, timber: 3, roof: 4, lit: 5, steel: 6, switched: 7, workshop: 8 }
+// Shared paint codes in yard.vert and yard.frag. Seven workshop circuits occupy
+// 8–14, the platform's moving people start at 20 and the numbered bulbs at 30.
+export const surface = {
+  plain: 0, ground: 1, brick: 2, timber: 3, roof: 4, lit: 5, steel: 6, switched: 7,
+  workshop: 8, cable: 15, signalArm: 16, pennant: 17, signalStop: 18, signalGo: 19,
+  walker: 20, bulb: 30,
+}
 
 /** Return a function that produces the same sequence of values in `[0, 1)` for a given seed. */
 export function randomSequence(seed: number) {

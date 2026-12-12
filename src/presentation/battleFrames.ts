@@ -5,6 +5,8 @@ import { groupPosition, positions } from '../content/field'
 import { deckHeight } from '../content/post'
 import { hostilePose, sweep } from './airRaid'
 import { impactPocket } from './aftermath'
+import { march, walker } from './squadMotion'
+import { withdrawal } from './roadMotion'
 import { clamp } from './view'
 
 // Each quad stores its centre or tail, radius, optional direction vector, colour and painter settings.
@@ -149,7 +151,7 @@ export function battleFrames() {
     const raid = run.air
     let response = 0
     for (const post of run.posts) {
-      if (post.upgrade !== 'aa' || post.disabledUntil > run.tick) continue
+      if (post.upgrade !== 'aa' || post.lost || post.disabledUntil > run.tick) continue
       const site = positions.find(s => s.id === post.id)!
       const yaw = sweep(site, run.tick, reduced)
       const y = deckHeight(site) + 1.82
@@ -186,20 +188,23 @@ export function battleFrames() {
     }
   }
 
-  function burn(x: number, y: number, z: number, age: number, id: number, reduced: boolean, low: boolean) {
-    if (age < 0 || age > 15) return
-    const heat = clamp(1.38 - age / 7, 0, 1)
+  function burn(x: number, y: number, z: number, age: number, id: number, reduced: boolean, low: boolean,
+    wreck = false) {
+    const lifetime = wreck ? 90 : 15
+    if (age < 0 || age >= lifetime) return
+    const heat = clamp(1.38 - age / (wreck ? 17 : 7), 0, 1)
+    const haze = (1 - age / lifetime) * (.44 + .56 * heat)
     if (reduced) {
       emit(glow, x, y + .62, z, 2.23, fire, heat)
-      emit(smoke, x + .68, y + 1.91, z, 1.54, 0x362d2b, .8 - age / 19, .2, id)
+      emit(smoke, x + .68, y + 1.91, z, 1.54, 0x362d2b, .8 * haze, .2, id)
       return
     }
-    const layers = low ? 3 : 7
+    const layers = low ? 3 : heat > 0 ? 7 : 4
     for (let i = layers - 1; i >= 0; i--) {
       const t = (i + ((age * 2.4 + id) % 1)) / layers
       const wind = t * t * 3.6
       emit(smoke, x + wind + Math.sin(id + i) * .32, y + .57 + t * 4.8, z - wind * .49,
-        .84 + t * 1.57, i % 2 ? 0x232429 : 0x4c4340, (1 - t * t) * (1 - age / 15), t, id + i)
+        .84 + t * 1.57, i % 2 ? 0x232429 : 0x4c4340, (1 - t * t) * haze, t, id + i)
     }
     if (heat <= 0) return
     const flicker = .86 + .14 * Math.sin(age * 11 + id)
@@ -213,6 +218,18 @@ export function battleFrames() {
   }
 
   function damage(run: Run, reduced: boolean, low: boolean) {
+    for (const post of run.posts) {
+      if (!post.damaged && !post.lost) continue
+      const site = positions.find(s => s.id === post.id)!
+      const x = site.x + .72, y = deckHeight(site) + .98, z = site.z - 1.13
+      const layers = reduced ? 1 : low ? 2 : 4
+      for (let i = 0; i < layers; i++) {
+        const t = reduced ? .34 : (i + (run.tick % 11) / 11) / layers
+        const drift = t * t * 2.8
+        emit(smoke, x + drift, y + t * 3.75, z - drift * .52, .64 + 1.1 * t,
+          post.lost ? 0x171719 : 0x654e3a, .86 * (1 - t * t), t, site.x + i)
+      }
+    }
     for (const scar of run.scars) {
       const age = (run.tick - scar.tick) / ticksPerSecond
       if (age < 0) continue
@@ -227,7 +244,43 @@ export function battleFrames() {
     }
     for (const wreck of run.wrecks) {
       const { x, z } = groupPosition(wreck)
-      burn(x, 1.46, z, (run.tick - wreck.fellAt) / ticksPerSecond, wreck.id, reduced, low)
+      const age = (run.tick - wreck.fellAt) / ticksPerSecond
+      const height = 1.46 - 1.21 * clamp((age - 17) / 12, 0, 1)
+      burn(x, height, z, age, wreck.id, reduced, low, true)
+    }
+  }
+
+  // Place short exhalations ahead of the lead scarf. Keep these low-priority
+  // details behind warnings in the allocation order, with fewer on laptops.
+  function cold(run: Run, low: boolean) {
+    const seconds = run.tick / ticksPerSecond
+    for (const group of run.groups) {
+      if (group.vehicle) continue
+      // The factory passages open through banks of drifting powder. Feet
+      // emerge below the head-height tag rather than popping onto bare snow.
+      if ((group.lane === 2 || group.lane === 3) && group.progress < .1) {
+        const { x, z } = groupPosition(group)
+        const k = group.progress * 10
+        emit(smoke, x + .56 * k, .58, z - .24 * k, 1.89 + .91 * k,
+          0xe9f0ff, .82 * (1 - k), k, group.id)
+        if (!low) emit(smoke, x - .69 + 1.2 * k, .32, z - .86, 1.63,
+          0xeff4ff, .63 * (1 - k), k, group.id + 4)
+      }
+      if (low && group.id % 3) continue
+      const t = (seconds * (group.variant === 'runner' ? .92 : .66) + group.id * .381) % 1
+      if (t >= .47) continue
+      const head = walker(march(group, run.tick, false), 0)
+      emit(smoke, head.x + .52 * Math.cos(head.angle) + t * 1.33, 1.7 + t,
+        head.z - .52 * Math.sin(head.angle) - t * .6, .183 + t, 0xd8e2eb, (.47 - t) * .98, t, group.id)
+    }
+    for (const truck of run.departedTrucks) {
+      const { pose, speed } = withdrawal(truck, run.tick)
+      // Reverse through loose snow as the wheels come up to speed.
+      for (const side of [-1, 1]) {
+        const t = (seconds * 2.7 + .25 * side + 1) % 1
+        emit(smoke, pose.x + (truck.lane ? -1 : 1) * (2 + 1.42 * t), .24 + t * .6,
+          pose.z + side * (.93 + t * .55), .51 + .8 * t, 0xdce9fc, .76 * speed * (1 - t), t, side)
+      }
     }
   }
 
@@ -251,6 +304,7 @@ export function battleFrames() {
         explosion(event.to.x, event.to.z, age, event.id, event.cause !== 'wreck', reduced)
       } else shot(event, age, reduced)
     }
+    if (!reduced) cold(run, low)
     return count
   }
 

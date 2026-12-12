@@ -8,6 +8,7 @@ import type { Scene } from '@babylonjs/core/scene'
 import { randomSequence, type XYZ } from './geometry'
 import { lamps } from './buildings'
 import { brazier } from './district'
+import { semaphore } from './railway'
 import vertexSource from './weather.vert?raw'
 import fragmentSource from './weather.frag?raw'
 
@@ -38,10 +39,21 @@ export function weather(scene: Scene, viewport: Vector2) {
     for (let i = 0; i < 14; i++) emit(1, [-3.65, .67, side * 1.38], i / 14)
   }
   for (let i = 0; i < 42; i++) emit(2, [-4.11, 4.59, 0], i / 42)
-  for (const light of lamps) emit(3, light, 0)
-  // For fixed halos the phase records the fraction that stays lit in daylight.
+  for (const [i, light] of lamps.entries()) emit(3, light, i + 1)
+  // The brazier keeps some heat in daylight regardless of the lamp circuits.
   emit(3, brazier, .3)
   for (let i = 0; i < 20; i++) emit(4, [-5.4, 2.47, 0], i / 20)
+  for (let i = 0; i < 18; i++) {
+    emit(6, [-15.3, 5.2, 7.3], i / 18)
+    emit(6, [7.6, 4.9, 7.3], i / 18)
+    emit(7, [-11.5, 2.5, 2.82], i / 18)
+    emit(7, [8.14, 2.5, 2.87], i / 18)
+    emit(8, [1.34, 4.06, 0], i / 18)
+    emit(9, [-2.9, 1.16, 2.41], i / 18)
+  }
+  emit(10, semaphore, 0)
+  emit(10, [semaphore[0], semaphore[1] - .72, semaphore[2]], 1)
+  for (const x of [-15, -.5, 11]) emit(11, [x, 1.71, 2.41], 0)
   const fixedCount = indices.length
   // Thin sheets of loose powder move just above the ground under the flakes.
   for (let i = 0; i < 160; i++) {
@@ -60,7 +72,9 @@ export function weather(scene: Scene, viewport: Vector2) {
   mesh.freezeWorldMatrix()
   const material = new ShaderMaterial('weather', scene, { vertexSource, fragmentSource }, {
     attributes: ['position', 'uv', 'seed'],
-    uniforms: ['worldViewProjection', 'viewport', 'pixels', 'seconds', 'trainOffset', 'trainSpeed', 'dusk', 'lampPower', 'blackout'],
+    defines: ['#define LAMP_COUNT ' + lamps.length],
+    uniforms: ['worldViewProjection', 'viewport', 'pixels', 'seconds', 'trainOffset', 'trainSpeed', 'dusk',
+      'lampPower', 'blackout', 'winter', 'station', 'lamps', 'breeze', 'staff'],
     needAlphaBlending: true,
   })
   material.backFaceCulling = false
