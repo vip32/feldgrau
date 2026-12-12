@@ -22,9 +22,11 @@ The [combat mixer](../src/presentation/battleSound.ts) synthesizes shots and imp
 
 The [station mixer](../src/presentation/yardSound.ts) synthesizes snow underfoot, distant echoes, wind, steam, a signal and a whistle. The wind follows the same two squalls as the scene. The music setting leaves announcements and effects available. Muting the master silences them all.
 
+**Waiting locomotive.** A hiss builds into a low, wavering chord, then trails off in two faint reflections. The [steam whistle](../src/presentation/trainSound.ts) alternates a long call with a short pair. It replaces an occasional steam release and sounds quieter in dialogs. Expect the first call about 20–28 seconds after enabling yard audio, then roughly every 60–100 real seconds. Speech and the radio decision take priority. From 09:30 the extra calls fall silent, leaving the higher 10:15 whistle and the departure sequence clear.
+
 **While reading.** Yard dialogs and settings keep the wind blowing at a lower level. Steam and distant echoes occasionally break through. Speech softens the wind further during a busy wave and holds off new echoes. Footsteps, combat and the score stop. The final report keeps only wind beneath the spoken line. A plain tactical pause, photo mode, a hidden tab or a return to the command room silences the station mix.
 
-The [mixer checks](../tests/unit/score.test.ts) cover skipped time, relative levels, wind continuity, timer cleanup and late music decoding. The [browser checks](../tests/browser/mission.spec.ts) sample stereo output with weather frozen and music off.
+The [mixer checks](../tests/unit/score.test.ts) cover skipped time, relative levels, whistle spacing, speech priority, wind continuity, timer cleanup and late music decoding. The [train tests](../tests/unit/openingSound.test.ts) check the hiss, gap between short notes and fading tails. The [browser checks](../tests/browser/mission.spec.ts) sample stereo output with weather frozen and music off.
 
 The [wordless reactions](../src/presentation/reactionSound.ts) are original Web Audio synthesis. Three short vowels use changing pitch, resonances and breath noise. They last 0.43, 0.71 and 0.56 seconds. A fallen squad can trigger one call, with at least seven real seconds between ordinary calls.
 

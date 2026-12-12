@@ -117,6 +117,69 @@ test('one continuous wind loop carries a frozen approach through a long dialog a
   expect(fetch).not.toHaveBeenCalled()
 })
 
+test('the waiting train alternates quiet dialog and full live calls on the audio clock', () => {
+  vi.useFakeTimers()
+  const { bed, device, voices, levels } = stationMixer()
+  const run = createRun()
+  run.tick = 28 * ticksPerSecond
+  bed.dialog(run, home, false)
+  const calls = () => voices.filter(v => [3.6, 3.2].includes(v.buffer!.duration))
+  const at = (seconds: number) => {
+    device.currentTime = seconds
+    vi.advanceTimersByTime(400)
+  }
+  at(6)
+  expect(calls()).toHaveLength(0)
+  at(28)
+  const [single] = calls()
+  expect(single.buffer?.duration).toBe(3.6)
+  expect(run.tick).toBe(28 * ticksPerSecond)
+  run.tick = 186 * ticksPerSecond
+  bed.update(run, home, false, false)
+  expect(single.stop).not.toHaveBeenCalled()
+  bed.silence()
+  expect(single.stop).toHaveBeenCalledOnce()
+  bed.update(run, home, false, false)
+  device.currentTime = 87
+  bed.update(run, home, false, false)
+  expect(calls()).toHaveLength(1)
+  device.currentTime = 109
+  bed.update(run, home, false, false)
+  const pair = calls()[1]
+  expect(pair.buffer?.duration).toBe(3.2)
+  expect(levels[voices.indexOf(pair)].value).toBeGreaterThan(levels[voices.indexOf(single)].value)
+  bed.update(run, home, false, true)
+  bed.update(run, home, false, true)
+  expect(pair.stop).toHaveBeenCalledOnce()
+  device.currentTime = 200
+  bed.update(run, home, false, false)
+  expect(calls()[2].buffer).toBe(single.buffer)
+  bed.silence()
+})
+
+test('speech, a pending reply and the last minute reserve the platform for mission cues', () => {
+  const { bed, device, voices } = stationMixer()
+  const run = createRun()
+  bed.update(run, home, false, false)
+  device.currentTime = 30
+  bed.update(run, home, false, true)
+  run.radio = 'pending'
+  device.currentTime = 60
+  bed.dialog(run, home, false)
+  run.radio = 'hold'
+  run.tick = 570 * ticksPerSecond
+  device.currentTime = 90
+  bed.update(run, home, false, false)
+  expect(voices.filter(v => v.buffer?.duration === 2.5)).toHaveLength(3)
+  run.tick = 614 * ticksPerSecond
+  bed.update(run, home, false, false)
+  run.tick += ticksPerSecond
+  bed.update(run, home, false, false)
+  expect(voices.at(-1)?.buffer?.duration).toBeCloseTo(2.3)
+  expect(voices.some(v => [3.6, 3.2].includes(v.buffer!.duration))).toBe(false)
+  bed.silence()
+})
+
 test('each result is stored once and training has a separate personal best', () => {
   const rows = new Map<string, string>()
   const storage = {

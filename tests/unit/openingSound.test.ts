@@ -1,10 +1,10 @@
-/** @file Checks opt-in playback, wheel ducking and cleanup without opening an audio device. */
+/** @file Checks opt-in playback, train whistles, wheel ducking and cleanup without an audio device. */
 
 import { afterEach, expect, test, vi } from 'vitest'
 import { crossing, engineSources } from '../../src/presentation/flight'
 import { openingDuration, openingShot } from '../../src/presentation/openingShot'
 import { openingSound } from '../../src/presentation/openingSound'
-import { trainSound } from '../../src/presentation/trainSound'
+import { steamHorn, trainSound } from '../../src/presentation/trainSound'
 import { departureDuration } from '../../src/presentation/departureShot'
 
 afterEach(() => { vi.unstubAllGlobals() })
@@ -70,6 +70,30 @@ test('one gesture enables rails and engines, mute releases all three and skip cl
   expect(await sound.enable()).toBe(false)
   draw(0)
   expect(start).toHaveBeenCalledTimes(6)
+})
+
+test('both waiting whistles breathe in and fade out, with a pause between the two short notes', () => {
+  const context = {
+    createBuffer(_channels: number, size: number, sampleRate: number) {
+      const samples = new Float32Array(size)
+      return { sampleRate, getChannelData: () => samples }
+    },
+  } as unknown as AudioContext
+  for (const paired of [false, true]) {
+    const clip = steamHorn(context, paired)
+    const samples = clip.getChannelData(0)
+    const level = (start: number, end: number) => {
+      const span = samples.subarray(start * clip.sampleRate, end * clip.sampleRate)
+      return Math.sqrt(span.reduce((sum, s) => sum + s * s, 0) / span.length)
+    }
+    expect(samples.every(s => Math.abs(s) < 1)).toBe(true)
+    expect(level(.03, .07)).toBeGreaterThan(.03)
+    expect(level(.2, .35)).toBeGreaterThan(.15)
+    if (paired) expect(level(.65, .85)).toBeLessThan(.12)
+    else expect(level(.65, .85)).toBeGreaterThan(.15)
+    expect(level(1.2, 1.4)).toBeGreaterThan(.15)
+    expect(level(3, 3.2)).toBeLessThan(.01)
+  }
 })
 
 test('the departing train follows visible seconds across mute, slow frames and skip', () => {

@@ -27,6 +27,8 @@ Try **Soldier, 1942**, with training off. Give the warehouse and freight shed th
 
 With sound on, press **Z** at 00:28 and leave the plan open for a few seconds. The wind should continue and the locomotive should occasionally vent steam. The walkers and their footsteps should stop together. Try **Shift+M** twice, then **Esc**. The first squads should still need two seconds to reach the yard.
 
+To hear both [steam whistle calls](voices.md#music-and-station-ambience), start a fresh run, enable sound and open **Z** right away. Listen for a low note after about 25 seconds, then a short pair a minute or so later. The clock should stay put. Try again during play and check that the whistle comes from the engine as you turn the camera between calls.
+
 At 03:35 listen for the radio voice over the wind. Press **G** to skip the pass and leave the question open. Check that the wind remains audible after the voice ends and that the clock waits for your reply.
 
 ## Read the yard

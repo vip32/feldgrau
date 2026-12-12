@@ -526,6 +526,8 @@ flowchart LR
     Cues --> Mix["Station mixer"]
     Screen["Yard dialogs and settings"] -->|Hold mission time| Mix
     Mix -->|Play and dialogs| Weather["Wind, steam and distant echoes"]
+    Weather -->|Occasional steam release before 09:30| Horn["Long whistle or short pair"]
+    Mix -.->|Fade for speech or a radio decision| Horn
     Mix -->|Live play| Steps["Footsteps and timed platform cues"]
     Mix -->|Play and departure| Music["Optional score"]
     Run --> End["Departure or station loss"]
@@ -542,6 +544,8 @@ flowchart LR
 **Sound.** [Playback](../src/ui/playback.ts) prioritizes decisions and station announcements over crew events. At 09:30 the automatic choice uses a combined passenger and countdown line. The [station mixer](../src/presentation/yardSound.ts) shares the aircraft device. It pans short effects relative to the camera, schedules wind from the winter front and loads the looping score and departure theme on demand. Only an active draw may start a decoded track. Speech lowers the score and combat bus. Hiding the tab, returning to the bunker or muting stops the sources. The [music and voice notes](voices.md) document production and tests.
 
 **Dialog ambience.** [Mission controls](../src/ui/play.ts) use the same dialog and popover check for clock suspension and [audio selection](../src/ui/controls.ts). Opening a sheet requests a frame even if the weather is frozen. The mixer keeps the existing wind loop, fades the score and stops footsteps and timed signals. A single 400 ms timer samples the audio clock for gusts, steam and distant echoes while the mission tick stays fixed. It never requests a draw or advances the simulation. The report retains wind alone. Resuming play or silencing the station clears the timer.
+
+**Waiting train.** The mixer uses the existing steam schedule in both modes. The first release is ordinary steam. After 18 audio seconds a release can use one of two [synthesized whistles](../src/presentation/trainSound.ts) cached on first use. The mixer alternates calls, pans them from the engine and waits 60–80 audio seconds before the next eligible release. Muting and resuming cannot shorten the interval. The mixer fades an active call when speech begins, the radio awaits a reply, the clock reaches 09:30 or the mission ends. Whistles require no extra timers or saved state.
 
 **Interface and history.** The scale preference under `feldgrau.settings.scale` changes the edge controls only. It caps at 100% in windows at most 1120 pixels wide or 590 pixels tall. The projection still uses CSS pixels. The [results adapter](../src/ui/refinement.ts) caches one result per completed run. Keys begin with `feldgrau.stalingrad.record.`, followed by difficulty and an optional `.trained` suffix. A blocked write keeps results in memory. Each new attempt also reads the stored record so a higher result already written by another tab survives. Previous and best points, spending, site credits and the incident list are separate from the letter. A seed changes the approaches within one difficulty bracket.
 

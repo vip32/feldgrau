@@ -1,17 +1,19 @@
-/** @file The station's wind, footsteps, off-screen echoes, steam and original two-part score. */
+/** @file Mixes station weather, footsteps, distant echoes, locomotive sounds and the two-part score. */
 
 import { emergence, forecastColumn, roadPoint } from './roadMotion'
 import { mission } from '../content/mission'
 import { ticksPerSecond, type Run } from '../simulation/run'
 import { snowFront } from './stationCues'
+import { steamHorn } from './trainSound'
 import { bearing, clamp, quarter, type Point, type View } from './view'
 
 const rate = 22050
 const lengths = { wind: 4, step: .31, echo: 2.8, steam: 2.5, signal: .66, whistle: 2.3 }
-type Effect = keyof typeof lengths
+type Effect = keyof typeof lengths | 'singleHorn' | 'doubleHorn'
 const engine = { x: -9, z: 0 }
 
 function texture(context: AudioContext, name: Effect) {
+  if (name === 'singleHorn' || name === 'doubleHorn') return steamHorn(context, name === 'doubleHorn')
   const size = Math.floor(rate * lengths[name])
   const buffer = context.createBuffer(1, size, rate)
   const pcm = buffer.getChannelData(0)
@@ -75,9 +77,8 @@ export function scoreLevel(run: Run, speaking: boolean, departing: boolean) {
  */
 export function yardSound(context: AudioContext) {
   const sounds = new Map<Effect, AudioBuffer>()
-  const empty = { wind: null, step: null, echo: null, steam: null, signal: null, whistle: null }
   type Track = { audio: AudioBufferSourceNode; gain: GainNode; pan: StereoPannerNode }
-  const voices: Record<Effect, Track | null> = { ...empty }
+  const voices: Partial<Record<Effect, Track>> = {}
   const themes = [new URL('../music/siding.mp3', import.meta.url), new URL('../music/platform.mp3', import.meta.url)]
   const decoded = new Map<number, AudioBuffer | null>()
   let score: Track | undefined
@@ -85,6 +86,7 @@ export function yardSound(context: AudioContext) {
   let previous: Run | null = null
   let reading: { view: View; speaking: boolean; timer: ReturnType<typeof setInterval> } | undefined
   let before = 0, nextStep = 0, nextEcho = 0, nextSteam = 0
+  let hornDue = 0, paired = false
 
   function start(buffer: AudioBuffer, gain: number, pan: number, rate: number, loop: boolean, offset = 0) {
     const audio = context.createBufferSource()
@@ -100,10 +102,15 @@ export function yardSound(context: AudioContext) {
     audio.start(0, offset)
     return { audio, gain: level, pan: stereo }
   }
-  function stop(track: Track | null | undefined) {
+  function stop(track: Track | undefined, fade = .009) {
     if (!track) return
-    track.gain.gain.setTargetAtTime(0, context.currentTime, .009)
-    track.audio.stop(context.currentTime + .06)
+    track.gain.gain.setTargetAtTime(0, context.currentTime, fade)
+    track.audio.stop(context.currentTime + fade * 7)
+  }
+  function release(name: Effect, fade?: number) {
+    if (!voices[name]) return
+    stop(voices[name], fade)
+    delete voices[name]
   }
   function play(name: Effect, at: Point, view: View, gain: number, rate = 1) {
     if (!sounds.has(name)) sounds.set(name, texture(context, name))
@@ -111,8 +118,10 @@ export function yardSound(context: AudioContext) {
     const angle = bearing + quarter * view.turn
     const pan = clamp((Math.cos(angle) * dx - Math.sin(angle) * dz) * view.zoom / 36, -.83, .83)
     stop(voices[name])
+    const horn = name === 'singleHorn' || name === 'doubleHorn'
+    const speed = horn ? .985 + .03 * Math.random() : rate * (.91 + .17 * Math.random())
     voices[name] = start(sounds.get(name)!, gain / (1 + Math.hypot(dx, dz) / 50),
-      pan, name === 'wind' ? 1 : rate * (.91 + .17 * Math.random()), name === 'wind')
+      pan, name === 'wind' ? 1 : speed, name === 'wind')
   }
   function load(index: number) {
     if (decoded.has(index)) return
@@ -129,10 +138,7 @@ export function yardSound(context: AudioContext) {
   function silence() {
     endDialog()
     if (!previous) return
-    for (const key of Object.keys(voices) as Effect[]) {
-      stop(voices[key])
-      voices[key] = null
-    }
+    for (const key of Object.keys(voices) as Effect[]) release(key)
     stop(score)
     score = undefined
     previous = null
@@ -148,6 +154,8 @@ export function yardSound(context: AudioContext) {
       nextStep = time + .1
       nextEcho = time + 3
       nextSteam = time + 6
+      // Reopening the yard must not cut short the rest between two calls.
+      hornDue = Math.max(hornDue, time + 18)
       play('wind', view, view, 0)
     }
     const storm = (1 + .26 * Math.sin(time * .82)) * (.85 + .75 * snowFront(seconds))
@@ -155,11 +163,23 @@ export function yardSound(context: AudioContext) {
     const wind = voices.wind!
     wind.gain.gain.setTargetAtTime(storm * (quiet ? .067 : dialog ? .105 : .139), time, .45)
     wind.pan.pan.setTargetAtTime(.33 * Math.sin(time * .47 - quarter * view.turn), time, .4)
-    if (mode !== 'departure' && run.status === 'holding') {
+    const waiting = mode !== 'departure' && run.status === 'holding'
+    const canCall = waiting && !speaking && run.radio !== 'pending' && seconds < mission.departureSeconds - 60
+    if (!canCall) {
+      release('singleHorn', .045)
+      release('doubleHorn', .045)
+    }
+    if (waiting) {
       const cue = dialog ? null : platformCue(before, seconds)
       if (cue) play(cue, engine, view, speaking ? .16 : .32)
       else if (time >= nextSteam) {
-        play('steam', engine, view, dialog ? .06 : .092)
+        // Occasionally open the whistle valve in place of a routine steam release.
+        // Use device seconds so fast play and long orders keep the same spacing.
+        if (canCall && time >= hornDue) {
+          play(paired ? 'doubleHorn' : 'singleHorn', engine, view, dialog ? .095 : .16)
+          paired = !paired
+          hornDue = time + 60 + Math.random() * 20
+        } else play('steam', engine, view, dialog ? .06 : .092)
         nextSteam = time + 13 + Math.random() * 8
       }
       if (!quiet && time >= nextEcho) {
@@ -180,10 +200,7 @@ export function yardSound(context: AudioContext) {
   function dialog(run: Run, view: View, speaking: boolean) {
     if (previous === run && reading?.view === view && reading.speaking === speaking) return
     endDialog()
-    for (const key of ['step', 'signal', 'whistle'] as const) {
-      stop(voices[key])
-      voices[key] = null
-    }
+    for (const key of ['step', 'signal', 'whistle'] as const) release(key)
     stop(score)
     score = undefined
     // Frozen weather can leave the renderer idle. Refresh only the mix, on the audio clock.

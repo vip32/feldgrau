@@ -1,8 +1,50 @@
-/** @file Generates the opening and departure rail tracks and follows the visible film clock on a shared device. */
+/** @file Synthesizes the waiting locomotive's whistle and the opening and departure rail tracks. */
 
 import { crossing } from './flight'
 import { departureDuration, departureShot } from './departureShot'
 import { openingDuration, openingShot } from './openingShot'
+
+/**
+ * Bake one low steam whistle or a short pair into a mono buffer at 22,050 Hz.
+ * The caller can cache the result and position it at the waiting engine.
+ */
+export function steamHorn(context: AudioContext, paired: boolean) {
+  const rate = 22050
+  const buffer = context.createBuffer(1, Math.round(rate * (paired ? 3.2 : 3.6)), rate)
+  const samples = buffer.getChannelData(0)
+  const tau = 2 * Math.PI
+  // Read all five partials from one cycle to keep the first call cheap on laptops.
+  const cycle = new Float32Array(4096)
+  for (let i = 0; i < cycle.length; i++) cycle[i] = Math.sin(tau * i / cycle.length)
+  const sine = (angle: number) => cycle[Math.floor(angle * (4096 / tau)) & 4095]
+  const decay = Math.exp(-4.3 / rate)
+  let breath = 0
+  let low = 0, air = 0, flutter = 0, phase = 0
+  for (let i = 0; i < samples.length; i++) {
+    const time = i / rate
+    const second = paired && time >= .87
+    const t = second ? time - .87 : time
+    const length = paired ? (second ? .92 : .5) : 2.04
+    // Escaping steam precedes the note and outlasts the drop in pressure.
+    const noise = Math.random() * 2 - 1
+    low += .064 * (noise - low)
+    air += .58 * (noise - air)
+    flutter += .003 * (noise - flutter)
+    breath = t <= length ? Math.min(1, breath + 19 / rate) : breath * decay
+    const pressure = Math.max(0, Math.min(1, (t - .07) * 5, (length - t) * 3.9))
+    const hiss = (air - low) * breath * (.43 - .24 * pressure)
+    // Three slightly uneven pitches rise together, then fall away at different rates.
+    phase += tau / rate * (198 + 21 * pressure + 1.4 * sine(24 * time) + 32 * flutter)
+    const body = .37 * sine(phase) + .13 * sine(2.004 * phase)
+    const chimes = .25 * sine(1.188 * phase + .6 * sine(17 * time)) +
+      .18 * sine(1.504 * phase) + .08 * sine(3.008 * phase)
+    const tone = pressure * (body + pressure * chimes) * (.93 + 1.6 * flutter + .24 * low)
+    // Stagger the reflections off the two sides of the yard and fade the last tail.
+    const reflection = .25 * (samples[i - 2857] ?? 0) + .19 * (samples[i - 4999] ?? 0)
+    samples[i] = Math.tanh(hiss + tone + reflection) * Math.min(1, (samples.length - i - 1) / 4000)
+  }
+  return buffer
+}
 
 // Generate one finite track so a pause can resume at the same film time.
 function trainTrack(context: AudioContext, leaving: boolean, duration: number) {
