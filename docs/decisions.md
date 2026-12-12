@@ -67,6 +67,7 @@ The [Phase 1 checklist](roadmap.md#phase-1) covers one interactive scene. The in
 
 ## For review
 
+- **Rail yard variety · 12 December 2026.** The owner found the infantry mix repetitive. [Vehicles and the night raid](rail-yard-proposal.md) proposes distinct vehicle roles, hostile aircraft, a water tower specialization and another upgrade at dusk. Test whether the player can trade air cover against ground crews without forcing one opening. Decision 33 still describes the playable build.
 - **Mission.** The pilot proposes a fictional local train journey in Stalingrad, ten test waves, a carriage choice and specific mission conditions. The logistics are a gameplay abstraction.
 - **Stuka event.** In [Thirty seconds](the-last-train.md#thirty-seconds), a flight crew can relay one timetable change. Test whether a second workshop at dusk is worth a command point and a later delivery.
 - **Artwork.** Three chimneys over two rails form the proposed factory emblem. The studies suggest material and scale. Other departments and fictional collar tabs still need their own designs.
