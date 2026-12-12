@@ -1,0 +1,148 @@
+/** @file Drives the fixed mission clock, tactical orders and replayable checkpoints. */
+
+import { mission } from '../content/mission'
+import { createRun, earlyStart, issue, nextWave, tick, ticksPerSecond, type Order, type Run } from './run'
+
+type Speed = 0.5 | 1 | 2 | 3
+type Command = { tick: number; order: Order | { kind: 'early' } }
+type Checkpoint = { version: number; seed: number; wave: number; tick: number; speed: Speed; commands: Command[] }
+const stepMs = 1000 / ticksPerSecond
+// Increment when rules, map or save format change. A checkpoint replays under one ruleset.
+const version = 1
+
+/** Owns one playthrough. The caller supplies active elapsed time and persists saved when it changes. */
+export class Session {
+  run = createRun()
+  mode: 'ready' | 'playing' | 'paused' = 'ready'
+  speed: Speed = 1
+  saved: string | null
+  readonly queue: Order[] = []
+  private planned: Run | null = null
+  private commands: Command[] = []
+  private carryMs = 0
+
+  /** Begin in setup mode and offer a prior checkpoint only if its commands replay successfully. */
+  constructor(saved?: string | null) {
+    this.saved = saved && replay(saved) ? saved : null
+  }
+
+  /** Read the projected balances and placements after all queued orders, without committing them. */
+  get preview(): Run {
+    return this.planned ?? this.run
+  }
+
+  /** Pause immediately, or start/resume with every confirmed order applied at the current tick. */
+  toggle(): void {
+    if (this.run.status !== 'holding') return
+    if (this.mode === 'playing') {
+      this.mode = 'paused'
+      return
+    }
+    this.mode = 'playing'
+    for (const order of this.queue) this.order(order)
+    this.clearQueue()
+  }
+
+  /** Apply now or reserve resources while paused. Rejected orders leave both balances unchanged. */
+  order(order: Order): boolean {
+    if (this.mode === 'paused') {
+      const planned = this.planned ?? structuredClone(this.run)
+      if (!issue(planned, order)) return false
+      this.planned = planned
+      this.queue.push({ ...order })
+    } else {
+      if (!issue(this.run, order)) return false
+      this.commands.push({ tick: this.run.tick, order: { ...order } })
+    }
+    return true
+  }
+
+  /** Cancel the latest queued order and recompute the remaining reservations in order. */
+  undo(): void {
+    if (!this.queue.pop()) return
+    this.planned = this.queue.length ? structuredClone(this.run) : null
+    if (this.planned) for (const order of this.queue) issue(this.planned, order)
+  }
+
+  /** Start the next wave now, applying queued orders first. Outside a gap nothing changes. */
+  early(): boolean {
+    if (nextWave(this.run) === null) return false
+    if (this.mode !== 'playing') this.toggle()
+    this.commands.push({ tick: this.run.tick, order: { kind: 'early' } })
+    this.carryMs = 0
+    return earlyStart(this.run)
+  }
+
+  /** Consume positive finite wall milliseconds at the chosen speed, saving only between waves. */
+  advance(ms: number): void {
+    if (this.mode !== 'playing' || this.run.status !== 'holding' || !Number.isFinite(ms) || ms <= 0) return
+    this.carryMs += ms * this.speed
+    // Allow for floating point rounding when a tick spans several fractional frames.
+    while (this.carryMs >= stepMs - 1e-8 && this.run.status === 'holding') {
+      this.carryMs -= stepMs
+      const before = this.run.cleared
+      tick(this.run)
+      const { cleared, tick: at, seed } = this.run
+      if (cleared !== before && cleared < mission.waves.length) {
+        this.saved = JSON.stringify({
+          version, seed, wave: cleared, tick: at, speed: this.speed, commands: this.commands,
+        } satisfies Checkpoint)
+      }
+    }
+  }
+
+  /** Restore the latest checkpoint in tactical pause, or return false without changing the run. */
+  retry(): boolean {
+    const restored = this.saved && replay(this.saved)
+    if (!restored) return false
+    this.clearQueue()
+    this.run = restored.run
+    this.commands = restored.commands
+    this.speed = restored.speed
+    this.mode = 'paused'
+    this.carryMs = 0
+    return true
+  }
+
+  /** Reset to setup with the same scenario seed, no saved progress and normal speed. */
+  restart(): void {
+    this.clearQueue()
+    this.run = createRun(this.run.seed)
+    this.commands = []
+    this.saved = null
+    this.mode = 'ready'
+    this.carryMs = 0
+    this.speed = 1
+  }
+
+  private clearQueue() {
+    this.queue.length = 0
+    this.planned = null
+  }
+}
+
+// Only replay bounded inputs. All balances, groups and rewards come from the normal simulation.
+function replay(saved: string): Session | null {
+  if (saved.length > 8192) return null
+  let data: Checkpoint
+  try { data = JSON.parse(saved) } catch { return null }
+  if (!data || data.version !== version || !Number.isInteger(data.seed) || data.seed !== (data.seed >>> 0)
+    || !Number.isInteger(data.tick) || data.tick <= 0 || data.tick >= mission.departureSeconds * ticksPerSecond
+    || ![0.5, 1, 2, 3].includes(data.speed) || !Array.isArray(data.commands) || data.commands.length > 64) return null
+
+  const session = new Session()
+  session.run = createRun(data.seed)
+  session.speed = data.speed
+  session.toggle()
+  const advanceTo = (at: number) => session.advance((at - session.run.tick) * stepMs / data.speed)
+  for (const command of data.commands) {
+    if (!command || !Number.isInteger(command.tick) || command.tick < session.run.tick || command.tick >= data.tick
+      || !command.order || typeof command.order !== 'object') return null
+    advanceTo(command.tick)
+    const accepted = command.order.kind === 'early' ? session.early() : session.order(command.order)
+    if (!accepted) return null
+  }
+  advanceTo(data.tick)
+  // The replay must emit this exact checkpoint, including the wave boundary and command history.
+  return session.saved === saved ? session : null
+}

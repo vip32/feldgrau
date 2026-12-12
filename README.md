@@ -2,7 +2,7 @@
 
 # FELDGRAU · 1939–1945
 
-**[Open the interactive 3D demo](https://vip32.github.io/feldgrau/)** · Use a desktop browser with WebGL 2. Press **H** for controls.
+**[Play the three-wave mission](https://vip32.github.io/feldgrau/)** · Use a desktop browser with WebGL 2. Press **H** for controls.
 
 **A single-player, historical 3D tower defense game for desktop browsers.** The interface is in German, as planned for dialogue and optional subtitles. Code and documentation are in English.
 
@@ -12,11 +12,11 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Architecture and diagrams](docs/architecture.md) · [Completed work](docs/roadmap.md#progress-log)
 
-**Phase 2 · Mission briefing** · Press **B** or click the objective at the top right to inspect the [three-wave playtest](docs/three-wave-playtest.md). Keep the station operating until the train leaves at 03:30. Try the condition slider at zero and at one point to see why each run would end. The budget and deadlines come from the mission data. Waves and spending are still in development.
+**Phase 2 · Playable defense** · Keep the station operating until 03:30. Open the [three-wave playtest guide](docs/three-wave-playtest.md) for a first run, both endings and a checkpoint exercise. The ten-wave story and campaign are still in design.
 
-[![Open the Stalingrad yard with the new objective and the workshop selected](docs/prototype/playtest.jpg)](https://vip32.github.io/feldgrau/)
+[![Prepare the station with four free buildings and both train deadlines in view](docs/prototype/setup.jpg)](https://vip32.github.io/feldgrau/)
 
-Explore the freight yard and select four buildings from an elevated camera. Watch the wind sweep snow across the rails and bend the locomotive’s steam as the light fades. The train and figures stay in place. Press **M** for engine sound and **G** to replay the Stuka flyover.
+**First game.** Choose a plus over a building and confirm the price. Click the new marker to specialize the post. Open the train clock to book the carriage before 01:00. Press **V** to start. Watch the red markers on both approaches and keep the station above zero. The first two completed waves each leave a local checkpoint.
 
 ## Run the demo locally
 
@@ -34,6 +34,12 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Action | Controls |
 | --- | --- |
 | Open the mission briefing | **B** or the objective at the top right. **Esc** returns to the yard. |
+| Build and upgrade | First two order buttons. The plan shows buildings 1–4, prepared grid sites A–D and coverage. **Esc** cancels a preview. |
+| Book cargo or spend a command point | Third order button or train clock. Delivery is due at 01:20. A priority order doubles post activity for 12 seconds. |
+| Start, pause and resume | **V** or the main button under the budget. Paused orders reserve resources until you resume. Undo cancels the last reservation. |
+| Change speed | Click the multiplier by the mission clock to cycle through 1×, 2×, 3× and 0.5×. |
+| Start the next wave early | **N** or the wave countdown. Review the warning before confirming. |
+| Retry or restart | **B** or the result screen. Loading the last checkpoint pauses the game. Confirming a restart clears the slot. |
 | Pan | Drag, use the arrow keys or **W A S D**, or click the minimap |
 | Turn 90° | **Q** or **E** |
 | Zoom | Mouse wheel or **+** and **−**. Click the percentage to return to 100%. |
@@ -41,7 +47,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Center the selection | **Space** with the yard focused, or click the building name |
 | Reset the camera | **R** or **Home** |
 | Switch between afternoon and dusk | **T** or the sun icon on the right |
-| Pause or resume weather and aircraft | **F** or the button beside the train clock |
+| Pause or resume weather and aircraft | **F** or the button under the lighting control |
 | Replay the flyover from the current view | **G** or the aircraft icon |
 | Toggle engine sound, initially muted | **M** or the speaker |
 | Toggle the two-line radio text | **U** or the caption icon |
@@ -49,7 +55,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Photo mode | **P** hides the interface and outlines. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
 | Help | **H** or **?** opens the German controls guide. **Esc** closes it. |
 
-The bottom-right clock shows the incoming delivery at 01:20. The departure deadline is separate. The three order buttons show prices without spending money or command points. Focus the chevrons beside the budget for the full command point label.
+The [briefing](docs/prototype/mission.jpg) shows all deadlines in mission time. Opening a dialog, entering photo mode or hiding the tab suspends that clock. The [site plan](docs/prototype/sites.jpg) previews the balance after each purchase. Focus the chevrons beside the budget for the full command point label. Local development and GitHub Pages use separate [checkpoint slots](docs/architecture.md#checkpoint-replay).
 
 With reduced motion enabled the yard opens at dusk with the aircraft paused overhead. Press **F** to resume or **G** for a fresh pass. Sound and subtitles work independently. Photo mode keeps the keyboard shortcuts for lighting, sound and motion. The demo starts on High each time. Try Low for a 720p rendering budget with full-resolution controls.
 
@@ -66,10 +72,10 @@ For individual steps, run these from the same folder.
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Run the mission validation, outcome, camera, selection, flyover, graphics and frame statistics tests. |
+| `npm test` | Test mission rules, 30 and 60 fps replay, saves, camera, selection, flyover, graphics and frame statistics. |
 | `npm run build` | Check strict TypeScript and create the static site in `dist/`. |
 | `npm run preview` | Serve the built site at [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Stop it with **Ctrl+C**. |
-| `npm run test:browser` | Run Playwright against the latest build. Build first and leave port 4173 free for the test server. |
+| `npm run test:browser` | Play through victory, defeat and checkpoint recovery in Chromium and check the yard controls. Build first and leave port 4173 free for the test server. |
 | `npm run check` | Run the unit tests, build and browser tests in order. |
 | `npm run benchmark -- low` | After a build, replay the camera route on Low at 1280 × 720 on a real GPU. Use `medium`, `high` and `ultra` for 1080p, 1440p and 2160p. See the [setup and results](docs/flyover-review.md#repeat-the-test). |
 

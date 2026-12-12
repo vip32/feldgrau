@@ -2,11 +2,11 @@
 
 [Overview](../README.md) · [Architecture and diagrams](architecture.md) · [Roadmap](roadmap.md) · [Pilot mission](the-last-train.md)
 
-The [architecture guide](architecture.md) explains the working browser demo through task 2.1, including the [briefing and station rule](architecture.md#mission-briefing). This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
+The [architecture guide](architecture.md) explains the working browser demo through Phase 2, including [mission time and orders](architecture.md#playing-a-mission) and [checkpoint replay](architecture.md#checkpoint-replay). This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
 
 ## How the yard works
 
-Start with the [runtime map](architecture.md#runtime-map), then follow [startup](architecture.md#startup), [3D scene construction](architecture.md#building-the-yard) and [a building selection](architecture.md#selecting-a-building). The [winter yard](winter-yard.md) animates snow, steam and the changing light independently of camera movement. It stops drawing when these effects are still and input stops. Future mission time will advance on a separate clock.
+Start with the [runtime map](architecture.md#runtime-map), then follow [startup](architecture.md#startup), [3D scene construction](architecture.md#building-the-yard) and [a building selection](architecture.md#selecting-a-building). The [winter yard](winter-yard.md) animates snow, steam and the changing light independently of camera movement. The mission clock advances separately. Drawing stops when the mission, effects and camera are all still.
 
 ## Source guide
 
@@ -22,15 +22,15 @@ The [test instructions](../README.md#build-and-test) explain how to run the suit
 
 ## Proposed mission architecture
 
-The [short mission](three-wave-playtest.md) already defines the three wave schedules, prices and station outcome in TypeScript. Task 2.2 will add a fixed-step clock and movement along predefined paths. The prototype uses Babylon.js for rendering and [Web Audio for the pass](architecture.md#the-flyover-and-mission-preview). Extend the [validated data](../src/content/mission.ts) with routes when movement begins. Keep campaign decisions and unlocks separate for each timeline. Group saves, offline loading and measurements in a platform layer. Evaluate the [Babylon.js Editor](https://editor.babylonjs.com/documentation) for visual building placement and [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) as a possible enhancement. Retain the WebGL 2 baseline.
+The [short mission](three-wave-playtest.md) already implements the schedule, prices, movement, outcomes and checkpoints. It uses Babylon.js for rendering and [Web Audio for the pass](architecture.md#the-flyover-and-mission-preview). For the story mission, extend the [validated definition](../src/content/mission.ts) and [site plan](../src/content/field.ts) with authored events. Keep campaign decisions and unlocks separate for each timeline. Group saves, offline loading and measurements in a platform layer. Evaluate the [Babylon.js Editor](https://editor.babylonjs.com/documentation) for visual building placement and [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) as a possible enhancement. Retain the WebGL 2 baseline.
 
 ### Booking a carriage
 
-The interface sends a booking request. The simulation checks the deadline, budget and free space together. On success it records the new state and announces the booking. The HUD updates the count and the scene displays the carriage. The booking stays valid if the model loads late. A rejected request leaves all counters unchanged.
+The interface sends a booking request. The simulation checks the deadline, budget and free space together. On success it records the new state and announces the booking. In Phase 2 the HUD updates the count and the renderer adds cargo to the platform on arrival. The later story should show the booked carriage. The booking stays valid if the model loads late. A rejected request leaves all counters unchanged.
 
 ### Mission time and radio decisions
 
-The proposed simulation advances by fixed time steps. Faster speeds multiply the number of steps. Pause stops them. Rendering interpolates between states. Save the random seed for events. With the same inputs and rules version, a saved scenario should produce the same result at 30 and 60 frames per second.
+The current simulation advances in 50 ms steps. Faster speeds multiply the number of steps. Pause stops them. The renderer shows the latest committed step. The [replay tests](../tests/unit/session.test.ts) compare outcomes, balances and checkpoint strings at 30 and 60 frames per second. Interpolation between states is a possible visual improvement.
 
 For the proposed [wave 4 radio choice](the-last-train.md#thirty-seconds), the local delivery countdown triggers the pause. Stop any remaining steps in that frame so a player at triple speed sees the same decision as a player at normal speed.
 
@@ -69,11 +69,11 @@ Adjust reflections, ambient occlusion, light scattering, shadow resolution and p
 
 **Prototype baseline.** [Task 1.4](performance-baseline.md) measured the static yard at both resolutions. The Iris Xe laptop reached 60 fps at 720p. Edge on the RTX 3080 averaged 55.12 fps at 1080p. The HD 630 desktop showed repeated stalls. [Task 1.5](winter-yard.md#hardware-checks) adds visible browser measurements and a review of the winter yard. [Task 1.8](flyover-review.md) compares all four presets at dusk during a flyover. It records the slowest view, long frames, selection visibility and remaining hardware checks.
 
-**Later mission benchmark.** Once waves are playable, repeat the same full wave at dusk in falling snow on a laptop and a desktop. Check four views, both zoom limits, 1× and 3×. Record hardware, operating system, browser, driver, resolution, preset and revision. Measure load time, frame rate, 95th percentile frame time, memory and visible stalls. Separate cold and warm cache runs. A 30 fps frame budget is about 33.3 ms. At 60 fps it is about 16.7 ms.
+**Later mission benchmark.** For task 3.7, repeat the same full wave at dusk in falling snow on a laptop and a desktop. Check four views, both zoom limits, 1× and 3×. Record hardware, operating system, browser, driver, resolution, preset and revision. Measure load time, frame rate, 95th percentile frame time, memory and visible stalls. Separate cold and warm cache runs. A 30 fps frame budget is about 33.3 ms. At 60 fps it is about 16.7 ms.
 
 ## Saves, distribution and verification
 
-- Store versioned local saves in IndexedDB. Autosave between waves and validate file imports and exports. Preserve the last readable save after a corrupt import. Test Ironman and recovery after browser interruption separately.
+- Phase 2 stores [one versioned checkpoint](architecture.md#checkpoint-replay) in local storage. For the campaign, evaluate IndexedDB for multiple saves. Autosave between waves and validate file imports and exports. Preserve the last readable save after a corrupt import. Test Ironman and recovery after browser interruption separately.
 - Use [Vite](https://vite.dev/guide/build) to build a static site. Offer an optional Docker container for self-hosting and later an installable progressive web app. Only fully cached chapters should be available offline. No sign-in or mandatory backend.
 - Use Vitest for simulation, economy, time controls and save formats. Use Playwright for German UI behavior, keyboard input, selection, subtitles, saving and resuming. Measure real hardware performance separately.
 - Evaluate a dedicated mission editor once the first reusable mission data set exists.

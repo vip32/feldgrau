@@ -103,7 +103,7 @@ export function district(b: Batch) {
       for (const y of [.23, .79]) b.cylinder(px, floor + y, z, .38, .054, 0x282424)
     }
   }
-  for (const [x, z] of [[-14, 12], [13, -10], [-31, -8], [-12, -25], [2, -30], [20, 15], [25, -22]]) {
+  for (const [x, z] of [[-14, 12], [13, -19.5], [-31, -8], [-12, -25], [2, -30], [20, 15], [25, -22]]) {
     for (let i = 0; i < 10; i++) b.box(x + Math.floor(i / 3) * .12, .17 + Math.floor(i / 3) * .32,
       z + (i % 3) * .54, 4.33 + random(), .29, .51, i >= 7 ? 0x979490 : 0x574331)
   }

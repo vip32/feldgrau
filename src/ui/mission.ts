@@ -1,44 +1,49 @@
-/** @file Builds the mission HUD, read-only order sheets and interactive station briefing. */
+/** @file Formats the yard's mission controls, railway timetable and briefing. */
 
 import { de, objectiveText } from '../content/de'
 import { mission } from '../content/mission'
-import { missionStatus } from '../simulation/mission'
+import { positions } from '../content/field'
 import { icon } from './icons'
 
-const { budget, costs, delivery, departureSeconds, station, waves } = mission
+const { costs, delivery, departureSeconds, station, waves } = mission
 const orders = ['build', 'upgrade', 'request'] as const
-type Order = typeof orders[number]
+export type Sheet = typeof orders[number]
 
-function clock(seconds: number) {
-  return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':')
+/** Format whole mission seconds as minutes and seconds, rounding remaining time up. */
+export function clock(seconds: number) {
+  const whole = Math.max(0, Math.ceil(seconds))
+  return [Math.floor(whole / 60), whole % 60].map(n => String(n).padStart(2, '0')).join(':')
 }
 
-const money = (value: number) => value + ' ' + de.currency
-const points = (value: number) => value + ' ' + de.pointUnit
+/** Format a game budget in the unit shown in the resource bar. */
+export const money = (value: number) => value + ' ' + de.currency
+/** Format command points in the short form used on the game clock. */
+export const points = (value: number) => value + ' ' + de.pointUnit
 const prices = {
   build: [[de.occupy, money(costs.occupy)], [de.newSite, money(costs.build)]],
   upgrade: [[de.capacity, money(costs.capacity)], [de.range, money(costs.range)]],
   request: [[de.delivery, money(costs.delivery)], [de.priority, points(costs.priorityPoints)]],
 }
 
-function priceList(key: Order) {
+function priceList(key: Sheet) {
   return `<dl>${prices[key].map(([label, price]) => `<div><dt>${label}</dt><dd>${price}</dd></div>`).join('')}</dl>`
 }
 
-const schedule = `
+export const schedule = `
   <li><time>${clock(delivery.bookingClosesSeconds)}</time>${de.booking}</li>
   <li><time>${clock(delivery.arrivalSeconds)}</time>${de.delivery}
     <span>${delivery.spaces} ${de.carriage}</span></li>
   <li><time>${clock(departureSeconds)}</time>${de.departure}</li>`
 
 const closeButton = `<form method="dialog"><button aria-label="${de.close}">${icon('close')}</button></form>`
+export const recovery = `<button data-play="retry">${de.load}</button><button data-play="restart">${de.restart}</button>`
 
 function briefingSheet() {
   return `
     <dialog id="briefing" aria-labelledby="briefing-title" aria-describedby="objective">
       <header>
         <div><small>${de.city} · ${de.chapter}</small>
-          <h2 id="briefing-title">${de.briefing} <span>${de.draft}</span></h2>
+          <h2 id="briefing-title">${de.briefing} <span>${waves.length} ${de.waves}</span></h2>
         </div>
         ${closeButton}
       </header>
@@ -62,83 +67,53 @@ function briefingSheet() {
       <div class="costs">
         ${orders.map(key => `<section><h3>${icon(key)}${de[key]}</h3>${priceList(key)}</section>`).join('')}
       </div>
-      <section class="trial">
-        <div>
-          <h3>${de.tryEnding}</h3>
-          <label for="condition">${de.condition} <span id="remaining"></span></label>
-          <input id="condition" type="range" min="${station.failureAt}" max="${station.initial}" value="${station.initial}">
-        </div>
-        <div id="outcome" role="status" aria-atomic="true"><strong></strong><p></p></div>
-      </section>
+      <footer class="trial"><div><h3>${de.condition} · <span id="remaining"></span></h3>
+        <p id="brief-state"></p></div><div class="recover">${recovery}</div></footer>
     </dialog>`
 }
 
-/** Return the localized starting values, radio cue, briefing and order dialogs for this yard. */
+/** Return the localized markup shared by the live HUD, radio cue and mission dialogs. */
 export function missionDisplay() {
   return `
-    <div class="plate funds" aria-label="${de.preview}">
-      <span title="${de.money}">${icon('coins')}${money(budget.rm)}</span>
-      <span tabindex="0" aria-label="${de.points} · ${points(budget.commandPoints)}" title="${de.points}">${icon('command')}${points(budget.commandPoints)}
+    <div id="flags">${positions.map(p => `<button data-position="${p.id}" hidden></button>`).join('')}</div>
+    <div id="groups" aria-hidden="true"></div>
+    <div class="plate funds" aria-label="${de.money}">
+      <span title="${de.money}">${icon('coins')}<b id="money"></b></span>
+      <span tabindex="0" title="${de.points}">${icon('command')}<b id="points"></b>
         <small>${de.points}</small></span>
     </div>
     <button class="plate wave" data-action="briefing" aria-haspopup="dialog" aria-controls="briefing" title="${de.briefing} (B)">
-      <span><strong>${de.objective}</strong><small>${waves.length} ${de.waves} · ${de.departure} ${clock(departureSeconds)}</small></span>
+      <span><strong>${de.objective} <b id="health"></b></strong>
+        <i id="gauge"></i><small>${de.departure} ${de.inTime} <time id="departure"></time></small></span>
       <kbd>B</kbd>
     </button>
+    <section class="console">
+      <div class="plate controls">
+        <button data-play="toggle"></button>
+        <time id="elapsed" title="${de.elapsed}"></time>
+        <button class="speed" data-play="speed" title="${de.speed}"></button>
+      </div>
+      <button class="phase" data-play="early"></button>
+      <button class="resume-save" data-play="retry" hidden>${icon('resume')}${de.load}</button>
+      <button data-play="undo" title="${de.undo}" hidden></button>
+      <div id="news" role="status" hidden></div>
+    </section>
     <div class="dispatch">
       <div id="subtitle" role="status" hidden>
         <span><b>${de.crew}</b> ${de.message[0]}</span><span>${de.message[1]}</span>
       </div>
-      <div class="plate orders" aria-label="${de.preview}">
+      <div class="plate orders" aria-label="${de.startPlan}">
         ${orders.map(key => `<button data-order="${key}" aria-haspopup="dialog">${icon(key)}<span>${de[key]}</span></button>`).join('')}
       </div>
     </div>
-    <div class="plate timetable">
+    <button class="plate timetable" data-order="request" aria-haspopup="dialog">
       ${icon('train')}
-      <span><small>${de.train}</small><strong>${clock(delivery.arrivalSeconds)}</strong></span>
-      <span class="playback"></span>
-      <span class="speed" title="${de.preview}">${de.speed}</span>
-    </div>
+      <span><small>${de.train}</small><strong></strong></span>
+      <span class="booking"></span>
+    </button>
     ${briefingSheet()}
     <dialog id="order" aria-labelledby="order-name">
       <header><h2 id="order-name"></h2>${closeButton}</header>
       <div class="order-detail"></div>
-      <p class="notice">${de.readOnly}</p>
     </dialog>`
-}
-
-/** Bind the briefing's hypothetical station condition and return its dialog. No mission time elapses. */
-export function stationPreview(overlay: HTMLElement) {
-  const dialog = overlay.querySelector<HTMLDialogElement>('#briefing')!
-  const condition = dialog.querySelector<HTMLInputElement>('#condition')!
-  const remaining = dialog.querySelector('#remaining')!
-  const outcome = dialog.querySelector<HTMLElement>('#outcome')!
-  function update() {
-    const value = condition.valueAsNumber
-    remaining.textContent = value + ' / ' + station.initial
-    const status = missionStatus(mission, departureSeconds, value)
-    if (outcome.dataset.status === status) return
-    outcome.dataset.status = status
-    outcome.querySelector('strong')!.textContent = de[status]
-    outcome.querySelector('p')!.textContent = status === 'stationLost' ? de.stationLostReason : de.departedReason
-  }
-  condition.addEventListener('input', update)
-  update()
-  return dialog
-}
-
-/** Bind the order buttons to one price sheet. Viewing a price never spends resources. */
-export function orderPreview(overlay: HTMLElement) {
-  const dialog = overlay.querySelector<HTMLDialogElement>('#order')!
-  const heading = dialog.querySelector('h2')!
-  const detail = dialog.querySelector('.order-detail')!
-  for (const key of orders) {
-    overlay.querySelector(`[data-order="${key}"]`)!.addEventListener('click', () => {
-      heading.textContent = de[key]
-      detail.innerHTML = `<p>${de.plans[key]}</p>${priceList(key)}`
-      if (key === 'request') detail.insertAdjacentHTML('beforeend', `<ol>${schedule}</ol>`)
-      dialog.showModal()
-    })
-  }
-  return dialog
 }

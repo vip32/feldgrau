@@ -1,0 +1,142 @@
+/* The command clock, live station gauge and order ledger share the yard's metal and paper palette. */
+#overlay [hidden] { display: none }
+#overlay .funds b, #overlay .wave b { font-weight: inherit }
+#overlay .wave { line-height: 1.08; min-width: calc(var(--side) + 12px); justify-content: space-between }
+.wave > span { flex: 1 }
+.wave #health { color: var(--gold); margin-left: .35em }
+.wave #gauge {
+  display: block; height: 4px; background: linear-gradient(90deg, #f7bd6e var(--health), #7a6457 var(--health));
+  mask: repeating-linear-gradient(90deg, black 0 calc(10% - 2px), transparent calc(10% - 2px) 10%);
+  margin-top: 5px;
+}
+#overlay .wave small { margin-top: 4px }
+#overlay .danger #health, .timetable[data-delivery="missed"] .booking { color: #ff9986 }
+#overlay .timetable { gap: .28em; text-align: left; padding-inline: 8px }
+.timetable .booking { width: 7.6em; font: 500 clamp(11px,.88vw,14px)/1.3 var(--mono); white-space: normal; border-left: 1px solid var(--hairline); padding-left: 9px }
+.timetable[data-delivery="booked"] .booking, .timetable[data-delivery="arrived"] .booking { color: #bbdbac }
+#overlay .timetable:enabled:hover { background: var(--gold) }
+#overlay .timetable > svg { flex-shrink: 0; width: 1.17em }
+#overlay .timetable small { white-space: nowrap }
+#overlay .tools { top: 46%; gap: clamp(4px,1.1vh,10px) }
+#overlay .sky { align-items: flex-end }
+[data-action="freeze"] svg, .controls svg { fill: currentColor; stroke-width: 1px }
+.console {
+  position: absolute; top: calc(var(--pad) + var(--bar) + 5px); left: 50%; transform: translateX(-50%);
+  width: clamp(416px,33vw,540px); display: grid; grid-template-columns: 1.15fr 1fr; gap: 4px;
+}
+.console .phase { margin: 0; font-size: clamp(11px,.94vw,15px); padding-inline: 8px }
+.console > button { pointer-events: auto }
+.console > button:not(.phase), .console #news { grid-column: span 2; justify-self: center; width: fit-content; max-width: 100%; gap: 10px }
+.console .controls { position: relative; justify-content: space-between; padding: 4px; gap: 5px }
+.controls button { height: clamp(36px,3vw,48px) }
+#overlay [data-play="toggle"], #order .go { background: var(--gold); color: #231d13; gap: 5px; text-transform: uppercase; letter-spacing: .03em }
+#overlay [data-play="toggle"]:is(:hover,:focus-visible), #order .go:is(:hover,:focus-visible) { background: #ffe2af; box-shadow: inset 0 0 0 2px #5c4226 }
+#overlay [data-play="toggle"] { min-width: 42%; font-size: clamp(16px,1.36vw,22px); padding: 0 7px; clip-path: polygon(6px 0,100% 0,100% 100%,6px 100%,0 calc(100% - 6px),0 6px) }
+#overlay[data-mode="playing"] [data-play="toggle"] { color: var(--ivory); background: #853628 }
+#overlay .controls svg { width: 17px }
+.controls time { font: 500 clamp(15px,1.32vw,22px) var(--mono) }
+.console .speed { font-size: clamp(16px,1.45vw,22px); padding: 0 5px; color: var(--gold); border-left: 1px solid var(--hairline) }
+.console > button, #news {
+  width: 100%; padding: 6px 10px; height: auto;
+  font: 500 clamp(12px,.99vw,16px)/1.45 var(--mono); background: #13191ce8; border-left: 3px solid #a93c2e;
+  justify-content: space-between; gap: 4px;
+}
+.console > button:enabled:hover, .console > button:focus-visible { background: #30291f }
+.console > button svg { width: 17px; height: 17px; color: var(--gold) }
+#news, .console > button:not(.phase) { border-left-color: var(--gold); color: var(--gold) }
+#news { pointer-events: none }
+.console .phase:disabled { border-color: var(--edge) }
+#flags, #groups { position: absolute; inset: 0; overflow: hidden }
+#flags button {
+  position: absolute; left: 0; top: 0; width: 28px; min-width: 0; height: 32px;
+  pointer-events: auto; background: var(--gold); color: #171917; padding: 2px 3px 6px;
+  clip-path: polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);
+}
+#flags [data-state="available"] { background: #141918ef; border-top: 2px solid var(--gold); color: var(--gold) }
+#flags button:is(:hover,:focus-visible) { background: #fff3d4; color: #241e19 }
+#groups i { position: absolute; top: 0; left: 0; width: 27px; height: 6px; border: 1px solid #321711; background: linear-gradient(90deg,#ff785c var(--health),#352523 var(--health)); box-shadow: 0 1px 3px #000b }
+#order { max-height: calc(100dvh - 24px) }
+#order:is([data-sheet="build"],[data-sheet="upgrade"]) { width: min(94vw,800px) }
+#order h3 { margin: 15px 0 8px; text-transform: uppercase; font-weight: inherit; letter-spacing: .05em }
+#order .placement h3 { margin-top: 0 }
+#order em { font: 500 13px var(--mono); display: inline-block; color: var(--gold); margin-left: 8px }
+#order small { display: block; font: 500 12px/1.5 var(--mono); color: #d3c7b1 }
+#order .warning { color: #ffac97; padding-left: 12px; border-left: 3px solid #b74939 }
+.placement { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; margin-top: 18px }
+.plan { position: relative; border: 1px solid var(--hairline); background: #101515; margin-bottom: 8px }
+.plan svg { display: block; width: 100% }
+.reach { stroke: #f1bd76; fill: #f1bd7612; stroke-width: .27; stroke-dasharray: 1.2 .7 }
+.plan button {
+  position: absolute; transform: translate(-50%,-50%); clip-path: var(--frame);
+  --cut: 4px; padding: 0; min-width: 0; width: clamp(22px,3vw,28px); aspect-ratio: 1; height: auto;
+  font: 500 15px var(--mono); background: #ece3cf; color: #171717;
+}
+.plan .occupied { background: #8bb9a9 }
+#order .plan button[aria-pressed=true] { background: #ae4230; color: white; font-weight: bold }
+#order .plan button:is(:hover,:focus-visible) { background: var(--gold); color: #171717; outline: 2px solid black }
+.choice, .switch { display: block; height: auto; width: 100%; border: 1px solid var(--edge); margin-top: 8px; text-align: left; padding: 10px 12px; background: #343734 }
+.switch { display: flex; gap: 10px }
+.choice span { display: flex; justify-content: space-between; text-transform: uppercase; margin-bottom: 3px; font-size: 17px; letter-spacing: .05em }
+.choice b { font: 500 15px var(--mono); align-self: center; color: var(--gold) }
+.choice:disabled { border-color: #676354; color: #cabfa7; background: #111617 }
+#order .choice small:last-child { color: var(--gold); margin-top: 4px }
+#order .choice:disabled small:last-child { color: #f7a087 }
+#order footer, .recover { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+#order footer { padding-top: 12px; border-top: 1px solid var(--hairline); margin-top: 16px }
+#order footer button, .recover button { border: 1px solid var(--edge); text-transform: uppercase; font-size: 15px; letter-spacing: .04em; padding-inline: 14px }
+.recover button:disabled { color: #918c80; border-color: #6a655b }
+#briefing .recover { justify-content: end }
+#briefing .trial { align-items: center }
+#order[data-sheet="result"] header { background: url('./siding.svg') right bottom / auto 100% no-repeat; min-height: 84px }
+#order[data-sheet="result"] form button { background: #15191bde }
+@media(max-width:1020px) {
+  #overlay .timetable { font-size: 23px }
+  .console > button, #news { padding-inline: 8px }
+  #flags button { width: 24px; height: 28px }
+}
+@media(max-width:860px), (max-height:540px) {
+  .console { width: min(358px,95vw) }
+  #overlay .console button { font-size: 12px }
+  .console .controls { gap: 2px }
+  .controls button { height: 29px; min-width: 38px }
+  .controls time { font-size: 13px }
+  .console > button, #news { padding: 4px; font-size: 11px }
+  #overlay .timetable { font-size: 18px }
+  .timetable .booking { font-size: 10px }
+  #overlay .wave { min-width: 0 }
+  .wave #gauge { margin-top: 2px; height: 3px }
+  #overlay .wave small { margin-top: 2px }
+  #overlay .tools { top: 50%; gap: 3px }
+  #overlay .actions button { height: min(7vh,30px) }
+  #flags button { width: 20px; height: 23px; padding: 1px 2px 5px }
+  .placement { gap: 14px }
+  #overlay .console #news { max-width: 182px; text-align: center; margin-left: 112px }
+}
+@media(max-width:730px) {
+  .placement { grid-template-columns: auto }
+  .plan { max-width: 420px; margin-inline: auto }
+  .plan button { width: 21px }
+  #order { padding: 12px }
+  #briefing .trial { grid-template-columns: auto }
+  #briefing .recover { justify-content: space-between }
+}
+@media(max-width:576px) {
+  #overlay .dispatch { width: calc(100% - 16px) }
+  #overlay .timetable { width: 144px }
+  #overlay .tools { top: 48% }
+  #overlay .funds { font-size: 15px; padding: 0 }
+  #overlay .funds span { padding-inline: 5px }
+  #order footer button, .recover button { font-size: 13px; padding-inline: 8px }
+}
+
+@media(max-height:540px) and (min-width:577px) {
+  #overlay .console #news { position: absolute; left: calc(100% + 6px); margin: 0; width: 87px; top: 0; font-size: 10px }
+  .console { width: 330px }
+  #overlay .console .phase { font-size: 10px }
+  .console > button, .console #news { padding-inline: 4px; font-size: 11px }
+  .console .controls svg { display: none }
+}
+@media(min-width:577px) and (max-width:730px) {
+  #order .placement { grid-template-columns: 1.18fr 1fr }
+  .plan button { width: 18px; font-size: 12px }
+}

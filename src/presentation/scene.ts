@@ -19,6 +19,8 @@ import { weather } from './weather'
 import { brazier, district } from './district'
 import { bakeShadows } from './shadows'
 import { flyover } from './flyover'
+import { defenses } from './defenses'
+import type { Run } from '../simulation/run'
 import type { Plane } from './flight'
 import { initialQuality, pixelRatio, presets, type Quality } from './quality'
 import { snowTexture } from './snow'
@@ -80,6 +82,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   }))
   const air = weather(scene, viewport)
   const flight = flyover(scene, fixed, toEye)
+  const field = defenses(scene, fixed)
   function textures(key: Quality) {
     const { texture, density, shadows } = presets[key]
     const bytes = bakeShadows([station, streets, ...buildings], texture)
@@ -115,8 +118,9 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     resize(size)
   }
 
-  /** Draw camera or atmosphere changes, reusing the last frame for interface-only changes. */
-  const render = (view: View, size: Size, seconds: number, dusk: number, planes: Plane[]) => {
+  /** Draw camera, atmosphere or mission movement and reuse the last frame for interface-only changes. */
+  const render = (view: View, size: Size, seconds: number, dusk: number, planes: Plane[], run: Run) => {
+    const fieldChanged = field.update(run, dusk)
     if (!last || last.x !== view.x || last.z !== view.z || last.zoom !== view.zoom || last.turn !== view.turn) {
       last = view
       const angle = bearing + view.turn * quarter
@@ -130,7 +134,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
       camera.orthoTop = size.height * units
       camera.orthoBottom = -size.height * units
       air.material.setFloat('pixels', scale(view, size) * viewport.x / size.width)
-    } else if (lastDusk === dusk && lastSeconds === seconds && lastFlight === !!planes.length) return
+    } else if (!fieldChanged && lastDusk === dusk && lastSeconds === seconds && lastFlight === !!planes.length) return
     lastDusk = dusk
     lastSeconds = seconds
     lastFlight = !!planes.length
@@ -148,7 +152,8 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     const hit = scene.pick(x, y)
     return selectable.find(item => item.mesh === hit.pickedMesh)?.site ?? null
   }
-  await Promise.all([fixed.forceCompilationAsync(selectable[0].mesh), air.material.forceCompilationAsync(air.mesh), flight.ready])
+  await Promise.all([fixed.forceCompilationAsync(selectable[0].mesh), air.material.forceCompilationAsync(air.mesh),
+    flight.ready, field.ready])
   await scene.whenReadyAsync()
   return {
     render, resize, pick, setQuality,

@@ -123,13 +123,13 @@ export function winterFigures(b: Batch) {
   figure(b, 'passenger', 'warming', [-3.1, platform, 3.19], -.63, .94)
   figure(b, 'railway', 'waiting', [8.14, platform, 3.04], -.3, 1.04)
 
-  // Leave the central track bed and the workshop entrances clear.
-  figure(b, 'field', 'walking', [1.3, 0, -7.92], -1.55, 1.03)
+  // Keep the central track bed, workshop entrances and approach lanes clear.
+  figure(b, 'field', 'walking', [3.8, 0, -10.12], -1.55, 1.03)
   const [x, , z] = brazier
   figure(b, 'field', 'waiting', [x - .93, 0, z + .12], 1.06, 1.04)
   figure(b, 'railway', 'warming', [x + .93, 0, z - .06], -1.53, .99)
   figure(b, 'porter', 'carrying', [-16.95, 0, -9.87], .97, .96)
-  figure(b, 'field', 'walking', [19.2, 0, -7.55], -1.2, .99)
-  figure(b, 'field', 'walking', [20.99, 0, -7.38], -1.48, 1.04)
-  figure(b, 'field', 'waiting', [22.47, 0, -8.61], -1.06, 1)
+  figure(b, 'field', 'walking', [19.2, 0, -10.65], -1.2, .99)
+  figure(b, 'field', 'walking', [20.99, 0, -10.45], -1.48, 1.04)
+  figure(b, 'field', 'waiting', [22.47, 0, -11.08], -1.06, 1)
 }

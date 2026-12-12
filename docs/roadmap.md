@@ -4,11 +4,11 @@
 
 ## Current position
 
-**12 December 2026 · Phase 2 · Mission briefing ready for review**
+**12 December 2026 · Phase 2 complete · Three-wave defense ready to play**
 
-Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Press **B** or select the top-right objective to review the [three-wave playtest](three-wave-playtest.md). Move the slider to zero and then one point to compare the two endings. All prices and timings are proposed game values. Waves, spending and the mission clock are still in development.
+[Play on GitHub Pages](https://vip32.github.io/feldgrau/) or [run locally](../README.md#run-the-demo-locally). The [playtest guide](three-wave-playtest.md) walks through preparation, both endings and recovery. Press **B** for the briefing, select a plus over a building, confirm the order and press **V** to start. Try the booking before 01:00 and keep the station operating until 03:30. Prices and balance remain provisional.
 
-**Next task · 2.2** — Connect the [mission data and outcome rule](architecture.md#mission-briefing) to a fixed-step simulation. Add routes, moving groups, automatic tower actions, station condition and repeatable runs with a saved seed. Check both endings and compare runs at different rendering speeds.
+**Next task · 3.1** — Add the skippable railway opening, two Stukas and chapter dossier for [The Last Train](the-last-train.md). Keep a direct path to the mission and let a loaded save bypass the opening. The next review should include a first-time human player. Check how quickly they locate both deadlines and a free site.
 
 **Performance follow-up** — Review the [frame times and captures](flyover-review.md). Before expanding the scene, test Medium on a Windows setup that delivers 60 fps on an empty page and investigate the laptop's 4K stalls.
 
@@ -16,7 +16,7 @@ Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldg
 | --- | --- | ---: | --- |
 | [0 · Preproduction](#phase-0) | Complete | 7 / 7 | Design record, concept art and a decision on the prototype |
 | [1 · Visual prototype](#phase-1) | Complete | 8 / 8 | An interactive freight yard with measured laptop performance |
-| [2 · Playable prototype](#phase-2) | In progress | 1 / 6 | A short tower defense game that can be won, lost, saved and replayed |
+| [2 · Playable prototype](#phase-2) | Complete | 6 / 6 | A short tower defense game that can be won, lost, saved and replayed |
 | [3 · The Last Train](#phase-3) | Planned | 0 / 7 | One complete mission with German audio and consequences |
 | [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
 | [5 · Content production](#phase-5) | Planned | 0 / 5 | Tested chapters, difficulty settings and additional modes |
@@ -57,14 +57,14 @@ The counts reflect checked tasks. Tasks vary in size, so use the review criteria
 
 ### Can a player finish a short defense?
 
-**Proposed first playtest** — One yard, three waves, one scheduled delivery and a clear station objective. Reuse the Phase 1 scene. Keep the full story for Phase 3.
+**[First playtest](three-wave-playtest.md)** — One yard, three waves, one scheduled delivery and a clear station objective. The full story follows in Phase 3.
 
 - [x] **2.1** Define the station's failure threshold, wave schedule, resource costs and win condition in mission data. Display the objective and explain why a run ends.
-- [ ] **2.2** Run the simulation on fixed time steps. Add predefined paths, enemy waves, automatic tower actions, station condition and a repeatable scenario with a saved random seed.
-- [ ] **2.3** Let the player occupy a shed or build on the optional grid, preview costs, cancel and choose between two upgrade branches. Reject invalid placement without charging money.
-- [ ] **2.4** Connect the HUD to live balances, wave progress and the train clock. Implement command point spending, limited bookings and a delivery that can arrive or be missed. Reject late and duplicate requests.
-- [ ] **2.5** Support tactical pause, queued orders, early starts and 0.5×, 1×, 2× and 3× speeds. Warn when an early start could cost an objective.
-- [ ] **2.6** Save a checkpoint between waves. Add retry and restart. Test a win, a deliberate loss and a reload before delivery using simulation tests and a browser playthrough.
+- [x] **2.2** Run the simulation on fixed time steps. Add predefined paths, enemy waves, automatic tower actions, station condition and a repeatable scenario with a saved random seed.
+- [x] **2.3** Let the player occupy a shed or build on the optional grid, preview costs, cancel and choose between two upgrade branches. Reject invalid placement without charging money.
+- [x] **2.4** Connect the HUD to live balances, wave progress and the train clock. Implement command point spending, limited bookings and a delivery that can arrive or be missed. Reject late and duplicate requests.
+- [x] **2.5** Support tactical pause, queued orders, early starts and 0.5×, 1×, 2× and 3× speeds. Warn when an early start could cost an objective.
+- [x] **2.6** Save a checkpoint between waves. Add retry and restart. Test a win, a deliberate loss and a reload before delivery using simulation tests and a browser playthrough.
 
 **Pass when** a new player can find the objective, budget, free sites and delivery time within one minute. Repeat the same commands at the same simulation times at 30 and 60 fps. Outcomes and balances must agree, with no duplicate deliveries or rewards after loading.
 
@@ -149,6 +149,11 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | 1.8 complete | Checked [24 timed laps and four captures](flyover-review.md) after the framing fix. Visible Chromium on the plugged-in Iris Xe averaged 60.03 fps on Low and Medium. Visible Edge on the RTX 3080 reached 55.15 fps on Medium against 55.18 on an empty page. Ultra in headless Chromium had 36 long intervals. Repeated all eight Low workshop picks during the pass. Phase 2 starts with mission data. |
 | 2026-12-12 | 1.8 follow-up | Repeated [Low on battery](flyover-review.md#frame-times) with the verified Phase 1 build. The Iris Xe laptop ran on the balanced profile. Visible Chromium 159 at 720p averaged 60.03 fps over 804 intervals with a 16.8 ms worst interval. This closes the short unplugged check. |
 | 2026-12-12 | 2.1 | Defined the [three-wave mission](three-wave-playtest.md), validated prices and deadlines, and added a [German briefing](prototype/briefing.jpg) that previews both results at departure. The [station rule](../src/simulation/mission.ts) resolves failure first. Verified 26 unit tests, 10 browser tests, eight window sizes and 11 Mermaid diagrams. The wheel test now waits for the compass before aiming at the roof. |
+| 2026-12-12 | 2.2 | Added the [20 Hz simulation](../src/simulation/run.ts), two seeded lanes and [moving pairs](../src/presentation/defenses.ts). [Identical orders at 30 and 60 fps](../tests/unit/session.test.ts) produced matching terminal states, balances and both checkpoints. |
+| 2026-12-12 | 2.3 | Added the [site plan](prototype/sites.jpg) with four buildings and four prepared grid sites. Checked cost preview, cancellation, occupied and invalid sites, insufficient funds, queued construction, both upgrade branches and visible silhouette changes. [Rule tests](../tests/unit/run.test.ts) verify rejection without spending. |
+| 2026-12-12 | 2.4–2.5 | Connected the [HUD](prototype/setup.jpg), three wave schedules, command points, one carriage, four speeds, pause, undo and early start warnings. [Browser tests](../tests/browser/mission.spec.ts) confirmed the booking deadline, delivery, missed booking and projected costs. The setup buttons were reachable at nine tested window sizes. Short windows scroll the order sheets. |
+| 2026-12-12 | 2.6 | Added [versioned checkpoint replay](architecture.md#checkpoint-replay), retry and restart. In Chromium, tested a victory, deliberate defeat, reload before delivery and retry after arrival. Headless Chromium on Iris Xe at Low 1280 × 720 also ran the full mission with weather at 3× in 70.3 seconds of wall time. The [report](prototype/departure.jpg) showed 60 station points and 650 RM. Reload restored 02:06, 550 RM and 3×. This checks timing and state, without measuring frame rates. |
+| 2026-12-12 | Phase 2 | All 42 unit tests, 14 Chromium tests, strict TypeScript and the production build passed locally. Rendered all 12 Mermaid diagrams. A fresh agent located the objective, resources, sites and delivery in nine seconds across two screenshots. The review prompted clearer site labels and booking countdown. This is a proxy for the one-minute check. A human usability trial remains open. Next is [task 3.1](#phase-3). |
 
 ## How to update this plan
 

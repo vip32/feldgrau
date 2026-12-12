@@ -4,6 +4,7 @@ import { sites, type Site } from '../content/yard'
 import { adjacentSite } from '../simulation/selection'
 import type { makeYard } from '../presentation/scene'
 import { clamp, home, limit, pan, reveal, zoomAt, type View } from '../presentation/view'
+import { play } from './play'
 import { panel, type Action } from './panel'
 import { mapHeight, mapWidth } from './map'
 import { crossing, engineSources, formation, type Pass } from '../presentation/flight'
@@ -19,6 +20,7 @@ type Yard = Awaited<ReturnType<typeof makeYard>>
  */
 export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: Yard) {
   const ui = panel(overlay)
+  const game = play(overlay, requestDraw)
   const size = { width: canvas.clientWidth, height: canvas.clientHeight }
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let selected: Site | null = sites[0]
@@ -70,13 +72,14 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     }
     const planes = formation(pass, seconds)
     const age = seconds - pass.start
-    yard.render(view, size, seconds, phase * phase * (3 - 2 * phase), planes)
+    game.update(view, size, selected, dirty)
+    yard.render(view, size, seconds, phase * phase * (3 - 2 * phase), planes, game.session.run)
     ui.radio(planes.length > 0, age >= 2.25 && age < 9, subtitles)
     if (audible && !paused) sound.update(engineSources(planes, view))
     if (fading && phase === Number(dusk)) updateSky()
     if (dirty && !overlay.hidden) ui.render(view, size, selected, hovered)
     dirty = false
-    if (transition || !paused || phase !== Number(dusk)) frame = requestAnimationFrame(draw)
+    if (transition || !paused || phase !== Number(dusk) || game.running()) frame = requestAnimationFrame(draw)
     else previousTime = null
   }
   function requestDraw() {
@@ -198,6 +201,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       case 'close': ui.dialog.close(); break
       case 'photo':
         overlay.hidden = !overlay.hidden
+        game.resetClock()
         canvas.focus()
         highlight(null)
         requestDraw()
@@ -286,7 +290,9 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       return
     }
     if (key === ' ' && e.target instanceof HTMLButtonElement) return
-    if (key === 'escape') {
+    if ((key === 'v' || key === 'n') && !overlay.hidden) {
+      if (!e.repeat) game.command(key === 'v' ? 'toggle' : 'early')
+    } else if (key === 'escape') {
       if (overlay.hidden) action('photo')
       else showSite(null)
       canvas.focus()

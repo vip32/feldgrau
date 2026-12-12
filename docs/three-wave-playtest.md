@@ -1,34 +1,24 @@
 # Stalingrad · Three-wave playtest
 
-[Open the yard](https://vip32.github.io/feldgrau/) · [Phase 2 checklist](roadmap.md#phase-2) · [Mission data](../src/content/mission.ts) · [How outcomes work](architecture.md#mission-briefing)
+[Play the mission](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Phase 2 checklist](roadmap.md#phase-2) · [Simulation](architecture.md#mission-briefing)
 
-**Task 2.1 · 12 December 2026.** This short scenario tests a single question. Can the player keep the station operating until the train leaves? The [ten-wave story mission](the-last-train.md) has its own timetable and decisions. All times, prices and station points here are proposed game values.
+**Hold the station until 03:30.** The station starts with 100 points. Each group that gets through costs 10. The tenth breach ends the run immediately, even at the departure deadline. With one or more points left at departure, you win. Clearing the last group early leaves the clock running until the train is due to leave.
 
-## Try both endings
+This fictional exercise uses the winter yard from Phase 1. Its seed, timetable and prices are game values for balancing. The [ten-wave story mission](the-last-train.md) has its own timetable and decisions.
 
-1. Open the yard and press **B** or click the objective at the top right. The briefing lists the waves, train times and prices.
-2. Drag the slider at the bottom to zero. The report explains why the train cannot depart. Move it one point to the right to see the other ending. With the keyboard, focus the slider, press **Home**, then **Right Arrow**.
-3. Press **Esc**. Open the three order buttons to compare costs. The balance and selected building stay unchanged.
+## First minute
 
-[![The German briefing with the departure test set to full station condition](prototype/briefing.jpg)](prototype/briefing.jpg)
+1. **Look across the top.** The center shows 850 RM and three command points. The objective at the right shows station points and time left. Open it with **B** for the briefing, prices and timetable. Use **Esc** to return.
+2. **Choose a site.** Click a plus over a building or open the first order button at the bottom. The plan shows two approach routes in red and a dashed coverage circle. Select an existing building (1–4) or a prepared grid cell (A–D). Check the effect and the balance after purchase. Click the price panel to confirm, or cancel for free.
+3. **Decide on an upgrade.** Use the second order button or click an occupied post marker. Capacity gives two lamps and twice the usual activity. Range gives a taller frame and a wider circle. Each post can take one branch.
+4. **Watch the two train times.** The bottom-right button opens the same sheet as the third order button. Reserve the only carriage before 01:00 for an optional delivery at 01:20. Departure is later, at 03:30.
+5. **Start when ready.** Use **V** or the highlighted button below the budget. The yard waits while you prepare. Set the speed beside the clock. Red bars follow the incoming groups. The minimap shows both lanes, your posts and the groups even when they are outside the camera view.
 
-The slider asks what would happen **at departure**. It accepts individual points to test the boundary. It never changes the yard or advances time. The flyover, lighting and weather keep their own controls. [Task 2.2](roadmap.md#phase-2) adds a running simulation.
+[![The site plan shows four buildings, four prepared sites and coverage at the selected workshop](prototype/sites.jpg)](prototype/sites.jpg)
 
-## Hold the station
+## Timetable and controls
 
-The station starts with **100 points**. Each group that reaches it costs 10. Resolve all losses for a time step before checking the departure. The first terminal result ends the run.
-
-| Condition after losses | Result |
-| --- | --- |
-| At or below zero at any time, including the departure step | Defeat. The station stops operating and the train cannot leave. |
-| Above zero before 03:30 | The mission continues, even if the last group has already gone. |
-| Above zero at 03:30 | Victory. The station stayed open until departure. |
-
-With these values, nine breaches leave 10 points. A tenth breach at 03:30 still loses the mission. Missing the optional delivery alone does not end the run.
-
-## Timetable
-
-Times are minutes and seconds from mission start at normal speed. Groups enter five seconds apart. Each row gives the first and last scheduled entry, independent of how long a group takes to cross the yard.
+Groups enter five seconds apart. Each takes 14 mission seconds to reach the station unless stopped. The seed fixes which side each group uses. Each completed wave pays 100 RM. A station that fails on the last breach of a wave earns no reward for that wave.
 
 | Wave | First entry | Groups | Last entry |
 | --- | ---: | ---: | ---: |
@@ -36,23 +26,33 @@ Times are minutes and seconds from mission start at normal speed. Groups enter f
 | 2 | 01:30 | 6 | 01:55 |
 | 3 | 02:30 | 8 | 03:05 |
 
-**One local delivery.** Book the single space before 01:00 for the delivery at 01:20. The bottom-right clock shows the time to this arrival. The top-right objective gives the later departure deadline. Both displays stay at their starting values until the simulation and live interface are connected.
+- **V** starts, pauses or resumes. During tactical pause, orders reserve money or points in the display. The counter shows how many are waiting. Undo removes the newest order. Resume applies the remaining orders in order, before the next tick.
+- **N** or the wave countdown offers to skip preparation for 50 RM. Confirming starts the next wave. A warning appears if you would lose the carriage. Booking first, including during pause, preserves the delivery. Temporary boosts also use up the skipped time.
+- Click the speed to cycle through 1×, 2×, 3× and 0.5×. The schedule uses mission time. Briefings, orders, help, settings, photo mode and a hidden tab suspend that clock. **F** controls only weather and aircraft.
+- After wave one or two, a checkpoint records the completed wave automatically. Reload the page and use the load button below the clock, or load from **B** or the end report. The recovered game waits in tactical pause. The clock, posts, balance, delivery and speed match the checkpoint. Later actions and unconfirmed orders are discarded.
+- Restart from **B** or the result screen. Confirm to erase this checkpoint and return to setup. The seed stays the same. A new playthrough replaces the previous save when its first checkpoint is reached.
 
-## Budget
+## What each purchase does
 
-Start with **850 RM and three command points**. Occupying a building, buying an upgrade and booking the delivery should all be affordable together. For example, 150 RM for a shed, 250 RM for range and 150 RM for a booking leave 300 RM. Playtesting will determine whether this gives the player enough meaningful choices.
+| Decision | Cost | Effect |
+| --- | ---: | --- |
+| Occupy a building | 150 RM | Activate one of the four existing sites. |
+| Build on a grid cell | 250 RM | Place an independent signal post in a prepared location near the approaches. |
+| Capacity | 200 RM | Reduce the interval between actions from two seconds to one. |
+| Range | 250 RM | Increase the radius from 18 to 27 yard units. The water tower adds 10 to either value. |
+| Reserve the delivery | 150 RM | Receive 350 RM and five cases on the platform at 01:20. An unbooked delivery pays nothing. |
+| Priority | 1 command point | Double the activity of all posts for 12 mission seconds. One point returns each minute, up to three. Boosts cannot overlap. |
 
-| Decision | Proposed cost |
-| --- | ---: |
-| Occupy an existing building | 150 RM |
-| Build on a grid site | 250 RM |
-| Specialize in capacity | 200 RM |
-| Specialize in range | 250 RM |
-| Book the local delivery | 150 RM |
-| Priority order | 1 command point |
+[![Wave three at dusk with two upgraded posts and the delivered cargo on the platform](prototype/defense.jpg)](prototype/defense.jpg)
 
-The two specializations are mutually exclusive per building. The [game design](game-design.md#three-different-constraints) keeps command points separate from money. Task 2.3 adds building and upgrade choices. Task 2.4 covers spending command points and booking cargo. The effect of a priority order is still open.
+## Reproduce both endings
 
-## Next check
+**Win.** Occupy the workshop and warehouse and give both capacity. Book the delivery. These five orders use all 850 RM. Start and let the mission run without more orders or time jumps. With seed 1942 the [departure report](prototype/departure.jpg) shows 60 points and 650 RM. Try spending the delivery on another post to change the result.
 
-Use the [mission tests](../tests/unit/mission.test.ts) as examples when connecting the simulation. Replay a run at different rendering speeds and verify that the same groups enter at the same mission times. Check an early failure, a failure at departure and a successful departure. A benchmark of the moving camera alone cannot answer whether a full wave runs smoothly.
+**Defeat.** Start without defenses. The tenth breach shuts down the station at 02:09. From the report, reload the first checkpoint. It gives you 60 station points at 00:59, with one second left to reserve the carriage. Queue a booking before resuming, or undo it and inspect the warning when you start wave two early.
+
+**Reload.** Repeat the winning setup. Reload after wave one and before the delivery. Restore the checkpoint and verify the booking is already confirmed. Resume through 01:20. The balance rises from 100 to 450 RM. Retry from the second checkpoint and finish again. The delivery and the first two wave rewards should already be included.
+
+The browser stores one versioned checkpoint for this site and browser profile. A local development build and the public site have separate storage. If browser storage is blocked, the current page can still retry in memory. Closing it loses that checkpoint. The train model stays on the track. The clock and report represent departure.
+
+[Rule tests](../tests/unit/run.test.ts) · [Time and replay tests](../tests/unit/session.test.ts) · [Browser playthroughs](../tests/browser/mission.spec.ts) · [Next review](roadmap.md#phase-3)

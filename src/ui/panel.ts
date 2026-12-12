@@ -5,7 +5,7 @@ import { sites, type Site } from '../content/yard'
 import { bearing, quarter, project, type View, type Size } from '../presentation/view'
 import { icon } from './icons'
 import { mapDrawing, mapRenderer } from './map'
-import { missionDisplay, orderPreview, stationPreview } from './mission'
+import { missionDisplay } from './mission'
 import { initialQuality, presets } from '../presentation/quality'
 
 const actions = {
@@ -69,7 +69,7 @@ export function panel(overlay: HTMLElement) {
     </header>
     ${missionDisplay()}
     <div class="tools">
-      <div class="plate actions sky">${button('time')}</div>
+      <div class="plate actions sky">${button('time')}${button('freeze')}</div>
       <div class="plate actions media">${button('flight')}${button('audio')}${button('captions')}</div>
       <div class="plate actions">
         <button popovertarget="settings" title="${de.quality}" aria-label="${de.quality}">${icon('quality')}</button>
@@ -114,8 +114,8 @@ export function panel(overlay: HTMLElement) {
   `
   const get = <T extends Element = HTMLElement>(selector: string) => overlay.querySelector<T>(selector)!
   const dialog = get<HTMLDialogElement>('#help')
-  const order = orderPreview(overlay)
-  const briefing = stationPreview(overlay)
+  const order = get<HTMLDialogElement>('#order')
+  const briefing = get<HTMLDialogElement>('#briefing')
   const quality = get<HTMLSelectElement>('#quality')
   const settings = get('#settings')
   const map = get('.overview')
@@ -125,7 +125,6 @@ export function panel(overlay: HTMLElement) {
   const counter = get('#count'), name = get('#object'), emblem = get('#emblem')
   const focus = get<HTMLButtonElement>('[data-action="focus"]')
   const time = get<HTMLButtonElement>('[data-action="time"]')
-  get('.playback').innerHTML = button('freeze')
   const freeze = get<HTMLButtonElement>('[data-action="freeze"]')
   const audio = get('[data-action="audio"]')
   const captions = get('[data-action="captions"]')

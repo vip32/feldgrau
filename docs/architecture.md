@@ -2,7 +2,7 @@
 
 [Open the demo](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Technical design](technical-design.md) · [Roadmap](roadmap.md)
 
-**Phase 2 through task 2.1 · 12 December 2026.** The demo lets you explore the [winter freight yard](winter-yard.md), select four buildings and watch the light change while snow falls and the locomotive vents steam. The [mission briefing](#mission-briefing) previews two possible endings. GitHub Pages serves the files. Everything else runs in the browser, and a reload returns you to the initial view. There is no game server, account, saved progress or mission clock.
+**Phase 2 · 12 December 2026.** The [three-wave mission](three-wave-playtest.md) runs entirely in the browser. The campaign and [story mission](the-last-train.md) remain proposals. GitHub Pages serves the files. A player can retry from the latest local checkpoint without an account or a game server.
 
 **Start with the workshop.** Open the demo, press **1** to select the workshop and **E** to turn the yard. The building stays in the same place in the world. The camera moves and the interface draws a new outline. Follow that action through the code below.
 
@@ -15,7 +15,7 @@
 | How do clicks, camera turns and outlines stay in sync? | [Selecting a building](#selecting-a-building), [Camera coordinates](#camera-coordinates) and [Frame scheduling](#frame-scheduling) |
 | How does a change reach players? | [Build and delivery](#build-and-delivery) and [Verification](#verification) |
 | Where should I make a change? | [Change guide](#change-guide) |
-| Where will waves, time controls and saves fit? | [Planned mission architecture](#planned-mission-architecture) |
+| How do orders, time controls and saves work? | [Playing a mission](#playing-a-mission) and [Checkpoint replay](#checkpoint-replay) |
 
 ## Runtime map
 
@@ -36,10 +36,13 @@ flowchart TD
     Controls -->|Mute and pause| Sound
     Scene -->|Picked site| Controls
     Controls -->|View, selection and button states| Panel["Interface"]
-    Mission["Short mission data"] --> Objective["Station rule"]
-    Mission -->|Schedule and prices| Panel
-    Panel -->|Condition at departure| Objective
-    Objective -->|Result| Panel
+    Mission["Mission and route data"] --> Run["Fixed-step rules"]
+    Panel -->|Orders| Session["Session"]
+    Controls -->|Elapsed time| Session
+    Session --> Run
+    Run -->|Current state| Scene
+    Run -->|Projected orders and balances| Panel
+    Session <-->|Validated checkpoint| Storage["Browser storage"]
     Text["German text"] --> Panel
     Scene --> Canvas["WebGL 2 canvas"]
     Panel --> Overlay["HTML and SVG overlay"]
@@ -54,7 +57,11 @@ flowchart TD
 | [Selection logic](../src/simulation/selection.ts) | `adjacentSite` computes the next or previous site, wrapping at either end. It stores no state. With no selection, moving forward chooses the first site and moving back chooses the last. |
 | [Mission content](../src/content/mission.ts) | Defines the station points, cost per breach, departure deadline, wave timings, delivery, starting balances and prices. The module checks the definition once at load time. |
 | [Mission rules](../src/simulation/mission.ts) | Define the TypeScript contract and validate the timetable and game values. A pure function returns the objective status for one time and condition reading. |
-| [Mission interface](../src/ui/mission.ts) | Formats initial balances and mission times. The condition slider lives in the briefing dialog and keeps its value until reload. Order sheets share the same prices. |
+| [Field](../src/content/field.ts) | Combines building footprints with four prepared grid sites. Interpolates group positions on the same lanes used in the plan and scene. |
+| [Run](../src/simulation/run.ts) | Owns one seed, mission tick, posts, action times, active groups, wave counts, points, money, booking and outcome. Contains no DOM or Babylon.js calls. |
+| [Session](../src/simulation/session.ts) | Accumulates wall time, reserves paused orders, records accepted commands and constructs or restores the last checkpoint. |
+| [Mission controls](../src/ui/play.ts) | Bind a session to the scheduler, browser storage and dialogs. Update [HUD elements](../src/ui/mission.ts), [order sheets](../src/ui/orders.ts) and [markers](../src/ui/markers.ts) from current or projected state. |
+| [Moving groups and signal posts](../src/presentation/defenses.ts) | Own reusable meshes and draw the committed state. Movement and signal pulses use mission ticks. |
 | [View calculations](../src/presentation/view.ts) | Convert between world and screen coordinates. Pan, zoom and reveal return new views. These functions run without Babylon.js or a browser. |
 | [Scene](../src/presentation/scene.ts) | Owns the engine, camera, meshes, textures, materials and mesh-to-site mapping. Caches the view, weather time and lighting of the last draw. |
 | [Weather](../src/presentation/weather.ts) | Builds a transparent mesh and its shader material at startup. The scene supplies elapsed seconds, lighting and scale. The GPU computes the current position of each flake and puff. |
@@ -77,9 +84,10 @@ sequenceDiagram
     Main->>Page: Show loading status
     Main->>Yard: Initialize WebGL 2
     alt Scene ready
-        Yard->>Yard: Build scene and compile all three materials
+        Yard->>Yard: Build the yard and compile its materials
         Yard-->>Main: Return scene operations
         Main->>UI: Connect canvas and overlay
+        UI->>UI: Start in setup and validate any stored checkpoint
         UI->>Yard: Resize drawing buffer
         UI->>Page: Request first frame
         Main->>Page: Hide status and focus canvas
@@ -115,6 +123,8 @@ flowchart TD
     Lighting --> Weather
     Aircraft["Two bodies and two propellers"] -->|Pose and depth| Blend
     Aircraft -->|Shadow positions| Frag
+    Run["Mission tick and positions"] --> Models["Walking pairs, posts and cases"]
+    Models --> Blend
     Weather --> Blend
     Blend --> Output["Canvas pixels"]
 ```
@@ -125,6 +135,10 @@ flowchart TD
 4. **Group the scenery.** The railway, district and ground each form one fixed mesh excluded from picking. The workshop, store, depot and tower each get a separate selectable mesh. The depot's platform belongs to its mesh. All seven share one material.
 5. **Draw solid surfaces.** The [vertex shader](../src/presentation/yard.vert) projects vertices through the camera. The [fragment shader](../src/presentation/yard.frag) combines the material code and baked textures with weathered plaster, wood grain, snow cover and steel reflections. It lights surfaces near the lamps, brazier and headlamp. The concept images only serve as [visual references](concepts/README.md).
 6. **Blend the atmosphere.** A transparent mesh carries snow, steam and light haze. It tests against the depth of the solid scenery so the roof can hide a flake behind it. The mesh never writes to the depth buffer or intercepts a click.
+
+**Mission models.** The [defense renderer](../src/presentation/defenses.ts) prepares each post variant once. Grid sites include a timber shelter. A single lamp marks a basic post, twin lamps show capacity and a lattice frame raises the lamp for range. Each action lights its lens for a quarter of a mission second. The renderer shows five cases on the platform after a booked arrival. Dynamic models stay out of picking and the static shadow bake.
+
+Three pairs of walkers cover the maximum number of groups on the current schedule. They share geometry. Each pair follows a lane segment and the [walking shader](../src/presentation/approach.vert) animates the arms and legs. The HUD projects a bar above each pair using the same lane function. Changing the schedule to overlap waves requires revisiting this pool and the wave completion rules.
 
 **A constraint for moving models.** The scenery uses frozen world matrices, baked shadows and vertex positions in world coordinates. Moving the train will require separating it from the rails and people, updating its shadow and moving the headlamp and steam sources with it.
 
@@ -160,31 +174,84 @@ flowchart LR
 
 - **Drawing.** Each [miniature](../src/presentation/aircraft.ts) has a movable body and a child propeller. The [flight renderer](../src/presentation/flyover.ts) sends their poses to Babylon.js. Its [vertex shader](../src/presentation/airframe.vert) rotates the normals with the model. The [material](../src/presentation/airframe.frag) lights paint and glass against the sky. The yard shader projects soft silhouettes on the scenery. Neither aircraft intercepts picking.
 - **Sound.** **M** enables a [Web Audio mixer](../src/presentation/engineSound.ts) on a user gesture. Two sources share a synthesized loop with different pitches and starting offsets. Pan follows camera rotation, pitch follows approach and the mix softens with distance. Muting, pausing, leaving the tab or reaching the end releases the sources. Enabling sound late starts a new pass if motion is running. An unavailable device leaves the scene usable.
-- **Interface.** The [mission interface](../src/ui/mission.ts) uses German text and starting values from the content modules. The chevrons represent command points. Focus or hover to read their full name. The three order buttons show proposed prices, and the objective opens the timetable. **U** controls a written radio cue between 2.25 and 9 seconds. It works muted. Recorded dialogue and the actual decision belong to Phase 3.
+- **Interface.** The [mission interface](../src/ui/mission.ts) uses German text and starting values from the content modules. The chevrons represent command points. Focus or hover to read their full name. The three order buttons open placement, upgrades and requests. The objective opens the timetable. **U** controls a written radio cue between 2.25 and 9 seconds. It works muted. Recorded dialogue and the actual decision belong to Phase 3.
 
 ## Mission briefing
 
-Press **B** or select the objective to open the [briefing](prototype/briefing.jpg). The [short playtest](three-wave-playtest.md) defines a station deadline and an earlier delivery. Both use whole seconds from mission start. The interface formats them as minutes and seconds. No timer runs during this preview.
+Press **B** or select the objective to open the [briefing](prototype/mission.jpg). The [mission definition](../src/content/mission.ts) supplies the costs and three wave schedules. The [validator](../src/simulation/mission.ts) checks whole values, positive wave sizes and intervals, a working initial station, ordered entries and a viable delivery window before WebGL startup.
+
+[The station rule](../src/simulation/mission.ts) runs after the losses for that tick. A breach at the exact departure deadline can still cause defeat. The first terminal result freezes the run and opens the report. The train model remains stationary. The report represents its departure.
 
 ```mermaid
 flowchart TD
-    Values["Authored mission data"] --> Check{"Valid schedule and values?"}
-    Check -->|No| Reject["Reject definition with RangeError"]
-    Check -->|Yes| Sheet["Show starting values, costs and timetable"]
-    Sheet --> Preview["Player adjusts remaining points"]
-    Preview --> Snapshot["Evaluate condition at scheduled departure"]
-    Snapshot --> Failed{"Condition at or below threshold?"}
+    Clock["Next 50 ms tick"] --> Due["Regenerate points and settle booking or arrival"]
+    Due --> Enter["Spawn due group on a seeded route"]
+    Enter --> Travel["Advance groups and deduct station losses"]
+    Travel --> Actions["Resolve automatic post actions"]
+    Actions --> Wave["Remove resolved groups and settle wave reward"]
+    Wave --> Failed{"Station at or below threshold?"}
     Failed -->|Yes| Loss["Station lost"]
-    Failed -->|No| Time{"Departure time reached?"}
-    Time -->|Yes| Win["Train departed"]
-    Time -->|No, future simulation| Hold["Still holding"]
-    Win --> Result["Localized reason in the briefing"]
+    Failed -->|No| Deadline{"Departure reached?"}
+    Deadline -->|Yes| Win["Train departed"]
+    Deadline -->|No| Holding["Wait for next tick"]
+    Win --> Result["Localized end report"]
     Loss --> Result
 ```
 
-- **Validate once.** [Mission data](../src/content/mission.ts) calls [`assertMission`](../src/simulation/mission.ts) when the module loads. TypeScript checks the fields. Runtime checks require whole game values, positive wave sizes and intervals, a working initial station and a viable delivery window. Each wave must finish entering before the next wave and before departure. The definition ships with the build. An invalid definition fails the tests and module load before WebGL startup.
-- **Evaluate one instant.** `missionStatus` takes the definition, elapsed seconds and remaining station points. It returns `stationLost` as soon as the condition reaches the failure threshold, `departed` at or after the deadline if the station still works, or `holding` earlier. The future simulation must apply breaches first and stop on the first terminal result. The preview always supplies the departure time and can therefore show either ending immediately.
-- **Keep the preview local.** [Controls](../src/ui/controls.ts) leave keyboard input with the open dialog, so **Home** and the arrow keys operate the slider. [The interface](../src/ui/mission.ts) announces a changed outcome through a status region. Camera, weather, flyover, selection and funds remain independent of the slider. [Briefing styles](../src/ui/briefing.css) allow the sheet to scroll in short windows and stack the timetable in narrow ones.
+## Playing a mission
+
+The [simulation](../src/simulation/run.ts) computes each lane from the unsigned seed and group number. A group travels from its scheduled entry tick to the station over 14 seconds. Its health starts at 5, 8 or 11 by wave. Each ready post reduces the oldest eligible group's health by one. The range test uses squared distance in the XZ plane and the radius shown in the site plan. Posts act in placement order. All values are fictional game parameters.
+
+[The session](../src/simulation/session.ts) multiplies positive elapsed milliseconds by speed and keeps fractional ticks across frames and speed changes. A long visible frame can run several steps. A hidden tab, photo mode, open dialog or open settings panel resets the elapsed-time reference. **F** affects the weather only. **V** applies a tactical pause. The rendering loop can keep drawing snow without advancing the mission.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Setup
+    Setup --> Running: Start or confirm early wave
+    Running --> Paused: Tactical pause
+    Paused --> Running: Apply queued orders and resume
+    Running --> Running: Resolve wave and save between waves
+    Running --> Report: Departure or loss
+    Report --> Paused: Retry from checkpoint
+    Report --> Setup: Confirm restart
+    Setup --> Paused: Load checkpoint
+    Running --> Setup: Confirm restart
+    Paused --> Setup: Confirm restart
+```
+
+- **Placement.** The [site plan](../src/ui/orders.ts) shows candidate positions and the cost before commitment. Only a known building can be occupied. Only a prepared grid cell accepts construction. Both reject duplicate posts. An upgrade requires an unspecialized post and enough RM.
+- **Pause.** During setup or play, valid orders apply directly. Paused orders run against a copy, so the next price check sees the reserved funds. The HUD and markers display that projection. The 3D scene stays at the last committed tick. Undo rebuilds the projection without the last order. Resuming applies the queue once, in order.
+- **Delivery.** Booking before 01:00 consumes 150 RM and the one available space. At 01:20 a booked delivery changes state once and adds 350 RM. An open space expires at 01:00. Priority consumes one command point, doubles post activity for 12 seconds and cannot overlap itself. Points recharge once a minute up to three.
+- **Early start.** Only a gap before a wave is eligible. The confirmation reads the projected booking and warns before an unreserved delivery is forfeited. On confirmation, the session commits queued orders, discards the fractional remainder and awards 50 RM. It processes all intervening ticks, including deadlines, before the next wave begins.
+
+## Checkpoint replay
+
+The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves on the exact step completing wave one or two, after adding 100 RM. A later wave can replace it. The saved fields are the format version, seed, completed wave, tick, speed and ordered commands with their issue ticks. An early start is a command. Reloading opens setup with a load option. Retry returns in tactical pause.
+
+```mermaid
+sequenceDiagram
+    participant UI as Browser adapter
+    participant Session
+    participant Rules as Mission rules
+    participant Store as Local storage
+    Rules-->>Session: Wave resolved and rewarded
+    Session-->>UI: New serialized checkpoint
+    UI->>Store: Replace single slot
+    UI->>Store: Read on reload
+    Store-->>UI: Candidate checkpoint
+    UI->>Session: Validate and replay
+    Session->>Rules: Recreate from seed and timed orders
+    Rules-->>Session: Regenerated checkpoint
+    alt Exact match
+        Session-->>UI: Offer retry in tactical pause
+    else Invalid or incompatible
+        Session-->>UI: Keep fresh setup
+    end
+```
+
+Replay is bounded to 8,192 characters, 64 commands and the short mission duration. It validates the version, clock, seed, speed and order history, then requires an exact match to the regenerated checkpoint. Balances, groups and rewards are reconstructed. No arrival callback or reward is repeated on load. This is a consistency check, with no tamper protection. Bump the version if a rules, map or save change makes a replay incompatible.
+
+A blocked write leaves retry available in memory and shows a warning. A confirmed restart clears the slot when storage is writable. Different browsers, profiles and origins have separate slots. Campaign saves, export, migration and offline recovery are future work.
 
 ## Graphics presets
 
@@ -242,26 +309,26 @@ The camera uses **orthographic projection**. Two equal buildings appear the same
 
 ## Frame scheduling
 
-The [controls](../src/ui/controls.ts) share a single pending `requestAnimationFrame` callback between input, camera turns, lighting and weather. Input and camera turns get the next available frame. When only the atmosphere is changing, the callback waits for at least 32 ms between draws, about 30 draws per second on a 60 Hz display.
+The [controls](../src/ui/controls.ts) share a single pending `requestAnimationFrame` callback between input, camera turns, lighting, weather and the mission clock. Input and camera turns get the next available frame. When there is no camera or input change, the callback waits for at least 32 ms between draws, about 30 draws per second on a 60 Hz display.
 
 ```mermaid
 flowchart TD
     Event["Input, resize, restore or tab shown"] --> Queue["Request one frame"]
     Queue --> Due{"Input, turn or 32 ms elapsed?"}
     Due -->|No| Queue
-    Due -->|Yes| Step["Advance turn, light and active weather"]
-    Step --> Dirty{"View or atmosphere changed?"}
+    Due -->|Yes| Step["Advance camera, weather and active mission ticks"]
+    Step --> Dirty{"View, atmosphere or models changed?"}
     Dirty -->|Yes| Render["Draw 3D scene"]
     Dirty -->|No| Panel["Refresh overlay if needed"]
     Render --> Panel
-    Panel --> More{"Turning, fading or weather running?"}
+    Panel --> More{"Turning, fading, playing or weather running?"}
     More -->|Yes| Queue
     More -->|No| Idle["Wait for another event"]
 ```
 
 - **Camera.** A turn eases the target and bearing over 300 ms. A new turn builds on the pending destination. The renderer recomputes the camera and particle scale when `x`, `z`, `turn` or `zoom` changes, on the first frame and after a resize.
-- **Redraws.** A change to weather time or lighting redraws the scene even if the camera stays still. Weather alone leaves the selection, minimap and camera controls untouched. When the view, time and lighting all match the previous draw, an interface update can reuse the existing 3D image.
-- **Pauses.** With weather frozen and no turn or fade in progress, scheduling stops until the next event. Hiding the tab cancels the pending callback and resets the time reference. The weather and fade advance by at most 100 ms per draw to avoid large jumps after a stall.
+- **Redraws.** A change to weather time or lighting redraws the scene even if the camera stays still. Weather alone leaves the selection, minimap and camera controls untouched. When camera, atmosphere and mission models match the previous draw, an interface update can reuse the existing 3D image.
+- **Pauses.** With mission and weather stopped and no turn or fade in progress, scheduling stops until the next event. Hiding the tab cancels the pending callback and resets the time reference. The weather and fade advance by at most 100 ms per draw to avoid large jumps after a stall.
 - **Reduced motion.** The demo opens at dusk with the weather frozen. Turning and switching the light are immediate. Players can still resume snow and steam. A single media query change handler updates the preference for all three effects together. Enabling reduced motion during a turn or fade settles it at its destination and freezes the weather.
 
 ### Measuring camera movement
@@ -313,8 +380,10 @@ flowchart TD
 | [Vitest](../tests/unit/view.test.ts) | Projection, bounded drag and zoom, cursor anchoring, site cycling and workshop visibility at 720p and 1080p. | Actual mesh hits and screen appearance. |
 | [Playwright](../tests/browser/yard.spec.ts) | Canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. After a live change to reduced motion, compare paused frames around the stack and over the upwind ruins before and after playback. Check mean brightness and the proportion of amber pixels on the platform with the weather frozen. | Full fade duration, particle paths, colour and silhouette quality, context restoration and other browser engines. |
 | [Flight tests](../tests/unit/flight.test.ts) | Replay framing, stereo direction, duration and resolution caps. | Listening quality and aircraft contrast. |
-| [Mission tests](../tests/unit/mission.test.ts) | Schedule validation, starting affordability, invalid values, defeat at the threshold and a simultaneous breach and departure. | Play balance, movement and actual spending. |
-| [Mission display tests](../tests/browser/yard.spec.ts) | Starting balances, wave and train times, prices, keyboard control of both endings, unchanged selection, two lines of muted text, command point label, unavailable audio and Low clearance at maximum zoom. | A live simulation and voiced dialogue. |
+| [Mission tests](../tests/unit/mission.test.ts) | Schedule validation, starting affordability, invalid values, defeat at the threshold and a simultaneous breach and departure. | Balance after more players try the exercise. |
+| [Mission display tests](../tests/browser/yard.spec.ts) | Starting balances, wave and train times, prices, unchanged selection, two lines of muted text, command point label, unavailable audio and Low clearance at maximum zoom. | Voiced dialogue and independent usability testing. |
+| [Run](../tests/unit/run.test.ts) and [session](../tests/unit/session.test.ts) | Timed orders at 30 and 60 fps, placement, upgrades, lane seeds, bookings, both endings, replay, queued orders, undo, speed changes and invalid saves. | Results on other rules versions. |
+| [Browser playthroughs](../tests/browser/mission.spec.ts) | Real controls and browser storage, reserved grid site, both endings, early warning, two checkpoints and a page reload. Advance the clock in controlled increments while Chromium draws ordinary frames. | Sustained hardware frame rate and campaign progression. |
 | [Statistics tests](../tests/unit/benchmark.test.mjs) | Elapsed-time FPS, percentiles, rounding, stall counts and invalid input. | Actual browser frame pacing. |
 | [Hardware review](flyover-review.md) | The [baseline](performance-baseline.md), winter yard and flyover runs use the same camera route to compare frame intervals and stalls. Screenshots support visual checks. | Frame presentation on a monitor and the cost of a full mission. |
 
@@ -330,25 +399,9 @@ The browser suite uses headless Chromium with software rendering. Most tests use
 | Change a surface or lamp | Follow [surface codes](../src/presentation/geometry.ts) and [lamp coordinates](../src/presentation/buildings.ts) into the [fragment shader](../src/presentation/yard.frag). | Keep material codes and the height encoding in sync with the shader. Check the lit surface and the roof above it. |
 | Change steam, snow or haze | Start with the [particle sources](../src/presentation/weather.ts) and [motion shader](../src/presentation/weather.vert). | Check depth against the train and roofs at every bearing. Repeat at both zoom limits, with weather frozen and running. |
 | Move a person | Edit the poses and locations in [winter figures](../src/presentation/figures.ts). | Check boot height against the platform and snow, clearance from freight and coat silhouettes at 720p. |
-| Adjust the short playtest | Edit [mission data](../src/content/mission.ts), then update the [playtest notes](three-wave-playtest.md). | Run the mission tests and inspect **B**, both results, all three order sheets and the two different train times. |
+| Adjust the short playtest | Edit the [schedule](../src/content/mission.ts), [lanes](../src/content/field.ts) or [rules](../src/simulation/run.ts), review the [save version](../src/simulation/session.ts) and update the [playtest notes](three-wave-playtest.md). | Run the mission tests and inspect **B**, both results, all three order sheets and the two different train times. |
 | Change the interface | Follow [controls](../src/ui/controls.ts) into the [panel](../src/ui/panel.ts) and [styles](../src/ui/style.css). | Exercise keyboard focus, reduced motion, narrow windows and photo mode. Keep German strings in content and developer material in English. |
 
 ## Planned mission architecture
 
-**Proposal for later phases.** The following diagram describes how the [playable prototype](roadmap.md#phase-2) could add rules to today's viewer. Task 2.1 supplies the mission definition and objective rule. Running waves, bookings and checkpoints still need a simulation clock. The current flyover and its sound use weather time.
-
-```mermaid
-flowchart TD
-    Data["Validated mission data"] --> Sim["Fixed-step simulation"]
-    Orders["Player commands"] --> Sim
-    Time["Speed and pause"] --> Sim
-    Sim --> State["Mission state and events"]
-    State --> HUD["Interface and subtitles"]
-    State --> World["3D scene and sound"]
-    State --> Save["Versioned local checkpoint"]
-    Save -->|Restore| Sim
-```
-
-**Example of the boundary.** A player requests a carriage. The simulation checks the deadline, money and capacity together. An accepted request changes the state once. The interface displays the new count and the renderer shows the carriage when its model is ready. A rejected request leaves the counters unchanged. Loading a model or rotating the camera cannot charge the player again.
-
-The [technical design](technical-design.md#proposed-mission-architecture) covers fixed time steps, the proposed radio pause, graphics budgets, IndexedDB saves and offline play. The [decision log](decisions.md) records approved choices. The [roadmap](roadmap.md#current-position) tracks which parts have actually shipped.
+The [technical design](technical-design.md#proposed-mission-architecture) covers the proposed radio pause, graphics budgets, IndexedDB saves and offline play. The current flyover and its sound use weather time. Phase 3 will need a decision that can suspend a batch of simulation steps at the exact story tick. See the [pilot script](the-last-train.md) and [roadmap](roadmap.md#phase-3).

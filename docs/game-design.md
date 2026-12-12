@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Campaign](campaign.md) · [Pilot mission](the-last-train.md)
 
-**Current playtest.** The [three-wave scenario](three-wave-playtest.md) isolates the station objective, prices and timetable. Its briefing can preview both endings. The full loop and story choices below remain proposals.
+**Current playtest.** The [three-wave scenario](three-wave-playtest.md) implements preparation, timed waves, placement, upgrades, priority, one booking, station outcomes and local retries. The longer story, mobile groups, experience, carriage choice and campaign progression below remain proposals.
 
 ## The central decision
 

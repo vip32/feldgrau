@@ -71,6 +71,12 @@ The [yard display](../prototype/playtest.jpg) replaces the wave-four study with 
 
 The [railway header](../../src/ui/siding.svg) is an original hand-coded SVG for this interface. The lit cab, freight wagon and mill roofs refer to the shapes in the [yard](03-stalingrad.png). Its colours follow the [art direction](../art-direction.md) and its line work suggests a printed timetable. The decorative illustration contains no third-party assets or historical markings. The train is a stylized silhouette. The [wave icon](../../src/ui/icons.ts) uses the same original stroke grid as the other controls.
 
+## Playable yard · 12 December 2026
+
+The [setup screen](../prototype/setup.jpg), [site plan](../prototype/sites.jpg) and [briefing](../prototype/mission.jpg) document the same Low 1280 × 720 yard with reduced motion. The [third wave](../prototype/defense.jpg) and [departure report](../prototype/departure.jpg) come from an uninterrupted run at 3× with weather enabled. Playwright captured all five JPEGs directly in Chromium. They document the German controls, camera height, delivery and outcomes. They cannot establish frame pacing or human readability.
+
+The [posts, shelters, cases and walking pairs](../../src/presentation/defenses.ts), [walking shader](../../src/presentation/approach.vert) and [site diagram](../../src/ui/orders.ts) are original procedural work for this fictional exercise. [03](03-stalingrad.png) and [06](06-gameplay.png) guide the composition. The two unmarked figures use the padded jacket, long coat and winter hats from [09](09-winter.png). They stand for an incoming group. The marker bars, routes and coverage circles are game information. The visible cases indicate delivery. The locomotive stays fixed.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

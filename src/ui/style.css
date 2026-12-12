@@ -1,6 +1,7 @@
 @import '@fontsource/oswald/latin-600.css';
 @import '@fontsource/ibm-plex-mono/latin-500.css';
 @import './briefing.css';
+@import './play.css';
 
 :root {
   font: 600 16px 'Oswald', sans-serif;
@@ -132,7 +133,7 @@ dialog p { color: #d3c7b1; margin-top: 16px; font: 500 14px/1.5 var(--mono) }
 .actions button svg { flex: 0 0 21px }
 [data-action="flight"] svg { transform: rotate(-35deg) }
 .sky span, kbd { display: none }
-.sky:is(:hover, :focus-within) button { width: auto; gap: 8px; padding: 0 12px }
+.sky:is(:hover, :focus-within) button[data-action="time"] { width: auto; gap: 8px; padding: 0 12px }
 .sky:is(:hover, :focus-within) span { display: block; text-transform: uppercase; letter-spacing: .05em }
 #settings, #sound-error {
   pointer-events: auto; margin: 0; position: absolute; inset: auto; right: calc(var(--pad) + var(--tool) + 18px); top: 48%;
@@ -158,10 +159,6 @@ dialog p { color: #d3c7b1; margin-top: 16px; font: 500 14px/1.5 var(--mono) }
 .timetable > svg { width: 1.44em; height: 1.44em }
 .timetable small { display: block; font-size: .43em; margin-bottom: .12em; letter-spacing: .08em }
 .timetable strong { color: var(--gold); font-weight: inherit }
-.playback { margin-left: .1em; border-left: 1px solid var(--edge) }
-.playback button { padding: 0 0 0 .24em; min-width: 0; width: 1.15em }
-.playback svg { fill: currentColor; stroke-width: 1px }
-.speed { font-size: .73em }
 .dispatch {
   position: absolute; bottom: var(--pad); left: 50%; transform: translateX(-50%);
   width: min(47vw, 695px); text-align: center;
@@ -219,7 +216,6 @@ dialog p { color: #d3c7b1; margin-top: 16px; font: 500 14px/1.5 var(--mono) }
   .orders button { font-size: 13px }
   #subtitle { max-width: none; position: relative; left: 50%; transform: translateX(-50%); font-size: 11px; margin: 0 0 5px }
   .timetable { gap: .55em }
-  .playback button { height: 36px }
 }
 @media (max-width: 680px) {
   .selection { left: var(--pad); right: auto; width: 181px }
@@ -229,7 +225,7 @@ dialog p { color: #d3c7b1; margin-top: 16px; font: 500 14px/1.5 var(--mono) }
   #subtitle { font-size: 10px }
 }
 @media (max-width: 576px) {
-  .location, .camera, .orders { display: none }
+  .location, .camera, .orders svg { display: none }
   .funds { left: var(--pad); transform: none }
   .selection { bottom: var(--pad); width: calc(100vw - 168px) }
   .selection button { height: 43px }

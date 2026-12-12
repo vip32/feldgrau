@@ -227,7 +227,7 @@ test('a missing graphics context presents a localized error and retry button', a
   await expect(page.getByRole('button', { name: de.retry })).toBeVisible()
 })
 
-test('the briefing previews both endings and order costs without changing the yard', async ({ page }) => {
+test('the briefing and order plans show the live station, schedule and prices without spending', async ({ page }) => {
   await openYard(page)
   const { station, waves, budget, costs, delivery, departureSeconds } = mission
   const funds = page.locator('.funds')
@@ -249,18 +249,8 @@ test('the briefing previews both endings and order costs without changing the ya
     await expect(rows.nth(index).locator('time')).toHaveText(clockTime(wave.startSeconds))
     await expect(rows.nth(index).locator('span')).toHaveText(wave.count + ' ' + de.groups)
   }
-  const condition = briefing.locator('#condition')
-  const outcome = briefing.locator('#outcome')
-  await expect(condition).toHaveValue(String(station.initial))
-  await expect(outcome).toContainText(de.departed)
-  await expect(outcome).toContainText(de.departedReason)
-  await condition.press('Home')
-  await expect(condition).toHaveValue(String(station.failureAt))
-  await expect(outcome).toContainText(de.stationLost)
-  await expect(outcome).toContainText(de.stationLostReason)
-  // The range control owns the arrow key. The yard must ignore its own shortcuts.
-  await condition.press('ArrowRight')
-  await expect(outcome).toContainText(de.departed)
+  await expect(briefing.locator('#remaining')).toHaveText(station.initial + ' / ' + station.initial)
+  await expect(briefing.locator('[data-play="retry"]')).toBeDisabled()
   await page.keyboard.press('2')
   await page.keyboard.press('Escape')
   await expect(briefing).toBeHidden()
@@ -275,7 +265,7 @@ test('the briefing previews both endings and order costs without changing the ya
     ['upgrade', [costs.capacity, costs.range]],
     ['request', [costs.delivery, costs.priorityPoints + ' ' + de.pointUnit, clockTime(delivery.bookingClosesSeconds)]],
   ] as const) {
-    await page.getByRole('button', { name: de[key] }).click()
+    await page.locator('.orders [data-order=' + key + ']').click()
     await expect(order).toBeVisible()
     for (const value of values) await expect(order).toContainText(String(value))
     await page.keyboard.press('Escape')
@@ -286,7 +276,7 @@ test('the briefing previews both endings and order costs without changing the ya
   await expect(outline).toHaveAttribute('points', position!)
 })
 
-test('the muted mission preview leaves the objective, clock and workshop clear on Low', async ({ page }) => {
+test('the muted mission HUD leaves the objective, clock and workshop clear on Low', async ({ page }) => {
   await openYard(page)
   const overlay = page.locator('#overlay')
   const radio = page.locator('#subtitle')

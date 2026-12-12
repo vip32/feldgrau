@@ -1,4 +1,4 @@
-/* The briefing pairs a printed railway timetable with an interactive outcome preview. */
+/* The briefing pairs a printed railway timetable with the current mission report. */
 #briefing {
   --gutter: clamp(16px, 2.4vw, 30px);
   --ink: #292a25;
@@ -59,14 +59,10 @@
   background: #1b2022; color: var(--ivory); gap: var(--gutter);
   padding: 17px var(--gutter); border-top: 3px double #b8a683;
 }
-.trial label { font: 500 13px var(--mono); display: flex; margin-top: 9px; justify-content: space-between }
-#remaining { color: var(--gold) }
-#condition { display: block; cursor: pointer; margin: 5px 0 0; width: 100%; accent-color: var(--gold); height: 23px }
-#condition:focus-visible { outline: 1px dashed var(--gold); outline-offset: 3px }
-#outcome { border-left: 1px solid var(--hairline); padding-left: var(--gutter); align-content: center }
+#outcome { padding: 18px 0 }
 #outcome strong { text-transform: uppercase; font: 600 20px/1.1 'Oswald', sans-serif; letter-spacing: .06em; color: var(--gold) }
 #outcome[data-status="stationLost"] strong { color: #ff9986 }
-#briefing #outcome p { font-size: 13px; color: #e0d9c8 }
+#outcome p { font-size: 13px; color: #e0d9c8 }
 #order h2 { margin: 0 }
 #order ol { margin: 18px 0; border-left: 3px solid #9b4134 }
 #order li { gap: 12px; padding-block: 4px }
@@ -80,7 +76,7 @@
   #briefing .instructions h3 { font-size: 19px }
   #briefing .instructions span { font-size: 12px }
   #briefing li { gap: 10px; padding-inline: 9px; font-size: 12px }
-  #briefing dl div, #briefing dd, .trial label { font-size: 11px }
+  #briefing dl div, #briefing dd { font-size: 11px }
   #briefing p { font-size: 13px }
   #briefing dd { margin: 0 }
 }
@@ -94,5 +90,5 @@
   .ledger section + section { border-left: none; border-top: none }
   #outcome { padding: 12px 0 0; border: 0; border-top: 1px solid var(--hairline) }
   #briefing li { font-size: 13px }
-  #briefing dl div, #briefing dd, .trial label { font-size: 13px }
+  #briefing dl div, #briefing dd { font-size: 13px }
 }
