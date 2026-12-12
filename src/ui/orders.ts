@@ -12,7 +12,7 @@ import { grid, groupPosition, positions, routes } from '../content/field'
 import { mission } from '../content/mission'
 import { ruins, sites, tracks } from '../content/yard'
 import { coverage } from './coverage'
-import { nextWave, radius, rules, ticksPerSecond, workshopOpen, type Post, type Run } from '../simulation/run'
+import { balance, nextWave, radius, rules, ticksPerSecond, workshopOpen, type Post, type Run } from '../simulation/run'
 import { clock, money, points, recovery, schedule, type Sheet } from './mission'
 import { icon } from './icons'
 import { composition } from './forecast'
@@ -124,7 +124,7 @@ function specialization(run: Run, id: string, post?: Post) {
   const gate = post?.mastered ? de.fixed : locked ? de.atDusk + ' · ' + clock(mission.story.duskSeconds) : ''
   return `<div class="branches${role ? ' fixed' : ''}">
     ${choice('capacity', run.rm, reason, de.capacityEffect)}
-    ${choice('range', run.rm, reason, de.rangeEffect + ' · ' + radius({id,upgrade:null}) + ' → ' + radius({id,upgrade:'range'}))}
+    ${choice('range', run.rm, reason, balance(run).areaDamage + ' ' + de.rangeEffect + ' · ' + radius({id,upgrade:null}) + ' → ' + radius({id,upgrade:'range'}))}
     ${eligible ? choice('aa', run.rm, reason || (post?.damaged ? extra.damaged : run.volley?.post === id ? de.volleyQueued : ''),
       de.aaEffect + (post?.experience ? ' ' + de.aaReset : '')) : `<small>${de.aaSites}</small>`}
     </div>
@@ -163,7 +163,7 @@ export function orderSheet(run: Run, id: string, sheet: Sheet, paused: boolean) 
 export function earlySheet(run: Run) {
   const start = nextWave(run)!
   const missed = run.delivery === 'open' && start >= delivery.bookingClosesSeconds
-  return `<h3>${de.wave} ${run.cleared + 1} · ${clock(start)} · +${money(rules.earlyReward)}</h3>
+  return `<h3>${de.wave} ${run.cleared + 1} · ${clock(start)} · +${money(balance(run).earlyReward)}</h3>
     <div class="composition">${composition(run.cleared + 1, true)}</div>
     <p>${de.skipWarning}</p>
     ${missed ? `<p class="warning">${de.earlyRisk}</p>` : ''}

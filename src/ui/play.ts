@@ -6,7 +6,7 @@ import { mission } from '../content/mission'
 import { grid } from '../content/field'
 import { sites, type Site } from '../content/yard'
 import type { Size, View } from '../presentation/view'
-import { nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
+import { balance, nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
 import { Session } from '../simulation/session'
 import { missionOptions, recordAttempt } from './refinement'
 import { refinement as extra } from '../content/refinement'
@@ -226,7 +226,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     toggle.innerHTML = icon(!finished && mode === 'playing' ? 'freeze' : 'resume') + button
     toggle.title = button + ' (V)'
     early.disabled = !waiting
-    early.title = waiting ? de.early + ' (N) · +' + money(rules.earlyReward) : de.present
+    early.title = waiting ? de.early + ' (N) · +' + money(balance(run).earlyReward) : de.present
     early.innerHTML = waiting ? label + ' ' + de.inTime + ' ' + clock(start - seconds) + icon('right')
       : run.cleared === waves.length ? de.departure + ' · ' + clock(departureSeconds - seconds)
       : label + ' · ' + de.present + ' ' + run.groups.length
@@ -324,7 +324,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
         persist()
         const result = run.delivery === before ? '' : run.delivery === 'arrived'
           ? ' · ' + de.delivery + ' +' + money(rules.deliveryReward) : ' · ' + de.deliveryState[run.delivery]
-        announce(de.early + ' · +' + money(rules.earlyReward) + result)
+        announce(de.early + ' · +' + money(balance(run).earlyReward) + result)
         dialog.close()
       }
     } else if (action === 'undo') {

@@ -2,7 +2,7 @@
 
 import { expect, test } from 'vitest'
 import { mission } from '../../src/content/mission'
-import { createRun, rules, ticksPerSecond, workshopOpen, type Order, type Reply } from '../../src/simulation/run'
+import { balance, createRun, rules, ticksPerSecond, workshopOpen, type Order, type Reply } from '../../src/simulation/run'
 import { Session } from '../../src/simulation/session'
 
 const { budget, costs, delivery, waves, departureSeconds, story } = mission
@@ -34,6 +34,13 @@ function advanceTo(session: Session, seconds: number) {
   expect(session.run.tick).toBe(seconds * ticksPerSecond)
 }
 
+function priorities(session: Session, ...seconds: number[]) {
+  for (const second of seconds) {
+    advanceTo(session, second)
+    expect(session.order(priority)).toBe(true)
+  }
+}
+
 function reload(session: Session) {
   const restored = new Session(session.saved)
   expect(restored.saved).toBeTruthy()
@@ -46,7 +53,8 @@ function reload(session: Session) {
 test('identical timed orders at 30 and 60 fps produce the same victory, checkpoints and balances', () => {
   const orders = new Map<number, Order>([
     [0, store], [1, capacity], [5, { kind: 'occupy', id: 'depot' }],
-    [15, { kind: 'capacity', id: 'depot' }], [32, priority], [50, booking], [91, priority], [151, priority], [600, priority],
+    [15, { kind: 'capacity', id: 'depot' }], [32, priority], [50, booking], [91, priority], [151, priority],
+    [294, priority], [528, priority], [595, priority], [609, priority],
   ])
   function play(fps: number) {
     const game = new Session()
@@ -169,7 +177,7 @@ test('an early start flushes the queue before the booking cutoff and stops at th
   expect(game.mode).toBe('playing')
   expect(game.queue).toHaveLength(0)
   expect(game.run.delivery).toBe('booked')
-  expect(game.run.rm).toBe(3 * rules.waveReward + 2 * rules.earlyReward)
+  expect(game.run.rm).toBe(3 * rules.waveReward + 2 * balance(game.run).earlyReward)
   expect(game.early()).toBe(false)
   game.advance(departureSeconds * 1000)
   expect(game.run.tick).toBe(story.radioSeconds * ticksPerSecond)
@@ -263,6 +271,7 @@ for (const reply of ['schedule', 'hold'] as const) {
         expect(run.assign('archive')).toBe(false)
         expect(run.assign('passengers')).toBe(false)
         run.toggle()
+        priorities(run, 528, 595, 609)
         advanceTo(run, departureSeconds)
         expect(run.run).toMatchObject({
           status: 'departed', radio: reply, carriage: cargo, defaulted: false,
@@ -273,6 +282,7 @@ for (const reply of ['schedule', 'hold'] as const) {
       expect(after.retry()).toBe(true)
       expect(after.run.cleared).toBe(9)
       after.toggle()
+      priorities(after, 595, 609)
       advanceTo(after, departureSeconds)
       expect(after.run).toEqual(session.run)
     })
@@ -284,8 +294,10 @@ test('the automatic choice and an early jump to wave ten both leave a recoverabl
     const game = prepared()
     advanceTo(game, story.radioSeconds)
     expect(game.reply('schedule')).toBe(true)
+    priorities(game, 294)
     advanceTo(game, story.duskSeconds)
     reinforce(game)
+    priorities(game, 528)
     advanceTo(game, story.defaultSeconds - 1)
     expect(game.run.carriage).toBe('open')
     if (skip) expect(game.early()).toBe(true)
@@ -295,11 +307,10 @@ test('the automatic choice and an early jump to wave ten both leave a recoverabl
     expect(after.run.carriage).toBe('passengers')
     expect(after.assign('archive')).toBe(false)
     after.toggle()
-    advanceTo(after, 600)
-    expect(after.order(priority)).toBe(true)
+    priorities(after, 595, 609)
     advanceTo(after, departureSeconds)
     expect(after.run.status).toBe('departed')
-    expect(after.run.rm).toBe(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - outpostCost + (skip ? rules.earlyReward : 0))
+    expect(after.run.rm).toBe(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - outpostCost + (skip ? balance(after.run).earlyReward : 0))
   }
 })
 
@@ -344,7 +355,8 @@ test('invalid, incompatible or impossible checkpoint histories are discarded saf
   })
   for (const value of [
     '', '{', 'null', '[]', 'x'.repeat(32769), change({ version: 1 }), change({ version: 2 }), change({ version: 3 }),
-    change({ version: 4 }), change({ difficulty: 'invalid' }), change({ difficulty: ['recruit'] }), change({ difficulty: '__proto__' }),
+    change({ version: 4 }), change({ version: 9 }), change({ packedWaves: 1 }), change({ legacyThrough: valid.tick }),
+    change({ difficulty: 'invalid' }), change({ difficulty: ['recruit'] }), change({ difficulty: '__proto__' }),
     change({ training: 'yes' }), change({ seed: -1 }),
     change({ tick: valid.tick + 1 }), change({ tick: 1e15 }), change({ wave: 4 }), change({ speed: 0 }),
     change({ commands: null }), change({ commands: [null] }), change({ commands: Array(321).fill(null) }),

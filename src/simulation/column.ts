@@ -3,7 +3,7 @@
 import { formations, slots, stagger, type Vehicle } from '../content/escalation'
 import { routes } from '../content/field'
 import { mission } from '../content/mission'
-import { rules, ticksPerSecond } from './rules'
+import { balance, rules, ticksPerSecond } from './rules'
 import type { Group, Run, Variant } from './run'
 
 const entries = mission.waves.flatMap((wave, w) =>
@@ -71,7 +71,8 @@ function makeGroup(id: number, entered: number, lane: number, variant: Variant, 
   }
 }
 
-function formation(seed: number, entry: Entry, tick: number, id: number) {
+function formation(run: Run, entry: Entry, tick: number, id: number) {
+  const { seed } = run
   const { wave, index, pack, offset, vehicle, health } = entry
   const lane = laneFor(seed, entry)
   if (vehicle && offset === 0) {
@@ -82,8 +83,12 @@ function formation(seed: number, entry: Entry, tick: number, id: number) {
     return arrival
   }
   const role = index + (variation(seed, entry) >>> 16)
-  const variant = wave >= 3 && (wave > 3 || pack > 0) && role % 5 === 2 ? 'guard'
-    : wave >= 1 && role % 4 === 1 ? 'runner' : 'line'
+  const guard = (wave > 3 || wave === 3 && pack > 0) && role % 5 === 2
+  // From wave six promote a second share of line squads. Keep every runner,
+  // vehicle, lane and arrival time, including the preview through the fog.
+  const runner = wave >= 1 && role % 4 === 1
+  const extra = wave >= 5 && balance(run).reinforced && role % 5 === 3 && !runner
+  const variant = guard || extra ? 'guard' : runner ? 'runner' : 'line'
   const life = Math.max(1, health + (variant === 'guard' ? 4 : variant === 'runner' ? -2 : 0))
   const seconds = variant === 'runner' ? 11 : variant === 'guard' ? rules.travelSeconds : 15
   return makeGroup(id, tick, lane, variant, life, seconds)
@@ -102,7 +107,7 @@ export function approaching(run: Run, horizonTicks: number): Group[] {
     const due = arrivalTick(run, entry)
     if (due > run.tick + horizonTicks) break
     if (due > run.tick) {
-      const group = formation(run.seed, entry, due, 0)
+      const group = formation(run, entry, due, 0)
       group.progress = (run.tick - due) / group.travelTicks
       next.push(group)
     }
@@ -116,7 +121,7 @@ export function enter(run: Run) {
   let escort: number | undefined
   while (run.spawned < entries.length && arrivalTick(run, entries[run.spawned]) === run.tick) {
     const entry = entries[run.spawned]
-    const group = formation(run.seed, entry, run.tick, ++run.totalEnemies)
+    const group = formation(run, entry, run.tick, ++run.totalEnemies)
     if (group.vehicle === 'car') escort = group.id
     else if (entry.vehicle === 'car') {
       group.linked = true

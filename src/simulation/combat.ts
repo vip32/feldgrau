@@ -5,7 +5,7 @@ import { mission } from '../content/mission'
 import { postOrigin, reserveHeight } from '../content/post'
 import { credit, interrupt, scar } from './crew'
 import { dismount } from './column'
-import { radius, rules, ticksPerSecond } from './rules'
+import { balance, radius, rules, ticksPerSecond } from './rules'
 import { clearView, groupHeight } from './sight'
 import type { BattleEvent, Group, Post, Run } from './run'
 
@@ -101,8 +101,9 @@ function defend(run: Run, post: Post, points: Location[]) {
   post.lastAction = Math.ceil(due) === run.tick ? due : run.tick
   emit(run, heavy ? 'shell' : rapid ? 'burst' : 'gun', origin, target)
   if (heavy) {
+    const amount = balance(run).areaDamage
     run.groups.forEach((g, i) => {
-      if (g.health && distance(points[i], target) <= 5.5 ** 2 && visible(run, target, points[i])) damage(run, g, 3, post)
+      if (g.health && distance(points[i], target) <= 5.5 ** 2 && visible(run, target, points[i])) damage(run, g, amount, post)
     })
   } else damage(run, run.groups[chosen], 1, post)
 }

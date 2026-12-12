@@ -14,6 +14,8 @@ Ground crews on both sides need a clear view within their range. The [site plan]
 
 On the station map, each squad has five visible members and one shared health bar. Groups start moving through snow up to five mission seconds before reaching the playable road. The group becomes selectable at entry. Hovering over an intact squad reveals its health. Early starts skip the remaining approach time. [Staggered infantry arrivals](balance.md#spacing-within-waves) fill gaps while keeping vehicle escorts together and preserving repair breaks.
 
+On fresh Soldier and Veteran runs the regular squads give way to more guards from wave six. The arrival schedule and the timetable of vehicles remain the same on all difficulties. The [station balance report](balance.md) covers the early-start economy, area upgrades and what the player can gain by intervening.
+
 A truck carries passengers, a command car strengthens one escort and a tank starts a timed capture. Familiar squads keep coming as each vehicle joins. Air warnings name the crews at risk. An optional blackout shortens their interruptions. The mobile reserve moves between A–D in four seconds, including to a vacant cell. Victory unlocks optional training and the return of a veteran on a replay.
 
 A direct burst is free and recharges every five seconds. A blocked order leaves it available. The Stuka order pauses the yard while the player picks a location from the moving squads. Confirming spends one point shared with priority, blackouts and the radio choice. The two-second delay lets squads move out of the marked area and others enter it. All timings and effects are fictional game values. See the [wave schedule and controls](mixed-playtest.md).

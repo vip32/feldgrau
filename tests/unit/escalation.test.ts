@@ -18,11 +18,15 @@ function opening() {
   return game
 }
 
-function dusk() {
+function dusk(priority = false) {
   const game = opening()
   game.advance(215000)
   game.reply('schedule')
-  game.advance(115000)
+  if (priority) {
+    game.advance(79000)
+    expect(game.order({ kind: 'priority' })).toBe(true)
+  }
+  game.advance(330000 - game.run.tick * 1000 / hz)
   expect(game.run).toMatchObject({ tick: 330 * hz, rm: 850, cleared: 5 })
   game.order({ kind: 'build', id: 'grid3' })
   game.order({ kind: 'range', id: 'grid3' })
@@ -279,7 +283,7 @@ test('reserve moves are free after arrival, fire automatically and replay with o
 
 test('mixed finale is survivable, with or without air cover', () => {
   for (const defense of ['none', 'blackout', 'tower', 'double'] as const) {
-    const game = dusk()
+    const game = dusk(true)
     if (defense === 'tower' || defense === 'double') {
       game.order({ kind: 'occupy', id: 'tower' })
       game.order({ kind: 'aa', id: 'tower' })
@@ -289,30 +293,33 @@ test('mixed finale is survivable, with or without air cover', () => {
     game.advance(185000)
     if (defense === 'blackout') game.order({ kind: 'blackout' })
     if (defense === 'double') game.order({ kind: 'master', id: 'tower' })
-    game.advance(53000)
+    game.advance(11000)
+    expect(game.order({ kind: 'priority' })).toBe(true)
+    game.advance(42000)
     expect(new Session(game.saved).run).toEqual(game.run)
     game.advance(2000)
     if (defense === 'blackout') game.order({ kind: 'blackout' })
-    game.advance(24000)
+    game.advance(23000)
     const { run } = game
     const vehicles = run.groups.filter(g => g.vehicle)
     expect(vehicles.map(g => g.vehicle)).toEqual(['tank', 'truck'])
     expect(new Set(vehicles.map(g => g.lane)).size).toBe(2)
     expect(run.groups.length).toBeGreaterThan(vehicles.length)
-    game.advance(4000)
     expect(game.order({ kind: 'priority' })).toBe(true)
-    game.advance(30000)
+    game.advance(14000)
+    expect(game.order({ kind: 'priority' })).toBe(true)
+    game.advance(21000)
     expect(run.status).toBe('departed')
     expect(run.cleared).toBe(10)
     expect(run.repelled + run.escaped + run.withdrawn).toBe(run.totalEnemies)
     expect(run.intercepted + run.disrupted).toBe(5)
-    expect(run.station).toBe({ none: 40, blackout: 70, tower: 70, double: 80 }[defense])
+    expect(run.station).toBe({ none: 20, blackout: 70, tower: 10, double: 60 }[defense])
     expect(run.wrecks.length).toBeLessThanOrEqual(6)
     expect(run.scars.length).toBeLessThanOrEqual(18)
   }
 })
 
-test('the tower and a late reserve keep the train moving on the first six timetables', () => {
+test('priority, the tower and a late reserve keep the train moving on the first six timetables', () => {
   const conditions = []
   for (let seed = 1942; seed < 1948; seed++) {
     const game = new Session()
@@ -333,11 +340,17 @@ test('the tower and a late reserve keep the train moving on the first six timeta
     game.advance(120000)
     expect(game.order({ kind: 'master', id: 'tower' })).toBe(true)
     game.assign('passengers')
-    game.advance(120000)
+    game.advance(78000)
+    expect(game.order({ kind: 'priority' })).toBe(true)
+    game.advance(42000)
     expect(game.order({ kind: 'reserve', id: 'grid3' })).toBe(true)
-    game.advance(60000)
+    game.advance(25000)
+    expect(game.order({ kind: 'priority' })).toBe(true)
+    game.advance(14000)
+    expect(game.order({ kind: 'priority' })).toBe(true)
+    game.advance(21000)
     expect(game.run.status).toBe('departed')
     conditions.push(game.run.station)
   }
-  expect(conditions).toEqual([50, 80, 100, 90, 100, 100])
+  expect(conditions).toEqual([80, 100, 100, 90, 100, 100])
 })

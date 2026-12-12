@@ -12,7 +12,7 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Architecture and diagrams](docs/architecture.md) · [Completed work](docs/roadmap.md#progress-log)
 
-**Station playtest · 12 December 2026** · Before your first order, press **B** to choose Recruit, Soldier or Veteran. Apply a seed to replay the same approaches. Try Soldier with seed **1942**, watch the warehouse in wave five and decide whether to spend 50 RM on repairs. [See the station changes](docs/station-review.md) and [compare the tested openings](docs/balance.md).
+**Station playtest · 13 December 2026** · Before your first order, press **B** to choose Recruit, Soldier or Veteran. Apply a seed to replay the same approaches. Try Soldier with seed **1942**, watch the warehouse in wave five and decide whether to spend 50 RM on repairs. From wave six, more guards join the approaches. Try a priority order with **L** when several crews are under pressure. [See the station changes](docs/station-review.md) and [compare the tested openings](docs/balance.md).
 
 **The command bunker** · The [title screen](docs/prototype/title.jpg) opens on every visit. With a valid save, **Enter** selects [Continue](docs/prototype/continue.jpg) and restores tactical pause. With a fresh start, **Enter** plays the arrival under two Stukas and **Esc** opens the [chapter dossier](docs/prototype/dossier.jpg). You can watch the film again without touching the save. Restart requires confirmation.
 
@@ -32,7 +32,7 @@ Choose Campaign to visit the [command bunker](docs/prototype/bunker.jpg). Press 
 
 **Try the new roles.** Look for headlights before the first truck enters at 02:40. The command car joins at 04:34. Use **X** at the water tower or a ground post to choose AA before the first hostile pass at 05:50. From dusk each role can buy a final upgrade. **L** dispatches a mobile reserve after wave three. A tank joins the infantry at 06:45. Watch for the capture ring at the station.
 
-**Play for departure.** Follow the left guide to occupy the warehouse, choose a specialization and book the local delivery before 03:30. Reinforce the approaches as the waves grow. Answer the radio at 03:35. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after the first nine waves and at story decisions. Version 7 resumes version 5 and 6 checkpoints and applies the new spacing from the next unstarted wave. Earlier saves require a fresh game. Training remains separate. Winning unlocks optional training and a returning veteran in **B** during setup.
+**Play for departure.** Follow the left guide to occupy the warehouse, choose a specialization and book the local delivery before 03:30. Reinforce the approaches as the waves grow. Answer the radio at 03:35. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after the first nine waves and at story decisions. Version 8 resumes version 5–7 attempts on their original difficulty curve. Start fresh to try the revised Soldier and Veteran rules. Earlier saves require a fresh game. Training remains separate. Winning unlocks optional training and a returning veteran in **B** during setup.
 
 ## Run the demo locally
 

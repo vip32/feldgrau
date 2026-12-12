@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { mission } from '../../src/content/mission'
 import { enter, incomingLanes, lastPack } from '../../src/simulation/column'
 import { volleyTarget } from '../../src/simulation/combat'
-import { createRun, issue, rules, startingFunds, tick, ticksPerSecond as hz, type Difficulty } from '../../src/simulation/run'
+import { balance, createRun, issue, rules, startingFunds, tick, ticksPerSecond as hz, type Difficulty } from '../../src/simulation/run'
 import { Session } from '../../src/simulation/session'
 
 const repair = { kind: 'repair', id: 'store' } as const
@@ -175,10 +175,13 @@ test.each(['repair', 'replace'])('a Veteran %s is vulnerable again in the follow
   reinforce(game)
   advanceTo(game, 389)
   if (kind === 'replace') expect(game.order(replace)).toBe(true)
-  expect(game.run.posts[0]).toMatchObject({ damaged: false, lost: false })
-  advanceTo(game, 449)
-  expect(game.run.posts[0]).toMatchObject({ damaged: true, lost: false })
-  advanceTo(game, 500)
+  // The earlier repair now faces wave six as well. A replacement arrives after it.
+  expect(game.run.posts[0]).toMatchObject({ damaged: kind === 'repair', lost: false })
+  if (kind === 'replace') {
+    advanceTo(game, 449)
+    expect(game.run.posts[0]).toMatchObject({ damaged: true, lost: false })
+  }
+  advanceTo(game, kind === 'repair' ? 449 : 500)
   expect(game.run.posts[0]).toMatchObject({ damaged: false, lost: true })
   const history = game.run.moments.filter(m => m.id === 'store').map(m => m.kind)
   expect(history).toEqual(kind === 'repair'
@@ -196,6 +199,11 @@ test('a bonus is awarded only once, and a breach instead cancels that wave’s e
     expect(run).toMatchObject({ bonus: 'upcoming', bonusWave: 7 })
     advanceTo(game, 390)
     expect(run.bonus).toBe('active')
+    // Keep an understaffed Veteran attempt alive long enough to settle the missed bonus.
+    if (difficulty === 'veteran') {
+      advanceTo(game, 408)
+      expect(game.order({ kind: 'priority' })).toBe(true)
+    }
     advanceTo(game, 449)
     const earned = difficulty === 'soldier'
     expect(run.bonus).toBe(earned ? 'earned' : 'missed')
@@ -204,38 +212,103 @@ test('a bonus is awarded only once, and a breach instead cancels that wave’s e
     const { rm } = run
     expect(game.retry()).toBe(true)
     expect(game.early()).toBe(true)
-    expect(game.run.rm).toBe(rm + rules.earlyReward)
+    expect(game.run.rm).toBe(rm + balance(game.run).earlyReward)
   }
 })
 
-test('every prepared site can hold six Soldier timetables with one priority order in the final wave', () => {
-  const unattended = {
-    grid1: [30, 50, 30, 90, 80, 80], grid2: [70, 100, 100, 90, 100, 90],
-    grid3: [50, 80, 100, 90, 100, 100], grid4: [0, 0, 60, 30, 20, 50],
+// Keep the build fixed across all four sites. A defeat may end the attempt before a later order.
+function stationTrial(seed: number, site: string, orders: number[]) {
+  const game = start('soldier', seed)
+  const { run } = game
+  function at(second: number) {
+    game.advance((second - run.tick / hz) * 1000)
+    return run.status === 'holding'
   }
-  for (const [site, expected] of Object.entries(unattended)) {
-    const results = []
-    for (let seed = 1942; seed < 1948; seed++) {
-      const game = start('soldier', seed)
-      reinforce(game, site)
-      expect(game.order({ kind: 'occupy', id: 'tower' })).toBe(true)
-      expect(game.order({ kind: 'aa', id: 'tower' })).toBe(true)
-      advanceTo(game, story.choiceSeconds)
-      expect(game.order({ kind: 'master', id: 'tower' })).toBe(true)
-      advanceTo(game, story.defaultSeconds)
-      expect(game.order({ kind: 'reserve', id: 'grid3' })).toBe(true)
-      advanceTo(game, 600)
-      // Compare the same final 30 seconds with and without intervention.
-      const passive = structuredClone(game.run)
-      while (passive.status === 'holding' && passive.tick < mission.departureSeconds * hz) tick(passive)
-      results.push(passive.station)
-      expect(game.order({ kind: 'priority' })).toBe(true)
-      advanceTo(game, mission.departureSeconds)
-      expect(game.run.status).toBe('departed')
-      expect(game.run.spent).toBe(2100)
+  function priorityUntil(end: number) {
+    for (const second of orders) {
+      if (second > run.tick / hz && second < end && at(second)) expect(game.order({ kind: 'priority' })).toBe(true)
     }
-    expect(results).toEqual(expected)
   }
+  priorityUntil(story.duskSeconds)
+  reinforce(game, site)
+  expect(game.order({ kind: 'occupy', id: 'tower' })).toBe(true)
+  expect(game.order({ kind: 'aa', id: 'tower' })).toBe(true)
+  priorityUntil(story.choiceSeconds)
+  advanceTo(game, story.choiceSeconds)
+  expect(game.order({ kind: 'master', id: 'tower' })).toBe(true)
+  priorityUntil(story.defaultSeconds)
+  if (at(story.defaultSeconds)) expect(game.order({ kind: 'reserve', id: 'grid3' })).toBe(true)
+  priorityUntil(mission.departureSeconds)
+  at(mission.departureSeconds)
+  if (run.status === 'departed') expect(run.spent).toBe(2100)
+  return run.station
+}
+
+test.each([
+  { orders: [], departures: 3, perfect: 0 },
+  { orders: [600], departures: 15, perfect: 3 },
+  { orders: [294, 532, 598], departures: 20, perfect: 9 },
+  { orders: [294, 408, 528, 597, 610], departures: 24, perfect: 16 },
+])('Soldier across four sites and six seeds with priority at $orders seconds', ({ orders, departures, perfect }) => {
+  const scores = ['grid1', 'grid2', 'grid3', 'grid4'].flatMap(site =>
+    Array.from({ length: 6 }, (_, index) => stationTrial(1942 + index, site, orders)))
+  expect(scores.filter(score => score > 0)).toHaveLength(departures)
+  expect(scores.filter(score => score === 100)).toHaveLength(perfect)
+})
+
+test('four area upgrades remain viable without guaranteeing a perfect Soldier result', () => {
+  const scores = Array.from({ length: 24 }, (_, i) => {
+    const game = new Session(null, 'soldier', 1942 + i)
+    for (const id of ['store', 'depot']) {
+      expect(game.order({ kind: 'occupy', id })).toBe(true)
+      expect(game.order({ kind: 'range', id })).toBe(true)
+    }
+    game.toggle()
+    // Spend each reward at the first whole second when the next purchase is affordable.
+    const queue = [
+      { kind: 'delivery' }, { kind: 'build', id: 'grid3' }, { kind: 'range', id: 'grid3' },
+      { kind: 'build', id: 'grid2' }, { kind: 'range', id: 'grid2' },
+    ] as const
+    let next = 0
+    for (let second = 0; second < mission.departureSeconds && game.run.status === 'holding'; second++) {
+      if (game.run.radio === 'pending') expect(game.reply('schedule')).toBe(true)
+      while (next < queue.length && game.order(queue[next])) next++
+      game.advance(1000)
+    }
+    expect(next).toBe(queue.length)
+    return game.run.station
+  })
+  expect(scores.filter(score => score > 0)).toHaveLength(23)
+  expect(Math.max(...scores)).toBeLessThan(100)
+})
+
+test('a version 7 area build retains its original balance until restart and keeps Recruit unchanged', () => {
+  // Recorded before the rebalance. The ninth wave clears at a different tick on the fresh curve.
+  const saved = JSON.stringify({
+    version: 7, seed: 1942, difficulty: 'soldier', training: false, instructor: null, wave: 9, tick: 11097, speed: 1,
+    commands: [
+      { tick: 0, order: { kind: 'occupy', id: 'store' } }, { tick: 0, order: { kind: 'range', id: 'store' } },
+      { tick: 0, order: { kind: 'occupy', id: 'depot' } }, { tick: 0, order: { kind: 'range', id: 'depot' } },
+      { tick: 940, order: { kind: 'delivery' } }, { tick: 4300, order: { kind: 'reply', choice: 'schedule' } },
+      { tick: 5080, order: { kind: 'build', id: 'grid3' } }, { tick: 5900, order: { kind: 'range', id: 'grid3' } },
+      { tick: 6120, order: { kind: 'build', id: 'grid2' } }, { tick: 8600, order: { kind: 'range', id: 'grid2' } },
+    ],
+  })
+  const game = new Session(saved)
+  expect(game.saved).toBe(saved)
+  expect(balance(game.run)).toEqual({ earlyReward: 50, areaDamage: 3, reinforced: false })
+  expect(balance(new Session(null, 'recruit').run)).toEqual(balance(game.run))
+  expect(game.early()).toBe(true)
+  const resumed = new Session(game.saved)
+  expect(resumed.run).toEqual(game.run)
+  resumed.toggle()
+  advanceTo(resumed, mission.departureSeconds)
+  expect(resumed.run).toMatchObject({ station: 100, status: 'departed' })
+  resumed.restart()
+  expect(balance(resumed.run)).toEqual({ earlyReward: 20, areaDamage: 2, reinforced: true })
+  resumed.toggle()
+  advanceTo(resumed, 60)
+  expect(JSON.parse(resumed.saved!).version).toBe(8)
 })
 
 test('timely orders and repairs can bring a Veteran crew and its train through the final wave', () => {

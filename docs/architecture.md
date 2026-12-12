@@ -2,7 +2,7 @@
 
 [Open the demo](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Technical design](technical-design.md) · [Roadmap](roadmap.md)
 
-**Station refinement after 4.1 · 12 December 2026.** The [ten-wave pilot](pilot-review.md) with [mixed waves](mixed-playtest.md) runs entirely in the browser. GitHub Pages serves the files. A player can retry from the latest local checkpoint without an account or a game server. Campaign progression remains a proposal.
+**Station refinement after 4.1 · 13 December 2026.** The [ten-wave pilot](pilot-review.md) with [mixed waves](mixed-playtest.md) runs entirely in the browser. GitHub Pages serves the files. A player can retry from the latest local checkpoint without an account or a game server. Campaign progression remains a proposal.
 
 **Start with the workshop.** [Open the game](https://vip32.github.io/feldgrau/), choose the single mission on a fresh title, press **1** to select the workshop and **E** to turn the yard. The building stays in the same place in the world. The camera moves and the interface draws a new outline. Follow that action through the code below.
 
@@ -348,7 +348,7 @@ stateDiagram-v2
 - **Placement.** The [site plan](../src/ui/orders.ts) shows candidate positions and the cost before commitment. Only an available building can be occupied. The spare workshop requires the electricians and dusk. Only a prepared grid cell accepts construction. Both reject duplicate posts. A first upgrade chooses one permanent role. After dusk a specialized crew can buy its role’s final upgrade once.
 - **Pause.** During setup or play, valid orders apply directly. Paused orders run against a copy, so the next price check sees the reserved funds. The HUD and markers display that projection. The 3D scene stays at the last committed tick. Undo rebuilds the projection without the last order. Resuming applies the queue once, in order.
 - **Delivery.** Booking before 03:30 consumes 150 RM and the only space. On arrival a reservation adds 350 RM once. Unbooked space expires at 03:30. The electricians can still ride with the crew. Priority consumes one command point, doubles post activity for 12 seconds and cannot overlap itself. Points recharge once a minute up to three.
-- **Early start.** Only a gap before a wave is eligible. The confirmation reads the projected booking and warns before an unreserved delivery expires or the carriage defaults. On confirmation, the session commits queued orders, discards the fractional remainder and awards 50 RM. It processes all intervening ticks, including deadlines, before the next wave begins.
+- **Early start.** Only a gap before a wave is eligible. The confirmation reads the projected booking and warns before an unreserved delivery expires or the carriage defaults. On confirmation, the session commits queued orders, discards the fractional remainder and awards 20 RM on fresh Soldier and Veteran attempts, or 50 RM on Recruit and older attempts. It processes all intervening ticks, including deadlines, before the next wave begins.
 
 ## Rail yard combat
 
@@ -526,7 +526,10 @@ flowchart LR
     Cost --> Run
     Run --> Arrival["Seeded arrivals and optional freight"]
     Arrival --> Run
-    Run --> Check["Version 7 command checkpoint"]
+    Run --> Curve["Difficulty and checkpoint version"]
+    Curve --> Roles["Guard mix, area damage and early reward"]
+    Roles --> Arrival
+    Curve --> Check["Version 8 for fresh games or 7 for older attempts"]
     Check -->|validate and replay| Session
     Run --> Cues["Station condition and train clock"]
     Cues --> Scene["Lights, boarding and winter front"]
@@ -540,9 +543,12 @@ flowchart LR
     Run --> End["Departure or station loss"]
     End --> Movie["Visible time or skip"]
     Movie --> Report["Letter and chronology"]
-    End --> Scores["Last and best by difficulty and training"]
+    Curve --> Scores["Last and best by curve, difficulty and training"]
+    End --> Scores
     Scores --> Report
 ```
+
+**Difficulty.** [Station rules](../src/simulation/rules.ts) select one set of values for the whole attempt. Recruit and games restored from versions 5–7 retain the original balance. Fresh Soldier and Veteran games use the [revised values](balance.md#fresh-soldier-and-veteran-games). From wave six the column planner gives a second role slot to guards only where it would otherwise produce a regular squad. Both the fog preview and admission call the same planner. The upgrade sheet and combat read the same area damage. The early-start confirmation, notice and reward also share one value.
 
 **Orders and replay.** [The briefing](../src/ui/refinement.ts) applies a difficulty and seed only before the first order. [The session](../src/simulation/session.ts) rejects changes once commands exist. [The column planner](../src/simulation/column.ts) derives a stable value per pack. The first pack also drives the seven-second route highlight. No renderer or sound generator consumes simulation randomness. [Crew rules](../src/simulation/crew.ts) count interruptions within a wave. The fifth damages a crew on Soldier or Veteran. Only Veteran can lose an unrepaired crew in a later wave. [The balance table](balance.md) covers the costs and cash flow. The paused preview replays queued orders on a copy. Only a resumed order debits the committed run.
 
@@ -554,11 +560,11 @@ flowchart LR
 
 **Waiting train.** The mixer uses the existing steam schedule in both modes. The first release is ordinary steam. After 18 audio seconds a release can use one of two [synthesized whistles](../src/presentation/trainSound.ts) cached on first use. The mixer alternates calls, pans them from the engine and waits 60–80 audio seconds before the next eligible release. Muting and resuming cannot shorten the interval. The mixer fades an active call when speech begins, the radio awaits a reply, the clock reaches 09:30 or the mission ends. Whistles require no extra timers or saved state.
 
-**Interface and history.** The scale preference under `feldgrau.settings.scale` changes the edge controls only. It caps at 100% in windows at most 1120 pixels wide or 590 pixels tall. The projection still uses CSS pixels. The [results adapter](../src/ui/refinement.ts) caches one result per completed run. Keys begin with `feldgrau.stalingrad.record.`, followed by difficulty and an optional `.trained` suffix. A blocked write keeps results in memory. Each new attempt also reads the stored record so a higher result already written by another tab survives. Previous and best points, spending, site credits and the incident list are separate from the letter. A seed changes the approaches within one difficulty bracket.
+**Interface and history.** The scale preference under `feldgrau.settings.scale` changes the edge controls only. It caps at 100% in windows at most 1120 pixels wide or 590 pixels tall. The projection still uses CSS pixels. The [results adapter](../src/ui/refinement.ts) caches one result per completed run. Keys begin with `feldgrau.stalingrad.record.`, followed by `v8.` for the revised curve, the difficulty and an optional `.trained` suffix. Older games and Recruit retain their existing keys. A blocked write keeps results in memory. Each new attempt also reads the stored record so a higher result already written by another tab survives. Previous and best points, spending, site credits and the incident list are separate from the letter. A seed changes the approaches within one difficulty bracket.
 
 ## Checkpoint replay
 
-The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Version 7 accepts version 5 and 6 checkpoints. Versions through 4 use incompatible arrival and reward rules. The saved fields are the format version, difficulty, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.
+The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Fresh games write version 8. When loading versions 5–7 the session sets `originalBalance` before replaying the first order. Subsequent checkpoints on those attempts use version 7, so future retries keep the original economy, area damage and guard mix. Restart clears this flag. Version 8 rejects legacy transition fields. Versions through 4 use incompatible arrival and reward rules. The saved fields are the format version, difficulty, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.
 
 ```mermaid
 sequenceDiagram
@@ -589,7 +595,7 @@ sequenceDiagram
     end
 ```
 
-A version 5 restore reconstructs the recorded portion with the original distance checks. Reaching the saved tick at a genuine checkpoint enables cover for new orders. Later checkpoints carry that tick in `legacyThrough` so retry reproduces both portions. Version 7 also records the number of waves already started on the original timetable in `packedWaves`. This includes an active wave at a radio or carriage checkpoint. A later retry reproduces each transition independently. Restart clears both fields. [Cover tests](../tests/unit/sight.test.ts) and [arrival tests](../tests/unit/approach.test.ts) exercise older orders, a mid-wave save and rejection of invented boundaries.
+A version 5 restore reconstructs the recorded portion with the original distance checks. Reaching the saved tick at a genuine checkpoint enables cover for new orders. Later checkpoints carry that tick in `legacyThrough` so retry reproduces both portions. A version 7 save migrated from versions 5 or 6 also records the number of waves already started on the original timetable in `packedWaves`. This includes an active wave at a radio or carriage checkpoint. A later retry reproduces each transition independently. Restart clears both fields. [Cover tests](../tests/unit/sight.test.ts) and [arrival tests](../tests/unit/approach.test.ts) exercise older orders, a mid-wave save and rejection of invented boundaries.
 
 Replay is bounded to 32,768 characters, 320 commands including direct bursts and repeated reserve moves and the 10:30 mission duration. It validates the version, clock, difficulty, seed, speed and order history, then requires an exact match to the regenerated checkpoint. Balances, groups and rewards are reconstructed. No arrival callback or reward is repeated on load. This is a consistency check, with no tamper protection. Bump the version if a rules, map or save change makes a replay incompatible.
 

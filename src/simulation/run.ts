@@ -8,9 +8,9 @@ import { missionStatus } from './mission'
 import { enter, lastPack } from './column'
 import { airStep, cover, dispatch, experience, restoreCrew } from './crew'
 import { fight, volleyTarget } from './combat'
-import { rules, startingFunds, ticksPerSecond } from './rules'
+import { balance, rules, startingFunds, ticksPerSecond } from './rules'
 
-export { rules, startingFunds, ticksPerSecond, radius } from './rules'
+export { balance, rules, startingFunds, ticksPerSecond, radius } from './rules'
 
 export type Difficulty = keyof typeof startingFunds
 export type Reply = 'schedule' | 'hold'
@@ -88,6 +88,8 @@ export type Run = {
   replayingUntil?: number
   /** Number of waves to replay on a pre-stagger checkpoint’s original timetable. */
   packedWaves?: number
+  /** Keep a pre-version 8 station attempt on its original difficulty until restart. */
+  originalBalance?: true
   seed: number
   difficulty: Difficulty
   bonusWave: number
@@ -326,7 +328,7 @@ export function nextWave(run: Run): number | null {
 export function earlyStart(run: Run): boolean {
   const start = nextWave(run)
   if (start === null) return false
-  run.rm += rules.earlyReward
+  run.rm += balance(run).earlyReward
   while (run.tick < start * ticksPerSecond && run.status === 'holding' && run.radio !== 'pending') tick(run)
   return true
 }

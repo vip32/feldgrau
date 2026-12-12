@@ -2,13 +2,13 @@
 
 import { mission } from '../content/mission'
 import { travelSeconds } from './mission'
-import type { Post } from './run'
+import type { Post, Run } from './run'
 
 export const ticksPerSecond = 20
 export const startingFunds = { recruit: 1000, soldier: mission.budget.rm, veteran: 750 } as const
 export const rules = {
   travelSeconds, actionSeconds: .5, prioritySeconds: 12, rechargeSeconds: 60,
-  deliveryReward: 350, waveReward: 100, earlyReward: 50,
+  deliveryReward: 350, waveReward: 100,
   bonusReward: 50, damageThreshold: 5, damageDelay: 1.2,
   baseRadius: 16, extendedRadius: 24, holdPoints: 1,
   volleyCooldown: 5, bombRadius: 9, raidPoints: 1, raidDelay: 2, raidCooldown: 24, rallySeconds: 2,
@@ -17,6 +17,14 @@ export const rules = {
   reserveSeconds: 4, reserveActionSeconds: 1.75, captureSeconds: 8, truckStop: .43, slowSeconds: 3,
   eventTicks: 46, fallenTicks: 144,
 } as const
+
+const current = { earlyReward: 20, areaDamage: 2, reinforced: true } as const
+const original = { earlyReward: 50, areaDamage: 3, reinforced: false } as const
+
+/** Return station values for this attempt. Recruit and continued older games keep the initial curve. */
+export function balance(run: Pick<Run, 'difficulty' | 'originalBalance'>) {
+  return run.originalBalance || run.difficulty === 'recruit' ? original : current
+}
 
 // Offset the extra distance from the back row, the far eastern spur and across the tracks.
 const reachBonus = new Map([['store', 8], ['depot', 7], ['tower', 15], ['grid4', 4]])

@@ -20,8 +20,8 @@ type Checkpoint = {
   packedWaves?: number
 }
 const stepMs = 1000 / ticksPerSecond
-// Increment when rules, map or save format change. Migrated runs record the final tick of the old rules.
-const version = 7
+// New attempts use this version. A continued game keeps its own balance until restart.
+const version = 8
 
 function validSetup(difficulty: Difficulty, seed: number) {
   return typeof difficulty === 'string' && Object.hasOwn(startingFunds, difficulty)
@@ -194,7 +194,7 @@ export class Session {
       delete this.run.replayingUntil
     }
     this.saved = JSON.stringify({
-      version, seed, difficulty, training, instructor, wave: cleared, tick,
+      version: this.run.originalBalance ? 7 : version, seed, difficulty, training, instructor, wave: cleared, tick,
       speed: this.speed, commands: this.commands, legacyThrough: this.legacyThrough, packedWaves,
     } satisfies Checkpoint)
   }
@@ -211,12 +211,16 @@ function replay(saved: string): Session | null {
   if (saved.length > 32768) return null
   let data: Checkpoint
   try { data = JSON.parse(saved) } catch { return null }
-  if (!data || ![5, 6, version].includes(data.version) || typeof data.training !== 'boolean' || !validSetup(data.difficulty, data.seed)
+  if (!data || ![5, 6, 7, version].includes(data.version) || typeof data.training !== 'boolean' || !validSetup(data.difficulty, data.seed)
     || (data.instructor !== null && (!data.training || !positions.some(p => p.id === data.instructor)))
     || !Number.isInteger(data.tick) || data.tick <= 0 || data.tick >= mission.departureSeconds * ticksPerSecond
     || ![0.5, 1, 2, 3].includes(data.speed) || !Array.isArray(data.commands) || data.commands.length > 320) return null
 
   const session = new Session(null, data.difficulty, data.seed)
+  // A checkpoint is a command log. Preserve its economy and combat through
+  // departure, including any subsequent saves produced by this attempt.
+  if (data.version < 8) session.run.originalBalance = true
+  else if (data.packedWaves !== undefined || data.legacyThrough !== undefined) return null
   // Replay the old prefix exactly. From the first new step onward cover applies,
   // including when the player reloads a later save from this same playthrough.
   const boundary = data.version === 5 ? data.tick : data.legacyThrough
@@ -227,7 +231,7 @@ function replay(saved: string): Session | null {
   // Some checkpoints (radio and carriage decisions) fall mid-wave. Finish
   // that wave on its original clock so no pending slot is skipped or doubled.
   const started = mission.waves.filter(w => w.startSeconds * ticksPerSecond <= data.tick).length
-  const packed = data.version < version ? started : data.packedWaves
+  const packed = data.version < 7 ? started : data.packedWaves
   if (packed !== undefined) {
     if (!Number.isInteger(packed) || packed < 1 || packed > started) return null
     session.run.packedWaves = packed
@@ -256,7 +260,7 @@ function replay(saved: string): Session | null {
   advanceTo(data.tick)
   // The replay must emit this exact checkpoint, including the wave boundary and command history.
   if (!session.saved) return null
-  if (data.version === version) return session.saved === saved ? session : null
+  if (data.version >= 7) return session.saved === saved ? session : null
   const original: Checkpoint = JSON.parse(session.saved)
   original.version = data.version
   delete original.packedWaves

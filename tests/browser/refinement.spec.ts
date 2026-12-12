@@ -15,7 +15,9 @@ test('briefing applies an exact scenario before the first purchase and preserves
   await page.locator('[data-entry="direct"]').click()
   const hud = page.locator('#overlay')
   await page.keyboard.press('b')
+  await expect(page.locator('.mission-options')).toContainText(refinement.reinforced)
   await page.locator('#difficulty').selectOption('recruit')
+  await expect(page.locator('.mission-options')).not.toContainText(refinement.reinforced)
   await page.locator('#shuffle').click()
   await expect(page.locator('#seed')).not.toHaveValue('1942')
   await page.locator('#seed').fill('1975')
@@ -35,6 +37,9 @@ test('briefing applies an exact scenario before the first purchase and preserves
   await expect(page.locator('#difficulty')).toBeEnabled()
   await expect(page.locator('#difficulty')).toHaveValue('recruit')
   await expect(page.locator('#seed')).toHaveValue('1975')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('n')
+  await expect(page.locator('#order h3')).toContainText(money(50))
 })
 
 for (const difficulty of ['soldier', 'veteran'] as const) {
@@ -119,6 +124,8 @@ test('the approaching pack warning respects the route switch and a stranded trai
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('./#yard')
   await page.locator('[data-entry="direct"]').click()
+  // Keep the previous rules' best score intact and out of the new comparison.
+  await page.evaluate(() => localStorage.setItem('feldgrau.stalingrad.record.soldier', JSON.stringify({ last: 90, best: 100 })))
   await page.keyboard.press('v')
   await advance(page, 24500)
   const incoming = page.locator('#approaches [data-incoming]').first()
@@ -138,6 +145,9 @@ test('the approaching pack warning respects the route switch and a stranded trai
   await page.locator('.service-record summary').click()
   await expect(page.locator('.service-record li').first()).toContainText(refinement.moments.breach)
   await expect(page.locator('.service-record')).toContainText(refinement.best + ' 0')
+  const records = await page.evaluate(() => ['soldier', 'v8.soldier'].map(key =>
+    JSON.parse(localStorage.getItem('feldgrau.stalingrad.record.' + key)!)))
+  expect(records).toEqual([{ last: 90, best: 100 }, { last: 0, best: 0 }])
   await page.keyboard.press('Escape')
   await page.locator('#finish').click()
   await expect(page.locator('.service-record')).toContainText(refinement.previous + ' —')

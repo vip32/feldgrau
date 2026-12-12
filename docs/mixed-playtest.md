@@ -2,7 +2,7 @@
 
 [Play the yard](https://vip32.github.io/feldgrau/) · [Run locally](../README.md#run-the-demo-locally) · [Story](the-last-train.md) · [Architecture](architecture.md#mixed-waves-and-hostile-flights) · [Design brief](rail-yard-proposal.md)
 
-**12 December 2026 · Soldier · 10:30 to departure.** The player learns each new threat alongside familiar squads. The final wave brings back every role. The railway, two trains, six roads, story decisions and deadline stay fixed. All unit roles, prices, timings and outcomes are fictional game values.
+**13 December 2026 · Soldier · 10:30 to departure.** The player learns each new threat alongside familiar squads. The final wave brings back every role. The railway, two trains, six roads, story decisions and deadline stay fixed. All unit roles, prices, timings and outcomes are fictional game values.
 
 [![A truck and tank arrive from opposite roads with 34 seconds left](prototype/mixed-finale.jpg)](prototype/mixed-finale.jpg)
 
@@ -11,10 +11,10 @@
 ## Play a first game
 
 1. Choose the single mission on a fresh title, or Continue to return to a checkpoint. Open **B** before the first order for the timetable, difficulty and seed. The upcoming wave also appears on the left. Press **Shift+M** for the optional sound mix. The warning, exposed posts and countdown work when muted.
-2. Use **Z** to occupy the warehouse and freight shed. Give each the rapid specialization with **X**. Use **L** to book the local train before 03:30. This spends the starting 850 RM. **V** starts or pauses. **J** cycles speeds. **N** offers a paid bonus for skipping a gap.
-3. At 03:35 answer the radio. Both replies deliver booked cargo before dusk. Only holding the service opens the spare workshop. The reply never changes the departure deadline.
+2. Use **Z** to occupy the warehouse and freight shed. Give each the rapid specialization with **X**. Use **L** to book the local train before 03:30. This spends the starting 850 RM. **V** starts or pauses. **J** cycles speeds. **N** pays 20 RM for skipping a gap on a fresh Soldier attempt.
+3. At 03:35 answer the radio. Both replies deliver booked cargo before dusk. Only holding the service opens the spare workshop. The reply never changes the departure deadline. Try **L** for a priority order when wave five puts pressure on both roofs.
 4. At 05:30, with five wave rewards and the freight, spend 500 RM on outpost C and its area upgrade. For air cover spend the remaining 350 RM on the water tower and AA. Choosing a role is permanent. A–D can also host AA. **O** spends one command point during a warning to shorten any uncovered interruptions.
-5. Press **C** from 07:30 to choose the last carriage. At this point another 200 RM can buy a second response at the tower. At 09:30 the waiting passengers board by default. Try the reserve at C with **L** before the final rush.
+5. Press **C** from 07:30 to choose the last carriage. At this point another 200 RM can buy a second response at the tower. At 09:30 the waiting passengers board by default. Try the reserve at C with **L** before the final rush. Save points for priority during waves nine and ten. See the [timed comparisons](balance.md#comparing-the-same-construction-plan) if the station falls.
 6. Click a group or press **I** for a free directed burst every five seconds. A blocked click leaves the order available. The shortcut picks the most urgent group in clear view. **K** opens the friendly support preview. Move with the arrows and confirm with **Enter**, or cancel with **Esc**. Friendly support, priority, the radio delay and blackouts draw from the same three points. One recharges each minute.
 7. For a closer look, **Q** and **E** turn the view, **+** and **−** zoom, and **R** restores the combat framing. The workshop blocks C’s view of part of the eastern road. Check the [gold coverage on the plan](station-review.md#read-the-yard) before spending. Vehicle badges and the minimap stay visible from above.
 
@@ -98,7 +98,7 @@ Times run from mission start. A slot measures scheduled wave strength. Two slots
 
 **Veterans.** A ground crew earns a star after 12 credited defeats. It tolerates one extra pressure mark. AA earns its star after two interceptions and recovers one command point on promotion, up to three. Crews keep their earned experience through the mission and checkpoint.
 
-**Training.** Departure unlocks an optional replay bonus in the same browser and origin. After restarting, open **B** in setup to enable it. The highest-experience veteran ground crew returns when its site is staffed again. Other ground crews start at four experience and AA starts at one interception of experience. A new run starts with the bonus off. The receiving mission still pays for each post and specialization. Blocked storage limits the award to the open page. Version 7 carries version 5 and 6 checkpoints forward and starts fresh on older formats. Cross-mission transfer belongs to Phase 4.
+**Training.** Departure unlocks an optional replay bonus in the same browser and origin. After restarting, open **B** in setup to enable it. The highest-experience veteran ground crew returns when its site is staffed again. Other ground crews start at four experience and AA starts at one interception of experience. A new run starts with the bonus off. The receiving mission still pays for each post and specialization. Blocked storage limits the award to the open page. Version 8 carries version 5–7 checkpoints forward with their original balance and starts fresh on older formats. Cross-mission transfer belongs to Phase 4.
 
 [![A tank capture is underway with 22 seconds to departure](prototype/mixed-capture.jpg)](prototype/mixed-capture.jpg)
 

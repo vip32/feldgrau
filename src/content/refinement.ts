@@ -10,6 +10,8 @@ export const refinement = {
     soldier: 'Fünf Ausfälle in einer Welle verursachen Schäden. Reparaturen kosten Geld.',
     veteran: 'Fünf Ausfälle in einer Welle verursachen Schäden. Nach weiteren fünf in einer späteren Welle geht die Besatzung verloren.',
   },
+  reinforced: 'Ab Welle 6 treten mehr Stoßtrupps an.',
+  original: 'Dieser Spielstand behält die bisherige Schwierigkeit bis zum Neustart.',
   beforeSetup: 'Vor dem ersten Auftrag einstellbar. Gleiche Kennzahl, gleicher Ablauf.',
   locked: 'Für diesen Einsatz festgelegt. Bei einem Neustart kannst du neu wählen.',
   seed: 'Kennzahl',

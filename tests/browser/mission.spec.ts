@@ -85,6 +85,24 @@ async function enterByTab(page: Page, selector: string) {
   await page.keyboard.press('Enter')
 }
 
+// All story runs use 3×. Reissue only the orders after the restored checkpoint.
+async function finishAtTripleSpeed(page: Page, from: number) {
+  for (const second of [528, 595, 609]) {
+    if (second < from) continue
+    await advance(page, (second - from) * 1000 / 3)
+    await expect(page.locator('#elapsed')).toHaveText(clock(second))
+    await page.keyboard.press('l')
+    await enterByTab(page, '[data-issue="priority"]')
+    from = second
+  }
+  await advance(page, (departureSeconds - from + 1) * 1000 / 3)
+}
+
+function protectNinthWave(session: Session) {
+  session.advance((528 - session.run.tick / ticksPerSecond) * 1000 / session.speed)
+  expect(session.order({ kind: 'priority' })).toBe(true)
+}
+
 async function keyboardSetup(page: Page) {
   await fresh(page)
   for (const id of ['store', 'depot']) {
@@ -476,12 +494,19 @@ test.describe('decision and recovery paths', () => {
     const session = prepared()
     session.advance(100_000)
     session.reply('hold')
-    session.advance((story.duskSeconds - story.radioSeconds) * 1000 / session.speed)
+    session.advance((294 - story.radioSeconds) * 1000 / session.speed)
+    expect(session.order({ kind: 'priority' })).toBe(true)
+    session.advance((story.duskSeconds - 294) * 1000 / session.speed)
     session.order({ kind: 'build', id: 'grid3' })
     session.order({ kind: 'range', id: 'grid3' })
     session.order({ kind: 'occupy', id: 'tower' })
     session.order({ kind: 'aa', id: 'tower' })
-    session.advance(233_000 / session.speed)
+    session.advance(120_000 / session.speed)
+    expect(session.order({ kind: 'master', id: 'tower' })).toBe(true)
+    protectNinthWave(session)
+    session.advance(40_000 / session.speed)
+    expect(session.order({ kind: 'reserve', id: 'grid3' })).toBe(true)
+    session.advance(2000 / session.speed)
     await restore(page, session)
     await play(page)
     const savedSeconds = new Session(session.saved).run.tick / ticksPerSecond
@@ -554,7 +579,7 @@ test.describe('decision and recovery paths', () => {
     await expect(page.locator('.timetable')).toHaveAttribute('data-delivery', 'missed')
     await expect(page.locator('#groups i')).toHaveCount(waves[3].pack)
     await expect(page.locator('#units circle')).toHaveCount(waves[3].pack)
-    await expect(page.locator('#money')).toHaveText(money(available + rules.earlyReward))
+    await expect(page.locator('#money')).toHaveText(money(available + 20))
   })
 
   test('zero points keep the free reply accessible on a restored pending call', async ({ page }) => {
@@ -706,7 +731,7 @@ test.describe('decision and recovery paths', () => {
           await expect(page.locator('#order')).toBeHidden()
           await play(page)
         }
-        await advance(page, departureSeconds * 1000)
+        await finishAtTripleSpeed(page, story.choiceSeconds)
         const report = page.locator('#outcome[data-status="departed"]')
         const funds = money(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - costs.build - costs.range - costs.reserve - (useWorkshop ? costs.occupy : 0))
         await expect(report).toContainText(de.departedReason)
@@ -728,7 +753,8 @@ test.describe('decision and recovery paths', () => {
           await expect(page.locator(toggle)).toHaveText(de.mode.paused)
           await expect(overlay).toHaveAttribute('data-carriage', cargo)
           await play(page)
-          await advance(page, departureSeconds * 1000)
+          const checkpoint = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), slot)
+          await finishAtTripleSpeed(page, checkpoint.tick / ticksPerSecond)
           await expect(report).toBeVisible()
           await expect(page.locator('#letter')).toHaveCount(1)
           await expect(page.locator('#money')).toHaveText(funds)
@@ -745,7 +771,8 @@ test.describe('decision and recovery paths', () => {
     expect(session.order({ kind: 'build', id: 'grid3' })).toBe(true)
     expect(session.order({ kind: 'range', id: 'grid3' })).toBe(true)
     expect(session.order({ kind: 'reserve', id: 'grid2' })).toBe(true)
-    session.advance((story.defaultSeconds - 1 - story.duskSeconds) * 1000 / session.speed)
+    protectNinthWave(session)
+    session.advance((story.defaultSeconds - 1 - session.run.tick / ticksPerSecond) * 1000 / session.speed)
     await restore(page, session)
     await expect(page.locator('#guide')).toContainText(text.due)
     await page.keyboard.press('n')
@@ -757,7 +784,7 @@ test.describe('decision and recovery paths', () => {
     await resume(page)
     await expect(page.locator('#overlay')).toHaveAttribute('data-carriage', 'passengers')
     await play(page)
-    await advance(page, departureSeconds * 1000)
+    await finishAtTripleSpeed(page, story.defaultSeconds)
     await expect(page.locator('#letter')).toContainText(text.defaultLetter)
     await expect(page.locator('.manifest')).toContainText(text.automatic)
   })
@@ -808,6 +835,8 @@ test('mixed waves stay legible while muted at 3× and a victory unlocks optional
   await page.locator('[data-play="undo"]').click()
   await expect(page.locator('#points')).toHaveText(points(3))
   await warning.locator('button').click()
+  await page.keyboard.press('l')
+  await choose('priority')
   await play(page)
   await jump(10)
   const crew = page.locator('#flags [data-position="depot"]')
@@ -833,6 +862,8 @@ test('mixed waves stay legible while muted at 3× and a victory unlocks optional
   await jump(23)
   await expect(page.locator('#groups [data-vehicle="tank"]')).toHaveCount(1)
   await expect(page.locator('#groups [data-vehicle="truck"]')).toHaveCount(1)
+  await page.keyboard.press('l')
+  await choose('priority')
   await jump(34)
   await expect(page.locator('#outcome')).toHaveAttribute('data-status', 'departed')
   await expect(page.locator('#order .training')).toBeVisible()
@@ -862,14 +893,15 @@ test('the last train and flyover share the exit and stop on skip', async ({ page
   session.order({ kind: 'build', id: 'grid3' })
   session.order({ kind: 'range', id: 'grid3' })
   session.order({ kind: 'reserve', id: 'grid2' })
-  session.advance(90_000)
+  protectNinthWave(session)
+  session.advance((story.defaultSeconds - session.run.tick / ticksPerSecond) * 1000 / session.speed)
   await restore(page, session)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.keyboard.press('Shift+m')
   await expect(page.locator('[data-action="audio"]')).toHaveAttribute('aria-pressed', 'true')
   await play(page)
   await page.keyboard.press('Tab')
-  await advance(page, 100_000)
+  await finishAtTripleSpeed(page, story.defaultSeconds)
   const overlay = page.locator('#overlay')
   await expect(overlay).toHaveAttribute('data-status', 'departed')
   await expect(overlay).toHaveAttribute('data-flight', 'passing')

@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { grid, groupPosition, routes } from '../../src/content/field'
 import { mission } from '../../src/content/mission'
 import {
-  assign, createRun, earlyStart, issue, nextWave, radius, reply, rules, tick, ticksPerSecond, workshopOpen,
+  assign, balance, createRun, earlyStart, issue, nextWave, radius, reply, rules, tick, ticksPerSecond, workshopOpen,
   type Order, type Run,
 } from '../../src/simulation/run'
 
@@ -176,7 +176,7 @@ test('an early start charges neither extra time nor duplicate bonuses and settle
   expect(run.spawned).toBe(waves[0].pack)
   expect(nextWave(run)).toBeNull()
   expect(earlyStart(run)).toBe(false)
-  expect(run.rm).toBe(before + rules.earlyReward)
+  expect(run.rm).toBe(before + balance(run).earlyReward)
   advance(run, delivery.bookingClosesSeconds - 1)
   expect(nextWave(run)).toBe(waves[3].startSeconds)
   const booked = structuredClone(run)
@@ -185,7 +185,7 @@ test('an early start charges neither extra time nor duplicate bonuses and settle
     const regular = structuredClone(gap)
     advance(regular, waves[3].startSeconds)
     expect(earlyStart(gap)).toBe(true)
-    expect(gap).toEqual({ ...regular, rm: regular.rm + rules.earlyReward })
+    expect(gap).toEqual({ ...regular, rm: regular.rm + balance(regular).earlyReward })
     advance(gap, departureSeconds)
     expect(gap.radio).toBe('pending')
     expect(earlyStart(gap)).toBe(false)
@@ -224,6 +224,12 @@ test('only a decision during waves eight or nine can displace the passenger defa
   tick(run)
   const first = structuredClone(run)
   expect(assign(first, 'archive')).toBe(true)
+  for (const state of [first, run]) {
+    advance(state, 523)
+    expect(issue(state, { kind: 'blackout' })).toBe(true)
+    advance(state, 528)
+    expect(issue(state, { kind: 'priority' })).toBe(true)
+  }
   advance(run, story.defaultSeconds - step)
   const last = structuredClone(run)
   expect(assign(last, 'archive')).toBe(true)
@@ -251,9 +257,15 @@ test.each(['store', 'depot'])('a specialized %s and two outposts can hold throug
   expect(issue(run, { kind: 'build', id: 'grid3' })).toBe(true)
   expect(issue(run, { kind: 'capacity', id: 'grid3' })).toBe(true)
   for (const wave of waves.slice(5)) {
+    if (wave.startSeconds >= 510) {
+      advance(run, wave.startSeconds + 10)
+      expect(issue(run, { kind: 'blackout' })).toBe(true)
+    }
     advance(run, wave.startSeconds + 25)
     expect(issue(run, { kind: 'priority' })).toBe(true)
   }
+  advance(run, 610)
+  expect(issue(run, { kind: 'priority' })).toBe(true)
   advance(run, departureSeconds - step)
   expect(run.cleared).toBe(waves.length)
   expect(nextWave(run)).toBeNull()

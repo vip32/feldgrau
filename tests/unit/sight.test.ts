@@ -80,7 +80,7 @@ test('a close group emerging from the factory does not expose a neighbour behind
   run.tick = 1000
   run.groups = [approach(1, 30), approach(1, 0, 2)]
   fight(run)
-  expect(run.groups.map(g => g.health)).toEqual([7, 10])
+  expect(run.groups.map(g => g.health)).toEqual([8, 10])
 })
 
 test('supporting roofs are exempt, high views clear lower roofs and corner contact still counts', () => {

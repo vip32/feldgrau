@@ -2,7 +2,7 @@
 
 import { refinement as text } from '../content/refinement'
 import { de } from '../content/de'
-import { rules, startingFunds, ticksPerSecond, type Difficulty, type Run } from '../simulation/run'
+import { balance, rules, startingFunds, ticksPerSecond, type Difficulty, type Run } from '../simulation/run'
 import type { Session } from '../simulation/session'
 import { clock, money } from './mission'
 import './refinement.css'
@@ -35,7 +35,9 @@ export function missionOptions(briefing: HTMLElement, session: Session, refresh:
   let key = ''
   function explain() {
     const difficulty = level.value as Difficulty
-    description.textContent = money(startingFunds[difficulty]) + ' · ' + text.level[difficulty]
+    const curve = balance({ difficulty, originalBalance: session.run.originalBalance })
+    const hint = curve.reinforced ? ' ' + text.reinforced : ''
+    description.textContent = money(startingFunds[difficulty]) + ' · ' + text.level[difficulty] + hint
     apply.disabled = level.value === session.run.difficulty && seed.valueAsNumber === session.run.seed
   }
   form.oninput = explain
@@ -50,14 +52,15 @@ export function missionOptions(briefing: HTMLElement, session: Session, refresh:
   function update(reset = false) {
     const run = session.run
     const editable = session.mode === 'ready' && !run.posts.length && run.delivery === 'open' && !run.reserve && !run.priorityUntil
-    const state = [run.seed, run.difficulty, editable].join('/')
+    const state = [run.seed, run.difficulty, run.originalBalance, editable].join('/')
     if (!reset && state === key) return
     key = state
     seed.value = String(run.seed)
     level.value = run.difficulty
     seed.disabled = level.disabled = !editable
     apply.hidden = shuffle.hidden = !editable
-    caption.textContent = editable ? text.beforeSetup : text.locked
+    const original = run.originalBalance && run.difficulty !== 'recruit'
+    caption.textContent = editable ? text.beforeSetup : original ? text.original : text.locked
     explain()
   }
   briefing.addEventListener('close', () => update(true))
@@ -80,7 +83,7 @@ export function recordAttempt(run: Run): Score | null {
   if (run.status === 'holding') return null
   const recorded = records.get(run)
   if (recorded) return recorded
-  const key = scoreKey + run.difficulty + (run.training ? '.trained' : '')
+  const key = scoreKey + (balance(run).reinforced ? 'v8.' : '') + run.difficulty + (run.training ? '.trained' : '')
   const pending = temporaryRecords.get(key)
   let previous = pending?.last ?? null
   let best = pending?.best ?? 0
