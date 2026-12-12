@@ -14,7 +14,8 @@ import fragmentSource from './weather.frag?raw'
 /**
  * Create the transparent scenery mesh. Each quad stores a world-space source,
  * a phase and two seeded variations. Only the uniforms change during playback.
- * The returned material expects seconds, dusk in [0, 1] and pixels per metre.
+ * The material expects elapsed seconds, pixels per metre and two values in [0, 1]
+ * for dusk and lamp power.
  */
 export function weather(scene: Scene, viewport: Vector2) {
   const mesh = new Mesh('weather', scene)
@@ -38,7 +39,8 @@ export function weather(scene: Scene, viewport: Vector2) {
   }
   for (let i = 0; i < 42; i++) emit(2, [-4.11, 4.59, 0], i / 42)
   for (const light of lamps) emit(3, light, 0)
-  emit(3, brazier, 0)
+  // For fixed halos the phase records the fraction that stays lit in daylight.
+  emit(3, brazier, .3)
   for (let i = 0; i < 20; i++) emit(4, [-5.4, 2.47, 0], i / 20)
   for (let i = 0; i < 3600; i++) {
     emit(0, [(random() - .5) * 142, 0, (random() - .5) * 142], random())
@@ -53,7 +55,7 @@ export function weather(scene: Scene, viewport: Vector2) {
   mesh.freezeWorldMatrix()
   const material = new ShaderMaterial('weather', scene, { vertexSource, fragmentSource }, {
     attributes: ['position', 'uv', 'seed'],
-    uniforms: ['worldViewProjection', 'viewport', 'pixels', 'seconds', 'dusk'],
+    uniforms: ['worldViewProjection', 'viewport', 'pixels', 'seconds', 'dusk', 'lampPower'],
     needAlphaBlending: true,
   })
   material.backFaceCulling = false

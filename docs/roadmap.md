@@ -6,7 +6,7 @@
 
 **12 December 2026 · Phase 1 · Winter yard complete**
 
-Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Watch the light fade over the train, then press **T** to change the light and **F** to pause or resume snow and steam. The [720p review](winter-yard.md) shows where to find the winter figures.
+Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Watch the platform lamps come on as the sun fades. Press **T** to switch between afternoon and dusk and **F** to pause or resume snow and steam. The [720p review](winter-yard.md) shows where to find the winter figures.
 
 **Next task · 1.6** — Animate the two Stukas and add spatial engine audio. Verify that the player can still select the workshop as the aircraft pass over the train. Keep the camera elevated.
 
@@ -138,6 +138,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | 1.4 | Recorded [24 timed laps and eight screenshots](performance-baseline.md) on three machines. At 720p the Iris Xe laptop averaged 60 fps in Chromium 159. At 1080p Edge 158 averaged 55.12 fps on the RTX 3080 and 37.95 fps on the default Radeon. Chromium 159 averaged 23.59 fps on the HD 630 with 42 intervals above 50 ms. Test the actual presets in 1.8. |
 | 2026-12-12 | 1.5 | Created the [winter yard and asset record](winter-yard.md). Checked the coats beside the brazier from four sides at 720p, verified 16 workshop picks with weather running and reviewed the visible browser baselines. Updated the [rendering and scheduling diagrams](architecture.md#building-the-yard). |
 | 2026-12-12 | 1.5 | Verified [30 measured laps on three machines](winter-yard.md#hardware-checks), including 12 before adding effects. The winter scene averaged 60 fps at 720p on Iris Xe in headless Chromium 159, 55.18 fps at 1080p on the RTX 3080 in visible Edge 158 and 23.87 fps at 720p on the HD 630 in visible Chromium 159. All 13 unit tests, 7 browser tests and 9 Mermaid diagrams passed. |
+| 2026-12-12 | 1.5 review | Revised the [two lighting settings](winter-yard.md) after the owner found them hard to distinguish. The sun gives way to blue skylight and the lamps come on. Shortened manual transitions to 1.2 seconds. Verified all 32 workshop clicks across both lighting settings, four bearings and both zoom limits at 720p and 1080p in Chromium on Iris Xe. |
 
 ## How to update this plan
 

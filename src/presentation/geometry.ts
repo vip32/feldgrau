@@ -7,7 +7,7 @@ import type { Scene } from '@babylonjs/core/scene'
 import type { Material } from '@babylonjs/core/Materials/material'
 
 export type XYZ = [number, number, number]
-export const surface = { plain: 0, ground: 1, brick: 2, timber: 3, roof: 4, lit: 5, steel: 6 }
+export const surface = { plain: 0, ground: 1, brick: 2, timber: 3, roof: 4, lit: 5, steel: 6, switched: 7 }
 
 /** Return a function that produces the same sequence of values in `[0, 1)` for a given seed. */
 export function randomSequence(seed: number) {

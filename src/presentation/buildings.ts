@@ -13,7 +13,7 @@ export const lamps: XYZ[] = [
 function windowPane(b: Batch, x: number, y: number, z: number, side: number, lit: boolean) {
   const offset = (depth: number) => z + side * depth
   b.box(x, y, z, 1.48, 1.68, .15, trim)
-  b.box(x, y, offset(.08), 1.25, 1.43, .04, lit ? glass : 0x27323a, lit ? mat.lit : 0)
+  b.box(x, y, offset(.08), 1.25, 1.43, .04, lit ? glass : 0x27323a, lit ? mat.switched : 0)
   for (const dx of [-.21, .21]) b.box(x + dx, y, offset(.12), .055, 1.45, .05, iron)
   for (const dy of [-.25, .25]) b.box(x, y + dy, offset(.13), 1.26, .06, .06, iron)
   b.box(x, y + .89, z, 1.73, .19, .29, 0x6a483d, mat.brick)
@@ -243,7 +243,7 @@ export function addLamps(b: Batch) {
     b.box(x, y + .24, z, .08, .42, .08, iron)
     if (z < 0) b.box(x, y + .32, z + .2, .08, .08, .48, iron)
     b.cylinder(x, y + .08, z, .32, .16, iron, 'y', 8, .09)
-    b.cylinder(x, y - .07, z, .155, .2, 0xffedb5, 'y', 8, .155, mat.lit)
+    b.cylinder(x, y - .07, z, .155, .2, 0xffedb5, 'y', 8, .155, mat.switched)
     b.cylinder(x, y - .21, z, .098, .08, iron, 'y', 8, .16)
   }
 }

@@ -28,6 +28,8 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   let seconds = 0
   let dusk = true
   let phase = motion.matches ? 1 : .15
+  // The opening fades slowly. An explicit time change needs prompt visual feedback.
+  let fadeDurationMs = 7000
   let previousTime: number | null = null
   function updateSky() {
     ui.atmosphere(dusk, paused, phase !== Number(dusk))
@@ -46,7 +48,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     previousTime = time
     if (!paused) seconds += elapsed / 1000
     const fading = phase !== Number(dusk)
-    phase = motion.matches ? Number(dusk) : clamp(phase + (dusk ? 1 : -1) * elapsed / 7000, 0, 1)
+    phase = motion.matches ? Number(dusk) : clamp(phase + (dusk ? 1 : -1) * elapsed / fadeDurationMs, 0, 1)
     if (transition) {
       const { from, to, start } = transition
       const t = Math.min(1, (performance.now() - start) / 300)
@@ -130,8 +132,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       case 'reset': move({ ...home }); break
       case 'time':
       case 'freeze':
-        if (key === 'time') dusk = !dusk
-        else paused = !paused
+        if (key === 'time') {
+          fadeDurationMs = 1200
+          dusk = !dusk
+        } else paused = !paused
         updateSky()
         requestDraw()
         break

@@ -7,6 +7,7 @@ uniform vec2 viewport;
 uniform float pixels;
 uniform float seconds;
 uniform float dusk;
+uniform float lampPower;
 varying vec2 local;
 varying vec4 tint;
 varying vec3 vapor;
@@ -39,16 +40,19 @@ void main() {
     float size = stack ? .38 + age * (2.6 + a) : .21 + age * (.88 + b);
     radius = pixels * size * (stack ? vec2(1., .94) : vec2(1.34, .68));
     float alpha = smoothstep(0.,.09,age) * (1. - smoothstep(.18,1.,age));
-    vec3 light = mix(vec3(.94,.93,.91),vec3(.69,.74,.85),dusk);
+    vec3 light = mix(vec3(1.,.96,.87),vec3(.50,.615,.79),dusk);
     tint = vec4(light,alpha * (stack ? .49 : .43));
     vapor = vec3(a * 31., b * 31., age + .1);
   } else {
     bool lamp = kind < 3.5;
     float t = seed.y;
     if (!lamp) p += vec3(-6.9,-2.16,0.) * t;
-    radius = vec2(pixels * (lamp ? 1.65 : .58 + 1.38 * t));
-    float alpha = lamp ? .39 : .138 * (1. - t) + (t == 0. ? .66 : 0.);
-    tint = vec4(1.,.61,.21,alpha * (.56 + .44 * dusk));
+    // Keep the fixed halos under the platform canopy when viewed from above.
+    if (lamp) p.y -= .14;
+    radius = pixels * (lamp ? vec2(1.8, .83) : vec2(.58 + 1.38 * t));
+    float alpha = lamp ? .43 * mix(t, 1., lampPower)
+      : (.16 * (1. - t) + (t == 0. ? .66 : 0.)) * mix(.18,1.,dusk);
+    tint = vec4(1.,.61,.21,alpha);
   }
   // Expand in the image plane while retaining the source's depth. Opaque roofs,
   // rolling stock and tower legs can therefore hide particles behind them.

@@ -6,6 +6,8 @@
 
 On the [title screen](concepts/01-title.png), a locomotive headlamp cuts through snow. In the [command bunker](concepts/02-command-bunker.png), a desk lamp echoes the same cone of light. In the [freight yard](concepts/03-stalingrad.png), that light leads the eye to the platform. These three lights connect the scenes. They must still serve that purpose at the lowest graphics setting.
 
+In the [winter yard](winter-yard.md), distinguish afternoon from dusk even with the weather frozen. Afternoon sun lights the snow and casts shadows across it. At dusk, let the lamps and windows draw attention to the platform and workshops. Keep the tracks visible in the blue shadows.
+
 Set FELDGRAU in heavy, condensed, weathered capitals above a thin oxblood rule and the dates 1939–1945. Use clean numerals and command labels at small sizes. Keep wear on surfaces and the title, away from subtitles and numbers. Dossiers use typewritten text, stamps and fold lines. Check font licenses, German glyph coverage and numeral legibility before use.
 
 | Working color | Suggested value | Use |

@@ -37,8 +37,8 @@ body { overflow: hidden; user-select: none }
 #status button { margin: 1.5rem auto; border: 1px solid; padding: 0 1rem }
 .vignette { background: radial-gradient(ellipse, transparent 50%, #09101a24 80%, #080b1059) }
 #selected, #hover { stroke-linejoin: round; fill: none; stroke-width: 2px }
-#selected { stroke: var(--gold); filter: drop-shadow(0 0 4px #ed922d); fill: #ffbd4f0a }
-#hover { stroke: var(--ivory); stroke-dasharray: 6 3; fill: #ffedc520 }
+#selected { stroke: var(--gold); filter: drop-shadow(0 0 1px #130e08) drop-shadow(0 0 4px #ed922d); fill: #ffbd4f0a }
+#hover { stroke: var(--ivory); stroke-dasharray: 6 3; filter: drop-shadow(0 0 1px #130e08); fill: #ffedc520 }
 .plate {
   position: absolute; display: flex; align-items: center;
   padding: 5px;

@@ -10,6 +10,7 @@ uniform vec3 lamps[LAMP_COUNT];
 uniform vec3 brazier;
 uniform vec3 toEye;
 uniform float dusk;
+uniform float lampPower;
 
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -43,13 +44,13 @@ vec2 lighting(vec3 n) {
 // catching the faces of the brickwork, barrels and winter coats.
 float lamp(vec3 p, vec3 n) {
   float d2 = dot(p,p);
-  if (d2 > 32. || p.y > .18) return 0.;
+  if (d2 > 43. || p.y > .18) return 0.;
   float incidence = max(0., dot(-p,n) * inversesqrt(d2 + .01));
-  float pool = (1. - smoothstep(1.,32.,d2)) / (1. + d2 * .26);
+  float pool = (1. - smoothstep(1.,43.,d2)) / (1. + d2 * .22);
   return pool * (.29 + .94 * incidence) * (1.-smoothstep(-.4,.18,p.y));
 }
 void main() {
-  vec3 fog = mix(vec3(.50,.54,.59),vec3(.195,.242,.318),dusk);
+  vec3 fog = mix(vec3(.70,.685,.64),vec3(.104,.154,.236),dusk);
   float distanceToYard = length(pos.xz);
   if (distanceToYard > 69.) {
     gl_FragColor = vec4(fog,1.);
@@ -85,26 +86,34 @@ void main() {
   vec2 occ = lighting(n);
   float sun = max(0.,dot(n,normalize(vec3(-.85,1.,.5))));
   color *= .8+.37*dirt;
-  vec3 sky = mix(vec3(.55,.59,.65),vec3(.35,.419,.54),dusk);
-  vec3 sunColor = mix(vec3(.42,.384,.34),vec3(.201,.166,.146),dusk);
-  color *= sky + n.y*.15 + sunColor*sun*(1.-occ.y);
-  color *= (1.-.55*occ.x)*(1.-.23*occ.y);
-  if(kind>5.5) {
+  // Direct winter sun leaves the yard at dusk. Keep skylight on the snow
+  // and a little reflected light on vertical faces to preserve silhouettes.
+  vec3 sky = mix(vec3(.59,.62,.69),vec3(.251,.339,.474),dusk);
+  vec3 sunlight = vec3(.92,.693,.423) * (1. - dusk) * sun * (1.-occ.y);
+  color *= sky + n.y*mix(.14,.08,dusk) + sunlight;
+  color *= (1.-.55*occ.x)*(1.-mix(.19,.035,dusk)*occ.y);
+  if(kind>5.5 && kind<6.5) {
     float rim = pow(1.-clamp(dot(toEye,n),0.,1.),3.);
     color += vec3(.105,.121,.156)*(pow(max(0.,n.y),5.)+.52*rim)*(1.-occ.y);
   }
 
+  // Soften the brightest sunlit snow before adding the lamp highlights.
+  color -= .6 * max(color - .86, 0.);
   float glow = 0.;
-  for (int i = 0; i < LAMP_COUNT; i++) glow += lamp(pos-lamps[i],n);
+  if (lampPower > 0.) {
+    for (int i = 0; i < LAMP_COUNT; i++) glow += lamp(pos-lamps[i],n);
+    glow *= 1.65 * lampPower;
+  }
   vec3 head = pos - vec3(-5.4,2.47,0.);
   float beam = length(vec2(head.z,head.y-.31*head.x));
   glow += (1.-smoothstep(.1, .41+.28*abs(head.x), beam))
-    * smoothstep(0.,1.,-head.x) * (1.-smoothstep(4.,11.,-head.x)) * .56;
-  color += vec3(1.,.552,.183)*glow*mix(.87,1.52,dusk);
+    * smoothstep(0.,1.,-head.x) * (1.-smoothstep(4.,11.,-head.x)) * mix(.12,1.,dusk);
+  color += vec3(1.,.552,.183)*glow;
   vec3 coal = pos - brazier;
   float warmth = 1. - smoothstep(.1,6.25,dot(coal,coal));
-  color += vec3(.54,.207,.048)*warmth*(.28+max(0.,dot(-coal,n)));
+  color += vec3(.54,.207,.048)*warmth*(.28+max(0.,dot(-coal,n)))*mix(.35,1.,dusk);
   if(kind>4.5 && kind<5.5) color = surface.rgb * mix(.91,1.12,dusk);
+  if(kind>6.5) color = mix(vec3(.207,.256,.294),surface.rgb * 1.16,lampPower);
   // Cool aerial perspective and subtle film grain.
   float mist = smoothstep(19.,69.,distanceToYard);
   vec2 edge = gl_FragCoord.xy/viewport-.5;

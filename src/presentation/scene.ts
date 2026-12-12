@@ -10,7 +10,7 @@ import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture'
 import { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import '@babylonjs/core/Culling/ray'
 import { extent, sites } from '../content/yard'
-import { bearing, pitch, quarter, scale, type Size, type View } from './view'
+import { bearing, clamp, pitch, quarter, scale, type Size, type View } from './view'
 import { Batch, surface } from './geometry'
 import { lamps, warehouse, waterTower } from './buildings'
 import { railway } from './railway'
@@ -61,7 +61,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   const fixed = new ShaderMaterial('scenery', scene, { vertexSource, fragmentSource }, {
     attributes: ['position', 'normal', 'paint'],
     defines: ['#define LAMP_COUNT ' + lamps.length],
-    uniforms: ['worldViewProjection', 'span', 'viewport', 'lamps', 'toEye', 'dusk', 'brazier'],
+    uniforms: ['worldViewProjection', 'span', 'viewport', 'lamps', 'toEye', 'dusk', 'lampPower', 'brazier'],
     samplers: ['snow', 'shadows'],
   })
   fixed.setTexture('snow', snow).setTexture('shadows', shadows)
@@ -108,8 +108,11 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     } else if (lastDusk === dusk && lastSeconds === seconds) return
     lastDusk = dusk
     lastSeconds = seconds
-    fixed.setFloat('dusk', dusk)
-    air.material.setFloat('seconds', seconds).setFloat('dusk', dusk)
+    // Let daylight recede before the windows, pools of light and halos come on together.
+    const level = clamp((dusk - .35) / .45, 0, 1)
+    const lampPower = level * level * (3 - 2 * level)
+    fixed.setFloat('dusk', dusk).setFloat('lampPower', lampPower)
+    air.material.setFloat('seconds', seconds).setFloat('dusk', dusk).setFloat('lampPower', lampPower)
     scene.render()
   }
 

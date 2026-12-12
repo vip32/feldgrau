@@ -16,6 +16,27 @@ function bearing(page: Page) {
   return page.locator('#needle').evaluate(node => (node as SVGGElement).transform.baseVal.getItem(0).angle)
 }
 
+// Decode the captured pixels in Chromium. A changed image alone could just
+// mean one flake moved. Check both the daylight and the warm platform lights.
+function measureLight(page: Page, capture: Buffer) {
+  return page.evaluate(async src => {
+    const image = new Image()
+    image.src = src
+    await image.decode()
+    const { width, height } = image
+    const context = new OffscreenCanvas(width, height).getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const { data } = context.getImageData(0, 0, width, height)
+    let luma = 0, amber = 0
+    for (let i = 0; i < data.length; i += 4) {
+      const red = data[i], green = data[i + 1], blue = data[i + 2]
+      luma += .2126 * red + .7152 * green + .0722 * blue
+      if (red > 175 && red - blue > 82) amber++
+    }
+    return { meanLuma: luma / (width * height), amberFraction: amber / (width * height) }
+  }, 'data:image/png;base64,' + capture.toString('base64'))
+}
+
 test('the workshop can be picked on the canvas from all four sides', async ({ page }) => {
   await openYard(page)
   const start = await bearing(page)
@@ -101,12 +122,14 @@ test.describe('animated yard', () => {
     // Sample the stack and platform away from the controls. Compare within
     // this run so differences in graphics drivers do not require new fixtures.
     const stack = () => page.screenshot({ clip: { x: 500, y: 190, width: 220, height: 160 } })
-    const dusk = await stack()
+    const dusk = await measureLight(page, await stack())
     await page.keyboard.press('t')
     await expect(time).toHaveAttribute('aria-busy', 'false')
     await expect(time).toContainText(de.afternoon)
     const still = await stack()
-    expect(still.equals(dusk)).toBe(false)
+    const afternoon = await measureLight(page, still)
+    expect(afternoon.meanLuma - dusk.meanLuma).toBeGreaterThan(45)
+    expect(dusk.amberFraction - afternoon.amberFraction).toBeGreaterThan(.02)
     expect((await stack()).equals(still)).toBe(true)
     await page.keyboard.press('f')
     await expect.poll(async () => (await stack()).equals(still)).toBe(false)

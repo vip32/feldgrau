@@ -96,6 +96,8 @@ flowchart TD
     Frag -->|Colour and depth| Blend["Depth test and blend"]
     Sources["Flakes, steam and lights"] --> Air["One transparent mesh"]
     Air --> Weather["Weather shaders"]
+    Lighting["Daylight and lamp power"] --> Frag
+    Lighting --> Weather
     Weather --> Blend
     Blend --> Output["Canvas pixels"]
 ```
@@ -114,8 +116,9 @@ flowchart TD
 The [weather builder](../src/presentation/weather.ts) allocates four vertices and two triangles per particle. Each set of four vertices shares a source position, effect type, starting phase and two seeded variations. The GPU reuses these buffers on every frame.
 
 - **Motion.** The [weather vertex shader](../src/presentation/weather.vert) moves the particle centres in yard coordinates. Snow falls in a crosswind. Exhaust rises from the stack and smaller wisps spread from the locomotive's cylinders. Lamp haze stays at the fixtures. The shader expands each centre into a rectangle facing the camera, using the current drawing buffer scale.
-- **Appearance.** The [weather fragment shader](../src/presentation/weather.frag) softens the edges of the flakes and light pools. Three scales of noise give the steam uneven edges. The glow around each light and the illumination of nearby solid surfaces use the same dusk value.
-- **Independent controls.** **F** freezes or resumes the weather clock. **T** reverses the lighting transition from its current point, even when the weather is frozen. A full fade takes seven seconds of accumulated animation time. The opening fade starts partway towards dusk. The time button's `aria-pressed` reports the target and `aria-busy` reports whether the fade is underway.
+- **Appearance.** The [weather fragment shader](../src/presentation/weather.frag) softens the edges of the flakes and light pools. Three scales of noise give the steam uneven edges. The steam picks up the colour of the sky. A dark edge keeps selection and hover outlines readable against bright snow.
+- **Lighting.** The scenery shader fades the directional sunlight and its cast shadows into blue skylight. The renderer raises lamp power smoothly between dusk values of 0.35 and 0.8. Both shaders receive that value so the station lamps, windows, pools of light and halos brighten together. The headlamp and brazier stay lit throughout. Changing the light reuses the baked shadows and existing meshes.
+- **Independent controls.** **F** freezes or resumes the weather clock. **T** reverses the lighting transition from its current point, even when the weather is frozen. The opening starts 15% into a seven-second fade. Choosing a time with the button or keyboard switches to a 1.2-second full fade. A reversal covers only the remaining distance. The time button's `aria-pressed` reports the target and `aria-busy` reports whether the fade is underway.
 
 These are presentation controls. A future mission can drive lighting from simulation events without letting a player change the delivery deadline by freezing the snow.
 
@@ -231,7 +234,7 @@ flowchart TD
 | Check | What it establishes | What still needs review |
 | --- | --- | --- |
 | [Vitest](../tests/unit/view.test.ts) | Projection, bounded drag and zoom, cursor anchoring, site cycling and workshop visibility at 720p and 1080p. | Actual mesh hits and screen appearance. |
-| [Playwright](../tests/browser/yard.spec.ts) | Canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. Also checks the time and freeze controls, a live change to reduced motion and rendered pixels around the stack when changing light, pausing and resuming. | Full fade duration, particle paths, colour and silhouette quality, context restoration and other browser engines. |
+| [Playwright](../tests/browser/yard.spec.ts) | Canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. Also checks the time and freeze controls, a live change to reduced motion and rendered pixels around the stack. The light test checks the change in mean brightness and the proportion of amber pixels with the weather frozen. | Full fade duration, particle paths, colour and silhouette quality, context restoration and other browser engines. |
 | [Statistics tests](../tests/unit/benchmark.test.mjs) | Elapsed-time FPS, percentiles, rounding, stall counts and invalid input. | Actual browser frame pacing. |
 | [Hardware review](winter-yard.md) | The [baseline](performance-baseline.md) and winter yard runs use the same camera route to compare frame intervals and stalls. Screenshots support visual checks. | Frame presentation on a monitor and the cost of the planned flyover, presets and full mission. |
 
