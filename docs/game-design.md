@@ -4,6 +4,12 @@
 
 **Current playtest.** The [ten-wave pilot](pilot-review.md) implements preparation, timed waves, placement, upgrades, priority, one incoming booking, the radio decision, the last carriage, letters and local retries. Mobile groups, experience and campaign progression remain proposals.
 
+## The playable defense
+
+The player turns available buildings into crewed roof positions and can build four independent posts beside the approaches. Each crew attacks automatically. Upgrades change what happens on screen and in the simulation. One fires faster at a single squad. The other reaches farther and can hit several squads in a cluster. Return fire can interrupt a post. The red pressure bar and exclamation mark show the danger and recovery. Ground posts endure more pressure.
+
+A direct burst is free and recharges every five seconds. The Stuka order pauses the yard while the player picks a location from the moving squads. Confirming spends one point shared with priority and the radio choice. The two-second delay lets squads move out of the marked area and others enter it. All timings and effects are fictional game values. See the [wave schedule and controls](combat-review.md).
+
 ## The central decision
 
 The next train has one carriage left. The budget covers both an immediate upgrade and a later delivery. The player has to decide what must be ready before the next wave and who gets the scarce space. The platform shows the consequences. When the train leaves, the people waiting there have either boarded or stayed behind.

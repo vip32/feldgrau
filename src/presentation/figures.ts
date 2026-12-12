@@ -121,22 +121,23 @@ export function waitingPassengers(b: Batch) {
 }
 
 /**
- * Append unarmed personnel, railway staff and travelers to a non-selectable
- * scenery batch. Origins are boot locations in yard metres, with Y on the
- * platform deck or the snow. Yaw is in radians and size scales the whole pose.
+ * Append unarmed railway staff to the platform scenery batch. Origins are
+ * boot locations in yard metres, with Y on the platform deck. Yaw is in radians and size scales the whole pose.
  */
 export function winterFigures(b: Batch) {
   figure(b, 'porter', 'waiting', [-11.5, platform, 3.04], -1.32, 1.02)
   figure(b, 'railway', 'walking', [-4.6, platform, 2.96], 1.45, 1)
   figure(b, 'railway', 'waiting', [8.14, platform, 3.04], -.3, 1.04)
+}
 
-  // Keep the central track bed, workshop entrances and approach lanes clear.
-  figure(b, 'field', 'walking', [3.8, 0, -10.12], -1.55, 1.03)
+/** Add the off-platform workers who leave the yards before the first wave. */
+export function yardWorkers(b: Batch) {
+  figure(b, 'field', 'walking', [5.2, 0, -10.95], -1.55, 1.03)
   const [x, , z] = brazier
   figure(b, 'field', 'waiting', [x - .93, 0, z + .12], 1.06, 1.04)
   figure(b, 'railway', 'warming', [x + .93, 0, z - .06], -1.53, .99)
-  figure(b, 'porter', 'carrying', [-16.95, 0, -9.87], .97, .96)
-  figure(b, 'field', 'walking', [19.2, 0, -10.65], -1.2, .99)
-  figure(b, 'field', 'walking', [20.99, 0, -10.45], -1.48, 1.04)
-  figure(b, 'field', 'waiting', [22.47, 0, -11.08], -1.06, 1)
+  figure(b, 'porter', 'carrying', [-16.95, 0, -14.6], .97, .96)
+  figure(b, 'field', 'walking', [24, 0, -16.3], -1.2, .99)
+  figure(b, 'field', 'walking', [25.36, 0, -16.1], -1.48, 1.04)
+  figure(b, 'field', 'waiting', [26.5, 0, -16.7], -1.06, 1)
 }

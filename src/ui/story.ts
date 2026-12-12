@@ -41,6 +41,9 @@ export function guide(run: Run) {
   if (!run.posts.length) return prompt('01 · ' + de.build, text.build, 'data-instruct="store"')
   if (!run.posts.some(p => p.upgrade)) return prompt('02 · ' + de.upgrade, text.upgrade, 'data-instruct="upgrade"')
   if (run.delivery === 'open') return prompt('03 · ' + text.cargo, text.book + ' ' + clock(delivery.bookingClosesSeconds), 'data-instruct="request"')
+  if (run.cleared > 0 && !run.posts.some(p => p.id.startsWith('grid'))) {
+    return prompt(de.newSite, de.reinforcements, 'data-instruct="grid3"')
+  }
   return ''
 }
 

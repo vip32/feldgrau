@@ -65,45 +65,52 @@ test('entry times and breaches use exact ticks and all lanes end at the same sta
   tick(run)
   const group = run.groups[0]
   expect(groupPosition(group)).toEqual(routes[group.lane][0])
-  advance(run, first + rules.travelSeconds / 2)
+  advance(run, first + group.travelTicks / ticksPerSecond / 2)
   expect(group.progress).toBe(.5)
-  expect(run.spawned).toBe(2)
-  advance(run, first + rules.travelSeconds)
+  expect(run.spawned).toBe(waves[0].pack)
+  advance(run, first + group.travelTicks / ticksPerSecond)
   expect(run.groups).not.toContain(group)
-  expect(run.station).toBe(station.initial - station.lossPerBreach)
+  expect(run.station).toBe(station.initial - station.lossPerBreach * waves[0].pack)
   for (const route of routes) expect(groupPosition(group)).toEqual(route.at(-1))
 })
 
 test('same seed reproduces lane choices and a different seed changes the approaches', () => {
   function approaches(seed: number) {
     const run = createRun(seed)
-    return Array.from({ length: waves[0].count }, (_, index) => {
+    return Array.from({ length: waves[0].count / waves[0].pack }, (_, index) => {
       advance(run, waves[0].startSeconds + waves[0].intervalSeconds * index)
-      return run.groups.at(-1)!.lane
-    })
+      return run.groups.slice(-waves[0].pack).map(g => g.lane)
+    }).flat()
   }
   expect(approaches(1942)).toEqual(approaches(1942))
   expect(approaches(1942)).not.toEqual(approaches(1943))
   expect(new Set(approaches(1942)).size).toBe(routes.length)
 })
 
-test('range reaches a distant group sooner while capacity shortens the action interval', () => {
+test('a range upgrade trades cadence for area damage while capacity doubles the number of bursts', () => {
   const basic = createRun()
   expect(issue(basic, store)).toBe(true)
   const range = structuredClone(basic)
   const capacity = structuredClone(basic)
   expect(issue(range, { kind: 'range', id: store.id })).toBe(true)
   expect(issue(capacity, { kind: 'capacity', id: store.id })).toBe(true)
-  for (const run of [range, capacity, basic]) advance(run, waves[0].startSeconds + 3)
-  expect(range.groups[0].health).toBeLessThan(basic.groups[0].health)
-  expect(capacity.groups[0].health).toBe(basic.groups[0].health)
-  for (const run of [capacity, basic]) advance(run, waves[0].startSeconds + 8.5)
-  expect(capacity.posts[0].lastAction).toBeGreaterThan(basic.posts[0].lastAction)
+  expect(radius(range.posts[0])).toBeGreaterThan(radius(basic.posts[0]))
+  for (const run of [range, capacity, basic]) advance(run, waves[0].startSeconds + 1 - step)
+  expect(range.events.filter(e => e.kind === 'shell')).toHaveLength(1)
+  expect(basic.events.filter(e => e.kind === 'gun')).toHaveLength(2)
+  expect(capacity.events.filter(e => e.kind === 'burst')).toHaveLength(4)
+  const boosted = createRun()
+  issue(boosted, store)
+  issue(boosted, { kind: 'capacity', id: store.id })
+  advance(boosted, waves[0].startSeconds - step)
+  issue(boosted, { kind: 'priority' })
+  advance(boosted, waves[0].startSeconds + 1 - step)
+  expect(boosted.events.filter(e => e.kind === 'burst')).toHaveLength(8)
 })
 
 test('priority doubles post cadence, cannot stack or overdraw and recharges to the limit', () => {
   const run = createRun()
-  expect(issue(run, { kind: 'build', id: 'grid4' })).toBe(true)
+  expect(issue(run, store)).toBe(true)
   advance(run, waves[0].startSeconds)
   const ordinary = structuredClone(run)
   const priority = { kind: 'priority' } as const
@@ -114,7 +121,8 @@ test('priority doubles post cadence, cannot stack or overdraw and recharges to t
   const firstAction = waves[0].startSeconds + 1
   advance(run, firstAction)
   advance(ordinary, firstAction)
-  expect(run.groups[0].health).toBeLessThan(ordinary.groups[0].health)
+  const shots = (state: Run) => state.events.filter(event => event.kind === 'gun').length
+  expect(shots(run) - 1).toBe((shots(ordinary) - 1) * 2)
   const exhausted = createRun()
   for (let i = 0; i < budget.commandPoints; i++) {
     expect(issue(exhausted, priority)).toBe(true)
@@ -165,7 +173,7 @@ test('an early start charges neither extra time nor duplicate bonuses and settle
   const before = run.rm
   expect(earlyStart(run)).toBe(true)
   expect(run.tick).toBe(waves[0].startSeconds * ticksPerSecond)
-  expect(run.spawned).toBe(1)
+  expect(run.spawned).toBe(waves[0].pack)
   expect(nextWave(run)).toBeNull()
   expect(earlyStart(run)).toBe(false)
   expect(run.rm).toBe(before + rules.earlyReward)
@@ -193,7 +201,7 @@ test('an unattended station loses on the tenth breach and all further input stop
   advance(run, departureSeconds)
   expect(run.status).toBe('stationLost')
   expect(run.station).toBe(0)
-  expect(run.tick).toBe(129 * ticksPerSecond)
+  expect(run.tick).toBe(105 * ticksPerSecond)
   expect(run.rm).toBe(budget.rm + rules.waveReward)
   const lost = structuredClone(run)
   tick(run)
@@ -208,6 +216,9 @@ test('only a decision during waves eight or nine can displace the passenger defa
   const run = defended()
   advance(run, story.radioSeconds)
   expect(reply(run, 'schedule')).toBe(true)
+  advance(run, story.duskSeconds)
+  expect(issue(run, { kind: 'build', id: 'grid3' })).toBe(true)
+  expect(issue(run, { kind: 'range', id: 'grid3' })).toBe(true)
   advance(run, story.choiceSeconds - step)
   expect(assign(run, 'archive')).toBe(false)
   tick(run)
@@ -225,7 +236,7 @@ test('only a decision during waves eight or nine can displace the passenger defa
   }
 })
 
-test.each(['store', 'depot'])('a single specialized %s can hold through departure without electricians', id => {
+test.each(['store', 'depot'])('a specialized %s and two outposts can hold through departure without electricians', id => {
   const run = createRun()
   expect(issue(run, { kind: 'occupy', id })).toBe(true)
   expect(issue(run, { kind: 'capacity', id })).toBe(true)
@@ -234,6 +245,10 @@ test.each(['store', 'depot'])('a single specialized %s can hold through departur
   advance(run, story.duskSeconds)
   expect(workshopOpen(run)).toBe(false)
   reject(run, workshop)
+  for (const [site, upgrade] of [['grid2', 'range'], ['grid3', 'capacity']] as const) {
+    expect(issue(run, { kind: 'build', id: site })).toBe(true)
+    expect(issue(run, { kind: upgrade, id: site })).toBe(true)
+  }
   for (const wave of waves.slice(5)) {
     advance(run, wave.startSeconds + 25)
     expect(issue(run, { kind: 'priority' })).toBe(true)

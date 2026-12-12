@@ -4,13 +4,13 @@
 
 ## Current position
 
-**12 December 2026 · Phase 3 complete · The Last Train**
+**12 December 2026 · Phase 3 complete · Rail yard combat review**
 
-[Play The Last Train](https://vip32.github.io/feldgrau/), [go straight to the yard](https://vip32.github.io/feldgrau/#yard) or [run locally](../README.md#run-the-demo-locally). Press **Enter** to watch the train arrive, **M** for German speech and **U** for subtitles. The [playtest guide](pilot-review.md) explains the two trains, the decisions and the final letter. Checkpoints from the Phase 2 exercise are incompatible.
+[Play the yard](https://vip32.github.io/feldgrau/#yard) or [run locally](../README.md#run-the-demo-locally). Try **M** for sound, build a ground post with **Z**, then start a wave with **N**. Click a squad or press **I** for a burst. **K** opens the air support preview. [Combat guide and screenshots](combat-review.md) · [Story and decisions](pilot-review.md). Version 3 starts fresh on older saves.
 
-**Next task · 4.1** — Build the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png). Connect the chapter file, briefing, settings, requisitions, letters and replay with keyboard access. Review the [first-run questions](pilot-review.md#what-to-review-with-players) before tuning later missions.
+**Next review** — Play the revised train map before starting the campaign. Check whether a new player sees the return fire, understands temporary suppression, can find the four ground posts and enjoys the last three waves. Listen to the German announcements with combat audio on. The next campaign task remains **4.1**, the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png).
 
-**Performance follow-up** — The [full-wave test](pilot-review.md#hardware-results) passed the laptop Low target. The HD 630 desktop missed Medium and still stalled on Low. Profile the close view at 214°, repeat on the RTX 3080 when available and keep the [earlier 4K issue](flyover-review.md) open.
+**Performance follow-up** — Measure the [revised wave](combat-review.md#laptop-check) on Low. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. Retest the new workload on reference desktops when available and keep the [earlier 4K issue](flyover-review.md) open.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
@@ -83,6 +83,15 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 - [x] **3.7** Play both radio replies with both carriage outcomes. Test the default, defeat, retry and checkpoint recovery separately. Record full-wave performance on both reference devices using the [benchmark procedure](technical-design.md#performance-targets).
 
 **Pass when** the four choice combinations produce the expected delivery, workshop, platform and letter states. A player can explain what changed and why. Report the measured duration and any confusing choices before building campaign progression.
+
+## Rail yard combat review
+
+The owner prioritized the train map before Phase 4. These checks extend the completed pilot and keep the original task numbers intact.
+
+- [x] Add six routes, mixed packs, armed squads, return fire and non-graphic fall animations.
+- [x] Make A–D independent crewed defenses. Provide automatic fire, two specializations, directed bursts and player-called Stuka support.
+- [x] Add opt-in combat sounds, visible impacts and warnings. Replay decisions, undo, victory, defeat and retry on the new schedule.
+- [ ] Measure the current wave on the low-power laptop and record the result beside the [test route](combat-review.md#laptop-check).
 
 ## Phase 4
 
@@ -161,6 +170,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | 3.6 | Added [thirteen German clips](voices.md), captions, mute and keyboard controls. A muted keyboard run reached the report. At 720p Low with motion reduced, verified both branches from four angles at 80% zoom. Moved the guide and roof markers clear of the controls. |
 | 2026-12-12 | 3.7 | [Measured a continuous playthrough](pilot-review.md#timed-playthrough) at 3× and added the [cold and warm wave runner](../tools/benchmark/wave.mjs). The report appeared after 222.8 seconds. |
 | 2026-12-12 | Phase 3 | Passed strict TypeScript, 59 unit and 26 Chromium tests and rendered 14 Mermaid diagrams. [Wave eight at dusk](pilot-review.md#hardware-results) in headless Chromium 159 averaged 59.75–60.00 fps on the Iris Xe laptop at 720p Low and 25.23–29.29 fps on the HD 630 desktop at 1080p Medium. A second desktop run on Low averaged 46.21–52.14 fps. Logged the missed Medium target, stalls and [remaining player questions](pilot-review.md#what-to-review-with-players). |
+| 2026-12-12 | Train map | Added [six approaches and 262 squads](combat-review.md), ground crews, direct orders, air support, return fire, falls and combat sound. Strict TypeScript, 74 unit tests and 27 production Chromium tests passed. Rendered all 15 Mermaid diagrams. Older saves require a fresh run. |
 
 ## How to update this plan
 

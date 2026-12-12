@@ -69,7 +69,8 @@ function voice(context: AudioContext, loop: AudioBuffer, index: number) {
  * Call `silence` on pause, mute or tab hide. It releases both sources after
  * a short fade and retains the generated loop for the next flyover.
  * Pass an existing audio context to mix with other sounds on one device.
- * The owner of a supplied context is responsible for closing it.
+ * The owner of a supplied context is responsible for closing it. The context
+ * getter exposes the current device for other mixers without opening another.
  */
 export function engineSound(sharedContext?: AudioContext) {
   let context = sharedContext
@@ -103,5 +104,5 @@ export function engineSound(sharedContext?: AudioContext) {
       voices[i].move(sources[i])
     }
   }
-  return { enable, silence, update }
+  return { enable, silence, update, context: () => context }
 }

@@ -10,7 +10,7 @@ import { summarize } from './stats.mjs'
 // regenerate this exact checkpoint, including the wave boundary and balances.
 function seventhWave(speed) {
   return JSON.stringify({
-    version: 2, seed: 1942, wave: 7, tick: 8784, speed,
+    version: 3, seed: 1942, wave: 7, tick: 8670, speed,
     commands: [
       { tick: 0, order: { kind: 'occupy', id: 'store' } },
       { tick: 0, order: { kind: 'capacity', id: 'store' } },
@@ -18,6 +18,8 @@ function seventhWave(speed) {
       { tick: 0, order: { kind: 'capacity', id: 'depot' } },
       { tick: 0, order: { kind: 'delivery' } },
       { tick: 4300, order: { kind: 'reply', choice: 'schedule' } },
+      { tick: 6600, order: { kind: 'build', id: 'grid3' } },
+      { tick: 6600, order: { kind: 'range', id: 'grid3' } },
     ],
   })
 }
@@ -81,7 +83,7 @@ async function sample(speed) {
   }
 
   try {
-    let lastFrame, lastDraw, current = 0, activeFrames = 0
+    let lastFrame, lastDraw, current = 0, activeFrames = 0, peakSquads = 0
     const checked = new Set()
     const cadenceMs = []
     const intervalsMs = {}
@@ -108,7 +110,9 @@ async function sample(speed) {
         times.push(Number((time - lastDraw).toFixed(3)))
       }
       lastDraw = time
-      if (get('#groups i')) activeFrames++
+      const count = get('#groups').childElementCount
+      if (count) activeFrames++
+      peakSquads = Math.max(peakSquads, count)
       if (Math.abs(needle.transform.baseVal.getItem(0).angle + angle) < .001 &&
           zoom.textContent === scale + '%') checked.add(leg)
       if (hud.dataset.cleared === '8') break
@@ -123,10 +127,10 @@ async function sample(speed) {
       }
     }
     const save = JSON.parse(localStorage.getItem('feldgrau.stalingrad.checkpoint'))
-    if (checked.size !== 8 || !activeFrames || save.wave !== 8 || save.tick !== 9884) {
+    if (checked.size !== 8 || !activeFrames || save.wave !== 8 || save.tick !== 9994) {
       throw new Error('Camera route or wave result did not match the recorded playthrough')
     }
-    return { activeFrames, intervalsMs, cadenceMs, endTick: save.tick }
+    return { activeFrames, peakSquads, intervalsMs, cadenceMs, endTick: save.tick }
   } finally { delete gl.clear }
 }
 
@@ -192,5 +196,5 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
     server.close()
     server.closeAllConnections()
   }
-  return { route: 'wave-v1', wave: 8, startTick: 9000, graphics, devices, runs }
+  return { route: 'wave-v2', wave: 8, startTick: 9000, graphics, devices, runs }
 }

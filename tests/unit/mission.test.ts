@@ -63,6 +63,9 @@ test('bookings need space and must close before a delivery that precedes departu
 test('spawn schedules leave time for all groups to reach the station before each new wave and departure', () => {
   const wave = waves[0]
   assertMission(mission)
+  for (const pack of [0, 1.5, 3, 8]) {
+    expect(() => assertMission({ ...mission, waves: [{ ...wave, pack }, ...waves.slice(1)] })).toThrow(/pack/)
+  }
   expect(() => assertMission({ ...mission, waves: [] })).toThrow(/wave/)
   expect(() => assertMission({ ...mission, waves: [{ ...wave, count: 0 }] })).toThrow(/count/)
   expect(() => assertMission({ ...mission, waves: [{ ...wave, health: 0 }] })).toThrow(/health/)

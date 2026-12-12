@@ -55,7 +55,7 @@ function briefingSheet() {
       </header>
       <section class="instructions">
         <h3>${de.objective}<span>${de.departure} · ${clock(departureSeconds)}</span></h3>
-        <p id="objective">${objectiveText(station.lossPerBreach, station.failureAt)}</p>
+        <p id="objective">${objectiveText(station.lossPerBreach, station.failureAt)} ${de.counterfire} ${de.combatHelp}</p>
       </section>
       <div class="ledger">
         <section>
@@ -112,6 +112,12 @@ export function missionDisplay() {
       </div>
       <div class="plate orders" aria-label="${de.startPlan}">
         ${orders.map(key => `<button data-order="${key}" aria-haspopup="dialog">${icon(key)}<span>${de[key]}</span></button>`).join('')}
+        <button id="volley" data-play="volley" title="${de.volleyHint}" disabled>
+          ${icon('home')}<span>${de.volley}<small></small></span><kbd>I</kbd>
+        </button>
+        <button id="support" data-play="support" aria-haspopup="dialog" title="${de.airHelp} (K)" disabled>
+          ${icon('flight')}<span>${de.air}<small></small></span><kbd>K</kbd>
+        </button>
       </div>
     </div>
     <button class="plate timetable" data-order="request" aria-haspopup="dialog">

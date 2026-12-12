@@ -14,11 +14,13 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **Phase 3 · The Last Train** · Press **Enter** to watch the locomotive arrive under two Stukas. **Esc** opens the [chapter dossier](docs/prototype/dossier.jpg). A saved game opens directly in tactical pause. To watch again without disturbing a save, use a private window.
 
-**Ten waves · 10:30** · Keep the station running through the final departure. The [pilot guide](docs/pilot-review.md) explains the two trains, the radio call, the last carriage and how to retry a decision.
+**Ten waves · 10:30** · Keep the station running through the final departure. The [combat guide](docs/combat-review.md) covers six approaches, three squad types and four fortified outposts. The [pilot guide](docs/pilot-review.md) explains the two trains, the radio call and the last carriage.
 
-[![Three open sites and the delivery and departure clocks in the winter yard](docs/prototype/pilot-setup.jpg)](https://vip32.github.io/feldgrau/)
+[![The final wave closes on the train at dusk](docs/prototype/combat-wave.jpg)](https://vip32.github.io/feldgrau/)
 
-**First game.** Start with the guide on the left. Occupy the warehouse, choose a specialization and book the local delivery before 03:30. Press **V** to start. At 03:35, answer the crew. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after each of the first nine waves and at story decisions. Old three-wave checkpoints cannot be resumed.
+**Try the fighting.** Press **M** for sound. Click **B+** on the snow or press **Z** and choose outpost B. Confirm construction, press **N** and confirm the early wave. Crews fire automatically. Click a squad or press **I** for an extra burst. Press **K** to pause over the yard, pick a squad with the mouse or arrows, then confirm with **Enter**. **Esc** cancels for free.
+
+**Play for departure.** Follow the left guide to occupy the warehouse, choose a specialization and book the local delivery before 03:30. Reinforce the approaches as the waves grow. Answer the radio at 03:35. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after the first nine waves and at story decisions. This revision starts fresh if it encounters an older checkpoint.
 
 ## Run the demo locally
 
@@ -42,6 +44,8 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Start, pause and resume | **V** or the main button under the budget. Paused orders reserve resources until you resume. Undo cancels the last reservation. |
 | Change speed | Press **J** or click the multiplier by the mission clock to cycle through 1×, 2×, 3× and 0.5×. |
 | Answer the radio | **Tab** and **Enter** choose a reply. **G** skips the aircraft. The clock stays stopped until you reply. |
+| Direct a burst | Click a squad or press **I** to let a crew choose. Repeat after five mission seconds. |
+| Call the Stukas | **K**, then click a squad or use the arrow keys. Confirm with **Enter** for one command point. The marked location stays fixed. |
 | Assign the last carriage | **C** or the left guide during waves eight and nine. Review both outcomes and confirm. Without an order the waiting passengers board at 09:30. |
 | Skip the departure | **Esc**, **V** or the report button. The report can be reopened after closing it. |
 | Start the next wave early | **N** or the wave countdown. Review the warning before confirming. |
@@ -107,7 +111,7 @@ The two Stukas from the title return in wave four. A crew radios from overhead. 
 | Agreed direction, proposals and open questions | [Decision log](docs/decisions.md) |
 | Play loop, economy, progression and defeat | [Game design](docs/game-design.md) |
 | Historical and alternate timelines across twelve chapters | [Campaign](docs/campaign.md) |
-| Current objective, ten waves, timetable and choices | [Pilot playtest](docs/pilot-review.md) · [Voice production](docs/voices.md) |
+| Current objective, ten waves, timetable and choices | [Yard combat](docs/combat-review.md) · [Pilot playtest](docs/pilot-review.md) · [Voice production](docs/voices.md) |
 | Story mission and playtest criteria | [The Last Train](docs/the-last-train.md) |
 | Visual direction, sound, camera and interface | [Art direction](docs/art-direction.md) |
 | Tailoring, materials, insignia and sources | [Costume guide](docs/costume-guide.md) |

@@ -24,6 +24,10 @@ The [test instructions](../README.md#build-and-test) explain how to run the suit
 
 The [story mission](pilot-review.md) already implements the schedule, prices, movement, outcomes and checkpoints. It uses Babylon.js for rendering and [Web Audio for the pass](architecture.md#the-flyover-and-mission-preview). The [validated definition](../src/content/mission.ts) sets story deadlines. The [site plan](../src/content/field.ts) shares positions with the renderer. Keep campaign decisions and unlocks separate for each timeline. Group saves, offline loading and measurements in a platform layer. Evaluate the [Babylon.js Editor](https://editor.babylonjs.com/documentation) for visual building placement and [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) as a possible enhancement. Retain the WebGL 2 baseline.
 
+### Combat budget
+
+[The yard simulation](architecture.md#rail-yard-combat) owns combat, including interruptions, delayed effects and removals. Render three figures per squad through shared instance buffers. Keep impact effects in one bounded batch. Use the same event IDs for the optional Web Audio mix. Keep warning shapes, order previews and the mission clock available at every preset. The [current wave measurement](combat-review.md#laptop-check) uses the new schedule and outpost.
+
 ### Booking a carriage
 
 The interface sends a booking request. The simulation checks the deadline, budget and free space together. On success it records the new state and announces the booking. The HUD updates the count. The renderer adds green cases to the platform on arrival. The later carriage decision moves either passengers or archive boxes onto the train. The booking stays valid if the model loads late. A rejected request leaves all counters unchanged.
@@ -46,7 +50,7 @@ stateDiagram-v2
     Confirmed --> [*]: Restore prior speed
 ```
 
-The [version 2 command log](architecture.md#checkpoint-replay) restores the pending or resolved reply, speed, arrival time and crew status by replay. A pending decision must reopen paused. A resolved decision must restore its result without charging again. Apply the cost and schedule change together exactly once. Only the local delivery changes. Dusk, later waves and the final departure keep their original schedules. Camera position, animation and audio playback have no effect on the decision.
+The [version 3 command log](architecture.md#checkpoint-replay) restores the pending or resolved reply, speed, arrival time and crew status by replay. A pending decision must reopen paused. A resolved decision must restore its result without charging again. Apply the cost and schedule change together exactly once. Only the local delivery changes. Dusk, later waves and the final departure keep their original schedules. Camera position, animation and audio playback have no effect on the decision.
 
 ### Graphics and storage
 
@@ -69,7 +73,7 @@ Adjust reflections, ambient occlusion, light scattering, shadow resolution and p
 
 **Prototype baseline.** [Task 1.4](performance-baseline.md) measured the static yard at both resolutions. The Iris Xe laptop reached 60 fps at 720p. Edge on the RTX 3080 averaged 55.12 fps at 1080p. The HD 630 desktop showed repeated stalls. [Task 1.5](winter-yard.md#hardware-checks) adds visible browser measurements and a review of the winter yard. [Task 1.8](flyover-review.md) compares all four presets at dusk during a flyover. It records the slowest view, long frames, selection visibility and remaining hardware checks.
 
-**[Pilot results](pilot-review.md#hardware-results).** The Iris Xe laptop met the Low target. The HD 630 desktop missed Medium, with the largest cost at the 214° close view. Low improved average throughput there but left visible stalls. The RTX 3080 still needs a mission run.
+**[Original pilot results](pilot-review.md#hardware-results).** The Iris Xe laptop met the Low target. The HD 630 desktop missed Medium, with the largest cost at the 214° close view. Low improved average throughput there but left visible stalls. The RTX 3080 still needs a mission run.
 
 **[Full-wave measurement](pilot-review.md#repeat-the-measurement).** For task 3.7, repeat the same full wave at dusk in falling snow on a laptop and a desktop. Check four views, both zoom limits, 1× and 3×. Record hardware, operating system, browser, driver, resolution, preset and revision. Measure load time, frame rate, 95th percentile frame time, memory and visible stalls. Separate cold and warm cache runs. A 30 fps frame budget is about 33.3 ms. At 60 fps it is about 16.7 ms.
 

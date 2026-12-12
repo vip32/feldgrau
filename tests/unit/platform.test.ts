@@ -5,9 +5,16 @@ import { mission } from '../../src/content/mission'
 import { departureDuration, departureShot } from '../../src/presentation/departureShot'
 import { platformState } from '../../src/presentation/platform'
 import { lastWagonX } from '../../src/presentation/railway'
-import { createRun, ticksPerSecond } from '../../src/simulation/run'
+import { createRun, earlyStart, ticksPerSecond } from '../../src/simulation/run'
 
 const { story } = mission
+
+test('the first wave clears the yard workers while the passengers stay on the platform', () => {
+  const run = createRun()
+  expect(platformState(run)).toMatchObject({ workers: true, waiting: true })
+  earlyStart(run)
+  expect(platformState(run)).toMatchObject({ workers: false, waiting: true })
+})
 
 test('the workshop shows the closed sign or powers its seven circuits one by one after dusk', () => {
   const run = createRun()

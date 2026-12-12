@@ -10,6 +10,12 @@ const store = { kind: 'occupy', id: 'store' } as const
 const capacity = { kind: 'capacity', id: 'store' } as const
 const booking = { kind: 'delivery' } as const
 const priority = { kind: 'priority' } as const
+const outpostCost = costs.build + costs.range
+
+function reinforce(session: Session) {
+  expect(session.order({ kind: 'build', id: 'grid3' })).toBe(true)
+  expect(session.order({ kind: 'range', id: 'grid3' })).toBe(true)
+}
 
 function prepared(seed = 1942) {
   const game = new Session()
@@ -50,6 +56,7 @@ test('identical timed orders at 30 and 60 fps produce the same victory, checkpoi
       expect(game.run.tick).toBe(second * ticksPerSecond)
       const order = orders.get(second)
       if (order) expect(game.order(order)).toBe(true)
+      if (second === story.duskSeconds) reinforce(game)
       if (second === story.radioSeconds) {
         expect(game.reply('hold')).toBe(true)
         saves.add(game.saved!)
@@ -66,7 +73,7 @@ test('identical timed orders at 30 and 60 fps produce the same victory, checkpoi
   expect(result.run.status).toBe('departed')
   expect(result.run.tick).toBe(departureSeconds * ticksPerSecond)
   expect(result.run.rm).toBe(budget.rm - 2 * (costs.occupy + costs.capacity)
-    - costs.delivery + waves.length * rules.waveReward + rules.deliveryReward)
+    - costs.delivery - outpostCost + waves.length * rules.waveReward + rules.deliveryReward)
 })
 
 test('setup and pause stop the clock, preserving fractions across speeds and invalid elapsed times', () => {
@@ -115,6 +122,39 @@ test('pause reserves resources in order and undo releases only the latest reserv
   expect(game.run).toEqual(projected)
   game.undo()
   expect(game.run).toEqual(projected)
+})
+
+test('a queued raid can be undone and a confirmed raid crosses the radio checkpoint exactly once', () => {
+  const game = prepared()
+  advanceTo(game, story.radioSeconds - 1)
+  game.toggle()
+  const { lane, progress } = game.run.groups[0]
+  const raid = { kind: 'raid', lane, progress } as const
+  expect(game.order(raid)).toBe(true)
+  expect(game.order(raid)).toBe(false)
+  expect(game.run.raid).toBeNull()
+  expect(game.preview.commandPoints).toBe(budget.commandPoints - rules.raidPoints)
+  game.undo()
+  expect(game.preview).toBe(game.run)
+  expect(game.run.commandPoints).toBe(budget.commandPoints)
+  expect(game.order(raid)).toBe(true)
+  const projected = structuredClone(game.preview)
+  game.toggle()
+  expect(game.run).toEqual(projected)
+  advanceTo(game, story.radioSeconds)
+  const restored = reload(game)
+  const impact = story.radioSeconds - 1 + rules.raidDelay
+  for (const session of [game, restored]) {
+    expect(session.run.raid?.impactTick).toBe(impact * ticksPerSecond)
+    expect(session.reply('schedule')).toBe(true)
+    advanceTo(session, impact)
+    expect(session.run.events.filter(event => event.kind === 'bomb')).toHaveLength(1)
+    expect(session.run.raid).toBeNull()
+    expect(session.run.strikes).toBe(1)
+    expect(session.run.commandPoints).toBe(budget.commandPoints - rules.raidPoints)
+    expect(session.order(raid)).toBe(false)
+  }
+  expect(restored.run).toEqual(game.run)
 })
 
 test('an early start flushes the queue before the booking cutoff and stops at the wave-four radio', () => {
@@ -208,6 +248,7 @@ for (const reply of ['schedule', 'hold'] as const) {
   for (const cargo of ['passengers', 'archive'] as const) {
     test('replay through departure with ' + reply + ' and ' + cargo + ' preserves every outcome and reward', () => {
       const session = throughDusk(reply)
+      reinforce(session)
       advanceTo(session, story.choiceSeconds)
       session.toggle()
       expect(session.order(priority)).toBe(true)
@@ -223,7 +264,7 @@ for (const reply of ['schedule', 'hold'] as const) {
         advanceTo(run, departureSeconds)
         expect(run.run).toMatchObject({
           status: 'departed', radio: reply, carriage: cargo, defaulted: false,
-          delivery: 'arrived', rm: rules.deliveryReward + waves.length * rules.waveReward,
+          delivery: 'arrived', rm: rules.deliveryReward + waves.length * rules.waveReward - outpostCost,
         })
       }
       expect(after.run).toEqual(session.run)
@@ -241,6 +282,8 @@ test('the automatic choice and an early jump to wave ten both leave a recoverabl
     const game = prepared()
     advanceTo(game, story.radioSeconds)
     expect(game.reply('schedule')).toBe(true)
+    advanceTo(game, story.duskSeconds)
+    reinforce(game)
     advanceTo(game, story.defaultSeconds - 1)
     expect(game.run.carriage).toBe('open')
     if (skip) expect(game.early()).toBe(true)
@@ -252,7 +295,7 @@ test('the automatic choice and an early jump to wave ten both leave a recoverabl
     after.toggle()
     advanceTo(after, departureSeconds)
     expect(after.run.status).toBe('departed')
-    expect(after.run.rm).toBe(rules.deliveryReward + waves.length * rules.waveReward + (skip ? rules.earlyReward : 0))
+    expect(after.run.rm).toBe(rules.deliveryReward + waves.length * rules.waveReward - outpostCost + (skip ? rules.earlyReward : 0))
   }
 })
 
@@ -296,9 +339,9 @@ test('invalid, incompatible or impossible checkpoint histories are discarded saf
     commands: [...commands, { tick, order: { kind: 'reply', choice } }],
   })
   for (const value of [
-    '', '{', 'null', '[]', 'x'.repeat(10000), change({ version: 1 }), change({ seed: -1 }),
+    '', '{', 'null', '[]', 'x'.repeat(24577), change({ version: 1 }), change({ version: 2 }), change({ seed: -1 }),
     change({ tick: valid.tick + 1 }), change({ tick: 1e15 }), change({ wave: 4 }), change({ speed: 0 }),
-    change({ commands: null }), change({ commands: [null] }), change({ commands: Array(65).fill(null) }),
+    change({ commands: null }), change({ commands: [null] }), change({ commands: Array(193).fill(null) }),
     change({ commands: [...valid.commands, valid.commands.at(-1)] }), change({ commands: [{ tick: -1, order: booking }] }),
     change({ commands: [{ tick: 1, order: { kind: 'unknown' } }] }),
     fakeReply(valid.tick - 1, 'hold'), fakeReply(valid.tick, 'unknown'), fakeReply(valid.tick + 1, 'schedule'),

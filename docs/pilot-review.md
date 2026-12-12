@@ -4,20 +4,23 @@
 
 **12 December 2026 · Soldier difficulty.** Keep the station above zero until **10:30**. The train on the platform is the one you must send away. A second train brings an optional delivery from a nearby siding. Only that delivery can be delayed. This single mission uses fictional characters, journeys, prices and timings. There is no campaign carryover yet.
 
+The [rail yard update](combat-review.md) changes the defense and saves. The screenshots, original timing study, player review and hardware results below record the earlier Phase 3 build. The instructions and repeatable benchmark procedure describe the current game.
+
 ## Play a first game
 
 1. Press **Enter** to watch the arrival or **Esc** to open the dossier. **M** enables [German speech and effects](voices.md). **U** switches subtitles independently. Press **B** in the yard for the [live timetable and journal](prototype/pilot-journal.jpg).
 2. Follow the left guide. Start with **2** to select the warehouse, then **Z** to occupy it for 150 RM. **X** offers double activity for 200 RM or longer reach for 250 RM. Pick one. The choice is permanent for this run. **Tab** and **Enter** work in every order sheet.
 3. For an easier first playthrough, choose double activity. Repeat at the freight shed with **3**, **Z** and **X**. Use **L** to book the local delivery for the last 150 RM. The two posts plus the reservation cost exactly 850 RM. A booked delivery returns 350 RM on arrival. The four prepared grid sites cost 250 RM each to build.
 4. Press **V** to begin or pause. **J** cycles speeds. Each wave pays 100 RM. A breach costs ten station points from the initial hundred. A priority order costs one command point, doubles activity for twelve seconds and can be repeated after it expires. Recover one point per minute up to three.
-5. The clock stops while you consider the radio call. Read both consequences. Press **G** to skip the pass without answering. Later, **C** opens the carriage sheet. Choose a cargo, then confirm separately. Closing the sheet leaves your options open until the deadline.
-6. On success, watch the train leave or press **Esc** to read the report immediately. **V** reopens the report. Try the checkpoint to replay the last wave with the same choices, or confirm a restart for different decisions.
+5. Click a squad or press **I** for an extra burst. Use **K** to preview a support pass. **Esc** cancels. At 05:30 use **Z** to build outpost C and **X** to choose area damage. This costs 500 RM together. The two original posts alone can lose in wave eight.
+6. The clock stops while you consider the radio call. Read both consequences. Press **G** to skip the pass without answering. Later, **C** opens the carriage sheet. Choose a cargo, then confirm separately. Closing the sheet leaves your options open until the deadline.
+7. On success, watch the train leave or press **Esc** to read the report immediately. **V** reopens the report. Try the checkpoint to replay the last wave with the same choices, or confirm a restart for different decisions.
 
 [![The aircraft pass over the workshop during the paused radio call](prototype/pilot-radio.jpg)](prototype/pilot-radio.jpg)
 
 ## Timetable
 
-Wave one starts at 00:30. Later waves begin one minute apart. The ten waves contain 77 groups. The schedule uses elapsed mission time. Booking a delivery and assigning the last carriage are separate actions.
+Wave one starts at 00:30. Later waves begin one minute apart. The ten waves contain 262 squads in groups of three to five squads per entry. The schedule uses elapsed mission time. Booking a delivery and assigning the last carriage are separate actions.
 
 | Time | What to check |
 | --- | --- |
@@ -46,8 +49,8 @@ The [Chromium playthroughs](../tests/browser/mission.spec.ts) exercise the four 
 | Hold | Archive | 05:25 | Open | Passengers | Lit workshop and waiting passengers |
 
 - **No order.** The passenger default has its own letter and manifest marker. Reaching zero station points ends the mission without a departure. The report then shows that neither cargo left.
-- **Single shed.** The [rules test](../tests/unit/run.test.ts) wins with only the original freight shed, double activity, no delivery and the free reply. Use priority 25 seconds into each of waves six through ten. This also works with only the warehouse.
-- **Recovery.** The [checkpoint](architecture.md#checkpoint-replay) updates after waves one through nine, when the radio opens, after the reply and at assignment or default. Reloading a question still requires a reply. Reloading a decision restores the cost and choice once. A blocked write retains retry in that tab. A new successful checkpoint supersedes it. The shorter Phase 2 save is incompatible. Restarting clears the slot.
+- **One starting building.** The [rules test](../tests/unit/run.test.ts) wins with either the freight shed or warehouse, rapid fire, no delivery and the free reply. At dusk it adds outposts B and C with different upgrades. It uses priority 25 seconds into each remaining wave.
+- **Recovery.** The [checkpoint](architecture.md#checkpoint-replay) updates after waves one through nine, when the radio opens, after the reply and at assignment or default. Reloading a question still requires a reply. Reloading a decision restores the cost and choice once. A blocked write retains retry in that tab. A new successful checkpoint supersedes it. Versions 1 and 2 are incompatible with this combat revision. Restarting clears the slot.
 - **Readability.** At 1280 × 720 on Low with motion reduced, both radio paths showed the workshop outline, clock, two approach routes, live group markers and captions at 80% zoom across 34°, 124°, 214° and 304°. Both assignments swapped the cases and passengers between the platform and train. The scene uses small props at this scale. The guide, journal and manifest also state the result in text.
 
 ## What to review with players
@@ -56,7 +59,7 @@ The walkthrough and code review exposed three risks. The workshop starts selecte
 
 A separate AI reviewer saw five story screenshots without access to the code or instructions. It correctly distinguished the budget, available warehouse, booking, local arrival, final departure, workshop lights and carriage outcome. It still found the initial gold outline distracting and needed to match the radio timer to the incoming clock. A human first-run check remains useful.
 
-The two-post opening can clear all 77 groups without further purchases. The pilot makes its story easy to reach. Review difficulty before reusing the prices. Ask a first-time player to find an available building and distinguish the two trains in under a minute, then explain the workshop and who stayed behind. Review the three synthetic roles with a German listener. Automated checks cannot settle these questions.
+In the original pilot the two-post opening cleared all 77 groups without further purchases. This prompted the [combat revision](combat-review.md). Review difficulty before reusing the prices. Ask a first-time player to find an available building and distinguish the two trains in under a minute, then explain the workshop and who stayed behind. Review the three synthetic roles with a German listener. Automated checks cannot settle these questions.
 
 ## Hardware results
 
@@ -94,6 +97,6 @@ npm run benchmark -- low wave
 npm run benchmark -- medium wave
 ```
 
-The [wave route](../tools/benchmark/wave.mjs) serves only the production files on loopback. A verified wave-seven save uses two upgraded posts, booked cargo and the on-time reply. Start wave eight at tick 9,000. Run until its reward at tick 9,884. Verify snow in motion at dusk, four bearings and both 80% and 185% zoom. This covers 44.2 mission seconds at both 1× and 3×. The incoming view includes its turn. Each speed gets a new browser context, followed by a warm reload with script cache hits verified.
+The [wave route](../tools/benchmark/wave.mjs) serves only the production files on loopback. The current route uses a version 3 wave-seven save with two rapid roof posts, upgraded outpost C, booked cargo and the on-time reply. Start wave eight at tick 9,000. Run until its reward at tick 9,994. The original measurements above used the previous schedule. Verify snow in motion at dusk, four bearings and both 80% and 185% zoom. This covers 49.7 mission seconds at both 1× and 3×. The incoming view includes its turn. Each speed gets a new browser context, followed by a warm reload with script cache hits verified.
 
 Read `benchmark-results/wave/<preset>/waves.json`. Load time ends at the restored HUD and fonts. Ready time includes applying the preset and settling the light. The runner counts WebGL colour clears separately from browser callbacks. Frame intervals measure the spacing of draws, without claiming physical monitor presentation. Stalls are intervals over 50 ms. Heap readings bracket each wave and exclude GPU memory. Loopback loading excludes public network latency.

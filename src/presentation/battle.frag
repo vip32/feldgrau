@@ -1,0 +1,73 @@
+precision highp float;
+varying vec2 local;
+varying vec4 tint;
+varying vec3 shape;
+varying float groundClearance;
+uniform float dusk;
+
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+  q += dot(q,q.yzx + 33.33);
+  return fract((q.x + q.y)*q.z);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+void main() {
+  float kind = shape.x, age = shape.y;
+  vec3 color = tint.rgb;
+  float density = 1.;
+  float r = dot(local,local);
+  if (kind > 3.5 && kind < 4.5) {
+    // Bright leading edge and a fading tail with a coloured halo.
+    float crossSection = abs(local.y);
+    float head = local.x * .5 + .5;
+    float core = 1. - smoothstep(.08,.38,crossSection);
+    density = (1. - crossSection) * (.44 + .56*head) + core*.55;
+    color = mix(color, vec3(1.,.992,.81), core * (.32 + .61*head));
+  } else if (kind > 4.5 && kind < 5.5) {
+    float edge = abs(local.y);
+    float body = 1. - smoothstep(.54,.65,edge + 1.4*max(0.,local.x-.57));
+    float tail = (1. - smoothstep(-.86,-.38,local.x)) * (1. - smoothstep(.83,1.,edge));
+    density = max(body,tail);
+    color += vec3(.45,.44,.38) * smoothstep(.29,.55,local.y);
+    if (abs(local.x - .36) < .1) color = vec3(1.,.73,.26);
+  } else if (r > 1.) {
+    discard;
+  } else if (kind < .5 || (kind > 5.5 && kind < 6.5)) {
+    density = (1.-r)*(1.-r)*(1.-r);
+    color += vec3(.12,.25,.13)*density;
+  } else if (kind < 1.5) {
+    float crossLight = exp(-13. * min(abs(local.x),abs(local.y)));
+    density = (1. - r) * (1.35 * crossLight + 2. * exp(-6. * r));
+    color = mix(color, vec3(1.,1.,.89), smoothstep(.1,1.8,density));
+  } else if (kind > 7.5) {
+    // A continuous boundary conveys the fixed area. The inner ring closes as time runs out.
+    float distance = sqrt(r);
+    float angular = atan(local.y, local.x);
+    float edge = abs(distance - .965);
+    float dots = smoothstep(-.3,-.05,cos(angular*28.));
+    float progress = abs(distance - .88 * (1.-age));
+    float boundary = 1. - smoothstep(.008,.015,edge);
+    float warning = (1. - smoothstep(.006,.015,progress)) * dots;
+    color = mix(vec3(.27,.075,.04), mix(color,vec3(1.,.77,.35),dots), max(warning,boundary));
+    density = max(1. - smoothstep(.018,.032,edge), .91 * warning) + .07 * (1.-distance);
+  } else {
+    // Several frequencies of animated noise break up both the fire and smoke silhouettes.
+    vec2 p = local*2.35 + vec2(shape.z*.71,shape.z*1.41) - age*vec2(1.1,2.4);
+    float eddy = .55*noise(p) + .28*noise(p*2.5) + .17*noise(p*6.);
+    float mass = eddy*1.32 + .13 - r;
+    density = smoothstep(.015,.66,mass)*(1.-r*.55);
+    if (kind < 2.5) {
+      color *= (.94 + .24*local.y + .47*(eddy-.5)) * mix(vec3(1.),vec3(.68,.75,.91),dusk);
+    } else if (kind < 3.5) {
+      float heat = mass - .75*age;
+      color = mix(vec3(.76,.11,.015),color,smoothstep(.04,.33,heat));
+      color = mix(color,vec3(1.,1.,.79),smoothstep(.24,.81,heat));
+    }
+  }
+  float softEdge = smoothstep(0.,.32,groundClearance);
+  gl_FragColor = vec4(color, min(1.,density*tint.a)*softEdge);
+}

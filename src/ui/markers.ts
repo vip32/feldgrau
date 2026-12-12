@@ -4,6 +4,7 @@ import { groupPosition, positions, routes } from '../content/field'
 import { de } from '../content/de'
 import { signalHeight } from '../presentation/defenses'
 import { project, type Size, type View } from '../presentation/view'
+import { endurance } from '../simulation/combat'
 import { workshopOpen, type Run } from '../simulation/run'
 import { siteName } from './orders'
 import { icon } from './icons'
@@ -28,10 +29,12 @@ export function battleMarkers(overlay: HTMLElement) {
       units.innerHTML = run.posts.map(post => {
         const p = positions.find(s => s.id === post.id)!
         return `<rect x="${p.x-1.6}" y="${-p.z-1.6}" width="3.2" height="3.2" fill="#ffce84" stroke="#15191b" stroke-width=".6"/>`
-      }).join('') + run.groups.map(() => '<circle r="1.7" fill="#ff6041"/>').join('')
-      groups.innerHTML = run.groups.map(() => '<i></i>').join('')
+      }).join('') + run.groups.map(g =>
+        `<circle r="${g.variant === 'guard' ? 1.9 : 1.3}" fill="${g.variant === 'runner' ? '#ffd567' : '#ff6041'}"/>`).join('')
+      groups.innerHTML = run.groups.map(g => `<i data-variant="${g.variant}"></i>`).join('')
       roster = key
     }
+    const flagPoints: { x: number; y: number }[] = []
     flags.forEach((flag,i) => {
       const target = positions[i]
       const post = run.posts.find(p => p.id === target.id)
@@ -42,18 +45,31 @@ export function battleMarkers(overlay: HTMLElement) {
         pixel.y = Math.max(pixel.y, target.id === 'tower' ? 82 : 130)
       }
       const spare = target.id === 'workshop'
-      const available = spare ? workshopOpen(run) : ready && target.height
+      const available = spare ? workshopOpen(run) : ready || !target.height
       flag.hidden = (!post && !available) || pixel.y < 34 || pixel.y > size.height || pixel.x < 0 || pixel.x > size.width
       if (flag.hidden) return
       if (target.height && pixel.x > bounds.left - 14 && pixel.x < bounds.right + 14) {
         pixel.y = Math.max(pixel.y, bounds.bottom + (size.height < 540 ? 26 : 36))
       }
-      const state = post?.upgrade ?? (post ? 'occupied' : 'available')
-      if (flag.dataset.state !== state) {
+      // At some bearings the projected edge of a roof is directly above a
+      // ground post. Keep the second button clickable at laptop scale.
+      if (!target.height) {
+        while (flagPoints.some(p => Math.abs(p.x - pixel.x) < 30 && Math.abs(p.y - pixel.y) < 26)) {
+          pixel.y += 27
+        }
+      }
+      flagPoints.push(pixel)
+      const suppressed = !!post && post.disabledUntil > run.tick
+      const state = post?.upgrade ?? (post ? 'occupied' : target.height ? 'available' : 'cell')
+      const alarm = suppressed ? de.suppressed : ''
+      flag.style.setProperty('--pressure', (post ? post.pressure / endurance(post) * 100 : 0) + '%')
+      if (flag.dataset.state !== state || flag.dataset.alarm !== alarm) {
         flag.dataset.state = state
-        flag.title = siteName(target.id) + ' · ' + de[state]
+        flag.dataset.alarm = alarm
+        flag.title = siteName(target.id) + ' · ' + (alarm || (state === 'cell' ? de.build : de[state]))
         flag.setAttribute('aria-label', flag.title)
-        flag.innerHTML = icon(post ? post.upgrade ? 'command' : 'wave' : 'plus')
+        flag.innerHTML = suppressed ? '!' : state === 'cell' ? String.fromCharCode(65 + i - 4) + '+'
+          : icon(post ? post.upgrade ? 'command' : 'wave' : 'plus')
       }
       flag.style.transform = `translate(${pixel.x}px,${pixel.y}px) translate(-50%,-100%)`
     })

@@ -12,9 +12,15 @@ import type { Entry } from './opening'
 import { showDossier } from './dossier'
 import { panel, type Action } from './panel'
 import { mapHeight, mapWidth } from './map'
-import { crossing, duration, engineSources, formation, type Pass } from '../presentation/flight'
+import { crossing, duration, engineSources, formation, supportFlight, type Pass } from '../presentation/flight'
+import { battleSound } from '../presentation/battleSound'
 import { engineSound } from '../presentation/engineSound'
 import { presets, type Quality } from '../presentation/quality'
+
+// Bring the six entrances above the order strip once the train mission begins.
+// The temporary support overview also fits squads beyond a player's close view.
+const combatView = { ...home, z: -12, zoom: .92 }
+const supportView = { ...home, z: -13, zoom: .8 }
 
 type Yard = Awaited<ReturnType<typeof makeYard>>
 
@@ -45,6 +51,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   const start = entry?.watched ? -duration : reducedMotion ? -crossing : 2.8
   let pass: Pass = { origin: view, start }
   const sound = engineSound()
+  const battle = battleSound()
   let subtitles = entry?.subtitles ?? true
   let audible = false
   ui.sound(false)
@@ -95,8 +102,12 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       previousMissionTime = -1
       lastRun = run
     }
-    if (mode === 'ready') previousMissionTime = -1
-    else {
+    if (mode === 'ready') {
+      if (changed) move({ ...home })
+      previousMissionTime = -1
+    } else {
+      if (previousMissionTime < 0 && !transition && view.x === home.x && view.z === home.z
+        && view.zoom === home.zoom && view.turn === home.turn) move({ ...combatView })
       if (previousMissionTime < 0 || (previousMissionTime < duskSeconds && now >= duskSeconds)) {
         dusk = now >= duskSeconds
         fadeDurationMs = 1800
@@ -128,13 +139,20 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       pass = { origin: view, start: seconds - duration }
       sound.silence()
     }
-    const planes = formation(pass, seconds)
+    const attack = run.radio !== 'pending' && !paused && run.status === 'holding'
+    const impact = attack && !run.raid ? run.events.find(event => event.kind === 'bomb') : undefined
+    const support = attack && run.raid ? supportFlight(run.raid, (run.tick - run.raid.impactTick) / ticksPerSecond)
+      : impact ? supportFlight(impact.to, (run.tick - impact.tick) / ticksPerSecond) : []
+    const planes = support.length ? support : formation(pass, seconds)
     const age = seconds - pass.start
-    game.update(view, size, selected, dirty)
+    const camera = game.aiming() ? supportView : view
+    game.update(camera, size, selected, dirty)
     const departure = media.update(run, elapsed, reducedMotion, subtitles)
-    yard.render(view, size, seconds, phase * phase * (3 - 2 * phase), planes, run, departure)
+    yard.render(camera, size, seconds, phase * phase * (3 - 2 * phase), planes, run, departure, reducedMotion)
     ui.radio(planes.length > 0, mode === 'ready' && age >= 2.25 && age < 9, subtitles)
-    if (audible && !paused) sound.update(engineSources(planes, view))
+    if (audible && !paused) sound.update(engineSources(planes, camera))
+    if (audible && game.running()) battle.update(run, view)
+    else battle.silence()
     if (fading && phase === Number(dusk)) updateSky()
     if (dirty && !overlay.hidden) ui.render(view, size, selected, hovered)
     dirty = false
@@ -161,6 +179,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     previousTime = null
     if (document.hidden) {
       sound.silence()
+      battle.silence()
       cancelAnimationFrame(frame)
       frame = 0
     } else requestDraw()
@@ -221,8 +240,12 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     audible = !audible
     ui.sound(audible)
     media.mute(!audible)
-    if (!audible) return sound.silence()
+    if (!audible) {
+      battle.silence()
+      return sound.silence()
+    }
     const ready = await sound.enable()
+    if (ready && audible) await battle.enable(sound.context())
     if (!audible) return
     if (!ready) {
       audible = false
@@ -240,7 +263,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       case 'zoomIn': zoom(1.16); break
       case 'zoomOut': zoom(1 / 1.16); break
       case 'zoomReset': zoom(1 / view.zoom); break
-      case 'reset': move({ ...home }); break
+      case 'reset': move(game.session.mode === 'ready' ? { ...home } : { ...combatView }); break
       case 'flight': replay(); break
       case 'audio': void toggleSound(game.session.mode === 'ready'); break
       case 'captions':
@@ -315,7 +338,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     if (e.pointerId !== drag?.id) return
     if (!drag.moved && e.button === 0) {
       if (overlay.hidden) action('photo')
-      else showSite(yard.pick(e.clientX, e.clientY))
+      else if (!game.clickSquad(e.clientX, e.clientY)) showSite(yard.pick(e.clientX, e.clientY))
     }
     drag = null
   })
@@ -347,6 +370,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   window.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || drag) return
     const key = e.key.toLowerCase()
+    if (game.aiming()) return
     if (game.session.run.radio === 'pending' || ui.order.open) {
       // A held key must not also activate the newly focused confirmation.
       if (e.repeat && key === 'enter') {
@@ -375,9 +399,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       return
     }
     if (key === ' ' && e.target instanceof HTMLButtonElement) return
-    if (!overlay.hidden && ['z','x','l','c','j'].includes(key)) {
+    if (!overlay.hidden && ['z','x','l','c','j','k','i'].includes(key)) {
       if (!e.repeat) {
-        if (key === 'c' || key === 'j') game.command(key === 'c' ? 'carriage' : 'speed')
+        if (key === 'k' || key === 'i') game.command(key === 'k' ? 'support' : 'volley')
+        else if (key === 'c' || key === 'j') game.command(key === 'c' ? 'carriage' : 'speed')
         else {
           const order = key === 'z' ? 'build' : key === 'x' ? 'upgrade' : 'request'
           overlay.querySelector<HTMLButtonElement>(`.orders [data-order="${order}"]`)!.click()

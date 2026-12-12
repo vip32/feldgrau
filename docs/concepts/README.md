@@ -89,6 +89,10 @@ On 12 December 2026 we captured the original WebGL scene and German interface in
 
 These are unretouched game screenshots. The journal was opened with stepped mission time. The other captures follow a continuous 3× run. The scenery, signs, archive cases, figures and carriage inserts are procedural project geometry. The figures indicate who travelled at an elevated camera distance. They are illustrative, with simplified clothing and lighting. The game uses no external models or historical recordings. See the [synthetic voice credits](../voices.md).
 
+## Rail yard combat captures
+
+On 12 December 2026 we captured [wave ten](../prototype/combat-wave.jpg), [the support preview](../prototype/combat-support.jpg) and [the impact](../prototype/combat-impact.jpg) in Chromium at 1280 × 720 on High, using stepped mission time. These unretouched screenshots show the original WebGL scene and live German controls. The [three winter silhouettes](../../src/presentation/infantry.ts), [crewed posts](../../src/presentation/defenses.ts), [fall animation](../../src/presentation/approach.vert) and [effects](../../src/presentation/battleFrames.ts) are original procedural work. Studies [03](03-stalingrad.png), [06](06-gameplay.png) and [09](09-winter.png) informed the composition, HUD and clothing. Shapes and proportions exaggerate the game roles for visibility from above. The scene and equipment are fictional. These stills cannot establish timing or audio quality.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

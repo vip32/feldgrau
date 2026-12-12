@@ -1,0 +1,70 @@
+/* Flight orders use the yard itself as the map. Only the road and active squads are interactive. */
+#overlay .orders button { padding: 0 .4em; font-size: clamp(14px,1.28vw,21px); gap: .38em }
+:is(#support,#volley) { position: relative; color: #ffdda0; background: linear-gradient(110deg,#8b3628,#5a261e) }
+:is(#support,#volley):disabled { background: #10191dbb; color: #c4bcae }
+:is(#support,#volley) small { display: block; font: 500 10px/1.35 var(--mono); white-space: nowrap; letter-spacing: 0 }
+:is(#support,#volley) kbd { font-size: 10px; padding: 2px 4px; border: 1px solid currentColor }
+#overlay:has(#air-order[open]) > :not(#air-order,.vignette) { visibility: hidden }
+#air-order {
+  position: fixed; margin: 0; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none;
+  padding: 0; border: 0; background: none; cursor: crosshair;
+}
+#air-order::backdrop { background: #08101445 }
+#air-order .roads { position: absolute; width: 100%; height: 100%; inset: 0; stroke: #ffe2b1; fill: none; pointer-events: auto }
+.roads polyline { stroke: #ffe4c488; stroke-width: 1.5; stroke-dasharray: 4 5 }
+.roads circle { fill: #b63222; stroke: #ffefbf; stroke-width: 1.5 }
+.roads ellipse { fill: #dc402431; stroke-width: 2; stroke-dasharray: 10 5 }
+.roads path { stroke-width: 2.5 }
+.air-legend, #air-order footer {
+  position: absolute; left: 50%; transform: translateX(-50%); background: #121b1ef5;
+  border: 1px solid var(--edge); max-width: 96vw; width: max-content; text-align: center;
+  padding: 10px 18px; cursor: auto;
+}
+.air-legend { top: 3%; border-top: 3px solid #ae392d; pointer-events: none }
+.air-legend h2 { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 21px; text-transform: uppercase; color: var(--gold) }
+.air-legend svg { width: 24px }
+#air-order p { margin: 4px 0 0; font-size: 13px }
+#air-order footer, #air-order footer div { display: flex; align-items: center; gap: 14px }
+#air-order footer { bottom: 3%; justify-content: center; flex-wrap: wrap }
+#air-order output { font: 500 14px var(--mono); min-width: 154px }
+#air-order button { border: 1px solid var(--edge); padding: 7px 12px; height: auto; font-size: 16px; text-transform: uppercase }
+#air-order [data-launch] { background: var(--gold); color: #231d13 }
+#air-order button:focus-visible { outline: 2px solid #ffe6bf; outline-offset: 3px }
+@media (max-width:1460px) {
+  :is(#support,#volley) kbd { display: none }
+  #overlay .orders button { font-size: 14px; padding: 0 4px }
+}
+@media (max-width:1130px) {
+  #overlay .orders svg { display: none }
+}
+@media (max-width:920px), (max-height:540px) {
+  #overlay .orders button { font-size: 12px; padding: 0 3px }
+  #overlay .orders svg { display: none }
+  :is(#support,#volley) small { font-size: 9px }
+  #air-order footer, #air-order footer div { gap: 6px }
+  #air-order footer, .air-legend { padding: 5px 8px }
+  #air-order button { font-size: 13px; padding: 4px 7px }
+  #air-order output, #air-order p { font-size: 11px; min-width: 120px }
+}
+@media (max-width:590px) {
+  #overlay .dispatch { width: min(96vw, 320px) }
+  #air-order footer div { order: -1; width: 100%; justify-content: center }
+}
+#flags [data-state="cell"] {
+  min-width: 0; clip-path: none; width: 31px; height: 25px; padding: 0; border: 1px dashed #ecbc76;
+  background: #10191dcc; color: var(--gold); font: 600 13px var(--mono);
+}
+#flags [data-alarm]:not([data-alarm=""]) { background: #a23022; color: #fff3d4; font-weight: bold }
+#flags button::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg,#ac3423 var(--pressure),transparent var(--pressure)) }
+#groups i[data-variant="runner"] { --health-color: #ffcc69 }
+#groups i[data-variant="guard"] { height: 7px; width: 33px; border: 1px solid #ffc8ab; --health-color: #df4731 }
+#groups i[data-variant="runner"]::before, #groups i[data-variant="guard"]::before {
+  content: ''; position: absolute; right: 100%; top: -3px; margin-right: 3px;
+  width: 9px; height: 9px; background: var(--health-color); outline: 1px solid #38221e;
+  clip-path: polygon(0 0,100% 50%,0 100%,32% 50%);
+}
+#groups i[data-variant="guard"]::before { clip-path: polygon(0 0,100% 0,100% 65%,50% 100%,0 65%) }
+
+@media (max-width:860px), (max-height:540px) {
+  #flags [data-state="cell"] { width: 23px; height: 20px; font-size: 11px }
+}

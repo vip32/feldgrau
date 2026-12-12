@@ -14,7 +14,7 @@ type Command = {
 type Checkpoint = { version: number; seed: number; wave: number; tick: number; speed: Speed; commands: Command[] }
 const stepMs = 1000 / ticksPerSecond
 // Increment when rules, map or save format change. A checkpoint replays under one ruleset.
-const version = 2
+const version = 3
 
 /** Owns one playthrough. The caller supplies active elapsed time and persists saved when it changes. */
 export class Session {
@@ -161,12 +161,13 @@ export class Session {
 
 // Only replay bounded inputs. All balances, groups and rewards come from the normal simulation.
 function replay(saved: string): Session | null {
-  if (saved.length > 8192) return null
+  // Up to 126 bonus volleys fit alongside construction, wave and point orders.
+  if (saved.length > 24576) return null
   let data: Checkpoint
   try { data = JSON.parse(saved) } catch { return null }
   if (!data || data.version !== version || !Number.isInteger(data.seed) || data.seed !== (data.seed >>> 0)
     || !Number.isInteger(data.tick) || data.tick <= 0 || data.tick >= mission.departureSeconds * ticksPerSecond
-    || ![0.5, 1, 2, 3].includes(data.speed) || !Array.isArray(data.commands) || data.commands.length > 64) return null
+    || ![0.5, 1, 2, 3].includes(data.speed) || !Array.isArray(data.commands) || data.commands.length > 192) return null
 
   const session = new Session()
   session.run = createRun(data.seed)

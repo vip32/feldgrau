@@ -26,11 +26,11 @@ function sitePlan(run: Run, id: string, upgrade: boolean) {
   const circle = (branch: 'capacity' | 'range' | null) =>
     `<circle class="reach" cx="${target.x}" cy="${-target.z}" r="${radius({ id, upgrade: branch })}"/>`
   return `<div class="plan">
-    <svg viewBox="-39 -24 78 48" aria-hidden="true">
+    <svg viewBox="-39 -24 78 54" aria-hidden="true">
       <defs><pattern id="cells" x="-1" y="-7.5" width="8" height="8" patternUnits="userSpaceOnUse">
         <path d="M8 0H0V8" fill="none" stroke="#a9a487" opacity=".3" stroke-width=".2"/>
       </pattern></defs>
-      <rect x="-39" y="-24" width="78" height="48" fill="url(#cells)"/>
+      <rect x="-39" y="-24" width="78" height="54" fill="url(#cells)"/>
       ${tracks.map(z=>`<path d="M-39 ${-z}h78" stroke="#918e77" stroke-dasharray=".3 1" stroke-width="2.2"/>
         <path d="M-39 ${-z-.8}h78M-39 ${-z+.8}h78" stroke="#918e77" stroke-width=".28"/>`).join('')}
       ${sites.map(s=>`<rect x="${s.x-s.width/2}" y="${-s.z-s.depth/2}" width="${s.width}" height="${s.depth}" fill="#727465"/>`).join('')}
@@ -47,7 +47,7 @@ function sitePlan(run: Run, id: string, upgrade: boolean) {
       const occupied = run.posts.some(post => post.id === p.id)
       const locked = p.id === 'workshop' && !workshopOpen(run)
       const title = siteName(p.id) + ' · ' + (locked ? text.locked : occupied ? de.occupied : de.available)
-      return `<button data-site-choice="${p.id}" style="left:${50+p.x/78*100}%;top:${50-p.z/48*100}%"
+      return `<button data-site-choice="${p.id}" style="left:${50+p.x/78*100}%;top:${(24-p.z)/54*100}%"
           title="${title}" aria-label="${title}" aria-pressed="${p.id === id}" class="${locked ? 'locked' : occupied ? 'occupied' : ''}">
           ${i < sites.length ? i + 1 : cells[i - sites.length]}</button>`
     }).join('')}
@@ -94,7 +94,7 @@ function placement(run: Run, id: string, sheet: 'build' | 'upgrade') {
       <h3>${siteName(id)} <em>${state}</em></h3>
       ${upgrade ? choice('capacity', run.rm, reason, de.capacityEffect) +
         choice('range', run.rm, reason, de.rangeEffect + ' · ' + radius({id,upgrade:null}) + ' → ' + radius({id,upgrade:'range'}))
-        : choice(cell ? 'build' : 'occupy', run.rm, locked ? text.untilDusk : post ? de.occupied : '', de.automatic)}
+        : choice(cell ? 'build' : 'occupy', run.rm, locked ? text.untilDusk : post ? de.occupied : '', cell ? de.fortified : de.automatic)}
       ${post && !upgrade ? `<button class="switch" data-sheet="upgrade">${icon('upgrade')}${de.upgrade}</button>` : ''}
       ${!post && upgrade ? `<button class="switch" data-sheet="build">${icon('build')}${de.build}</button>` : ''}
     </div>
@@ -127,10 +127,9 @@ export function restartSheet() {
 /** Summarize the frozen terminal state and offer the available recovery actions. */
 export function report(run: Run) {
   const won = run.status === 'departed'
-  const breaches = (station.initial - run.station) / station.lossPerBreach
-  const held = run.spawned - run.groups.length - breaches
+  const held = run.repelled
   const rows = [[de.elapsed, clock(Math.floor(run.tick / ticksPerSecond))], [de.condition, run.station + ' / ' + station.initial],
-    [de.held, held + ' / ' + waves.reduce((sum,w) => sum + w.count, 0)], [de.delivery, de.deliveryState[run.delivery]], [de.money, money(run.rm)]]
+    [de.spent, String(run.strikes)], [de.held, held + ' / ' + waves.reduce((sum,w) => sum + w.count, 0)], [de.delivery, de.deliveryState[run.delivery]], [de.money, money(run.rm)]]
   return `<div class="debrief"><div class="figures"><div id="outcome" data-status="${run.status}">
       <strong>${de[run.status]}</strong><p>${won ? de.departedReason : de.stationLostReason}</p>
     <p class="transcript">${won ? lines.departed.text : lines.lost.text}</p>

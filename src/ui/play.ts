@@ -7,6 +7,7 @@ import { sites, type Site } from '../content/yard'
 import type { Size, View } from '../presentation/view'
 import { nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
 import { Session } from '../simulation/session'
+import { support } from './support'
 import { battleMarkers } from './markers'
 import { clock, money, points, schedule, type Sheet } from './mission'
 import { earlySheet, orderSheet, report, restartSheet, siteName } from './orders'
@@ -58,6 +59,10 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   let lastTick = -1
   let lastSecond = -1
   let hudChanged = true
+  const weapons = support(overlay, session, message => {
+    announce(message)
+    requestDraw()
+  })
 
   function announce(message: string) {
     hudChanged = true
@@ -197,6 +202,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     else if (notice && run.tick <= noticeUntil) info.push(notice)
     else if (run.delivery === 'booked' && mode === 'ready' && run.posts.some(post => post.upgrade)) info.push(text.ready)
     else if (!run.posts.length && mode === 'ready' && !session.saved) info.push(de.startHint)
+    else if (run.cleared === 0 && run.groups.length && run.posts.length) info.push(de.volleyHint)
     if (run.priorityUntil > run.tick) info.push(de.priority + ' · ' + clock((run.priorityUntil-run.tick)/ticksPerSecond))
     news.textContent = info.join(' · ')
     news.hidden = !info.length
@@ -213,6 +219,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
         || (lastTick < run.priorityUntil && run.tick >= run.priorityUntil)
         || run.groups.length !== get('#groups').childElementCount) refresh()
       markers(view, size, session.preview, session.mode === 'ready')
+      weapons.update(session.preview, view, size)
     }
     lastTick = run.tick
   }
@@ -220,7 +227,9 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   function command(action: string) {
     const { run } = session
     hudChanged = true
-    if (action === 'skip') {
+    if (action === 'support') weapons.open()
+    else if (action === 'volley') return weapons.volley()
+    else if (action === 'skip') {
       skipFlight = true
       get('[data-play="skip"]').hidden = true
       get('[data-reply="schedule"]').focus()
@@ -269,7 +278,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     requestDraw()
   }
 
-  function submit(kind: Order['kind']) {
+  function submit(kind: Exclude<Order['kind'], 'raid' | 'volley'>) {
     const order: Order = kind === 'delivery' || kind === 'priority' ? { kind } : { kind, id: target }
     if (!session.order(order)) return
     const label = 'id' in order ? siteName(target) : ''
@@ -284,7 +293,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     const { play, order, issue, siteChoice, position, sheet: change, reply, cargo, confirm } = button.dataset
     const task = button.dataset.instruct
     if (task === 'briefing') briefing.showModal()
-    else if (task === 'store' || task === 'workshop') openSheet('build', task)
+    else if (task === 'store' || task === 'workshop' || task === 'grid3') openSheet('build', task)
     else if (task === 'request' || task === 'upgrade') get(`.orders [data-order="${task}"]`).click()
     else if (reply === 'schedule' || reply === 'hold') {
       if (!session.reply(reply)) return
@@ -302,7 +311,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       dialog.close()
       resetClock()
     } else if (play) command(play)
-    else if (issue) submit(issue as Order['kind'])
+    else if (issue) submit(issue as Exclude<Order['kind'], 'raid' | 'volley'>)
     else if (order) {
       const id = selected?.id ?? sites[0].id
       const posts = session.preview.posts
@@ -325,5 +334,5 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   for (const modal of overlay.querySelectorAll('dialog')) modal.addEventListener('close', resetClock)
   get('#settings').addEventListener('toggle', resetClock)
   document.addEventListener('visibilitychange', resetClock)
-  return { session, sync, update, running, command, resetClock, openReport, skipped: () => skipFlight }
+  return { session, sync, update, clickSquad: weapons.clickSquad, aiming: weapons.aiming, running, command, resetClock, openReport, skipped: () => skipFlight }
 }

@@ -29,6 +29,8 @@ Test text against its actual background. Pair color changes with an outline, ico
 
 Carry the pair into outdoor chapter art. In the [French valley](concepts/12-river-valley.png) their silhouettes cross the silver water. In the [Stalingrad yard](concepts/03-stalingrad.png) they pass between the camera and the roofs. Reserve open ground behind the nearer aircraft. Use the same restrained finish and fictional markings policy throughout. Review each location and date before treating a scene as historical.
 
+The [combat revision](combat-review.md) keeps the station silhouette and warm platform lights. Use short amber streaks from the crews, red return fire, kicked-up snow and a brief pool of light at an impact. The three winter silhouettes have distinct headgear and coats. A gold arrow and a shield distinguish the two special groups at low zoom. Bodies buckle, settle in the snow and fade without gore. The location ring and interrupted-post marker remain visible with reduced effects.
+
 During play, let the familiar engine sound fall away as a German voice breaks in. The [radio choice](the-last-train.md#thirty-seconds) stays readable independently of audio, shadows and the flight animation. Keep the elevated camera under player control. On Low, retain both silhouettes and simplify their shadows. Give aircraft no selection area so the player can still select a building underneath.
 
 ## Creative references
@@ -59,7 +61,7 @@ The projector starts, the title appears and a short historical introduction lead
 | Letter tray | Read field post |
 | Projector | Review past missions |
 
-Give every interactive object a focus state, German name and equivalent keyboard action. The [gameplay HUD](concepts/06-gameplay.png) leaves the center clear. The top strip shows location, money, command points and wave. The bottom strip shows the minimap, build, upgrade and request actions, timetable and time controls. The crate next to the command point counter in the concept could be mistaken for a delivery. Test a distinct command icon and show the full name on focus.
+Give every interactive object a focus state, German name and equivalent keyboard action. The [gameplay HUD](concepts/06-gameplay.png) leaves the center clear. The top strip shows location, money, command points and wave. The bottom strip shows the minimap, build, upgrade, request, burst and support actions and timetable. Time controls sit under the budget. The crate next to the command point counter in the concept could be mistaken for a delivery. Test a distinct command icon and show the full name on focus.
 
 ## Sound and subtitles
 

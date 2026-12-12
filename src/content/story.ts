@@ -1,10 +1,10 @@
 /** @file German instructions, critical notices and the fictional stationmaster's field post. */
 
 export const story = {
-  build: 'Besetze das Lagerhaus mit + oder wähle einen Bauplatz.',
-  upgrade: 'Wähle einen Ausbau. Mehr Leistung oder mehr Reichweite?',
+  build: 'Lagerhaus mit + besetzen oder Außenposten auf A–D bauen.',
+  upgrade: 'Schnellfeuer oder Sprenggranaten? Wähle einen Ausbau.',
   book: 'Buche die Lieferung vom Nebengleis vor',
-  ready: 'Vorbereitung abgeschlossen. Mit V geht es los.',
+  ready: 'Bereit · V für Start · M für Ton',
   train: 'Vom Nebengleis',
   outbound: 'Letzter Zug',
   fromSiding: 'Ankunft vom Nebengleis',

@@ -1,10 +1,12 @@
 /** @file Validates a mission definition and resolves its station objective independently of rendering. */
 
+import { routes } from '../content/field'
+
 /** Times are seconds from mission start. Costs use RM except for priorityPoints. */
 export type Mission = {
   station: { initial: number; failureAt: number; lossPerBreach: number }
   departureSeconds: number
-  waves: readonly { startSeconds: number; count: number; intervalSeconds: number; health: number }[]
+  waves: readonly { startSeconds: number; count: number; pack: number; intervalSeconds: number; health: number }[]
   budget: { rm: number; commandPoints: number }
   costs: { occupy: number; build: number; capacity: number; range: number; delivery: number; priorityPoints: number }
   delivery: { bookingClosesSeconds: number; arrivalSeconds: number; spaces: number }
@@ -15,7 +17,7 @@ export type Mission = {
 }
 
 // A wave remains active while its last group travels the length of an approach.
-export const travelSeconds = 14
+export const travelSeconds = 18
 
 function whole(value: number, field: string, minimum = 0) {
   if (!Number.isSafeInteger(value) || value < minimum) {
@@ -48,8 +50,10 @@ export function assertMission(mission: Mission): void {
     whole(wave.startSeconds, name + '.startSeconds', lastArrival + 1)
     whole(wave.count, name + '.count', 1)
     whole(wave.intervalSeconds, name + '.intervalSeconds', 1)
+    whole(wave.pack, name + '.pack', 1)
+    if (wave.pack > routes.length || wave.count % wave.pack !== 0) throw new RangeError(name + ' requires whole packs on distinct roads')
     whole(wave.health, name + '.health', 1)
-    lastArrival = wave.startSeconds + (wave.count - 1) * wave.intervalSeconds + travelSeconds
+    lastArrival = wave.startSeconds + (wave.count / wave.pack - 1) * wave.intervalSeconds + travelSeconds
     if (lastArrival >= departureSeconds) throw new RangeError(name + ' must finish before departure')
   }
 
@@ -61,7 +65,7 @@ export function assertMission(mission: Mission): void {
   whole(story.defaultSeconds, 'story.defaultSeconds', story.choiceSeconds + 1)
   if (story.defaultSeconds >= departureSeconds) throw new RangeError('Carriage cutoff must precede departure')
   if (story.radioSeconds >= delivery.arrivalSeconds || !waves.some(wave =>
-    wave.startSeconds < story.radioSeconds && story.radioSeconds < wave.startSeconds + (wave.count - 1) * wave.intervalSeconds)) {
+    wave.startSeconds < story.radioSeconds && story.radioSeconds < wave.startSeconds + (wave.count / wave.pack - 1) * wave.intervalSeconds)) {
     throw new RangeError('Radio must interrupt a wave before the local delivery')
   }
 }

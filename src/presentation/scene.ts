@@ -19,6 +19,7 @@ import { weather } from './weather'
 import { brazier, district } from './district'
 import { bakeShadows } from './shadows'
 import { flyover } from './flyover'
+import { battleEffects } from './battleEffects'
 import { defenses } from './defenses'
 import { platform } from './platform'
 import type { Run } from '../simulation/run'
@@ -88,6 +89,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   const air = weather(scene, viewport)
   const flight = flyover(scene, fixed, toEye)
   const field = defenses(scene, fixed)
+  const effects = battleEffects(scene)
   const updatePlatform = platform(scene, fixed)
   function textures(key: Quality) {
     const { texture, density, shadows } = presets[key]
@@ -126,8 +128,9 @@ export async function makeYard(canvas: HTMLCanvasElement) {
 
   /** Draw the yard. The two train shots supply signed X in metres and speed in metres per second. */
   const render = (view: View, size: Size, seconds: number, dusk: number, planes: Plane[], run: Run,
-    movement?: { offset: number; speed: number }) => {
+    movement?: { offset: number; speed: number }, reduced = false) => {
     const offset = movement?.offset ?? 0
+    const effectsChanged = effects.update(run, dusk, reduced)
     const fieldChanged = field.update(run, dusk)
     const platformChanged = updatePlatform(run, offset)
     if (!last || last.x !== view.x || last.z !== view.z || last.zoom !== view.zoom || last.turn !== view.turn) {
@@ -143,7 +146,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
       camera.orthoTop = size.height * units
       camera.orthoBottom = -size.height * units
       air.material.setFloat('pixels', scale(view, size) * viewport.x / size.width)
-    } else if (!fieldChanged && !platformChanged && rolling.position.x === offset &&
+    } else if (!effectsChanged && !fieldChanged && !platformChanged && rolling.position.x === offset &&
       lastDusk === dusk && lastSeconds === seconds && lastFlight === !!planes.length) return
     rolling.position.x = offset
     fixed.setFloat('trainOffset', offset)
@@ -166,7 +169,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     return selectable.find(item => item.mesh === hit.pickedMesh)?.site ?? null
   }
   await Promise.all([fixed.forceCompilationAsync(selectable[0].mesh), air.material.forceCompilationAsync(air.mesh),
-    flight.ready, field.ready])
+    flight.ready, field.ready, effects.ready])
   await scene.whenReadyAsync()
   return {
     render, resize, pick, setQuality,

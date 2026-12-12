@@ -13,13 +13,13 @@ import './dossier.css'
 // Use the same orientation as the build plan, with north at the top.
 function yardSketch() {
   const terminus = routes[0].at(-1)!
-  return `<svg viewBox="-39 -24 78 48" role="img" aria-label="${text.map}">
+  return `<svg viewBox="-39 -24 78 54" role="img" aria-label="${text.map}">
     <defs>
       <pattern id="survey-grid" width="8" height="8" patternUnits="userSpaceOnUse">
         <path d="M8 0H0V8" fill="none" stroke="currentColor" stroke-width=".25" opacity=".55"/>
       </pattern>
     </defs>
-    <rect x="-39" y="-24" width="78" height="48" fill="url(#survey-grid)"/>
+    <rect x="-39" y="-24" width="78" height="54" fill="url(#survey-grid)"/>
     <g fill="none" stroke="currentColor">
       ${tracks.map(z => `<path d="M-39 ${-z}h78" stroke-dasharray=".32 1.15" stroke-width="2.4"/>
         <path d="M-39 ${-z-.8}h78M-39 ${-z+.8}h78" stroke-width=".4"/>`).join('')}

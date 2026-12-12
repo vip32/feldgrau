@@ -5,7 +5,7 @@ import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { mission } from '../content/mission'
 import { sites } from '../content/yard'
 import { ticksPerSecond, workshopOpen, type Carriage, type Run } from '../simulation/run'
-import { waitingPassengers } from './figures'
+import { waitingPassengers, yardWorkers } from './figures'
 import { Batch, surface } from './geometry'
 import { lastWagonX } from './railway'
 
@@ -20,6 +20,7 @@ export function platformState(run: Run) {
   return {
     lights: workshopOpen(run) ? Math.min(7, 1 + age) : 0,
     closed: age >= 0 && run.radio === 'schedule',
+    workers: run.spawned === 0,
     waiting: run.carriage !== 'passengers',
     files: run.tick >= story.archiveSeconds * ticksPerSecond && run.carriage !== 'archive',
     passengers: run.carriage === 'passengers',
@@ -110,6 +111,7 @@ export function platform(scene: Scene, material: ShaderMaterial) {
   }
   const pieces = {
     closed: prepare('workshop-stop-boards', closedBoards),
+    workers: prepare('yard-workers', yardWorkers),
     waiting: prepare('waiting-passengers', waitingPassengers),
     files: prepare('archive-cart', archiveCart),
     passengers: prepare('passenger-carriage', b => loadedDoor(b, 'passengers'), true),

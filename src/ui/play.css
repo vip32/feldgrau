@@ -54,7 +54,7 @@
 }
 #flags [data-state="available"] { background: #141918ef; border-top: 2px solid var(--gold); color: var(--gold) }
 #flags button:is(:hover,:focus-visible) { background: #fff3d4; color: #241e19 }
-#groups i { position: absolute; top: 0; left: 0; width: 27px; height: 6px; border: 1px solid #321711; background: linear-gradient(90deg,#ff785c var(--health),#352523 var(--health)); box-shadow: 0 1px 3px #000b }
+#groups i { position: absolute; top: 0; left: 0; width: 27px; height: 6px; border: 1px solid #321711; background: linear-gradient(90deg,var(--health-color,#ff785c) var(--health),#352523 var(--health)); box-shadow: 0 1px 3px #000b }
 #order { max-height: calc(100dvh - 24px) }
 #order:is([data-sheet="build"],[data-sheet="upgrade"]) { width: min(94vw,800px) }
 #order h3 { margin: 15px 0 8px; text-transform: uppercase; font-weight: inherit; letter-spacing: .05em }

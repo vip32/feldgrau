@@ -52,3 +52,20 @@ export function engineSources(planes: Plane[], view: View) {
     return { pan, distance, approach }
   })
 }
+
+/**
+ * Sample a short game-time support pass centred on a player's chosen road.
+ * Offset is in seconds relative to the impact. A second aircraft follows above.
+ */
+export function supportFlight(point: { x: number; z: number }, offset: number): Plane[] {
+  if (offset < -2 || offset > 1.25) return []
+  return [0, 1].map(i => {
+    const t = offset + 1 - i * .35
+    return {
+      x: point.x - t * 38,
+      y: 13 + 3 * t * t + i * 1.8,
+      z: point.z + i * 5,
+      yaw: 0, bank: .2 * Math.sin(t * 2 + i), spin: 42 * t,
+    }
+  })
+}
