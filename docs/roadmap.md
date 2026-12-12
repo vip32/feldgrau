@@ -10,7 +10,7 @@ Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldg
 
 **Next task · 2.1** — Define a three-wave test mission in data. Start with the station's failure threshold, wave timing, prices and win condition. Show the objective and give the player a reason for each ending. Balance and mission rules remain proposals.
 
-**Performance follow-up** — Review the [frame times and captures](flyover-review.md). Before expanding the scene, repeat Low on battery, test Medium on a Windows setup that delivers 60 fps on an empty page and investigate the laptop's 4K stalls.
+**Performance follow-up** — Review the [frame times and captures](flyover-review.md). Before expanding the scene, test Medium on a Windows setup that delivers 60 fps on an empty page and investigate the laptop's 4K stalls.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
@@ -147,6 +147,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | 1.8 review | The first 720p benchmark showed that a wheel zoom over the selected workshop could hide the roof behind the budget. Applied the [camera framing rule](architecture.md#camera-coordinates) to that case. The [browser regression test](../tests/browser/yard.spec.ts) passed at the 124° close view. |
 | 2026-12-12 | 1.8 review | Reproduced a one-level colour difference between paused snow captures in software Chromium. The [weather test](architecture.md#verification) now compares decoded pixels and requires visible motion in both regions after playback. Four consecutive runs passed, followed by all 18 unit tests and nine browser tests on the corrected build. |
 | 2026-12-12 | 1.8 complete | Checked [24 timed laps and four captures](flyover-review.md) after the framing fix. Visible Chromium on the plugged-in Iris Xe averaged 60.03 fps on Low and Medium. Visible Edge on the RTX 3080 reached 55.15 fps on Medium against 55.18 on an empty page. Ultra in headless Chromium had 36 long intervals. Repeated all eight Low workshop picks during the pass. Phase 2 starts with mission data. |
+| 2026-12-12 | 1.8 follow-up | Repeated [Low on battery](flyover-review.md#frame-times) with the verified Phase 1 build. The Iris Xe laptop ran on the balanced profile. Visible Chromium 159 at 720p averaged 60.03 fps over 804 intervals with a 16.8 ms worst interval. This closes the short unplugged check. |
 
 ## How to update this plan
 
