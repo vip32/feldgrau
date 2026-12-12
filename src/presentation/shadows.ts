@@ -3,10 +3,6 @@
 import { extent } from '../content/yard'
 import type { Batch } from './geometry'
 
-export const resolution = 2048
-const unit = resolution / extent
-const center = resolution / 2
-
 /**
  * Rasterize the supplied geometry into a square RGBA texture for the yard shader.
  * Red stores the highest surface seen from above and green stores the highest
@@ -14,7 +10,8 @@ const center = resolution / 2
  *
  * @returns Row-major pixel bytes ready to upload at `resolution` × `resolution`.
  */
-export function bakeShadows(groups: Batch[]) {
+export function bakeShadows(groups: Batch[], resolution: number) {
+  const unit = resolution / extent, center = resolution / 2
   const pixels = new Uint8Array(resolution * resolution * 4)
   for (const { positions: p, indices } of groups) {
     for (const channel of [0, 1]) {

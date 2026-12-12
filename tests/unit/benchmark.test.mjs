@@ -1,7 +1,7 @@
 /** @file Checks frame-time aggregation, rounding and rejection of unusable benchmark samples. */
 
 import { expect, test } from 'vitest'
-import { summarize } from '../../tools/benchmark/stats.mjs'
+import { summarize, summarizeBearings } from '../../tools/benchmark/stats.mjs'
 
 test('computes FPS over elapsed time and leaves frame order intact', () => {
   const intervals = Object.freeze([50, 20, 10, 80])
@@ -31,4 +31,29 @@ test('rejects empty or invalid samples and numerical overflow', () => {
     [Number.MAX_VALUE, Number.MAX_VALUE], [Number.MIN_VALUE]]) {
     expect(() => summarize(invalid)).toThrow()
   }
+})
+
+function lap() {
+  const intervalsMs = {}
+  for (const angle of [34, 124, 214, 304]) {
+    for (const motion of ['in', 'out', 'turn']) intervalsMs[angle + '-' + motion] = [10]
+  }
+  return { intervalsMs }
+}
+
+test('pools individual intervals and charges a slow turn to its starting bearing', () => {
+  const second = lap()
+  second.intervalsMs['124-turn'] = [60, 30]
+  const { byBearing, slowestBearings } = summarizeBearings([lap(), second])
+  expect(byBearing[124]).toEqual(summarize([10, 10, 10, 10, 10, 60, 30]))
+  expect(byBearing[214]).toMatchObject({ fps: 100, frames: 6 })
+  expect(slowestBearings).toEqual([124])
+})
+
+test('preserves reported ties and rejects incomplete laps', () => {
+  const second = lap()
+  second.intervalsMs['34-in'] = [10.001]
+  expect(summarizeBearings([lap(), second]).slowestBearings).toEqual([34, 124, 214, 304])
+  second.intervalsMs['304-out'] = []
+  expect(() => summarizeBearings([lap(), second])).toThrow('304-out')
 })

@@ -17,7 +17,10 @@ import { railway } from './railway'
 import { winterFigures } from './figures'
 import { weather } from './weather'
 import { brazier, district } from './district'
-import { bakeShadows, resolution } from './shadows'
+import { bakeShadows } from './shadows'
+import { flyover } from './flyover'
+import type { Plane } from './flight'
+import { initialQuality, pixelRatio, presets, type Quality } from './quality'
 import { snowTexture } from './snow'
 import vertexSource from './yard.vert?raw'
 import fragmentSource from './yard.frag?raw'
@@ -53,19 +56,17 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     else warehouse(b, site)
     return b
   })
-  const shadows = RawTexture.CreateRGBATexture(bakeShadows([station, streets, ...buildings]),
-    resolution, resolution, scene, false, false, Texture.BILINEAR_SAMPLINGMODE)
-  const snow = snowTexture(scene)
+  let quality = initialQuality
   const viewport = new Vector2()
   const toEye = new Vector3()
   const fixed = new ShaderMaterial('scenery', scene, { vertexSource, fragmentSource }, {
     attributes: ['position', 'normal', 'paint'],
     defines: ['#define LAMP_COUNT ' + lamps.length],
-    uniforms: ['worldViewProjection', 'span', 'viewport', 'lamps', 'toEye', 'dusk', 'lampPower', 'brazier'],
+    uniforms: ['worldViewProjection', 'span', 'viewport', 'lamps', 'toEye', 'dusk', 'lampPower', 'brazier',
+      'samples', 'flightAxis', 'lead', 'wing'],
     samplers: ['snow', 'shadows'],
   })
-  fixed.setTexture('snow', snow).setTexture('shadows', shadows)
-    .setArray3('lamps', lamps.flat()).setVector3('toEye', toEye)
+  fixed.setArray3('lamps', lamps.flat()).setVector3('toEye', toEye)
     .setVector3('brazier', new Vector3(...brazier))
     .setFloat('span', extent).setVector2('viewport', viewport)
   function scenery(name: string, group: Batch) {
@@ -78,20 +79,44 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     site, mesh: buildings[i].createMesh(site.id, scene, fixed),
   }))
   const air = weather(scene, viewport)
+  const flight = flyover(scene, fixed, toEye)
+  function textures(key: Quality) {
+    const { texture, density, shadows } = presets[key]
+    const bytes = bakeShadows([station, streets, ...buildings], texture)
+    const depth = RawTexture.CreateRGBATexture(bytes, texture, texture, scene, false, false,
+      Texture.BILINEAR_SAMPLINGMODE)
+    const snow = snowTexture(scene, texture)
+    fixed.setTexture('snow', snow).setTexture('shadows', depth).setFloat('samples', shadows)
+    air.setDensity(density)
+    return { snow, depth }
+  }
+  let maps = textures(quality)
   let last: View | null = null
   let lastDusk = -1, lastSeconds = -1
+  let lastFlight = false
 
   /** Adapt the drawing buffer to the CSS viewport and invalidate the cached frame. */
   const resize = (size: Size) => {
     last = null
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.6, 2400 / size.width)
+    const ratio = pixelRatio(size, window.devicePixelRatio || 1, quality)
     engine.setHardwareScalingLevel(1 / ratio)
     engine.resize()
     viewport.set(engine.getRenderWidth(), engine.getRenderHeight())
   }
 
+  /** Swap quality resources only on an explicit preset change. Keep geometry and camera state. */
+  const setQuality = (key: Quality, size: Size) => {
+    if (key === quality) return
+    const previous = maps
+    maps = textures(key)
+    previous.depth.dispose()
+    previous.snow.dispose()
+    quality = key
+    resize(size)
+  }
+
   /** Draw camera or atmosphere changes, reusing the last frame for interface-only changes. */
-  const render = (view: View, size: Size, seconds: number, dusk: number) => {
+  const render = (view: View, size: Size, seconds: number, dusk: number, planes: Plane[]) => {
     if (!last || last.x !== view.x || last.z !== view.z || last.zoom !== view.zoom || last.turn !== view.turn) {
       last = view
       const angle = bearing + view.turn * quarter
@@ -105,9 +130,11 @@ export async function makeYard(canvas: HTMLCanvasElement) {
       camera.orthoTop = size.height * units
       camera.orthoBottom = -size.height * units
       air.material.setFloat('pixels', scale(view, size) * viewport.x / size.width)
-    } else if (lastDusk === dusk && lastSeconds === seconds) return
+    } else if (lastDusk === dusk && lastSeconds === seconds && lastFlight === !!planes.length) return
     lastDusk = dusk
     lastSeconds = seconds
+    lastFlight = !!planes.length
+    flight.update(planes, dusk)
     // Let daylight recede before the windows, pools of light and halos come on together.
     const level = clamp((dusk - .35) / .45, 0, 1)
     const lampPower = level * level * (3 - 2 * level)
@@ -121,10 +148,10 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     const hit = scene.pick(x, y)
     return selectable.find(item => item.mesh === hit.pickedMesh)?.site ?? null
   }
-  await Promise.all([fixed.forceCompilationAsync(selectable[0].mesh), air.material.forceCompilationAsync(air.mesh)])
+  await Promise.all([fixed.forceCompilationAsync(selectable[0].mesh), air.material.forceCompilationAsync(air.mesh), flight.ready])
   await scene.whenReadyAsync()
   return {
-    render, resize, pick,
+    render, resize, pick, setQuality,
     /** Register a callback to refresh the yard after the WebGL context is restored. */
     onRestore: (fn: () => void) => engine.onContextRestoredObservable.add(fn),
   }

@@ -6,12 +6,18 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { cpus, platform, release, totalmem } from 'node:os'
 import { chromium } from '@playwright/test'
 import { replay } from './camera.mjs'
-import { summarize } from './stats.mjs'
+import { summarize, summarizeBearings } from './stats.mjs'
 
 const profile = process.argv[2]
-if (!['low', 'medium'].includes(profile)) throw new Error('Usage: npm run benchmark -- low|medium')
-const viewport = profile === 'low' ? { width: 1280, height: 720 } : { width: 1920, height: 1080 }
-const output = 'benchmark-results/' + profile
+const resolutions = {
+  low: { width: 1280, height: 720 },
+  medium: { width: 1920, height: 1080 },
+  high: { width: 2560, height: 1440 },
+  ultra: { width: 3840, height: 2160 },
+}
+if (!Object.hasOwn(resolutions, profile)) throw new Error('Usage: npm run benchmark -- low|medium|high|ultra')
+const viewport = resolutions[profile]
+const output = 'benchmark-results/flyover/' + profile
 const revision = process.env.BENCHMARK_REVISION ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 if (!/^[\da-f]{40}$/.test(revision)) throw new Error('Expected the full source revision')
 
@@ -71,17 +77,23 @@ try {
   })
   await page.goto(origin)
   await page.locator('#selected').waitFor({ state: 'visible' })
+  // Apply the real preset through the settings control, even with its panel closed.
+  // Wait for dusk and any preset resize before checking the drawing buffer.
+  await page.locator('#quality').selectOption(profile, { force: true })
+  await page.locator('[data-action="time"][aria-pressed="true"][aria-busy="false"]').waitFor({ state: 'attached' })
   const graphics = await page.evaluate(async () => {
     await document.fonts.ready
     const gl = document.querySelector('#yard').getContext('webgl2')
     const info = gl?.getExtension('WEBGL_debug_renderer_info')
     if (!info) throw new Error('Cannot verify the WebGL 2 renderer')
     return {
+      preset: document.querySelector('#quality').value,
       renderer: gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
       width: gl.drawingBufferWidth, height: gl.drawingBufferHeight,
     }
   })
   console.log(profile, graphics)
+  if (graphics.preset !== profile) throw new Error('Requested graphics preset was not applied')
   if (!graphics.renderer || /swiftshader|llvmpipe|softpipe|software|basic render|warp/i.test(graphics.renderer)) {
     throw new Error('A hardware WebGL 2 renderer is required for baseline results')
   }
@@ -92,26 +104,22 @@ try {
     throw new Error('Unexpected WebGL drawing buffer size')
   }
 
-  // Start at settled dusk with weather running. Archived builds predate this control.
-  const lighting = page.locator('[data-action="time"]')
-  if (await lighting.count()) {
-    await page.locator('[data-action="time"][aria-pressed="true"][aria-busy="false"]').waitFor()
-  }
   await page.evaluate(replay, 'lap')
   const runs = []
   for (let i = 0; i < 3; i++) {
-    const intervalsMs = await page.evaluate(replay, 'lap')
+    const { intervalsMs, flyoverFrames } = await page.evaluate(replay, 'lap')
     const summary = summarize(Object.values(intervalsMs).flat())
-    console.log('Pass', i + 1, summary)
-    runs.push({ summary, intervalsMs })
+    console.log('Pass', i + 1, { ...summary, flyoverFrames })
+    runs.push({ summary, flyoverFrames, intervalsMs })
   }
   const summary = summarize(runs.flatMap(run => Object.values(run.intervalsMs).flat()))
+  const { byBearing, slowestBearings } = summarizeBearings(runs)
   const result = {
     route: 'yard-v1', revision, buildSha256: hash.digest('hex'), profile, visible, emptyPage,
     os: platform() + ' ' + release(), cpu: cpus()[0].model, memoryGiB: Number((totalmem() / 2 ** 30).toFixed(1)),
     browser: (channel === 'msedge' ? 'Edge ' : 'Chromium ') + browser.version(),
     args: args.map(arg => arg.startsWith('--use-adapter-luid=') ? '--use-adapter-luid=<selected>' : arg),
-    graphics, warmupLaps: 1, summary, runs,
+    graphics, lighting: 'dusk', warmupLaps: 1, summary, byBearing, slowestBearings, runs,
   }
   await mkdir(output, { recursive: true })
   for (const stop of ['wide', 'close']) {
@@ -121,6 +129,8 @@ try {
   if (errors.length) throw new Error(errors.join('\n'))
   await writeFile(output + '/frames.json', JSON.stringify(result, null, 2) + '\n')
   console.log('All passes', summary)
+  console.table(byBearing)
+  console.log('Slowest starting bearings in degrees', slowestBearings)
 } finally {
   clearTimeout(watchdog)
   await browser.close()

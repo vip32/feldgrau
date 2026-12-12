@@ -88,7 +88,10 @@ export function reveal(view: View, size: Size, site: Site) {
   const across = k * (c * halfWidth + s * halfDepth)
   const along = k * ((s * halfWidth + c * halfDepth) * Math.sin(pitch) + site.height / 2 * Math.cos(pitch))
   const mx = Math.min(size.width * .48, Math.max(110, across + 20))
-  const my = Math.min(size.height * .48, along + (size.width <= 1000 ? 160 : 115))
-  return pan(view, size, p.x - clamp(p.x, mx, size.width - mx),
-    p.y - clamp(p.y, my, size.height - my))
+  const right = Math.min(size.width * .5, Math.max(mx, across + 86))
+  // The tool column and two-line radio cue need more room than the top bar.
+  const top = Math.min(size.height * .46, along + 115)
+  const bottom = Math.min(size.height * .54, along + (size.width <= 860 ? 110 : 200))
+  return pan(view, size, p.x - clamp(p.x, mx, size.width - right),
+    p.y - clamp(p.y, top, size.height - bottom))
 }

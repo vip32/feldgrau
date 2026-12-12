@@ -12,9 +12,9 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Architecture and diagrams](docs/architecture.md) · [Completed work](docs/roadmap.md#progress-log)
 
-**Phase 1 · Interactive 3D demo** · Explore the Stalingrad freight yard and select four buildings from an elevated camera. Watch gusts carry loose snow across the rails and bend the locomotive’s steam as the light fades. Zoom in on the two people warming up between the sheds. The train and figures stay in place. Aircraft, sound and the mission interface come later in [Phase 1](docs/roadmap.md#phase-1). Construction, deliveries and waves begin in [Phase 2](docs/roadmap.md#phase-2).
+**Phase 1 · Interactive 3D demo** · Explore the Stalingrad freight yard and select four buildings from an elevated camera. Watch gusts carry loose snow across the rails and bend the locomotive’s steam as the light fades. Zoom in on the two people warming up between the sheds. The train and figures stay in place. Two Stukas cross the yard as the lamps come on. Press **M** for engine sound and **G** to replay the pass. The [mission display](docs/architecture.md#the-flyover-and-mission-preview) uses sample values. Construction, deliveries and waves begin in [Phase 2](docs/roadmap.md#phase-2).
 
-[![Open the Stalingrad demo with the workshop selected beside the tracks](docs/prototype/winter-dusk.jpg)](https://vip32.github.io/feldgrau/)
+[![Open the Stalingrad demo with the workshop selected beside the tracks](docs/prototype/flight.jpg)](https://vip32.github.io/feldgrau/)
 
 ## Run the demo locally
 
@@ -37,12 +37,18 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Select a building | Click it or press **1** for the workshop, **2** for the warehouse, **3** for the freight shed or **4** for the water tower |
 | Center the selection | **Space** with the yard focused, or click the building name |
 | Reset the camera | **R** or **Home** |
-| Switch between afternoon and dusk | **T** or the time of day at the top right |
-| Pause or resume snow and steam | **F** or the button beside the time of day |
+| Switch between afternoon and dusk | **T** or the sun icon on the right |
+| Pause or resume weather and aircraft | **F** or the button beside the train clock |
+| Replay the flyover from the current view | **G** or the aircraft icon |
+| Toggle engine sound, initially muted | **M** or the speaker |
+| Toggle the two-line radio text | **U** or the caption icon |
+| Change graphics quality | Monitor icon on the right, then choose a preset |
 | Photo mode | **P** hides the interface and outlines. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
 | Help | **H** or **?** opens the German controls guide. **Esc** closes it. |
 
-Both atmosphere shortcuts work in photo mode. With reduced motion enabled, the yard opens at dusk with snow and steam paused. Switch lighting instantly with **T** or start the weather with **F**. See the [720p review](docs/winter-yard.md) for a closer look.
+The train clock shows a sample arrival in 01:20. The three order buttons explain the proposed actions. They leave the balances and timetable unchanged. Focus the chevrons beside the budget for the full command point label.
+
+With reduced motion enabled the yard opens at dusk with the aircraft paused overhead. Press **F** to resume or **G** for a fresh pass. Sound and subtitles work independently. Photo mode keeps the keyboard shortcuts for lighting, sound and motion. The demo starts on High each time. Try Low for a 720p rendering budget with full-resolution controls.
 
 ## Build and test
 
@@ -57,18 +63,18 @@ For individual steps, run these from the same folder.
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Run the camera, selection and frame statistics unit tests. |
+| `npm test` | Run the camera, selection, flyover, graphics and frame statistics unit tests. |
 | `npm run build` | Check strict TypeScript and create the static site in `dist/`. |
 | `npm run preview` | Serve the built site at [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Stop it with **Ctrl+C**. |
 | `npm run test:browser` | Run Playwright against the latest build. Build first and leave port 4173 free for the test server. |
 | `npm run check` | Run the unit tests, build and browser tests in order. |
-| `npm run benchmark -- low` | After a build, replay the camera route at 1280 × 720 on a real GPU. Use `medium` for 1920 × 1080. See the [setup and results](docs/performance-baseline.md). |
+| `npm run benchmark -- low` | After a build, replay the camera route on Low at 1280 × 720 on a real GPU. Use `medium`, `high` and `ultra` for 1080p, 1440p and 2160p. See the [setup and results](docs/performance-baseline.md). |
 
 The [automated workflow](.github/workflows/checks.yml) installs the browser and its Linux dependencies before running the same checks. After a push to `main` passes, it publishes the tested build to [GitHub Pages](docs/architecture.md#build-and-delivery). Pull requests run the checks without publishing.
 
 ## First playable mission planned
 
-The [title artwork](docs/concepts/01-title.png) and interface below are AI-generated concept studies. Compare the [first interactive yard](docs/prototype/yard.png) with the [winter scene](docs/prototype/winter-dusk.jpg) above. See the [mission's historical sources](docs/the-last-train.md#historical-setting) for background.
+The [title artwork](docs/concepts/01-title.png) and interface below are AI-generated concept studies. Compare the [first interactive yard](docs/prototype/yard.png) with the [winter scene](docs/prototype/winter-dusk.jpg) and the [flyover](docs/prototype/flight.jpg) above. See the [mission's historical sources](docs/the-last-train.md#historical-setting) for background.
 
 [![The Last Train · German gameplay interface over the rail yard](docs/concepts/06-gameplay.png)](docs/concepts/06-gameplay.png)
 

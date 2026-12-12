@@ -6,11 +6,10 @@ import { extent, sites, tracks } from '../content/yard'
 import { randomSequence } from './geometry'
 
 /**
- * Create and upload the ground texture for the supplied scene. Track positions and
+ * Create a square ground texture at the requested size in pixels. Track positions and
  * building footprints anchor the wear patterns. A fixed seed keeps them stable on reload.
  */
-export function snowTexture(scene: Scene) {
-  const size = 2048
+export function snowTexture(scene: Scene, size: number) {
   const random = randomSequence(1942)
   const texture = new DynamicTexture('snow', size, scene, true)
   const ctx = texture.getContext() as CanvasRenderingContext2D

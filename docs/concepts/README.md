@@ -59,6 +59,10 @@ The [task 1.4 captures](../performance-baseline.md#screenshots) show the same or
 
 The [task 1.5 review](../winter-yard.md) pairs [afternoon](../prototype/winter-afternoon.jpg) and [dusk](../prototype/winter-dusk.jpg) from the same camera position. Both views capture a gust 7.2 seconds into the weather animation. Look for streaks of snow against the dark wagons and loose powder crossing the tracks. The [closer view](../prototype/winter-coats.jpg) shows two different coat lengths beside the brazier. Playwright captured these JPEGs from the running game in Chromium at 1280 × 720. The team built the models and shaders for FELDGRAU using [03](03-stalingrad.png), [06](06-gameplay.png) and [09](09-winter.png) as visual guidance. The figures are posed miniatures. The [asset record](../winter-yard.md#asset-record) covers provenance and limits on reuse.
 
+## Flyover and mission preview · 12 December 2026
+
+[The 720p capture](../prototype/flight.jpg) shows the pair above the platform and both lines of the radio cue. Playwright captured the running game in Chromium on High. The [aircraft](../../src/presentation/aircraft.ts), [shader](../../src/presentation/airframe.frag), [engine sound](../../src/presentation/engineSound.ts) and [interface icons](../../src/ui/icons.ts) are original procedural work for FELDGRAU, guided by [03](03-stalingrad.png) and [06](06-gameplay.png). The models are unmarked miniatures. The engines use synthesized sound. This image documents sample values and a fictional exchange. It cannot demonstrate audio, timing or mission rules.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

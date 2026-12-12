@@ -4,18 +4,18 @@
 
 ## Current position
 
-**12 December 2026 · Phase 1 · Winter yard complete**
+**12 December 2026 · Phase 1 · Flyover and mission preview**
 
 Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Watch the wind sweep loose snow across the tracks as the platform lamps come on. Press **T** to switch between afternoon and dusk and **F** to pause or resume snow and steam. The [720p review](winter-yard.md) shows where to find the winter figures.
 
-**Next task · 1.6** — Animate the two Stukas and add spatial engine audio. Verify that the player can still select the workshop as the aircraft pass over the train. Keep the camera elevated.
+**Next task · 1.8** — Repeat the camera route with the [four graphics presets](architecture.md#graphics-presets). Press **M** to enable engine audio, **G** to replay the flyover and **U** to switch captions.
 
 **Performance follow-up · 1.8** — Repeat the [winter yard checks](winter-yard.md#hardware-checks) on battery and with the finished graphics presets. Include a display and browser that can sustain 60 callbacks per second on an empty page.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
 | [0 · Preproduction](#phase-0) | Complete | 7 / 7 | Design record, concept art and a decision on the prototype |
-| [1 · Visual prototype](#phase-1) | In progress | 5 / 8 | An interactive freight yard with measured laptop performance |
+| [1 · Visual prototype](#phase-1) | In progress | 7 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Planned | 0 / 6 | A short tower defense game that can be won, lost, saved and replayed |
 | [3 · The Last Train](#phase-3) | Planned | 0 / 7 | One complete mission with German audio and consequences |
 | [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
@@ -47,8 +47,8 @@ The counts reflect checked tasks. Tasks vary in size, so use the review criteria
 - [x] **1.3** Add pan, bounded zoom, 90° turns and mouse and keyboard selection. Check that the selected shed stays visible behind roofs. Keep the camera elevated during transitions and photo mode.
 - [x] **1.4** Choose a laptop with integrated graphics for Low and a second device for Medium. Capture a repeatable camera movement in the simple yard. Record [screenshots, hardware, browsers and baseline frame times](performance-baseline.md).
 - [x] **1.5** Replace the simple shapes with original or cleared models and materials. Record asset sources and rights. Add warm lamps, moving steam, snow, a dusk transition and winter figures. Check coat silhouettes at 720p.
-- [ ] **1.6** Animate the two Stukas and add spatial engine audio. Verify that a player can select the shed during the flyover.
-- [ ] **1.7** Build a German interface preview using sample values from [HUD 06](concepts/06-gameplay.png). Check the minimap, timetable, command point icon, selection outline and two subtitle lines together. Test long labels and muted audio.
+- [x] **1.6** Animate the two Stukas and add spatial engine audio. Verify that a player can select the shed during the flyover.
+- [x] **1.7** Build a German interface preview using sample values from [HUD 06](concepts/06-gameplay.png). Check the minimap, timetable, command point icon, selection outline and two subtitle lines together. Test long labels and muted audio.
 - [ ] **1.8** Implement Low, Medium, High and Ultra. Repeat the camera movement from 1.4 with the flyover at dusk. Compare screenshots and timings with the baseline, including the slowest view. Recheck selection on Low.
 
 **Pass when** the train, routes, aircraft and selection are readable at all four rotations and both zoom limits. Compare the results with the [performance targets](technical-design.md#performance-targets), especially Low at 720p and 30 fps and Medium at 1080p and 60 fps. Record any shortfall and the follow-up before expanding the scene.
@@ -141,6 +141,9 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | 1.5 review | Revised the [two lighting settings](winter-yard.md) after the owner found them hard to distinguish. The sun gives way to blue skylight and the lamps come on. Shortened manual transitions to 1.2 seconds. Verified all 32 workshop clicks across both lighting settings, four bearings and both zoom limits at 720p and 1080p in Chromium on Iris Xe. |
 | 2026-12-12 | 1.5 review | The first publishing run timed out during an animated screenshot. The [browser test](../tests/browser/yard.spec.ts) now compares two paused frames separated by playback. Fixed inconsistent handling of a live reduced-motion change. Verified three consecutive software-rendered test runs and 24 cycles of the setting during turns and fades on Iris Xe. |
 | 2026-12-12 | 1.5 review | Added gusts to the [winter yard](winter-yard.md) and captured the same gust in both lighting settings. Checked the wind direction at all four bearings and repeated the 32 workshop picks on Iris Xe with the weather running. The [browser test](../tests/browser/yard.spec.ts) now checks snow movement away from the train. |
+| 2026-12-12 | 1.6 | Added the [flyover and stereo engines](architecture.md#the-flyover-and-mission-preview). Verified two audio sources, silence after pause and mute, and eight workshop clicks during the crossing at both zoom limits and four angles on Low. |
+| 2026-12-12 | 1.7 | Added the [German display](prototype/flight.jpg) with the sample train time, command point label, radio captions and three order previews. Adjusted camera framing to clear the controls at 185%. Verified both subtitle lines at 720p, the long freight shed label and operation with audio unavailable. |
+| 2026-12-12 | 1.8 | Implemented four presets and updated the [camera route](../tools/benchmark/camera.mjs). All 18 unit tests and nine browser tests passed. Verified 32 workshop clicks across presets, bearings and zoom limits. Hardware comparisons remain open. |
 
 ## How to update this plan
 

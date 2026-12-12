@@ -7,7 +7,7 @@ test.use({ reducedMotion: 'reduce' })
 
 async function openYard(page: Page) {
   await page.goto('./')
-  await expect(page.getByRole('status')).toBeHidden()
+  await expect(page.locator('#status')).toBeHidden()
   await expect(page.locator('#object')).toHaveText(de.buildings.workshop)
   await expect(page.locator('#selected')).toBeInViewport({ ratio: 1 })
 }
@@ -203,6 +203,72 @@ test('a missing graphics context presents a localized error and retry button', a
     HTMLCanvasElement.prototype.getContext = () => null
   })
   await page.goto('./')
-  await expect(page.getByRole('status')).toContainText(de.error)
+  await expect(page.locator('#status')).toContainText(de.error)
   await expect(page.getByRole('button', { name: de.retry })).toBeVisible()
+})
+
+test('the muted mission preview leaves the clock and workshop clear on Low', async ({ page }) => {
+  await openYard(page)
+  const overlay = page.locator('#overlay')
+  const radio = page.locator('#subtitle')
+  const workshop = page.locator('#selected')
+  const clock = page.locator('.timetable')
+  const audio = page.locator('[data-action="audio"]')
+  await expect(overlay).toHaveAttribute('data-flight', 'passing')
+  await expect(audio).toHaveAttribute('aria-pressed', 'false')
+  await expect(clock).toContainText(de.arrival)
+  await expect(page.locator('.wave')).toContainText(de.waveCount)
+  await expect(page.locator('.funds')).toContainText(de.funds)
+  const points = page.getByLabel(de.points, { exact: false })
+  await points.focus()
+  await expect(points.locator('small')).toBeVisible()
+  await page.getByRole('button', { name: de.quality }).click()
+  await page.locator('#quality').selectOption('low')
+  await expect(page.locator('#settings')).toBeHidden()
+  await expect(page.locator('.overview')).toBeInViewport({ ratio: 1 })
+  await expect(radio).toBeInViewport({ ratio: 1 })
+  for (const line of de.message) await expect(radio).toContainText(line)
+  expect(await radio.evaluate(node => [...node.children].every(line =>
+    line.clientHeight <= Math.ceil(parseFloat(getComputedStyle(line).lineHeight)) && line.scrollWidth <= line.clientWidth
+  ))).toBe(true)
+  await page.keyboard.press('u')
+  await expect(radio).toBeHidden()
+  await expect(clock).toBeVisible()
+  await page.keyboard.press('u')
+  await expect(radio).toBeVisible()
+  await page.keyboard.press('3')
+  await expect(page.locator('#object')).toHaveText(de.buildings.depot)
+  await page.keyboard.press('1')
+  for (let i = 0; i < 6; i++) await page.keyboard.press('=')
+  await expect(page.locator('[data-action="zoomReset"]')).toHaveText('185%')
+  const box = (await workshop.boundingBox())!
+  for (const panel of [radio, clock, page.locator('.tools'), page.locator('.selection')]) {
+    const rect = (await panel.boundingBox())!
+    expect(rect.x >= box.x + box.width || rect.x + rect.width <= box.x
+      || rect.y >= box.y + box.height || rect.y + rect.height <= box.y).toBe(true)
+  }
+  await page.getByRole('button', { name: de.request }).click()
+  await expect(page.getByRole('dialog')).toContainText(de.plans.request)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await page.keyboard.press('Escape')
+  await expect(workshop).toBeHidden()
+  await page.keyboard.press('g')
+  await expect(page.locator('[data-action="freeze"]')).toHaveAccessibleName(de.freeze + ' (F)')
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(page.locator('#object')).toHaveText(de.buildings.workshop)
+  await expect(overlay).toHaveAttribute('data-flight', 'passing')
+  await expect(audio).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('an unavailable audio device leaves the radio text and camera usable', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(window, 'AudioContext', { value: undefined }) })
+  await openYard(page)
+  await page.keyboard.press('m')
+  await expect(page.locator('#sound-error')).toHaveText(de.noAudio)
+  await expect(page.locator('#sound-error')).toBeVisible()
+  await expect(page.locator('[data-action="audio"]')).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('#subtitle')).toBeVisible()
+  await page.keyboard.press('2')
+  await expect(page.locator('#object')).toHaveText(de.buildings.store)
 })

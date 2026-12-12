@@ -39,3 +39,28 @@ export function summarize(intervals) {
     over50ms: sorted.filter(ms => ms > 50).length,
   }
 }
+
+/**
+ * Pool the two zooms and following turn at each starting bearing across laps.
+ * The same grouping works with archived yard-v1 interval files.
+ *
+ * @param {{intervalsMs: Record<string, number[]>}[]} runs - Timed laps, without warm-up.
+ * @returns Frame statistics by angle in degrees and all bearings tied for the lowest reported FPS.
+ * @throws If any leg is missing or empty, or a timing fails validation in summarize.
+ */
+export function summarizeBearings(runs) {
+  const bearings = [34, 124, 214, 304]
+  const byBearing = {}
+  for (const bearing of bearings) {
+    const intervals = runs.flatMap(({ intervalsMs }) => ['in', 'out', 'turn'].flatMap(motion => {
+      const leg = bearing + '-' + motion
+      const samples = intervalsMs[leg]
+      if (!Array.isArray(samples) || !samples.length) throw new Error('Missing samples for ' + leg)
+      return samples
+    }))
+    byBearing[bearing] = summarize(intervals)
+  }
+  const lowest = Math.min(...bearings.map(angle => byBearing[angle].fps))
+  const slowestBearings = bearings.filter(angle => byBearing[angle].fps === lowest)
+  return { byBearing, slowestBearings }
+}

@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Architecture and diagrams](architecture.md) · [Roadmap](roadmap.md) · [Pilot mission](the-last-train.md)
 
-The [architecture guide](architecture.md) explains the working browser demo and its benchmark through task 1.5. This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
+The [architecture guide](architecture.md) explains the working browser demo and its benchmark through task 1.8. This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
 
 ## How the yard works
 
@@ -22,7 +22,7 @@ The [test instructions](../README.md#build-and-test) explain how to run the suit
 
 ## Proposed mission architecture
 
-For later phases, keep rules in TypeScript and give Babylon.js responsibility for animation and spatial audio. Use validated mission data for routes, waves and prices. Keep campaign decisions and unlocks separate for each timeline. Group saves, offline loading and measurements in a platform layer. Evaluate the [Babylon.js Editor](https://editor.babylonjs.com/documentation) for visual building placement and [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) as a possible enhancement. Retain the WebGL 2 baseline.
+For later phases, keep rules in TypeScript. The prototype uses Babylon.js for rendering and [Web Audio for the pass](architecture.md#the-flyover-and-mission-preview). Use validated mission data for routes, waves and prices. Keep campaign decisions and unlocks separate for each timeline. Group saves, offline loading and measurements in a platform layer. Evaluate the [Babylon.js Editor](https://editor.babylonjs.com/documentation) for visual building placement and [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) as a possible enhancement. Retain the WebGL 2 baseline.
 
 ### Booking a carriage
 
@@ -56,7 +56,7 @@ The concept PNGs belong to the documentation. Do not download them automatically
 
 ## Performance targets
 
-These are unverified test goals. Resolution refers to the 3D scene. Text and controls must stay sharp when internal rendering resolution drops.
+The table lists design targets. See the [implemented budgets](architecture.md#graphics-presets) for exact settings. Resolution refers to the 3D scene. Text and controls must stay sharp when internal rendering resolution drops.
 
 | Preset | Target | Shadows and fog | Particle density | Texture guideline |
 | --- | --- | --- | --- | --- |

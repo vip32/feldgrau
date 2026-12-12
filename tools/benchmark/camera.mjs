@@ -6,19 +6,36 @@
  * The yard queues its draw before each sampling callback in the same frame.
  *
  * @param {'lap'|'wide'|'close'} mode - Full lap or untimed screenshot stop.
- * @returns A promise resolving to frame intervals in milliseconds grouped by
- *   bearing and movement, or no value when stopping for a screenshot.
- * @throws If the view stops updating, a zoom checkpoint fails or a turn times out.
+ * @returns The intervals in milliseconds grouped by bearing and movement, plus
+ *   the count of frames with an active flyover. Screenshot stops return no data.
+ * @throws If the flyover is absent, the view stalls, a zoom check fails or a turn times out.
  */
 export async function replay(mode) {
   const canvas = document.querySelector('#yard')
   const outline = document.querySelector('#selected')
+  const overlay = document.querySelector('#overlay')
   const needle = document.querySelector('#needle')
   const zoom = document.querySelector('[data-action="zoomReset"]')
   const key = value => window.dispatchEvent(new KeyboardEvent('keydown', { key: value }))
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
   const checkZoom = expected => {
     if (zoom.textContent !== expected) throw new Error('Unexpected zoom at checkpoint ' + expected)
+  }
+
+  // Compose each shot before restarting the pass. Match the weather clock's
+  // stall limit, then let the paused frame reach the compositor before capture.
+  async function freezePass() {
+    key('g')
+    let last = await frame(), elapsed = 0
+    while (elapsed < 4250) {
+      const now = await frame()
+      elapsed += Math.min(100, now - last)
+      last = now
+    }
+    if (overlay.dataset.flight !== 'passing') throw new Error('Missing flyover at ' + mode + ' stop')
+    key('f')
+    await frame()
+    await frame()
   }
 
   key('r')
@@ -28,9 +45,11 @@ export async function replay(mode) {
   await frame()
   await frame()
   checkZoom('80%')
-  if (mode === 'wide') return
+  if (mode === 'wide') return freezePass()
 
+  if (mode === 'lap') key('g')
   const samples = []
+  let flyoverFrames = 0
   let previous = outline.getAttribute('points')
   async function record(leg) {
     const time = await frame()
@@ -38,6 +57,8 @@ export async function replay(mode) {
     if (document.hidden || !points || points === previous) {
       throw new Error('Expected a visible camera update on ' + leg)
     }
+    // Reading the existing flag avoids a layout query or a protocol round trip.
+    if (overlay.dataset.flight === 'passing') flyoverFrames++
     previous = points
     samples.push({ time, leg })
   }
@@ -54,7 +75,7 @@ export async function replay(mode) {
         await record(bearing + (deltaY < 0 ? '-in' : '-out'))
       }
       checkZoom(deltaY < 0 ? '185%' : '80%')
-      if (mode === 'close' && turn === 1 && deltaY < 0) return
+      if (mode === 'close' && turn === 1 && deltaY < 0) return freezePass()
     }
     key('e')
     const deadline = performance.now() + 5000
@@ -67,11 +88,12 @@ export async function replay(mode) {
   // Charge the interval until the next callback to the frame just drawn.
   // The final callback closes the last interval without adding an idle sample.
   const finish = await frame()
+  if (!flyoverFrames) throw new Error('No active flyover during camera lap')
   const legs = {}
   for (const [i, sample] of samples.entries()) {
     const next = samples[i + 1]?.time ?? finish
     const intervals = legs[sample.leg] ??= []
     intervals.push(Number((next - sample.time).toFixed(3)))
   }
-  return legs
+  return { intervalsMs: legs, flyoverFrames }
 }

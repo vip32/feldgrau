@@ -80,7 +80,7 @@ $env:BENCHMARK_ADAPTER_LUID = Read-Host 'Adapter ID in high,low format'
 npm run benchmark -- medium
 ```
 
-Each successful run writes `frames.json`, `wide.jpg` and `close.jpg` under `benchmark-results/low/` or `benchmark-results/medium/`. Save these before repeating the same resolution. Record the driver version and power conditions alongside the files. The benchmark runs separately from [the automated tests](architecture.md#verification).
+The current runner selects a real preset, starts a flyover on each lap and writes `frames.json`, `wide.jpg` and `close.jpg` under `benchmark-results/flyover/<preset>/`. The original runner wrote directly under `benchmark-results/low/` or `benchmark-results/medium/`. Use the runner from the corresponding revision for archived builds. Save these before repeating the same resolution. Record the driver version and power conditions alongside the files. The benchmark runs separately from [the automated tests](architecture.md#verification).
 
 **Build identity.** The measured game came from [49b503e](https://github.com/vip32/feldgrau/commit/49b503e4a24bc54dabd21c703050553f6e96902f). The benchmark was added separately. For an exact comparison, copy one production build to all machines. The runner hashes the sorted relative paths in `dist/`, each followed by a zero byte and the file contents. All baseline runs used SHA-256 `d0e7c8188b65aafd9bc38c24cab3aec813de0bc7bbb90f1bc3ba92c85cc9cc8e`. For a copied build outside Git, set `BENCHMARK_REVISION` to the full commit hash of its source.
 

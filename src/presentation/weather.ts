@@ -42,6 +42,7 @@ export function weather(scene: Scene, viewport: Vector2) {
   // For fixed halos the phase records the fraction that stays lit in daylight.
   emit(3, brazier, .3)
   for (let i = 0; i < 20; i++) emit(4, [-5.4, 2.47, 0], i / 20)
+  const fixedCount = indices.length
   // Thin sheets of loose powder move just above the ground under the flakes.
   for (let i = 0; i < 160; i++) {
     emit(5, [(random() - .5) * 112 - 7, 0, (random() - .5) * 112 + 3], random())
@@ -66,5 +67,12 @@ export function weather(scene: Scene, viewport: Vector2) {
   material.disableDepthWrite = true
   material.setVector2('viewport', viewport)
   mesh.material = material
-  return { material, mesh }
+  // Keep the fixed lights and steam, then draw a prefix of each snow layer.
+  const all = indices
+  function setDensity(fraction: number) {
+    const flakes = fixedCount + 160 * 6
+    mesh.setIndices(all.slice(0, fixedCount + Math.round(160 * fraction) * 6)
+      .concat(all.slice(flakes, flakes + Math.round(5400 * fraction) * 6)))
+  }
+  return { material, mesh, setDensity }
 }

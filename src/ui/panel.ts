@@ -5,12 +5,15 @@ import { sites, type Site } from '../content/yard'
 import { bearing, quarter, project, type View, type Size } from '../presentation/view'
 import { icon } from './icons'
 import { mapDrawing, mapRenderer } from './map'
+import { missionDisplay, orderPreview } from './mission'
+import { initialQuality, presets } from '../presentation/quality'
 
 const actions = {
   previous: ['left', ''], next: ['right', ''], rotateLeft: ['turn', 'Q'], rotateRight: ['turn', 'E'],
   zoomOut: ['minus', '−'], zoomIn: ['plus', '+'], reset: ['home', 'R'], photo: ['camera', 'P'],
   help: ['help', 'H'], close: ['close', 'Esc'],
   time: ['dusk', 'T'], freeze: ['freeze', 'F'],
+  flight: ['flight', 'G'], audio: ['silent', 'M'], captions: ['captions', 'U'],
 } as const
 export type Action = keyof typeof actions | 'zoomReset' | 'focus'
 
@@ -64,9 +67,23 @@ export function panel(overlay: HTMLElement) {
       <h1>${de.city}</h1>
       <p>${de.chapter}</p>
     </header>
+    ${missionDisplay()}
     <div class="tools">
-      <div class="plate actions sky">${button('time')}${button('freeze')}</div>
-      <div class="plate actions">${button('photo')}${button('help')}</div>
+      <div class="plate actions sky">${button('time')}</div>
+      <div class="plate actions media">${button('flight')}${button('audio')}${button('captions')}</div>
+      <div class="plate actions">
+        <button popovertarget="settings" title="${de.quality}" aria-label="${de.quality}">${icon('quality')}</button>
+        ${button('photo')}${button('help')}
+      </div>
+    </div>
+    <div id="settings" popover>
+      <label for="quality">${de.quality}</label>
+      <select id="quality">${(Object.keys(presets) as (keyof typeof presets)[]).map(key =>
+        `<option value="${key}" ${key === initialQuality ? 'selected' : ''}>${de.qualities[key]}</option>`).join('')}</select>
+    </div>
+    <div id="sound-error" role="status" hidden>${de.noAudio}</div>
+    <div class="map-area">
+      <div class="plate overview" title="${de.overview}">${mapDrawing}</div>
       <div class="compass" aria-hidden="true">
         <svg viewBox="-40 -40 80 80">
           <circle r="38" stroke-width="1" stroke="currentColor" fill="#14191be8"/>
@@ -76,7 +93,6 @@ export function panel(overlay: HTMLElement) {
         </svg>
       </div>
     </div>
-    <div class="plate overview" title="${de.overview}">${mapDrawing}</div>
     <nav class="plate camera" aria-label="${de.help}">
       ${button('rotateLeft', true)}${button('rotateRight', true)}
       <span></span>${button('zoomOut')}
@@ -90,13 +106,17 @@ export function panel(overlay: HTMLElement) {
       </button>
       ${button('next')}
     </aside>
-    <dialog aria-labelledby="help-title">
+    <dialog id="help" aria-labelledby="help-title">
       <header><h2 id="help-title">${de.help}</h2>${button('close')}</header>
       <dl>${de.directions.map(([key, text]) => `<div><dt>${text}</dt><dd>${key}</dd></div>`).join('')}</dl>
+      <p>${de.previewHint}</p>
     </dialog>
   `
   const get = <T extends Element = HTMLElement>(selector: string) => overlay.querySelector<T>(selector)!
-  const dialog = get<HTMLDialogElement>('dialog')
+  const dialog = get<HTMLDialogElement>('#help')
+  const order = orderPreview(overlay)
+  const quality = get<HTMLSelectElement>('#quality')
+  const settings = get('#settings')
   const map = get('.overview')
   const renderMap = mapRenderer(map)
   const selection = get('#selected'), hover = get('#hover')
@@ -104,7 +124,24 @@ export function panel(overlay: HTMLElement) {
   const counter = get('#count'), name = get('#object'), emblem = get('#emblem')
   const focus = get<HTMLButtonElement>('[data-action="focus"]')
   const time = get<HTMLButtonElement>('[data-action="time"]')
+  get('.playback').innerHTML = button('freeze')
   const freeze = get<HTMLButtonElement>('[data-action="freeze"]')
+  const audio = get('[data-action="audio"]')
+  const captions = get('[data-action="captions"]')
+  const subtitle = get('#subtitle')
+  const error = get('#sound-error')
+  function sound(enabled: boolean, failed = false) {
+    audio.setAttribute('aria-pressed', String(enabled))
+    audio.innerHTML = icon(enabled ? 'audio' : 'silent')
+    error.hidden = !failed
+  }
+  function radio(passing: boolean, speaking: boolean, enabled: boolean) {
+    const state = passing ? 'passing' : 'idle'
+    if (overlay.dataset.flight !== state) overlay.dataset.flight = state
+    if (captions.getAttribute('aria-pressed') !== String(enabled)) captions.setAttribute('aria-pressed', String(enabled))
+    const hide = !(enabled && speaking)
+    if (subtitle.hidden !== hide) subtitle.hidden = hide
+  }
   function atmosphere(dusk: boolean, paused: boolean, fading: boolean) {
     const phase = dusk ? 'dusk' : 'afternoon'
     time.innerHTML = icon(phase) + '<span>' + de[phase] + '</span>'
@@ -137,5 +174,5 @@ export function panel(overlay: HTMLElement) {
     hover.setAttribute('points', hovered && hovered !== site ? silhouette(hovered, view, size) : '')
     renderMap(view, size, site)
   }
-  return { render, dialog, map, atmosphere }
+  return { render, dialog, order, map, atmosphere, sound, radio, quality, settings }
 }

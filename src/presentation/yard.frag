@@ -11,6 +11,10 @@ uniform vec3 brazier;
 uniform vec3 toEye;
 uniform float dusk;
 uniform float lampPower;
+uniform float samples;
+uniform vec2 flightAxis;
+uniform vec3 lead;
+uniform vec3 wing;
 
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -29,16 +33,29 @@ vec2 lighting(vec3 n) {
   vec2 occ = vec2(0.);
   vec2 p = pos.xz + n.xz*.19;
   vec2 light = pos.xz + vec2(.85,-.5)*pos.y;
-  for(int i = 0; i < 5; i++) {
+  for(int i = 0; i < 8; i++) {
+    if (float(i) >= samples) break;
     float a = float(i)*2.39996;
     vec2 d = vec2(cos(a),sin(a));
-    float radius = .16 + float(i)*.213;
+    float radius = .16 + float(i)*.85/(samples-1.);
     float h = texture2D(shadows,(p+d*radius)/span+.5).r*21.25;
     float shade = texture2D(shadows,(light+d*radius*.32)/span+.5).g*21.25;
     occ.x += smoothstep(.08,.35+radius,h-pos.y);
     occ.y += smoothstep(.15,.55,shade-pos.y);
   }
-  return occ * .2;
+  return occ / samples;
+}
+
+// Project a soft silhouette onto the surface below each passing aircraft.
+float shadowOf(vec3 plane) {
+  vec2 p = pos.xz - plane.xz - vec2(.85,-.5)*(plane.y-pos.y)*mix(1.,.28,dusk);
+  if (dot(p,p) > 76.) return 0.;
+  vec2 d = vec2(dot(p,flightAxis),dot(p,vec2(-flightAxis.y,flightAxis.x)));
+  if (samples < 3.) return 1.-smoothstep(.15,1.,length(d*vec2(.21,.14)));
+  float span = length((d+vec2(.45,0.))*vec2(.45,.136));
+  float centre = length(d*vec2(.173,.59));
+  float tail = length((d-vec2(4.,0.))*vec2(.82,.34));
+  return 1.-smoothstep(.32,1.12,min(min(centre,span),tail));
 }
 // Warm light spreads below the shade, falling off along the platform and
 // catching the faces of the brickwork, barrels and winter coats.
@@ -95,6 +112,10 @@ void main() {
   if(kind>5.5 && kind<6.5) {
     float rim = pow(1.-clamp(dot(toEye,n),0.,1.),3.);
     color += vec3(.105,.121,.156)*(pow(max(0.,n.y),5.)+.52*rim)*(1.-occ.y);
+    if(samples > 6.) color += vec3(.19,.21,.23) * pow(max(0.,dot(reflect(-toEye,n),normalize(vec3(-.85,1.,.5)))),18.);
+  }
+  if (dot(flightAxis,flightAxis) > .5) {
+    color *= 1.-mix(.47,.27,dusk)*max(shadowOf(lead),shadowOf(wing));
   }
 
   // Soften the brightest sunlit snow before adding the lamp highlights.
@@ -116,6 +137,7 @@ void main() {
   if(kind>6.5) color = mix(vec3(.207,.256,.294),surface.rgb * 1.16,lampPower);
   // Cool aerial perspective and subtle film grain.
   float mist = smoothstep(19.,69.,distanceToYard);
+  if (samples > 2.) mist += .13*mist*(1.-mist)*(1.-smoothstep(0.,8.,pos.y))*dirt;
   vec2 edge = gl_FragCoord.xy/viewport-.5;
   color *= 1.01-.55*dot(edge,edge);
   gl_FragColor = vec4(mix(color+grain*.031, fog, mist),1.);

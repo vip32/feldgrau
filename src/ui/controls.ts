@@ -6,6 +6,9 @@ import type { makeYard } from '../presentation/scene'
 import { clamp, home, limit, pan, reveal, zoomAt, type View } from '../presentation/view'
 import { panel, type Action } from './panel'
 import { mapHeight, mapWidth } from './map'
+import { crossing, engineSources, formation, type Pass } from '../presentation/flight'
+import { engineSound } from '../presentation/engineSound'
+import { presets, type Quality } from '../presentation/quality'
 
 type Yard = Awaited<ReturnType<typeof makeYard>>
 
@@ -28,6 +31,11 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   let reducedMotion = motion.matches
   let paused = reducedMotion
   let seconds = 0
+  let pass: Pass = { origin: view, start: reducedMotion ? -crossing : 2.8 }
+  const sound = engineSound()
+  let audible = false
+  let subtitles = true
+  ui.sound(false)
   let dusk = true
   let phase = reducedMotion ? 1 : .15
   // The opening fades slowly. An explicit time change needs prompt visual feedback.
@@ -60,7 +68,11 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       if (t === 1) transition = null
       dirty = true
     }
-    yard.render(view, size, seconds, phase * phase * (3 - 2 * phase))
+    const planes = formation(pass, seconds)
+    const age = seconds - pass.start
+    yard.render(view, size, seconds, phase * phase * (3 - 2 * phase), planes)
+    ui.radio(planes.length > 0, age >= 2.25 && age < 9, subtitles)
+    if (audible && !paused) sound.update(engineSources(planes, view))
     if (fading && phase === Number(dusk)) updateSky()
     if (dirty && !overlay.hidden) ui.render(view, size, selected, hovered)
     dirty = false
@@ -74,16 +86,28 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   motion.addEventListener('change', event => {
     reducedMotion = event.matches
     paused = reducedMotion
-    if (reducedMotion) settle()
+    if (reducedMotion) {
+      settle()
+      sound.silence()
+    }
     updateSky()
     requestDraw()
   })
   document.addEventListener('visibilitychange', () => {
     previousTime = null
     if (document.hidden) {
+      sound.silence()
       cancelAnimationFrame(frame)
       frame = 0
     } else requestDraw()
+  })
+  ui.quality.addEventListener('change', () => {
+    const key = ui.quality.value
+    if (!Object.hasOwn(presets, key)) return
+    yard.setQuality(key as Quality, size)
+    ui.settings.hidePopover()
+    canvas.focus()
+    requestDraw()
   })
   function move(next: View) {
     transition = null
@@ -122,6 +146,24 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     canvas.toggleAttribute('data-hover', !!site)
     requestDraw()
   }
+  function replay() {
+    pass = { origin: view, start: seconds }
+    paused = false
+    previousTime = null
+    updateSky()
+    requestDraw()
+  }
+  async function toggleSound() {
+    audible = !audible
+    ui.sound(audible)
+    if (!audible) return sound.silence()
+    const ready = await sound.enable()
+    if (!audible) return
+    if (!ready) {
+      audible = false
+      ui.sound(false, true)
+    } else if (!paused && seconds - pass.start > crossing + 1) replay()
+  }
   function action(key: Action) {
     switch (key) {
       case 'previous': showSite(adjacentSite(selected, -1)); break
@@ -133,12 +175,21 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       case 'zoomOut': zoom(1 / 1.16); break
       case 'zoomReset': zoom(1 / view.zoom); break
       case 'reset': move({ ...home }); break
+      case 'flight': replay(); break
+      case 'audio': void toggleSound(); break
+      case 'captions':
+        subtitles = !subtitles
+        requestDraw()
+        break
       case 'time':
       case 'freeze':
         if (key === 'time') {
           fadeDurationMs = 1200
           dusk = !dusk
-        } else paused = !paused
+        } else {
+          paused = !paused
+          if (paused) sound.silence()
+        }
         updateSky()
         requestDraw()
         break
@@ -167,10 +218,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     move({ ...settle(), x: clamp(x, -limit, limit), z: clamp(z, -limit, limit) })
     canvas.focus()
   })
-  ui.dialog.addEventListener('click', e => {
-    if (e.target !== ui.dialog) return
-    const { left, right, top, bottom } = ui.dialog.getBoundingClientRect()
-    if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) ui.dialog.close()
+  for (const dialog of [ui.dialog, ui.order]) dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return
+    const { left, right, top, bottom } = dialog.getBoundingClientRect()
+    if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) dialog.close()
   })
 
   let drag: { id: number; x: number; y: number; start: View; moved: boolean } | null = null
@@ -215,7 +266,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   const bindings: Record<string, Action> = {
     q: 'rotateLeft', e: 'rotateRight', '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut',
     r: 'reset', home: 'reset', ' ': 'focus', p: 'photo', h: 'help', '?': 'help',
-    t: 'time', f: 'freeze',
+    t: 'time', f: 'freeze', g: 'flight', m: 'audio', u: 'captions',
   }
   const steps: Record<string, [number, number]> = {
     arrowup: [0,-1], w: [0,-1], arrowdown: [0,1], s: [0,1],
@@ -224,6 +275,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   window.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || drag) return
     const key = e.key.toLowerCase()
+    if (ui.order.open || ui.settings.matches(':popover-open')) return
     if (ui.dialog.open) {
       if (key === 'h' || key === '?') ui.dialog.close()
       return
