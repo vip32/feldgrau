@@ -259,8 +259,12 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   canvas.addEventListener('wheel', event => {
     event.preventDefault()
     const d = event.deltaY * (event.deltaMode ? 30 : 1)
-    move(zoomAt(settle(), size, Math.exp(-clamp(d, -200, 200) * .0014),
-      event.clientX - size.width / 2, event.clientY - size.height / 2))
+    const next = zoomAt(settle(), size, Math.exp(-clamp(d, -200, 200) * .0014),
+      event.clientX - size.width / 2, event.clientY - size.height / 2)
+    // Let the player zoom anywhere. When zooming in on the selected building,
+    // keep the roof clear of the resource strip just as the zoom buttons do.
+    const focus = d < 0 && selected && !overlay.hidden ? yard.pick(event.clientX, event.clientY) : null
+    move(focus && focus === selected ? reveal(next, size, focus) : next)
   }, { passive: false })
 
   const bindings: Record<string, Action> = {

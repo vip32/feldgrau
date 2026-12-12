@@ -144,6 +144,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | 1.6 | Added the [flyover and stereo engines](architecture.md#the-flyover-and-mission-preview). Verified two audio sources, silence after pause and mute, and eight workshop clicks during the crossing at both zoom limits and four angles on Low. |
 | 2026-12-12 | 1.7 | Added the [German display](prototype/flight.jpg) with the sample train time, command point label, radio captions and three order previews. Adjusted camera framing to clear the controls at 185%. Verified both subtitle lines at 720p, the long freight shed label and operation with audio unavailable. |
 | 2026-12-12 | 1.8 | Implemented four presets and updated the [camera route](../tools/benchmark/camera.mjs). All 18 unit tests and nine browser tests passed. Verified 32 workshop clicks across presets, bearings and zoom limits. Hardware comparisons remain open. |
+| 2026-12-12 | 1.8 review | The first 720p benchmark showed that a wheel zoom over the selected workshop could hide the roof behind the budget. Applied the [camera framing rule](architecture.md#camera-coordinates) to that case. The [browser regression test](../tests/browser/yard.spec.ts) passed at the 124° close view. |
 
 ## How to update this plan
 

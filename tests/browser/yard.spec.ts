@@ -259,6 +259,19 @@ test('the muted mission preview leaves the clock and workshop clear on Low', asy
   await expect(page.locator('#object')).toHaveText(de.buildings.workshop)
   await expect(overlay).toHaveAttribute('data-flight', 'passing')
   await expect(audio).toHaveAttribute('aria-pressed', 'false')
+  // Repeat the first turn and the cursor-centred zoom from the benchmark.
+  await page.keyboard.press('f')
+  await page.keyboard.press('r')
+  await page.keyboard.press('-')
+  await page.keyboard.press('-')
+  await page.keyboard.press('e')
+  await expect(page.locator('[data-action="zoomReset"]')).toHaveText('80%')
+  const wide = (await workshop.boundingBox())!
+  await page.mouse.move(wide.x + wide.width / 2, wide.y + wide.height / 2)
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -180)
+  await expect(page.locator('[data-action="zoomReset"]')).toHaveText('185%')
+  const funds = (await page.locator('.funds').boundingBox())!
+  expect((await workshop.boundingBox())!.y).toBeGreaterThan(funds.y + funds.height)
 })
 
 test('an unavailable audio device leaves the radio text and camera usable', async ({ page }) => {

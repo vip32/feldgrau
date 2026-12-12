@@ -205,7 +205,7 @@ The camera uses **orthographic projection**. Two equal buildings appear the same
 
 [The minimap](../src/ui/map.ts) draws a 100 × 72 m schematic with Z pointing up. Its rotated rectangle represents the visible ground. The rectangle's centre is offset from the camera target because the camera looks through a point 1 m above the ground. Clicking the map converts its local coordinates back into a bounded camera target.
 
-**Why a selection can leave the screen.** A visible selection influences the framing on turns and keyboard or toolbar zoom. Wheel zoom instead keeps the cursor's ground point anchored where the pan limits allow. Free panning can also move the selection off screen. **Space** brings it back into view.
+**Why a selection can leave the screen.** A visible selection influences the framing on turns and keyboard or toolbar zoom. Wheel zoom keeps the cursor's ground point anchored where the pan limits allow. When zooming in over the selected building, the camera also keeps the roof clear of the resource strip and the two-line radio cue. Free panning can also move the selection off screen. **Space** brings it back into view.
 
 ## Frame scheduling
 
