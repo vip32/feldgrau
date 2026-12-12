@@ -65,6 +65,12 @@ The [task 1.5 review](../winter-yard.md) pairs [afternoon](../prototype/winter-a
 
 The [Phase 1 review](../flyover-review.md#visual-checks) adds four Playwright captures from the same models and interface. The Low pair came from Chromium on Iris Xe and the Medium pair from Edge on the RTX 3080. They show the wide and close views with the pass paused near the crossing. Compare these with the [original camera stops](../performance-baseline.md#screenshots) to judge the contrast at dusk.
 
+## Short mission briefing · 12 December 2026
+
+The [yard display](../prototype/playtest.jpg) replaces the wave-four study with the objective from the [three-wave playtest](../three-wave-playtest.md). The [briefing](../prototype/briefing.jpg) shows the arrival, departure, costs and a hypothetical result. Playwright captured both screens in Chromium on Low at 1280 × 720, with the pass paused at dusk.
+
+The [railway header](../../src/ui/siding.svg) is an original hand-coded SVG for this interface. The lit cab, freight wagon and mill roofs refer to the shapes in the [yard](03-stalingrad.png). Its colours follow the [art direction](../art-direction.md) and its line work suggests a printed timetable. The decorative illustration contains no third-party assets or historical markings. The train is a stylized silhouette. The [wave icon](../../src/ui/icons.ts) uses the same original stroke grid as the other controls.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

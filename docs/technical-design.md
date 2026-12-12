@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Architecture and diagrams](architecture.md) · [Roadmap](roadmap.md) · [Pilot mission](the-last-train.md)
 
-The [architecture guide](architecture.md) explains the working browser demo and its benchmark through task 1.8. This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
+The [architecture guide](architecture.md) explains the working browser demo through task 2.1, including the [briefing and station rule](architecture.md#mission-briefing). This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
 
 ## How the yard works
 
@@ -22,7 +22,7 @@ The [test instructions](../README.md#build-and-test) explain how to run the suit
 
 ## Proposed mission architecture
 
-For later phases, keep rules in TypeScript. The prototype uses Babylon.js for rendering and [Web Audio for the pass](architecture.md#the-flyover-and-mission-preview). Use validated mission data for routes, waves and prices. Keep campaign decisions and unlocks separate for each timeline. Group saves, offline loading and measurements in a platform layer. Evaluate the [Babylon.js Editor](https://editor.babylonjs.com/documentation) for visual building placement and [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) as a possible enhancement. Retain the WebGL 2 baseline.
+The [short mission](three-wave-playtest.md) already defines the three wave schedules, prices and station outcome in TypeScript. Task 2.2 will add a fixed-step clock and movement along predefined paths. The prototype uses Babylon.js for rendering and [Web Audio for the pass](architecture.md#the-flyover-and-mission-preview). Extend the [validated data](../src/content/mission.ts) with routes when movement begins. Keep campaign decisions and unlocks separate for each timeline. Group saves, offline loading and measurements in a platform layer. Evaluate the [Babylon.js Editor](https://editor.babylonjs.com/documentation) for visual building placement and [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) as a possible enhancement. Retain the WebGL 2 baseline.
 
 ### Booking a carriage
 

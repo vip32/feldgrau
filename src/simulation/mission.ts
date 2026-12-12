@@ -1,0 +1,60 @@
+/** @file Validates a mission definition and resolves its station objective independently of rendering. */
+
+/** Times are seconds from mission start. Costs use RM except for priorityPoints. */
+export type Mission = {
+  station: { initial: number; failureAt: number; lossPerBreach: number }
+  departureSeconds: number
+  waves: readonly { startSeconds: number; count: number; intervalSeconds: number }[]
+  budget: { rm: number; commandPoints: number }
+  costs: { occupy: number; build: number; capacity: number; range: number; delivery: number; priorityPoints: number }
+  delivery: { bookingClosesSeconds: number; arrivalSeconds: number; spaces: number }
+}
+
+function whole(value: number, field: string, minimum = 0) {
+  if (!Number.isSafeInteger(value) || value < minimum) {
+    throw new RangeError(`${field} must be a whole number of at least ${minimum}`)
+  }
+}
+
+/**
+ * Check typed mission data once on load. Throws RangeError for invalid quantities,
+ * a failed starting station, overlapping spawn schedules or an impossible timetable.
+ */
+export function assertMission(mission: Mission): void {
+  const { station, departureSeconds, waves, budget, costs, delivery } = mission
+  whole(station.failureAt, 'station.failureAt')
+  whole(station.initial, 'station.initial', station.failureAt + 1)
+  whole(station.lossPerBreach, 'station.lossPerBreach', 1)
+  whole(departureSeconds, 'departureSeconds', 1)
+  for (const [key, value] of Object.entries(budget)) whole(value, 'budget.' + key)
+  for (const [key, value] of Object.entries(costs)) whole(value, 'costs.' + key)
+
+  whole(delivery.spaces, 'delivery.spaces', 1)
+  whole(delivery.bookingClosesSeconds, 'delivery.bookingClosesSeconds', 1)
+  whole(delivery.arrivalSeconds, 'delivery.arrivalSeconds', delivery.bookingClosesSeconds + 1)
+  if (delivery.arrivalSeconds >= departureSeconds) throw new RangeError('Delivery must arrive before departure')
+
+  if (!waves.length) throw new RangeError('A mission needs at least one wave')
+  let lastSpawn = -1
+  for (const [index, wave] of waves.entries()) {
+    const name = `waves[${index}]`
+    whole(wave.startSeconds, name + '.startSeconds', lastSpawn + 1)
+    whole(wave.count, name + '.count', 1)
+    whole(wave.intervalSeconds, name + '.intervalSeconds', 1)
+    lastSpawn = wave.startSeconds + (wave.count - 1) * wave.intervalSeconds
+    if (lastSpawn >= departureSeconds) throw new RangeError(name + ' must finish spawning before departure')
+  }
+}
+
+/**
+ * Evaluate a snapshot after applying breaches for the current tick. A failed
+ * station takes precedence even on the departure tick. Stop at the first ending.
+ * Throws RangeError for nonfinite readings or negative elapsed mission seconds.
+ */
+export function missionStatus(mission: Mission, elapsedSeconds: number, stationCondition: number): 'holding' | 'departed' | 'stationLost' {
+  if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < 0 || !Number.isFinite(stationCondition)) {
+    throw new RangeError('Expected finite mission readings and nonnegative elapsed seconds')
+  }
+  if (stationCondition <= mission.station.failureAt) return 'stationLost'
+  return elapsedSeconds >= mission.departureSeconds ? 'departed' : 'holding'
+}

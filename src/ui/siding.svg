@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 100">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#343738"/>
+      <stop offset=".76" stop-color="#c5ad7f"/>
+      <stop offset="1" stop-color="#74654f"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#1b2022"/>
+      <stop offset=".43" stop-color="#1b2022" stop-opacity=".88"/>
+      <stop offset="1" stop-color="#1b2022" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="steam">
+      <stop stop-color="#ead7ad"/>
+      <stop offset="1" stop-color="#d9c599" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="lamp">
+      <stop stop-color="#ffce78"/>
+      <stop offset=".3" stop-color="#f6af4f" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#fba245" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hatch" width="4" height="3" patternUnits="userSpaceOnUse">
+      <path d="M0 .5H4" stroke="#1b2022" opacity=".24" stroke-width=".8"/>
+    </pattern>
+    <g id="driver" stroke="#a69676">
+      <circle r="7.5" stroke-width="1.3"/>
+      <path d="M-7 0H7M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5M-3.5-6L3.5 6M-3.5 6L3.5-6" stroke-width=".75"/>
+      <circle r="2" fill="#96876c" stroke="none"/>
+    </g>
+    <g id="bogie">
+      <circle r="4.3" stroke="#a69676"/>
+      <circle r="1.6" fill="#7a705b"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H400V100H0Z"/>
+  <!-- Mill roofs and stacks behind the siding. -->
+  <path fill="#343738" opacity=".67" d="M36 63V42L57 34V49H67L69 14H68V12H75V14H74L76 49H80L82 26H81V24H87V26H86L88 49H93V44L115 36V43L137 35V55H151V71H36ZM244 64V41L274 31V39L296 31V39L318 31V48H325L327 15H326V13H333V15H332L334 48H341L343 21H342V19H349V21H348L350 48H355V43L386 32V48L400 43V74Z"/>
+  <path stroke="#b09b75" stroke-width="4" stroke-dasharray="3 2" d="M63 53H128M261 45H314"/>
+  <path fill="url(#steam)" d="M158 42Q149 32 164 30Q164 23 179 24Q180 17 194 19Q198 11 214 14Q227 5 241 10Q251 3 271 8Q292 0 306 6L354 1L341 17Q317 13 300 18Q287 23 268 19Q249 26 232 22Q225 29 208 26Q196 33 184 31Q177 37 168 36L165 42Z"/>
+  <path fill="url(#steam)" d="M159 39Q154 33 167 33Q166 27 180 28Q184 22 196 23Q201 16 214 18Q224 10 238 15L270 10Q263 16 234 19Q227 24 208 22Q186 31 182 29Z"/>
+  <path fill="url(#hatch)" d="M0 0H400V89H0Z"/>
+  <g fill="#191d1e">
+    <path d="M0 79L79 73L100 77L142 74L197 80L400 75V100H0Z"/>
+    <path d="M107 13H110V81H107ZM98 18H119V20H98ZM100 24H117V26H100ZM130 44H132V78H130ZM125 47H137V48H125Z"/>
+    <path fill="none" stroke="#191d1e" d="M10 12Q58 39 100 18Q126 48 137 47L150 55M14 22Q61 44 116 24Q125 40 127 48M100 18V15M105 18V15M113 18V15M117 18V15"/>
+    <!-- Steam locomotive, tender and closed freight wagon. -->
+    <path d="M142 71H148V55L152 51H156L158 49L156 40H155V38H168V40H167L165 49L167 51H174V47H179V51H184V46Q189 42 194 46V51H202V45Q207 40 212 45V51H220V44H217V41H252V44H249V71H253V77H142ZM145 77H151L145 85H138Z"/>
+    <path fill="#373833" d="M152 53H221V68H152ZM223 46H247V69H223Z"/>
+    <path fill="#131819" d="M152 60H219V69H152ZM163 52H166V69H163ZM178 52H181V69H178ZM192 52H195V69H192ZM206 52H209V69H206Z"/>
+    <path fill="#f3bd6f" d="M225 47H233V58H225ZM237 47H245V58H237Z"/>
+    <path stroke="#222527" d="M225 51H245M229 47V58M241 47V58"/>
+    <path stroke="#baa77f" fill="none" d="M149 56V68M153 54H219M154 59H219M154 61H180L185 68M164 53V60M179 53V60M193 53V60M207 53V60M144 70H249M157 40H166M219 43H250M235 46V68M245 61H239M222 63H231"/>
+    <path d="M253 74H400V79H253ZM256 55H266L268 51L273 52L279 49L285 50L292 48L301 53L307 51V74H256ZM315 48H398V74H315Z"/>
+    <path stroke="#796f58" fill="none" d="M258 56H305V71H258ZM261 59H302M316 50H397V73H316ZM317 53H396M317 58H396M317 63H396M317 68H396M316 74L344 51M369 51L397 74M332 50V74M381 50V74M344 51V74H369V51Z"/>
+    <path fill="#292c29" stroke="#968467" d="M346 54H367V72H346Z"/>
+    <path stroke="#968467" d="M346 72L367 54"/>
+    <path stroke="#dbc89f" stroke-width="1.5" d="M217 41H252M257 54H307M313 47H400M143 72H400"/>
+    <use xlink:href="#driver" x="179" y="79"/>
+    <use xlink:href="#driver" x="196" y="79"/>
+    <use xlink:href="#driver" x="213" y="79"/>
+    <use xlink:href="#driver" x="230" y="79"/>
+    <use xlink:href="#bogie" x="153" y="82"/>
+    <use xlink:href="#bogie" x="164" y="82"/>
+    <use xlink:href="#bogie" x="244" y="82"/>
+    <use xlink:href="#bogie" x="264" y="82"/>
+    <use xlink:href="#bogie" x="277" y="82"/>
+    <use xlink:href="#bogie" x="298" y="82"/>
+    <use xlink:href="#bogie" x="328" y="82"/>
+    <use xlink:href="#bogie" x="385" y="82"/>
+    <path stroke="#d3ba8e" stroke-width="2" d="M154 75L197 81H231"/>
+    <path stroke="#beab87" d="M74 88H400M126 92H197M207 92H282M323 92H400"/>
+    <path stroke="#847861" stroke-dasharray="14 5 3 8" d="M90 95H400M50 90H400"/>
+    <path fill="#e1c185" opacity=".2" d="M146 61L67 49V82L146 64Z"/>
+    <circle cx="146" cy="62" r="15" fill="url(#lamp)"/>
+    <circle cx="146" cy="62" r="3" fill="#fff1ba"/>
+  </g>
+  <path fill="url(#fade)" d="M0 0H137V100H0Z"/>
+</svg>

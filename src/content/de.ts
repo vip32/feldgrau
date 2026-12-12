@@ -1,4 +1,4 @@
-/** @file German text for the loading screen, yard controls, building names and help. */
+/** @file German game text for the yard, mission briefing, order previews and help. */
 
 export const de = {
   title: 'FELDGRAU · Stalingrad',
@@ -37,26 +37,48 @@ export const de = {
   quality: 'Grafikqualität',
   qualities: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', ultra: 'Ultra' },
   preview: 'Einsatzvorschau',
-  previewHint: 'Beispielwerte · Bau, Aufträge und Spieltempo sind in dieser Vorschau noch nicht aktiv.',
+  previewHint: 'Vorschau · Prüfe den Einsatzplan und die Kosten. Die Wellen starten noch nicht.',
   money: 'Budget',
-  funds: '850 RM',
+  currency: 'RM',
   points: 'Kommandopunkte',
-  balance: '3 KP',
+  pointUnit: 'KP',
+  briefing: 'Einsatzplan',
+  draft: 'Vorschau',
+  objective: 'Bahnhof halten',
+  departure: 'Abfahrt',
+  schedule: 'Fahrplan',
+  booking: 'Buchungsschluss',
+  delivery: 'Lieferung',
+  carriage: 'Waggon',
+  wavePlan: 'Angriffswellen',
   wave: 'Welle',
-  waveCount: '04 / 10',
-  train: 'Zug in',
-  arrival: '01:20',
+  waves: 'Wellen',
+  groups: 'Gruppen',
+  condition: 'Restpunkte bei Abfahrt',
+  tryEnding: 'Ausgang testen',
+  departed: 'Zug abgefahren',
+  departedReason: 'Der Bahnhof blieb bis zur Abfahrt in Betrieb.',
+  stationLost: 'Bahnhof ausgefallen',
+  stationLostReason: 'Keine Betriebspunkte mehr. Der Zug kann nicht abfahren.',
+  holding: 'Bahnhof in Betrieb',
+  train: 'Lieferung in',
   speed: '1×',
   build: 'Bauen',
   upgrade: 'Ausbau',
   request: 'Anfordern',
+  occupy: 'Gebäude beziehen',
+  newSite: 'Neubau',
+  capacity: 'Kapazität',
+  range: 'Reichweite',
+  priority: 'Eilauftrag',
   plans: {
-    build: 'Vorschau · Ein Gebäude auswählen oder einen freien Bauplatz belegen.',
-    upgrade: 'Vorschau · Für jedes Gebäude steht später ein Ausbauweg zur Wahl.',
-    request: 'Vorschau · Der nächste Zug kommt in 01:20. Ein Waggon ist noch frei.',
+    build: 'Beziehe ein bestehendes Gebäude oder wähle einen freien Bauplatz.',
+    upgrade: 'Wähle pro Gebäude entweder mehr Kapazität oder eine größere Reichweite.',
+    request: 'Buche vor Ablauf der Frist einen Waggon für die nächste Lieferung.',
   },
+  readOnly: 'Vorschau · Es werden keine Aufträge erteilt.',
   crew: 'Funk',
-  message: ['Die Elektriker sehen den Zug.', 'Sollen wir ihn noch eine halbe Minute halten?'],
+  message: ['Das Gleis ist frei.', 'Haltet den Bahnhof bis zur Abfahrt!'],
   directions: [
     ['Ziehen / W A S D / Pfeile', 'Karte verschieben'],
     ['Mausrad / + −', 'Ansicht vergrößern oder verkleinern'],
@@ -64,6 +86,7 @@ export const de = {
     ['Klick / 1 – 4', 'Gebäude auswählen'],
     ['Klick auf Karte', 'Ansicht dorthin bewegen'],
     ['Leertaste', 'Auswahl zentrieren'],
+    ['B', 'Einsatzplan öffnen'],
     ['R', 'Ausgangsansicht wiederherstellen'],
     ['T', 'Nachmittag oder Dämmerung'],
     ['F', 'Wetter und Überflug anhalten oder fortsetzen'],
@@ -75,3 +98,8 @@ export const de = {
     ['Esc', 'Schließen oder Auswahl aufheben'],
   ],
 } as const
+
+/** Describe the station's failure threshold and the condition lost per breach. */
+export function objectiveText(loss: number, threshold: number) {
+  return `Halte den Bahnhof bis zur Abfahrt in Betrieb. Jede Gruppe, die ihn erreicht, kostet ${loss} Punkte. Bei ${threshold} Punkten scheitert der Einsatz sofort.`
+}

@@ -1,7 +1,8 @@
-/** @file Exercises the built yard in Chromium, including camera, weather, selection and startup errors. */
+/** @file Exercises the yard, mission briefing, camera, weather, selection and startup errors in Chromium. */
 
 import { expect, test, type Page } from '@playwright/test'
 import { de } from '../../src/content/de'
+import { mission } from '../../src/content/mission'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -14,6 +15,10 @@ async function openYard(page: Page) {
 
 function bearing(page: Page) {
   return page.locator('#needle').evaluate(node => (node as SVGGElement).transform.baseVal.getItem(0).angle)
+}
+
+function clockTime(seconds: number) {
+  return [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, '0')).join(':')
 }
 
 // Decode in Chromium so the checks measure visible colours, independent of PNG encoding.
@@ -222,7 +227,66 @@ test('a missing graphics context presents a localized error and retry button', a
   await expect(page.getByRole('button', { name: de.retry })).toBeVisible()
 })
 
-test('the muted mission preview leaves the clock and workshop clear on Low', async ({ page }) => {
+test('the briefing previews both endings and order costs without changing the yard', async ({ page }) => {
+  await openYard(page)
+  const { station, waves, budget, costs, delivery, departureSeconds } = mission
+  const funds = page.locator('.funds')
+  const outline = page.locator('#selected')
+  const position = await outline.getAttribute('points')
+  await expect(funds).toContainText(String(budget.rm))
+  await expect(funds).toContainText(String(budget.commandPoints))
+  const balances = await funds.textContent()
+
+  await page.keyboard.press('b')
+  const briefing = page.locator('#briefing')
+  await expect(briefing).toBeVisible()
+  await expect(briefing).toContainText(clockTime(departureSeconds))
+  await expect(briefing).toContainText(clockTime(delivery.arrivalSeconds))
+  await expect(briefing).toContainText(clockTime(delivery.bookingClosesSeconds))
+  const rows = briefing.locator('.wave-list li')
+  await expect(rows).toHaveCount(waves.length)
+  for (const [index, wave] of waves.entries()) {
+    await expect(rows.nth(index).locator('time')).toHaveText(clockTime(wave.startSeconds))
+    await expect(rows.nth(index).locator('span')).toHaveText(wave.count + ' ' + de.groups)
+  }
+  const condition = briefing.locator('#condition')
+  const outcome = briefing.locator('#outcome')
+  await expect(condition).toHaveValue(String(station.initial))
+  await expect(outcome).toContainText(de.departed)
+  await expect(outcome).toContainText(de.departedReason)
+  await condition.press('Home')
+  await expect(condition).toHaveValue(String(station.failureAt))
+  await expect(outcome).toContainText(de.stationLost)
+  await expect(outcome).toContainText(de.stationLostReason)
+  // The range control owns the arrow key. The yard must ignore its own shortcuts.
+  await condition.press('ArrowRight')
+  await expect(outcome).toContainText(de.departed)
+  await page.keyboard.press('2')
+  await page.keyboard.press('Escape')
+  await expect(briefing).toBeHidden()
+  await page.locator('.wave').click()
+  await expect(briefing).toBeVisible()
+  await briefing.getByRole('button', { name: de.close }).click()
+  await expect(briefing).toBeHidden()
+
+  const order = page.locator('#order')
+  for (const [key, values] of [
+    ['build', [costs.occupy, costs.build]],
+    ['upgrade', [costs.capacity, costs.range]],
+    ['request', [costs.delivery, costs.priorityPoints + ' ' + de.pointUnit, clockTime(delivery.bookingClosesSeconds)]],
+  ] as const) {
+    await page.getByRole('button', { name: de[key] }).click()
+    await expect(order).toBeVisible()
+    for (const value of values) await expect(order).toContainText(String(value))
+    await page.keyboard.press('Escape')
+    await expect(order).toBeHidden()
+  }
+  await expect(funds).toHaveText(balances!)
+  await expect(page.locator('#object')).toHaveText(de.buildings.workshop)
+  await expect(outline).toHaveAttribute('points', position!)
+})
+
+test('the muted mission preview leaves the objective, clock and workshop clear on Low', async ({ page }) => {
   await openYard(page)
   const overlay = page.locator('#overlay')
   const radio = page.locator('#subtitle')
@@ -231,15 +295,18 @@ test('the muted mission preview leaves the clock and workshop clear on Low', asy
   const audio = page.locator('[data-action="audio"]')
   await expect(overlay).toHaveAttribute('data-flight', 'passing')
   await expect(audio).toHaveAttribute('aria-pressed', 'false')
-  await expect(clock).toContainText(de.arrival)
-  await expect(page.locator('.wave')).toContainText(de.waveCount)
-  await expect(page.locator('.funds')).toContainText(de.funds)
-  const points = page.getByLabel(de.points, { exact: false })
+  const points = page.locator('.funds').getByLabel(de.points, { exact: false })
   await points.focus()
   await expect(points.locator('small')).toBeVisible()
   await page.getByRole('button', { name: de.quality }).click()
   await page.locator('#quality').selectOption('low')
   await expect(page.locator('#settings')).toBeHidden()
+  const objective = page.locator('.wave')
+  await expect(objective).toBeInViewport({ ratio: 1 })
+  await expect(objective).toContainText(de.objective)
+  await expect(objective).toContainText(clockTime(mission.departureSeconds))
+  await expect(clock).toBeInViewport({ ratio: 1 })
+  await expect(clock).toContainText(clockTime(mission.delivery.arrivalSeconds))
   await expect(page.locator('.overview')).toBeInViewport({ ratio: 1 })
   await expect(radio).toBeInViewport({ ratio: 1 })
   for (const line of de.message) await expect(radio).toContainText(line)
@@ -257,15 +324,11 @@ test('the muted mission preview leaves the clock and workshop clear on Low', asy
   for (let i = 0; i < 6; i++) await page.keyboard.press('=')
   await expect(page.locator('[data-action="zoomReset"]')).toHaveText('185%')
   const box = (await workshop.boundingBox())!
-  for (const panel of [radio, clock, page.locator('.tools'), page.locator('.selection')]) {
+  for (const panel of [radio, objective, clock, page.locator('.tools'), page.locator('.selection')]) {
     const rect = (await panel.boundingBox())!
     expect(rect.x >= box.x + box.width || rect.x + rect.width <= box.x
       || rect.y >= box.y + box.height || rect.y + rect.height <= box.y).toBe(true)
   }
-  await page.getByRole('button', { name: de.request }).click()
-  await expect(page.getByRole('dialog')).toContainText(de.plans.request)
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toBeHidden()
   await page.keyboard.press('Escape')
   await expect(workshop).toBeHidden()
   await page.keyboard.press('g')
@@ -279,7 +342,11 @@ test('the muted mission preview leaves the clock and workshop clear on Low', asy
   await page.keyboard.press('r')
   await page.keyboard.press('-')
   await page.keyboard.press('-')
+  // The zoom label can reach 80% one frame before the turn is drawn.
+  // Aim the wheel at the roof in the new view.
+  const start = await bearing(page)
   await page.keyboard.press('e')
+  await expect.poll(() => bearing(page)).toBeCloseTo(start - 90)
   await expect(page.locator('[data-action="zoomReset"]')).toHaveText('80%')
   const wide = (await workshop.boundingBox())!
   await page.mouse.move(wide.x + wide.width / 2, wide.y + wide.height / 2)

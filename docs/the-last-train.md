@@ -6,6 +6,8 @@ A fictional pilot mission for the browser. The journey, the people on the platfo
 
 [![Two Stukas cross the snowy freight yard above a steam train](concepts/03-stalingrad.png)](concepts/06-gameplay.png)
 
+**Scope.** The [Phase 2 playtest](three-wave-playtest.md) uses this yard for three waves. Its station points, 03:30 departure and single delivery are provisional. The ten-wave pilot below retains its own open balance questions, radio decision and carriage choice.
+
 ## What the player should see immediately
 
 The water tower stands at the upper left. A railway cuts diagonally through the center. Warm platform lights lead the eye to the train. One shed is selectable. Only the outer walls of the factory remain. Side roads stay visible even in falling snow.

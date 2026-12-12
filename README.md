@@ -12,9 +12,11 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Architecture and diagrams](docs/architecture.md) · [Completed work](docs/roadmap.md#progress-log)
 
-**Phase 1 · Interactive 3D demo** · Explore the Stalingrad freight yard and select four buildings from an elevated camera. Watch gusts carry loose snow across the rails and bend the locomotive’s steam as the light fades. Zoom in on the two people warming up between the sheds. The train and figures stay in place. Two Stukas cross the yard as the lamps come on. Press **M** for engine sound and **G** to replay the pass. The [mission display](docs/architecture.md#the-flyover-and-mission-preview) uses sample values. Construction, deliveries and waves begin in [Phase 2](docs/roadmap.md#phase-2).
+**Phase 2 · Mission briefing** · Press **B** or click the objective at the top right to inspect the [three-wave playtest](docs/three-wave-playtest.md). Keep the station operating until the train leaves at 03:30. Try the condition slider at zero and at one point to see why each run would end. The budget and deadlines come from the mission data. Waves and spending are still in development.
 
-[![Open the Stalingrad demo with the workshop selected beside the tracks](docs/prototype/flight.jpg)](https://vip32.github.io/feldgrau/)
+[![Open the Stalingrad yard with the new objective and the workshop selected](docs/prototype/playtest.jpg)](https://vip32.github.io/feldgrau/)
+
+Explore the freight yard and select four buildings from an elevated camera. Watch the wind sweep snow across the rails and bend the locomotive’s steam as the light fades. The train and figures stay in place. Press **M** for engine sound and **G** to replay the Stuka flyover.
 
 ## Run the demo locally
 
@@ -31,6 +33,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 
 | Action | Controls |
 | --- | --- |
+| Open the mission briefing | **B** or the objective at the top right. **Esc** returns to the yard. |
 | Pan | Drag, use the arrow keys or **W A S D**, or click the minimap |
 | Turn 90° | **Q** or **E** |
 | Zoom | Mouse wheel or **+** and **−**. Click the percentage to return to 100%. |
@@ -46,7 +49,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Photo mode | **P** hides the interface and outlines. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
 | Help | **H** or **?** opens the German controls guide. **Esc** closes it. |
 
-The train clock shows a sample arrival in 01:20. The three order buttons explain the proposed actions. They leave the balances and timetable unchanged. Focus the chevrons beside the budget for the full command point label.
+The bottom-right clock shows the incoming delivery at 01:20. The departure deadline is separate. The three order buttons show prices without spending money or command points. Focus the chevrons beside the budget for the full command point label.
 
 With reduced motion enabled the yard opens at dusk with the aircraft paused overhead. Press **F** to resume or **G** for a fresh pass. Sound and subtitles work independently. Photo mode keeps the keyboard shortcuts for lighting, sound and motion. The demo starts on High each time. Try Low for a 720p rendering budget with full-resolution controls.
 
@@ -63,7 +66,7 @@ For individual steps, run these from the same folder.
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Run the camera, selection, flyover, graphics and frame statistics unit tests. |
+| `npm test` | Run the mission validation, outcome, camera, selection, flyover, graphics and frame statistics tests. |
 | `npm run build` | Check strict TypeScript and create the static site in `dist/`. |
 | `npm run preview` | Serve the built site at [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Stop it with **Ctrl+C**. |
 | `npm run test:browser` | Run Playwright against the latest build. Build first and leave port 4173 free for the test server. |
@@ -72,13 +75,13 @@ For individual steps, run these from the same folder.
 
 The [automated workflow](.github/workflows/checks.yml) installs the browser and its Linux dependencies before running the same checks. After a push to `main` passes, it publishes the tested build to [GitHub Pages](docs/architecture.md#build-and-delivery). Pull requests run the checks without publishing.
 
-## First playable mission planned
+## Story mission planned
 
-The [title artwork](docs/concepts/01-title.png) and interface below are AI-generated concept studies. Compare the [first interactive yard](docs/prototype/yard.png) with the [winter scene](docs/prototype/winter-dusk.jpg) and the [flyover](docs/prototype/flight.jpg) above. See the [mission's historical sources](docs/the-last-train.md#historical-setting) for background.
+The [title artwork](docs/concepts/01-title.png) and interface below are AI-generated concept studies. Compare the [first interactive yard](docs/prototype/yard.png) with the [winter scene](docs/prototype/winter-dusk.jpg) and the [Phase 1 flyover](docs/prototype/flight.jpg). See the [mission's historical sources](docs/the-last-train.md#historical-setting) for background.
 
 [![The Last Train · German gameplay interface over the rail yard](docs/concepts/06-gameplay.png)](docs/concepts/06-gameplay.png)
 
-**Chapter VI · Stalingrad · The Last Train** will be the first mission we prototype. The campaign itself opens in 1939. The camera stays above the freight yard.
+**Chapter VI · Stalingrad · The Last Train** expands the three-wave test into a proposed ten-wave story mission in Phase 3. The campaign itself opens in 1939. The camera stays above the freight yard.
 
 The two Stukas from the title return in wave four. A crew radios from overhead. The electricians can still catch the local train if the driver waits. In the proposed [Thirty seconds](docs/the-last-train.md#thirty-seconds) event, the player weighs a late delivery against a second working shed at dusk.
 
@@ -91,7 +94,8 @@ The two Stukas from the title return in wave four. A crew radios from overhead. 
 | Agreed direction, proposals and open questions | [Decision log](docs/decisions.md) |
 | Play loop, economy, progression and defeat | [Game design](docs/game-design.md) |
 | Historical and alternate timelines across twelve chapters | [Campaign](docs/campaign.md) |
-| First mission and playtest criteria | [The Last Train](docs/the-last-train.md) |
+| Current objective, three waves, timetable and costs | [Short playtest](docs/three-wave-playtest.md) |
+| Story mission and playtest criteria | [The Last Train](docs/the-last-train.md) |
 | Visual direction, sound, camera and interface | [Art direction](docs/art-direction.md) |
 | Tailoring, materials, insignia and sources | [Costume guide](docs/costume-guide.md) |
 | How the demo starts, draws the yard, handles clicks and reaches GitHub Pages | [Architecture and diagrams](docs/architecture.md) |

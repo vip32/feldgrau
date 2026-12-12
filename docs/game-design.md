@@ -2,6 +2,8 @@
 
 [Overview](../README.md) · [Campaign](campaign.md) · [Pilot mission](the-last-train.md)
 
+**Current playtest.** The [three-wave scenario](three-wave-playtest.md) isolates the station objective, prices and timetable. Its briefing can preview both endings. The full loop and story choices below remain proposals.
+
 ## The central decision
 
 The next train has one carriage left. The budget covers both an immediate upgrade and a later delivery. The player has to decide what must be ready before the next wave and who gets the scarce space. The platform shows the consequences. When the train leaves, the people waiting there have either boarded or stayed behind.

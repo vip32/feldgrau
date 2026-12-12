@@ -193,6 +193,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
         updateSky()
         requestDraw()
         break
+      case 'briefing': ui.briefing.showModal(); break
       case 'help': ui.dialog.showModal(); break
       case 'close': ui.dialog.close(); break
       case 'photo':
@@ -208,7 +209,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     const target = (event.target as Element).closest<HTMLButtonElement>('[data-action]')
     if (target) {
       action(target.dataset.action as Action)
-      if (event.detail && !ui.dialog.open) canvas.focus()
+      if (event.detail && !ui.dialog.open && !ui.briefing.open) canvas.focus()
     }
   })
   ui.map.addEventListener('pointerdown', event => {
@@ -218,7 +219,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     move({ ...settle(), x: clamp(x, -limit, limit), z: clamp(z, -limit, limit) })
     canvas.focus()
   })
-  for (const dialog of [ui.dialog, ui.order]) dialog.addEventListener('click', e => {
+  for (const dialog of [ui.dialog, ui.order, ui.briefing]) dialog.addEventListener('click', e => {
     if (e.target !== dialog) return
     const { left, right, top, bottom } = dialog.getBoundingClientRect()
     if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) dialog.close()
@@ -269,7 +270,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
 
   const bindings: Record<string, Action> = {
     q: 'rotateLeft', e: 'rotateRight', '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut',
-    r: 'reset', home: 'reset', ' ': 'focus', p: 'photo', h: 'help', '?': 'help',
+    r: 'reset', home: 'reset', ' ': 'focus', p: 'photo', b: 'briefing', h: 'help', '?': 'help',
     t: 'time', f: 'freeze', g: 'flight', m: 'audio', u: 'captions',
   }
   const steps: Record<string, [number, number]> = {
@@ -279,7 +280,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   window.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || drag) return
     const key = e.key.toLowerCase()
-    if (ui.order.open || ui.settings.matches(':popover-open')) return
+    if (ui.briefing.open || ui.order.open || ui.settings.matches(':popover-open')) return
     if (ui.dialog.open) {
       if (key === 'h' || key === '?') ui.dialog.close()
       return
@@ -296,7 +297,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       showSite(sites[Number(key) - 1])
     } else if (Object.hasOwn(bindings, key)) {
       if (e.repeat && !['+','=','-'].includes(key)) return
-      if (overlay.hidden && ['h', '?', ' '].includes(key)) return
+      if (overlay.hidden && ['b', 'h', '?', ' '].includes(key)) return
       action(bindings[key])
     } else return
     e.preventDefault()

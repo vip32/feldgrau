@@ -5,7 +5,7 @@ import { sites, type Site } from '../content/yard'
 import { bearing, quarter, project, type View, type Size } from '../presentation/view'
 import { icon } from './icons'
 import { mapDrawing, mapRenderer } from './map'
-import { missionDisplay, orderPreview } from './mission'
+import { missionDisplay, orderPreview, stationPreview } from './mission'
 import { initialQuality, presets } from '../presentation/quality'
 
 const actions = {
@@ -15,7 +15,7 @@ const actions = {
   time: ['dusk', 'T'], freeze: ['freeze', 'F'],
   flight: ['flight', 'G'], audio: ['silent', 'M'], captions: ['captions', 'U'],
 } as const
-export type Action = keyof typeof actions | 'zoomReset' | 'focus'
+export type Action = keyof typeof actions | 'briefing' | 'zoomReset' | 'focus'
 
 function button(action: keyof typeof actions, key = false) {
   const [name, shortcut] = actions[action]
@@ -57,7 +57,7 @@ function silhouette(site: Site, view: View, size: Size) {
 /**
  * Replace the overlay contents with the localized yard controls.
  *
- * @returns The help dialog and minimap for input handling, plus a callback to refresh the display.
+ * @returns The dialogs and minimap for input handling, plus a callback to refresh the display.
  */
 export function panel(overlay: HTMLElement) {
   overlay.innerHTML = `
@@ -115,6 +115,7 @@ export function panel(overlay: HTMLElement) {
   const get = <T extends Element = HTMLElement>(selector: string) => overlay.querySelector<T>(selector)!
   const dialog = get<HTMLDialogElement>('#help')
   const order = orderPreview(overlay)
+  const briefing = stationPreview(overlay)
   const quality = get<HTMLSelectElement>('#quality')
   const settings = get('#settings')
   const map = get('.overview')
@@ -174,5 +175,5 @@ export function panel(overlay: HTMLElement) {
     hover.setAttribute('points', hovered && hovered !== site ? silhouette(hovered, view, size) : '')
     renderMap(view, size, site)
   }
-  return { render, dialog, order, map, atmosphere, sound, radio, quality, settings }
+  return { render, dialog, order, briefing, map, atmosphere, sound, radio, quality, settings }
 }
