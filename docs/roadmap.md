@@ -10,7 +10,7 @@
 
 **Next review** — [Try the final minute](mixed-playtest.md#what-to-tune-before-expanding-the-campaign) with and without air cover. Look for an unreadable escort, a missed warning or an automatic win from one reserve location. Keep the [campaign tuning notes](campaign.md#lessons-from-the-train-yard) for tasks 4.1 and 4.2. The next campaign task remains **4.1**, the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png).
 
-**Performance follow-up** — Measure the [mixed finale](mixed-playtest.md#laptop-check) at 720p Low. Retest the new workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
+**Performance follow-up** — The [mixed finale](mixed-playtest.md#laptop-check) averaged 60.00 FPS on the Iris Xe laptop at 720p Low. Retest the new workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
@@ -98,7 +98,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] Add tower and ground AA, blackout, three final upgrades, the mobile reserve, crew experience and an optional training reward for replay.
 - [x] Review damage, warning symbols, searchlights, sound and the German controls in the yard. Keep scenery fixed.
 - [x] Play the original story paths and verify the [new outcomes](mixed-playtest.md#reproducible-playtests), undo, storage and six route rotations.
-- [ ] Measure the final mixed build at 720p Low with sound, a support order and four camera angles.
+- [x] Measure the final mixed build at 720p Low with sound, a support order and four camera angles.
 - [ ] Collect the owner's playtest feedback on the last minute before applying the yard economy to the campaign.
 
 ## Phase 4
@@ -182,6 +182,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-12 | Train map performance | Replayed the [updated eighth wave](combat-review.md#laptop-check) four times in Chromium 159.0.8154.58 on Iris Xe, mains power, 720p Low. All four runs met the 30 fps target at 60.00 fps. None of the 7,956 draw intervals exceeded 50 ms. The longest was 16.8 ms. |
 | 2026-12-12 | Train map design | Drafted [vehicles and the night raid](rail-yard-proposal.md) in response to the request for more variety. Checked three example budgets against the existing mission. Gameplay and balance testing remain open. |
 | 2026-12-12 | Train map variety | Implemented [mixed waves and night raids](mixed-playtest.md) with the original timetable, strengthened the final wave and reduced reserve output after six seed checks. Strict TypeScript, 92 unit tests and 28 production Chromium tests passed. A muted 3× run covered undo, mastery, the passenger default and training on restart. Verified play with and without air cover. Recorded the [campaign handoff](campaign.md#lessons-from-the-train-yard). |
+| 2026-12-12 | Train map measurement | Replayed the [mixed finale](mixed-playtest.md#laptop-check) in Chromium 159 on Iris Xe at 1280 × 720 Low with sound, hostile flights, friendly support and eight views. All four cold and warm runs at 1× and 3× averaged 60.00 FPS. Zero of 8,936 draw intervals exceeded 50 ms. The laptop changed power source during the accelerated tests. |
 
 ## How to update this plan
 

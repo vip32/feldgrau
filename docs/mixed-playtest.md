@@ -85,3 +85,14 @@ For the next player review, ask when the truck, escort and timer first made sens
 ## Laptop check
 
 The [wave runner](../tools/benchmark/wave.mjs) now measures the last mixed wave. Use `npm run benchmark -- low wave` after a production build. See the [repeat procedure](pilot-review.md#repeat-the-measurement). The earlier infantry timings apply only to their recorded builds.
+
+**Measured 12 December 2026.** [Raw frames and metadata](performance/mixed/iris-xe-low.json) for [ce62711](https://github.com/vip32/feldgrau/commit/ce627112ebba8a69a27bd8154114569e9e4df400). Headless Chromium 159.0.8154.58 used hardware WebGL 2 on Intel Iris Xe, Core i7-1165G7, Mesa 26.3.1, 1280 × 720 Low. The laptop reported battery and balanced mode during the normal-speed runs. It was charging in performance mode by the end of the accelerated runs. Treat 3× as a mixed-power sample. Neither the timing nor the power transition establishes the effect of a power profile.
+
+| Speed and cache | Draw intervals | Mean FPS | P95 ms | Worst ms | Over 50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1× cold | 3350 | 60.00 | 16.7 | 16.8 | 0 |
+| 1× warm | 3350 | 60.00 | 16.8 | 16.8 | 0 |
+| 3× cold | 1118 | 60.00 | 16.7 | 16.8 | 0 |
+| 3× warm | 1118 | 60.00 | 16.7 | 16.8 | 0 |
+
+All four runs observed a command car, hostile raid, tank and truck, with sound enabled and a friendly support call. Each peaked at 16 active groups and cleared the wave at 10:25 with 40 station points. The combined 8,936 intervals follow the 60 Hz browser cadence. The result meets the 30 FPS Low target for this route. It does not measure uncapped throughput, the entire mission or other GPUs. The production digest and every run, view and callback summary were checked against the raw data.
