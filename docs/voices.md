@@ -20,7 +20,11 @@ The [combat mixer](../src/presentation/battleSound.ts) synthesizes shots and imp
 
 [The score generator](../tools/score.mjs) renders two original stereo tracks using synthesized strings and piano. Run `node tools/score.mjs` with FFmpeg on the path to rebuild the [music files](../src/music/). This step is optional. The shipped files require no external sample library. The shorter cue follows the ten-second departure. The longer cue builds from dusk and station damage and fades during gaps between groups.
 
-The [station mixer](../src/presentation/yardSound.ts) synthesizes snow underfoot, distant echoes, wind, steam, a signal and a whistle. The wind follows the same two squalls as the scene. The music setting leaves announcements and effects available. Muting the master silences them all. [Regression checks](../tests/unit/score.test.ts) cover skipped time, relative levels and stopping sources before a late decode.
+The [station mixer](../src/presentation/yardSound.ts) synthesizes snow underfoot, distant echoes, wind, steam, a signal and a whistle. The wind follows the same two squalls as the scene. The music setting leaves announcements and effects available. Muting the master silences them all.
+
+**While reading.** Yard dialogs and settings keep the wind blowing at a lower level. Steam and distant echoes occasionally break through. Speech softens the wind further during a busy wave and holds off new echoes. Footsteps, combat and the score stop. The final report keeps only wind beneath the spoken line. A plain tactical pause, photo mode, a hidden tab or a return to the command room silences the station mix.
+
+The [mixer checks](../tests/unit/score.test.ts) cover skipped time, relative levels, wind continuity, timer cleanup and late music decoding. The [browser checks](../tests/browser/mission.spec.ts) sample stereo output with weather frozen and music off.
 
 The [wordless reactions](../src/presentation/reactionSound.ts) are original Web Audio synthesis. Three short vowels use changing pitch, resonances and breath noise. They last 0.43, 0.71 and 0.56 seconds. A fallen squad can trigger one call, with at least seven real seconds between ordinary calls.
 

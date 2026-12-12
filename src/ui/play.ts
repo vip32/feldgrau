@@ -120,9 +120,13 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     requestDraw()
   }
 
+  function dialogOpen() {
+    return !!overlay.querySelector('dialog[open], :popover-open')
+  }
+
   function running() {
     return session.mode === 'playing' && session.run.status === 'holding' && !document.hidden &&
-      !overlay.hidden && !overlay.hasAttribute('data-lobby') && !overlay.querySelector('dialog[open], :popover-open')
+      !overlay.hidden && !overlay.hasAttribute('data-lobby') && !dialogOpen()
   }
 
   function show(title: string, content: string, kind: string) {
@@ -420,12 +424,18 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     previous = null
     requestDraw()
   }
-  for (const modal of overlay.querySelectorAll('dialog')) modal.addEventListener('close', resetClock)
+  for (const modal of overlay.querySelectorAll('dialog')) {
+    // Setup and tactical pause can be completely idle with reduced motion.
+    modal.addEventListener('beforetoggle', event => {
+      if (event.newState === 'open') requestDraw()
+    })
+    modal.addEventListener('close', resetClock)
+  }
   get('#settings').addEventListener('toggle', resetClock)
   document.addEventListener('visibilitychange', resetClock)
   return {
     session, sync, update, refresh, requests, display, toggleMap, watching: () => watching,
-    clickSquad: weapons.clickSquad, aiming: weapons.aiming, running, command, resetClock,
+    clickSquad: weapons.clickSquad, aiming: weapons.aiming, running, dialogOpen, command, resetClock,
     openReport, skipped: () => skipFlight,
   }
 }

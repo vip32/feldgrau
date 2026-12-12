@@ -23,6 +23,12 @@ Try **Soldier, 1942**, with training off. Give the warehouse and freight shed th
 | 06:30–07:30 | Seed 1942 offers 50 RM for keeping wave seven out of the gate. The first squall peaks as the last carriage becomes available. |
 | 09:30–10:30 | The last squall builds, the platform clears and the snow thins again. Look for steam at 09:45, the signal at 10:00 and the last whistle at 10:15. |
 
+## Listen while giving orders
+
+With sound on, press **Z** at 00:28 and leave the plan open for a few seconds. The wind should continue and the locomotive should occasionally vent steam. The walkers and their footsteps should stop together. Try **Shift+M** twice, then **Esc**. The first squads should still need two seconds to reach the yard.
+
+At 03:35 listen for the radio voice over the wind. Press **G** to skip the pass and leave the question open. Check that the wind remains audible after the voice ends and that the clock waits for your reply.
+
 ## Read the yard
 
 **Check the workshop corner.** Press **Z** and choose C on the plan. Look for the gap in the gold area on the road north of the workshop. Watch a group follow that road toward the gate. C and the group should only exchange fire once they have a clear view of each other. A different crew may still have a clear view. Turn the camera and repeat. The same parts of the road stay covered.

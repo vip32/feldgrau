@@ -275,9 +275,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       train ??= trainSound(device, 'departure')
       train.update(media.exitSeconds())
     } else train?.silence()
-    if (audible && (live || leaving) && device?.state === 'running') {
+    if (audible && device?.state === 'running' && (live || leaving || game.dialogOpen())) {
       bed ??= yardSound(device)
-      bed.update(run, camera, music, media.speaking(), exiting ? media.exitSeconds() : undefined)
+      if (live || leaving) bed.update(run, camera, music, media.speaking(), leaving ? media.exitSeconds() : undefined)
+      else bed.dialog(run, camera, media.speaking())
     } else bed?.silence()
     if (audible && live) battle.update(run, camera, reactions, finish, media.speaking())
     else battle.silence()
@@ -387,7 +388,8 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       audible = false
       ui.sound(false, true)
       media.mute(true)
-    } else if (replayIfNeeded && !paused && seconds - pass.start > crossing + 1) replay()
+    } else if (replayIfNeeded && !game.dialogOpen() && !paused && seconds - pass.start > crossing + 1) replay()
+    else requestDraw()
   }
   function action(key: Action) {
     if (ui.settings.matches(':popover-open') && ['help','photo','flight'].includes(key)) ui.settings.hidePopover()
@@ -540,14 +542,14 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       } else if (overlay.dataset.lobby === 'bunker') room.keydown(e)
       return
     }
-    if (game.aiming()) return
-    // Keep sound available during radio calls and departure without changing the map behind them.
+    // Keep the master switch available over the yard without changing the map behind a dialog.
     if (key === 'm' && e.shiftKey) {
-      if (ui.briefing.open || ui.dialog.open || e.target instanceof HTMLSelectElement) return
+      if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return
       e.preventDefault()
       if (!e.repeat) action('audio')
       return
     }
+    if (game.aiming()) return
     if (game.session.run.radio === 'pending' || ui.order.open) {
       // A held key must not also activate the newly focused confirmation.
       if (e.repeat && key === 'enter') {

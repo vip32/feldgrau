@@ -250,6 +250,51 @@ test('M toggles the map, compass and camera independently in full and compact pl
   await expect(sound).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('yard dialogs keep the station audible while the mission clock and weather are stopped', async ({ page }) => {
+  // Sample the real stereo output after its gain control. Motion is reduced and music is off.
+  await page.addInitScript(() => {
+    const create = AudioContext.prototype.createStereoPanner
+    let meter: AnalyserNode | undefined
+    AudioContext.prototype.createStereoPanner = function () {
+      const pan = create.call(this)
+      meter ??= this.createAnalyser()
+      pan.connect(meter)
+      return pan
+    }
+    Object.defineProperty(window, 'stationAudible', { get() {
+      if (!meter) return false
+      const samples = new Float32Array(meter.fftSize)
+      meter.getFloatTimeDomainData(samples)
+      return samples.some(value => Math.abs(value) > .001)
+    } })
+  })
+  const audible = () => page.evaluate(() => Reflect.get(window, 'stationAudible'))
+  await fresh(page)
+  await page.keyboard.press(',')
+  await page.locator('[data-action="music"]').click()
+  await page.locator('[data-action="audio"]').click()
+  await expect.poll(audible).toBe(true)
+  await page.keyboard.press('Escape')
+  await play(page)
+  await advance(page, 4000)
+  await expect(page.locator('#elapsed')).toHaveText(clock(4))
+  await page.keyboard.press('z')
+  await expect(page.locator('#order')).toBeVisible()
+  await advance(page, 8000)
+  await page.keyboard.press('Shift+m')
+  await expect.poll(audible).toBe(false)
+  await page.keyboard.press('Shift+m')
+  await expect.poll(audible).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#elapsed')).toHaveText(clock(4))
+  await page.keyboard.press('v')
+  await expect.poll(audible).toBe(false)
+  await page.keyboard.press('b')
+  await expect.poll(audible).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect.poll(audible).toBe(false)
+})
+
 test('Tab keeps the yard live while photo mode and settings suspend the mission', async ({ page }) => {
   await fresh(page)
   const overlay = page.locator('#overlay')

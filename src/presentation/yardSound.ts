@@ -69,7 +69,10 @@ export function scoreLevel(run: Run, speaking: boolean, departing: boolean) {
   return gain * (speaking ? .28 : 1)
 }
 
-/** Bind one stereo sound bed to the existing device. Stop every source on pause, exit or mute. */
+/**
+ * Share one wind loop between live play, departure and yard dialogs. Use dialog
+ * while reading, update for live frames and silence to release all sources and timers.
+ */
 export function yardSound(context: AudioContext) {
   const sounds = new Map<Effect, AudioBuffer>()
   const empty = { wind: null, step: null, echo: null, steam: null, signal: null, whistle: null }
@@ -80,6 +83,7 @@ export function yardSound(context: AudioContext) {
   let score: Track | undefined
   let part = -1
   let previous: Run | null = null
+  let reading: { view: View; speaking: boolean; timer: ReturnType<typeof setInterval> } | undefined
   let before = 0, nextStep = 0, nextEcho = 0, nextSteam = 0
 
   function start(buffer: AudioBuffer, gain: number, pan: number, rate: number, loop: boolean, offset = 0) {
@@ -117,7 +121,13 @@ export function yardSound(context: AudioContext) {
     void fetch(themes[index]).then(response => response.arrayBuffer())
       .then(data => context.decodeAudioData(data)).then(buffer => decoded.set(index, buffer)).catch(() => {})
   }
+  function endDialog() {
+    if (!reading) return
+    clearInterval(reading.timer)
+    reading = undefined
+  }
   function silence() {
+    endDialog()
     if (!previous) return
     for (const key of Object.keys(voices) as Effect[]) {
       stop(voices[key])
@@ -127,8 +137,8 @@ export function yardSound(context: AudioContext) {
     score = undefined
     previous = null
   }
-  function update(run: Run, view: View, music: boolean, speaking: boolean, exitSeconds?: number) {
-    const departing = exitSeconds !== undefined
+  function environment(run: Run, view: View, speaking: boolean, mode: 'play' | 'dialog' | 'departure') {
+    const dialog = mode === 'dialog'
     const time = context.currentTime
     const seconds = run.tick / ticksPerSecond
     if (previous !== run) {
@@ -143,20 +153,20 @@ export function yardSound(context: AudioContext) {
     const storm = (1 + .26 * Math.sin(time * .82)) * (.85 + .75 * snowFront(seconds))
     const quiet = speaking || !run.groups.length && seconds > 30
     const wind = voices.wind!
-    wind.gain.gain.setTargetAtTime(storm * (quiet ? .067 : .139), time, .45)
+    wind.gain.gain.setTargetAtTime(storm * (quiet ? .067 : dialog ? .105 : .139), time, .45)
     wind.pan.pan.setTargetAtTime(.33 * Math.sin(time * .47 - quarter * view.turn), time, .4)
-    if (!departing) {
-      const cue = platformCue(before, seconds)
+    if (mode !== 'departure' && run.status === 'holding') {
+      const cue = dialog ? null : platformCue(before, seconds)
       if (cue) play(cue, engine, view, speaking ? .16 : .32)
       else if (time >= nextSteam) {
-        play('steam', engine, view, .092)
+        play('steam', engine, view, dialog ? .06 : .092)
         nextSteam = time + 13 + Math.random() * 8
       }
       if (!quiet && time >= nextEcho) {
-        play('echo', { x: time % 2 < 1 ? 39 : -39, z: -28 }, view, .28)
+        play('echo', { x: time % 2 < 1 ? 39 : -39, z: -28 }, view, dialog ? .15 : .28)
         nextEcho = time + 6 + Math.random() * 11
       }
-      if (time >= nextStep) {
+      if (!dialog && time >= nextStep) {
         const unit = run.groups.find(g => !g.vehicle) ?? forecastColumn(run).find(g => !g.vehicle)
         if (unit) {
           const gain = emergence(unit)
@@ -166,6 +176,27 @@ export function yardSound(context: AudioContext) {
       }
     }
     before = seconds
+  }
+  function dialog(run: Run, view: View, speaking: boolean) {
+    if (previous === run && reading?.view === view && reading.speaking === speaking) return
+    endDialog()
+    for (const key of ['step', 'signal', 'whistle'] as const) {
+      stop(voices[key])
+      voices[key] = null
+    }
+    stop(score)
+    score = undefined
+    // Frozen weather can leave the renderer idle. Refresh only the mix, on the audio clock.
+    const refresh = () => environment(run, view, speaking, 'dialog')
+    refresh()
+    reading = { view, speaking, timer: setInterval(refresh, 400) }
+  }
+  function update(run: Run, view: View, music: boolean, speaking: boolean, exitSeconds?: number) {
+    endDialog()
+    const departing = exitSeconds !== undefined
+    environment(run, view, speaking, departing ? 'departure' : 'play')
+    const time = context.currentTime
+    const seconds = run.tick / ticksPerSecond
     if (music) {
       load(0)
       if (seconds > 500) load(1)
@@ -183,5 +214,5 @@ export function yardSound(context: AudioContext) {
     }
     score?.gain.gain.setTargetAtTime(scoreLevel(run, speaking, departing), time, speaking ? .09 : .45)
   }
-  return { update, silence }
+  return { update, dialog, silence }
 }
