@@ -24,10 +24,12 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   let transition: { from: View; to: View; start: number } | null = null
   let frame = 0
   let dirty = false
-  let paused = motion.matches
+  // Apply the media preference to lighting, weather and turns as one change.
+  let reducedMotion = motion.matches
+  let paused = reducedMotion
   let seconds = 0
   let dusk = true
-  let phase = motion.matches ? 1 : .15
+  let phase = reducedMotion ? 1 : .15
   // The opening fades slowly. An explicit time change needs prompt visual feedback.
   let fadeDurationMs = 7000
   let previousTime: number | null = null
@@ -48,7 +50,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     previousTime = time
     if (!paused) seconds += elapsed / 1000
     const fading = phase !== Number(dusk)
-    phase = motion.matches ? Number(dusk) : clamp(phase + (dusk ? 1 : -1) * elapsed / fadeDurationMs, 0, 1)
+    phase = reducedMotion ? Number(dusk) : clamp(phase + (dusk ? 1 : -1) * elapsed / fadeDurationMs, 0, 1)
     if (transition) {
       const { from, to, start } = transition
       const t = Math.min(1, (performance.now() - start) / 300)
@@ -69,9 +71,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     dirty = true
     if (!frame && !document.hidden) frame = requestAnimationFrame(draw)
   }
-  motion.addEventListener('change', () => {
-    paused = motion.matches
-    if (motion.matches) settle()
+  motion.addEventListener('change', event => {
+    reducedMotion = event.matches
+    paused = reducedMotion
+    if (reducedMotion) settle()
     updateSky()
     requestDraw()
   })
@@ -103,7 +106,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     let to = { ...target, turn: target.turn + direction }
     if (selected && !overlay.hidden) to = reveal(to, size, selected)
     highlight(null)
-    if (motion.matches) move(to)
+    if (reducedMotion) move(to)
     else {
       transition = { from: view, to, start: performance.now() }
       requestDraw()

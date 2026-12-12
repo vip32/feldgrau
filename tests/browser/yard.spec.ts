@@ -109,7 +109,8 @@ test('reduced motion starts at dusk and lets players resume snow and steam', asy
 })
 
 test.describe('animated yard', () => {
-  test.use({ reducedMotion: 'no-preference' })
+  // Keep the full composition but limit the work per frame on software WebGL.
+  test.use({ reducedMotion: 'no-preference', viewport: { width: 640, height: 360 } })
 
   test('a live motion change settles the light and stops snow and steam until resumed', async ({ page }) => {
     await openYard(page)
@@ -121,7 +122,7 @@ test.describe('animated yard', () => {
     await expect(freeze).toHaveAccessibleName(de.resume + ' (F)')
     // Sample the stack and platform away from the controls. Compare within
     // this run so differences in graphics drivers do not require new fixtures.
-    const stack = () => page.screenshot({ clip: { x: 500, y: 190, width: 220, height: 160 } })
+    const stack = () => page.screenshot({ clip: { x: 250, y: 95, width: 110, height: 80 } })
     const dusk = await measureLight(page, await stack())
     await page.keyboard.press('t')
     await expect(time).toHaveAttribute('aria-busy', 'false')
@@ -131,10 +132,19 @@ test.describe('animated yard', () => {
     expect(afternoon.meanLuma - dusk.meanLuma).toBeGreaterThan(45)
     expect(dusk.amberFraction - afternoon.amberFraction).toBeGreaterThan(.02)
     expect((await stack()).equals(still)).toBe(true)
+    // Let several weather updates reach the canvas, then freeze again before
+    // capture. A continuously redrawn canvas can starve screenshots on CI.
     await page.keyboard.press('f')
-    await expect.poll(async () => (await stack()).equals(still)).toBe(false)
+    await expect(freeze).toHaveAccessibleName(de.freeze + ' (F)')
+    await page.evaluate(async () => {
+      const frame = () => new Promise<number>(resolve => requestAnimationFrame(resolve))
+      const start = await frame()
+      let now = await frame()
+      while (now - start < 120) now = await frame()
+    })
     await page.keyboard.press('f')
     await expect(freeze).toHaveAccessibleName(de.resume + ' (F)')
+    expect((await stack()).equals(still)).toBe(false)
   })
 })
 

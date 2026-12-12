@@ -185,7 +185,7 @@ flowchart TD
 - **Camera.** A turn eases the target and bearing over 300 ms. A new turn builds on the pending destination. The renderer recomputes the camera and particle scale when `x`, `z`, `turn` or `zoom` changes, on the first frame and after a resize.
 - **Redraws.** A change to weather time or lighting redraws the scene even if the camera stays still. Weather alone leaves the selection, minimap and camera controls untouched. When the view, time and lighting all match the previous draw, an interface update can reuse the existing 3D image.
 - **Pauses.** With weather frozen and no turn or fade in progress, scheduling stops until the next event. Hiding the tab cancels the pending callback and resets the time reference. The weather and fade advance by at most 100 ms per draw to avoid large jumps after a stall.
-- **Reduced motion.** The demo opens at dusk with the weather frozen. Turning and switching the light are immediate. Players can still resume snow and steam. Enabling reduced motion during a turn or fade settles it at its destination and freezes the weather.
+- **Reduced motion.** The demo opens at dusk with the weather frozen. Turning and switching the light are immediate. Players can still resume snow and steam. A single media query change handler updates the preference for all three effects together. Enabling reduced motion during a turn or fade settles it at its destination and freezes the weather.
 
 ### Measuring camera movement
 
@@ -238,7 +238,7 @@ flowchart TD
 | [Statistics tests](../tests/unit/benchmark.test.mjs) | Elapsed-time FPS, percentiles, rounding, stall counts and invalid input. | Actual browser frame pacing. |
 | [Hardware review](winter-yard.md) | The [baseline](performance-baseline.md) and winter yard runs use the same camera route to compare frame intervals and stalls. Screenshots support visual checks. | Frame presentation on a monitor and the cost of the planned flyover, presets and full mission. |
 
-The browser suite uses headless Chromium with software rendering. Most tests use reduced motion. The animated yard test starts with normal motion. The default viewport is 1280 × 720 and the scaled laptop case uses 1024 × 640 at 125% scaling. Failure screenshots go to `test-results/`. The workflow tests a local copy of the build. After publication, open the public URL to check the live site.
+The browser suite uses headless Chromium with software rendering. Most tests use reduced motion. The default viewport is 1280 × 720 and the scaled laptop case uses 1024 × 640 at 125% scaling. The animated yard test starts with normal motion at 640 × 360 to limit work on software WebGL. It takes still captures before and after a burst of motion, so screenshot timing does not compete with continuous scene updates. Failure screenshots go to `test-results/`. The workflow tests a local copy of the build. After publication, open the public URL to check the live site.
 
 ## Change guide
 
