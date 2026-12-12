@@ -100,5 +100,5 @@ export function playback(overlay: HTMLElement, requestDraw: () => void, openRepo
     player.mute(muted)
     if (!muted && (cue || current?.radio === 'pending')) player.play(current?.radio === 'pending' ? 'radio' : cue!)
   }
-  return { update, mute, showReport, exiting: () => current?.status === 'departed' && !reported }
+  return { update, mute, showReport, exitSeconds: () => exit, exiting: () => current?.status === 'departed' && !reported }
 }

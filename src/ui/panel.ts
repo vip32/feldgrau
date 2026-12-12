@@ -12,6 +12,7 @@ const actions = {
   previous: ['left', ''], next: ['right', ''], rotateLeft: ['turn', 'Q'], rotateRight: ['turn', 'E'],
   zoomOut: ['minus', '−'], zoomIn: ['plus', '+'], reset: ['home', 'R'], photo: ['camera', 'P'],
   help: ['help', 'H'], close: ['close', 'Esc'],
+  reactions: ['reactions', ''], focusWave: ['plus', ''],
   time: ['dusk', 'T'], freeze: ['freeze', 'F'],
   flight: ['flight', 'G'], audio: ['silent', 'M'], captions: ['captions', 'U'],
 } as const
@@ -21,6 +22,14 @@ function button(action: keyof typeof actions, key = false) {
   const [name, shortcut] = actions[action]
   const label = de[action] + (shortcut ? ' (' + shortcut + ')' : '')
   return `<button data-action="${action}" title="${label}" aria-label="${label}">${icon(name)}${key ? '<kbd>' + shortcut + '</kbd>' : ''}</button>`
+}
+
+function option(action: keyof typeof actions, toggle = false) {
+  const [name, shortcut] = actions[action]
+  const label = action === 'time' ? de.lighting : action === 'freeze' ? de.weather : de[action]
+  return `<button data-action="${action}"${toggle ? ' aria-pressed="true"' : ''}>
+    ${icon(name)}<span>${label}</span>${shortcut ? '<kbd>' + shortcut + '</kbd>' : ''}
+    <b></b></button>`
 }
 
 // Project the outer roof and foundation corners to build an outline that stays
@@ -69,17 +78,22 @@ export function panel(overlay: HTMLElement) {
     </header>
     ${missionDisplay()}
     <div class="tools">
-      <div class="plate actions sky">${button('time')}${button('freeze')}</div>
-      <div class="plate actions media">${button('flight')}${button('audio')}${button('captions')}</div>
       <div class="plate actions">
-        <button popovertarget="settings" title="${de.quality}" aria-label="${de.quality}">${icon('quality')}</button>
-        ${button('photo')}${button('help')}
+        <button popovertarget="settings" title="${de.settings} (,)" aria-label="${de.settings}">${icon('settings')}</button>
       </div>
     </div>
-    <div id="settings" popover>
-      <label for="quality">${de.quality}</label>
-      <select id="quality">${(Object.keys(presets) as (keyof typeof presets)[]).map(key =>
-        `<option value="${key}" ${key === initialQuality ? 'selected' : ''}>${de.qualities[key]}</option>`).join('')}</select>
+    <div id="settings" popover role="group" aria-labelledby="settings-title">
+      <header><h2 id="settings-title">${de.settings}</h2>
+        <button popovertarget="settings" popovertargetaction="hide" aria-label="${de.close}">${icon('close')}</button>
+      </header>
+      ${option('audio')}${option('reactions', true)}${option('captions')}
+      <label for="quality">${icon('quality')}${de.quality}
+        <select id="quality">${(Object.keys(presets) as (keyof typeof presets)[]).map(key =>
+          `<option value="${key}" ${key === initialQuality ? 'selected' : ''}>${de.qualities[key]}</option>`).join('')}</select>
+      </label>
+      ${option('time')}${option('freeze')}${option('focusWave', true)}
+      <small hidden>${de.motionOff}</small>
+      <footer>${option('flight')}${option('photo')}${option('help')}</footer>
     </div>
     <div id="sound-error" role="status" hidden>${de.noAudio}</div>
     <div class="map-area">
@@ -130,26 +144,40 @@ export function panel(overlay: HTMLElement) {
   const captions = get('[data-action="captions"]')
   const subtitle = get('#subtitle')
   const error = get('#sound-error')
+  function toggle(key: 'audio' | 'captions' | 'focusWave' | 'reactions', enabled: boolean) {
+    const button = get('[data-action="' + key + '"]')
+    button.setAttribute('aria-pressed', String(enabled))
+    button.querySelector('b')!.textContent = enabled ? de.enabled : de.disabled
+  }
+  function motion(reduced: boolean, enabled: boolean) {
+    toggle('focusWave', enabled && !reduced)
+    get<HTMLButtonElement>('[data-action="focusWave"]').disabled = reduced
+    get('#settings small').hidden = !reduced
+  }
+  toggle('reactions', true)
   function sound(enabled: boolean, failed = false) {
-    audio.setAttribute('aria-pressed', String(enabled))
-    audio.innerHTML = icon(enabled ? 'audio' : 'silent')
+    toggle('audio', enabled)
+    audio.querySelector('svg')!.outerHTML = icon(enabled ? 'audio' : 'silent')
     error.hidden = !failed
   }
   function radio(passing: boolean, speaking: boolean, enabled: boolean) {
     const state = passing ? 'passing' : 'idle'
     if (overlay.dataset.flight !== state) overlay.dataset.flight = state
-    if (captions.getAttribute('aria-pressed') !== String(enabled)) captions.setAttribute('aria-pressed', String(enabled))
+    if (captions.getAttribute('aria-pressed') !== String(enabled)) toggle('captions', enabled)
     const hide = !(enabled && speaking)
     if (subtitle.hidden !== hide) subtitle.hidden = hide
   }
   function atmosphere(dusk: boolean, paused: boolean, fading: boolean) {
     const phase = dusk ? 'dusk' : 'afternoon'
-    time.innerHTML = icon(phase) + '<span>' + de[phase] + '</span>'
+    time.querySelector('svg')!.outerHTML = icon(phase)
+    time.querySelector('b')!.textContent = de[phase]
+    time.title = de.time + ' (T)'
     time.setAttribute('aria-label', de[phase] + ' · ' + time.title)
     time.setAttribute('aria-pressed', String(dusk))
     time.setAttribute('aria-busy', String(fading))
     const action = paused ? 'resume' : 'freeze'
-    freeze.innerHTML = icon(action)
+    freeze.querySelector('svg')!.outerHTML = icon(action)
+    freeze.querySelector('b')!.textContent = paused ? de.still : de.animated
     freeze.setAttribute('aria-pressed', String(paused))
     freeze.title = de[action] + ' (F)'
     freeze.setAttribute('aria-label', freeze.title)
@@ -175,5 +203,5 @@ export function panel(overlay: HTMLElement) {
     hover.setAttribute('points', hovered && hovered !== site ? silhouette(hovered, view, size) : '')
     renderMap(view, size, site)
   }
-  return { render, dialog, order, briefing, map, atmosphere, sound, radio, quality, settings }
+  return { render, dialog, order, briefing, map, atmosphere, sound, toggle, motion, radio, quality, settings }
 }

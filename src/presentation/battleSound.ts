@@ -3,11 +3,13 @@
 import { rules, ticksPerSecond, type BattleEvent, type Run } from '../simulation/run'
 import { groupPosition, positions } from '../content/field'
 import type { Vehicle } from '../content/escalation'
+import { clearClip, reactionClip } from './reactionSound'
 import { hostilePose } from './airRaid'
 import { bearing, clamp, quarter, type Point, type View } from './view'
 
 type Engine = Vehicle | 'air'
-type Cue = BattleEvent['kind'] | 'incoming' | 'siren' | 'engine'
+const reactions = ['gasp', 'cry', 'groan'] as const
+type Cue = BattleEvent['kind'] | 'incoming' | 'siren' | 'engine' | 'clear' | typeof reactions[number]
 const rate = 24000
 const tau = Math.PI * 2
 
@@ -103,10 +105,10 @@ function engine(context: AudioContext) {
 }
 
 const levels = { gun: .22, burst: .19, return: .145, shell: .27, breach: .24, bomb: .44, incoming: .14,
-  siren: .16, engine: .125 }
-const channels = { gun: 0, burst: 0, return: 1, shell: 2, breach: 3, bomb: 4, incoming: 5, siren: 6, engine: 7 }
-const limits = [4, 3, 2, 1, 1, 1, 1, 4]
-const spacing = [.043, .06, .105, .2, .2, 0, 0, 0]
+  siren: .16, engine: .125, gasp: .19, cry: .17, groan: .19, clear: .32 }
+const channels = { gun: 0, burst: 0, return: 1, shell: 2, breach: 3, bomb: 4, incoming: 5, siren: 6, engine: 7, gasp: 8, cry: 8, groan: 8, clear: 9 }
+const limits = [4, 3, 2, 1, 1, 1, 1, 4, 1, 1]
+const spacing = [.043, .06, .105, .2, .2, 0, 0, 0, 0, 0]
 const rates = { truck: 1, car: 1.44, tank: .72, air: 2.08 }
 
 function mix(context: AudioContext) {
@@ -117,7 +119,8 @@ function mix(context: AudioContext) {
   const clips = new Map<Cue, AudioBuffer>()
   for (const cue of Object.keys(levels) as Cue[]) {
     clips.set(cue, cue === 'incoming' ? whistle(context) : cue === 'siren' ? siren(context)
-      : cue === 'engine' ? engine(context) : percussion(context, cue))
+      : cue === 'engine' ? engine(context) : cue === 'clear' ? clearClip(context)
+      : cue === 'gasp' || cue === 'cry' || cue === 'groan' ? reactionClip(context, cue) : percussion(context, cue))
   }
   const last = limits.map(() => -Infinity)
   type Voice = { source: AudioBufferSourceNode; level: GainNode; stereo: StereoPannerNode; release: () => void }
@@ -151,7 +154,9 @@ function mix(context: AudioContext) {
       stereo.disconnect()
     }
     voices.add(voice)
-    source.start()
+    // Give the initial impact a little room before a vocal reaction.
+    if (channel === channels.cry) source.start(now + .095)
+    else source.start()
     return voice
   }
 
@@ -202,13 +207,28 @@ function mix(context: AudioContext) {
       if (site) play('burst', site, view, .78)
     }
   }
+  // One candidate per eleven squad IDs, with a real-time floor even at triple speed.
+  // Leave the final beat to the chime and never stack individual figures in a squad.
+  let nextCall = 0, variant = 0
+  function react(run: Run, view: View, after: number, enabled: boolean, finish?: Point) {
+    if (finish) {
+      for (const voice of active[channels.cry]) voice.release()
+      play('clear', view, view, 0)
+      return
+    }
+    if (!enabled || context.currentTime < nextCall) return
+    const group = run.fallen.find(g => g.fellAt > after && run.tick - g.fellAt <= 5 && g.id % 11 === 3)
+    if (!group) return
+    play(reactions[variant++ % reactions.length], groupPosition(group), view, Math.sin(group.id))
+    nextCall = context.currentTime + 7
+  }
   function stop() {
     warning = undefined
     motors.clear()
     for (const voices of active) for (const voice of voices) voice.release()
     last.fill(-Infinity)
   }
-  return { play, approach, traffic, stop }
+  return { play, approach, traffic, react, stop }
 }
 
 /**
@@ -239,7 +259,7 @@ export function battleSound() {
     if (previous) mixer?.stop()
     previous = undefined
   }
-  function update(run: Run, view: View) {
+  function update(run: Run, view: View, calls = true, finish?: Point) {
     if (!context || context.state !== 'running' || !mixer) return silence()
     const { tick, events, raid } = run
     if (previous === run && tick === lastTick) return
@@ -248,6 +268,7 @@ export function battleSound() {
       silence()
       previous = run
     } else {
+      mixer.react(run, view, lastTick, calls, finish)
       // Prefer the latest hits when one slow frame covers multiple ticks.
       for (let i = events.length - 1; i >= 0; i--) {
         const { id, kind, from, to, tick: at } = events[i]

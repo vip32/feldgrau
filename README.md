@@ -60,14 +60,17 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Select a building | Click it or press **1** for the workshop, **2** for the warehouse, **3** for the freight shed or **4** for the water tower |
 | Center the selection | **Space** with the yard focused, or click the building name |
 | Reset the camera | **R** or **Home** |
-| Switch between afternoon and dusk | **T** or the sun icon on the right |
-| Pause or resume weather and aircraft | **F** or the button under the lighting control |
-| Replay the flyover from the current view | **G** or the aircraft icon |
-| Toggle speech and effects, initially muted | **M** or the speaker |
-| Toggle German subtitles | **U** or the caption icon |
-| Change graphics quality | Monitor icon on the right, then choose a preset |
-| Photo mode | **P** hides the interface and outlines. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
+| Open [settings](docs/prototype/yard-settings.jpg) | **Comma** or the sliders on the right. The clock stops while the menu is open. Choose graphics quality here or disable combat cries and the automatic wave camera separately. |
+| Switch between afternoon and dusk | **T** |
+| Pause or resume weather and ambient flights | **F** |
+| Replay the flyover from the current view | **G** |
+| Toggle speech and effects, initially muted | **M** |
+| Toggle German subtitles | **U** |
+| Watch the live yard | **Tab** hides the entire HUD during play, including captions. **Tab**, **Esc** or a click brings it back. The clock keeps running. |
+| Photo mode | **P** hides the interface and suspends the mission. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
 | Help | **H** or **?** opens the German controls guide. **Esc** closes it. |
+
+**Can a crew be destroyed?** Crews recover automatically. A red bar shows mounting pressure. A red number counts down the seconds until the crew is ready again. Click the post to see its current condition. Only the station loses operating points. See the [crew and camera guide](docs/mixed-playtest.md#watch-a-wave).
 
 The [briefing](docs/prototype/pilot-journal.jpg) shows all deadlines in mission time. Opening a dialog, entering photo mode or hiding the tab suspends that clock. The [site plan](src/ui/orders.ts) previews the balance after each purchase. Focus the chevrons beside the budget for the full command point label. Local development and GitHub Pages use separate [checkpoint slots](docs/architecture.md#checkpoint-replay).
 

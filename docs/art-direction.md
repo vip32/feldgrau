@@ -35,6 +35,8 @@ The [combat revision](combat-review.md) keeps the station silhouette and warm pl
 
 During play, let the familiar engine sound fall away as a German voice breaks in. The [radio choice](the-last-train.md#thirty-seconds) stays readable independently of audio, shadows and the flight animation. Keep the elevated camera under player control. On Low, retain both silhouettes and simplify their shadows. Give aircraft no selection area so the player can still select a building underneath.
 
+The [current yard](mixed-playtest.md#watch-a-wave) keeps one settings control at the right edge. During a wave the player can put the whole interface away. For the last defeat, draw the eye toward the motion on the road, dim secondary controls and pick out the reward in brass. Lift the view if the workshop masks the figures. Give the player back the original framing within 1.2 seconds. A brief chime carries this beat with camera movement disabled.
+
 ## Creative references
 
 *Stalingrad*, *All Quiet on the Western Front* and *Band of Brothers* inform the sense of exhaustion, sound design and shifts between broad landscapes and personal stories. *Wolfenstein*, *Company of Heroes* and *Sniper Elite* inform architectural scale, legible miniatures and brief cinematic moments. Develop original scenes, characters, graphics, music and models for FELDGRAU.

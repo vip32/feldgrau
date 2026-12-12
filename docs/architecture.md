@@ -13,6 +13,7 @@
 | What happens between opening the page and seeing the train? | [Startup](#startup), [Chapter entry](#chapter-entry) and [Building the yard](#building-the-yard) |
 | Why can I switch to dusk while the steam is frozen? | [Snow, steam and dusk](#snow-steam-and-dusk) and [Frame scheduling](#frame-scheduling) |
 | How do clicks, camera turns and outlines stay in sync? | [Selecting a building](#selecting-a-building), [Camera coordinates](#camera-coordinates) and [Frame scheduling](#frame-scheduling) |
+| Which events trigger the camera, cries and train whistle? | [Wave and departure cues](#wave-and-departure-cues) |
 | How does a change reach players? | [Build and delivery](#build-and-delivery) and [Verification](#verification) |
 | Where should I make a change? | [Change guide](#change-guide) |
 | How do orders, time controls and saves work? | [Playing a mission](#playing-a-mission) and [Checkpoint replay](#checkpoint-replay) |
@@ -88,7 +89,7 @@ flowchart TD
 | [View calculations](../src/presentation/view.ts) | Convert between world and screen coordinates. Pan, zoom and reveal return new views. These functions run without Babylon.js or a browser. |
 | [Scene](../src/presentation/scene.ts) | Owns the engine, camera, meshes, textures, materials and mesh-to-site mapping. Caches the view, weather time and lighting of the last draw. |
 | [Weather](../src/presentation/weather.ts) | Builds a transparent mesh and its shader material at startup. The scene supplies elapsed seconds, lighting and scale. The GPU computes the current position of each flake and puff. |
-| [Interface](../src/ui/panel.ts) | Updates the atmosphere buttons and caches the previous site to avoid rebuilding its label and icon each frame. The overlay's `hidden` flag records photo mode. The dialog's `open` flag records help mode. |
+| [Interface](../src/ui/panel.ts) | Updates the atmosphere buttons and caches the previous site to avoid rebuilding its label and icon each frame. The [play adapter](../src/ui/play.ts) distinguishes a hidden live overlay from paused photo mode. The settings popover and help dialog suspend the clock. |
 
 The [German resource](../src/content/de.ts) maps English keys such as `de.buildings.workshop` to player-facing text. [Icons](../src/ui/icons.ts) use the same site IDs. A translated label can change without changing a selection or test. [CSS](../src/ui/style.css) handles the layout, keyboard focus, pointer feedback and locally bundled fonts.
 
@@ -269,12 +270,13 @@ flowchart TD
 
 The [arrival scheduler](../src/simulation/column.ts) expands each wave into timed packs. The unsigned seed, wave and index rotate entries across six distinct roads. The [route sampler](../src/content/field.ts) measures each segment and interpolates by distance. Each squad reaches the station in the time assigned to its role regardless of the path length. The site plan, minimap, renderer and player orders share that sampler. The [combat guide](mixed-playtest.md) lists the fictional game values.
 
-[The session](../src/simulation/session.ts) multiplies positive elapsed milliseconds by speed and keeps fractional ticks across frames and speed changes. A long visible frame can run several steps. A hidden tab, photo mode, open dialog or open settings panel resets the elapsed-time reference. **F** affects the weather only. **V** applies a tactical pause. The rendering loop can keep drawing snow without advancing the mission.
+[The session](../src/simulation/session.ts) multiplies positive elapsed milliseconds by speed and keeps fractional ticks across frames and speed changes. A long visible frame can run several steps. A hidden tab, photo mode, open dialog or open settings panel resets the elapsed-time reference. **F** controls weather and ambient flights independently of the clock. **V** applies a tactical pause. The rendering loop can keep drawing snow without advancing the mission.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Setup
     Setup --> Running: Start or confirm early wave
+    Running --> Running: Toggle live HUD with Tab
     Running --> Paused: Tactical pause
     Paused --> Running: Apply queued orders and resume
     Running --> Running: Resolve wave and save between waves
@@ -314,8 +316,8 @@ flowchart LR
     History --> Mixer["Only recent unplayed cues"]
 ```
 
-- **Camera and input.** Starting from the original setup view brings the approaches into frame at 88%, leaving the water tower beside the chapter banner. An adjusted camera stays where the player left it. **R** restores the combat framing during play. The air dialog temporarily projects all six roads at 80%, including squads outside a close-up. The previous view returns on close. Dragging still pans. Clicking near a squad takes precedence over selecting the building behind it.
-- **Return fire.** Hits add pressure to a nearby active crew. Four marks interrupt a roof post, seven interrupt a ground post. A veteran adds one to the threshold. A relief crew absorbs the first ground interruption in each wave. Interrupted crews recover after two seconds. A shot toward the station without a nearby post is a visual cue. Breaches and completed captures cost station points. Clearing the last pack pays once and clears residual pressure.
+- **Camera and input.** Starting from the original setup view brings the approaches into frame at 88%, clearing the default workshop highlight. An explicit selection or an adjusted camera stays where the player left it. On wide screens the forecast takes the place of the chapter banner. **R** restores the combat framing during play. The air dialog temporarily projects all six roads at 80%, including squads outside a close-up. The previous view returns on close. Dragging still pans. Clicking near a squad takes precedence over selecting the building behind it.
+- **Return fire.** Hits add pressure to a nearby active crew. Four marks interrupt a roof post, seven interrupt a ground post. A veteran adds one to the threshold. A relief crew absorbs the first ground interruption in each wave. Ground interruptions last two seconds. [Post markers](../src/ui/markers.ts) show the remaining whole seconds, rounded up from `disabledUntil`. The [crew sheet](../src/ui/orders.ts) reads the same tick and pressure threshold. Damage marks never remove a crew. A shot toward the station without a nearby post is a visual cue. Breaches and completed captures cost station points. Clearing the last pack pays once and clears residual pressure.
 - **Presentation.** The run retains defeated squads for 64 ticks and events for 46 ticks after their start. [Frame generation](../src/presentation/battleFrames.ts) writes up to 768 quads into one shared buffer. The [vertex](../src/presentation/battle.vert) and [fragment](../src/presentation/battle.frag) shaders render trails, snow spray, smoke, flashes, the warning and impact. Overflow drops visuals only. Reduced motion keeps the warning and short hit feedback. The [support flight](../src/presentation/flight.ts) temporarily uses the same aircraft pair as the radio pass. Freezing weather hides that flight without changing the order.
 - **Sound.** A user gesture enables the battle mixer on the existing aircraft audio context. It synthesizes short buffers locally and varies pitch, level and stereo position. The mixer skips stale events, caps overlapping sources and stops on mute, suspension or a hidden page. Returning from a checkpoint never replays the entire sound history.
 
@@ -393,12 +395,45 @@ flowchart TD
     Files --> Waiting["People stay at the station"]
     Left --> End["10:30 · Depart if operational"]
     Waiting --> End
-    End --> Letter["Manifest, fictional letter and historical context"]
+    End --> Exit{"Skip or reduced motion?"}
+    Exit -->|No| Departure["Ten visible seconds of train and flight"]
+    Exit -->|Yes| Letter["Manifest, fictional letter and historical context"]
+    Departure --> Letter
 ```
 
 - **Camera and sound.** [Controls](../src/ui/controls.ts) remember the prior view, frame the workshop and start a pass. Skipping the flight leaves the question open. A reply restores the prior selection and camera. The two aircraft, [speech player](../src/presentation/voice.ts) and optional captions have no authority over the simulation. The game keeps both costs and consequences visible with captions off. A single local MP3 plays at a time. Muting or hiding the tab interrupts it.
 - **World state.** Starting the clock sets afternoon lighting. Dusk begins at 05:30. Seven window circuits light in sequence on the crew branch. The [platform](../src/presentation/platform.ts) reads the run on each draw, so a replay restores the correct props without replaying prior announcements. The dispatch and briefing also explain the current state. The [marker layer](../src/ui/markers.ts) reserves room for the clock and its notices at every rotation.
 - **Assignment and report.** Previewing either cargo pauses time. Confirmation writes the order once. At 09:30 a still-open carriage defaults to passengers. Failure at any time leaves the train in place. On success the [departure shot](../src/presentation/departureShot.ts) accelerates the train along its track for ten visible seconds. Matching lights and steam move with it. Reduced motion and skip show the final frame immediately. Opening the report again only renders the frozen result.
+
+## Wave and departure cues
+
+The [frame controller](../src/ui/controls.ts) compares the number of cleared waves immediately before and after the live update. The [shot sampler](../src/presentation/waveShot.ts) accepts a single new clear with a fallen squad or wreck from the last six ticks and no simultaneous or later breach. A truck unloading into an active wave cannot trigger it. Loading a checkpoint establishes the starting count. No new fields enter the version 4 command log.
+
+```mermaid
+flowchart TD
+    Step["Advance the live session"] --> Clear{"Fresh wave-ending defeat?"}
+    Clear -->|No| Fall{"Eligible recent infantry fall?"}
+    Fall -->|Yes| Call["Optional wordless call after cooldown"]
+    Clear -->|Yes| Chime["Low impact and two notes"]
+    Clear -->|Yes| Move{"Camera enabled and motion allowed?"}
+    Move -->|Yes| Shot["Sample a temporary elevated view"]
+    Shot --> Draw["Project scene, markers and minimap together"]
+    Move -->|No| Draw
+    Step --> End{"Successful departure?"}
+    End -->|Yes| Time["Visible exit seconds until skip or report"]
+    Time --> Train["Position, whistle, exhaust and wheel rhythm"]
+    Time --> Pass["Two planes and stereo engine positions"]
+    Train --> Draw
+    Pass --> Draw
+    Chime --> Mix["Shared audio device when enabled"]
+    Call --> Mix
+    Pass --> Mix
+    Train --> Mix
+```
+
+- **Temporary framing.** A single scene pick at the projected group position checks for a blocking building. The 1.2-second move tightens the view by up to 52% within the zoom cap and, only when blocked, increases downward pitch from 36° to 72°. The base view stays untouched. Input, another wave, a pause or reduced motion cancels the move. Returning to the base view also redraws the marker layer.
+- **Sound.** The [mixer](../src/presentation/battleSound.ts) caches [three vocal gestures and one chime](../src/presentation/reactionSound.ts). One in eleven group IDs is eligible for a call on an infantry fall within five ticks. A seven-second audio clock limit applies at every mission speed. The chime takes priority over a cry and can play with the camera disabled. Muting, pausing and replay discard old events.
+- **Train.** The [playback controller](../src/ui/playback.ts) supplies visible departure seconds to both the flight and [rail mixer](../src/presentation/trainSound.ts). The latter samples distance from the same acceleration curve as the scene. The pass crosses at 4.25 seconds, even with ambient weather frozen. Hiding the page stops the sources. Returning resumes the train at the picture offset. The report stops the pass and rail track together.
 
 ## Checkpoint replay
 
@@ -433,7 +468,7 @@ The [training adapter](../src/ui/research.ts) writes a separate versioned award 
 
 ## Graphics presets
 
-The monitor icon selects a [preset](../src/presentation/quality.ts) for this page session. High preserves the winter yard's original texture sizes and particle counts. Changing settings rebuilds the two maps from the same geometry and seed, releases the old textures and changes the weather mesh indices. Steam, lamp haze, both aircraft, selectable meshes and the DOM stay in place.
+The settings menu on the right selects a [preset](../src/presentation/quality.ts) for this page session. High preserves the winter yard's original texture sizes and particle counts. Changing graphics quality rebuilds the two maps from the same geometry and seed, releases the old textures and changes the weather mesh indices. Steam, lamp haze, both aircraft, selectable meshes and the DOM stay in place.
 
 | Preset | Maximum 3D buffer | Map side in pixels | Shadow samples | Flakes and powder patches |
 | --- | --- | ---: | ---: | ---: |
@@ -466,7 +501,7 @@ sequenceDiagram
 - **Pointer.** The canvas captures a press. Moving at least four CSS pixels starts a pan. Releasing after a drag leaves the selection alone. On a click, Babylon.js checks the selectable meshes and a miss clears the selection. Hover uses the same picking operation.
 - **Keyboard and buttons.** Keys **1–4** index directly into `sites`. The previous and next buttons call `adjacentSite`. All paths converge on `showSite`. Keep the original site references because cycling and the selection counter use `sites.indexOf`.
 - **Outline.** The panel projects approximate foundation, eave and roof corners and joins their outermost points into an SVG polygon. The outline stays visible through intervening scenery. Clicking still tests the 3D mesh, so an empty corner inside the outline can miss.
-- **Modes.** Help captures shortcuts while open. Photo mode hides the overlay, clears hover and preserves the selection. The elevated camera still moves. Press **P**, **Esc** or click without dragging to restore the overlay.
+- **Modes.** During live play, **Tab** hides the entire overlay while **P** also suspends the clock. Both keep camera movement available. A click without dragging or **Esc** restores the overlay without issuing an order. The radio decision and both endings always restore the live overlay. The settings popover opens from the sliders or comma key. Setup, tactical pause, settings and modal dialogs retain keyboard navigation.
 
 ## Camera coordinates
 
@@ -475,7 +510,7 @@ The camera uses **orthographic projection**. Two equal buildings appear the same
 | Space | Convention |
 | --- | --- |
 | Yard | Metres. Tracks run along X, Z spans the ground across the tracks and Y is height. The textured yard spans 160 m. The camera targets a point 1 m above ground and clamps its X and Z coordinates independently to ±18 m. |
-| View | `x` and `z` locate the target. Bearing is `34° + 90° × turn`. A fractional `turn` represents a turn in progress. Downward pitch stays at 36°. Zoom ranges from 0.8 to 1.85. |
+| View | `x` and `z` locate the target. Bearing is `34° + 90° × turn`. A fractional `turn` represents a turn in progress. Normal downward pitch is 36°. The [wave camera](#wave-and-departure-cues) can briefly raise it over roofs. Zoom ranges from 0.8 to 1.85. |
 | Interface | CSS pixels from the top left. The scale in pixels per metre before foreshortening is `min(width / 68, height / 43) × zoom`. The canvas fills the window, so pointer coordinates currently need no offset. |
 | WebGL | The drawing buffer uses the smallest of the device pixel ratio and the two [preset limits](#graphics-presets) divided by the respective CSS dimensions. The SVG and text keep their CSS dimensions regardless of this cap. |
 
@@ -487,24 +522,24 @@ The camera uses **orthographic projection**. Two equal buildings appear the same
 
 ## Frame scheduling
 
-The [controls](../src/ui/controls.ts) share a single pending `requestAnimationFrame` callback between input, camera turns, lighting, weather and the mission clock. Input and camera turns get the next available frame. When there is no camera or input change, the callback waits for at least 32 ms between draws, about 30 draws per second on a 60 Hz display.
+The [controls](../src/ui/controls.ts) share a single pending `requestAnimationFrame` callback between input, camera turns, lighting, weather and the mission clock. Input and camera turns get the next available frame. During active play it samples every available frame. With the mission stopped and no camera or input change, the callback waits for at least 32 ms between draws, about 30 draws per second on a 60 Hz display.
 
 ```mermaid
 flowchart TD
     Event["Input, resize, restore or tab shown"] --> Queue["Request one frame"]
-    Queue --> Due{"Input, turn or 32 ms elapsed?"}
+    Queue --> Due{"Playing, input, turn or 32 ms elapsed?"}
     Due -->|No| Queue
     Due -->|Yes| Step["Advance camera, weather and active mission ticks"]
     Step --> Dirty{"View, atmosphere or models changed?"}
     Dirty -->|Yes| Render["Draw 3D scene"]
     Dirty -->|No| Panel["Refresh overlay if needed"]
     Render --> Panel
-    Panel --> More{"Turning, fading, playing or weather running?"}
+    Panel --> More{"Turning, fading, playing, departing or weather running?"}
     More -->|Yes| Queue
     More -->|No| Idle["Wait for another event"]
 ```
 
-- **Camera.** A turn eases the target and bearing over 300 ms. A new turn builds on the pending destination. The renderer recomputes the camera and particle scale when `x`, `z`, `turn` or `zoom` changes, on the first frame and after a resize.
+- **Camera.** A turn eases the target and bearing over 300 ms. A new turn builds on the pending destination. The renderer recomputes the camera and particle scale when `x`, `z`, `turn`, `elevation` or `zoom` changes, on the first frame and after a resize.
 - **Redraws.** A change to weather time or lighting redraws the scene even if the camera stays still. Weather alone leaves the selection, minimap and camera controls untouched. When camera, atmosphere and mission models match the previous draw, an interface update can reuse the existing 3D image.
 - **Pauses.** With mission and weather stopped and no turn or fade in progress, scheduling stops until the next event. Hiding the tab cancels the pending callback and resets the time reference. The weather and fade advance by at most 100 ms per draw to avoid large jumps after a stall.
 - **Reduced motion.** The yard opens at dusk with the weather frozen. Turning and switching the light are immediate. Players can still resume snow and steam. A single media query change handler updates the preference for all three effects together. Enabling reduced motion during a turn or fade settles it at its destination and freezes the weather.
@@ -557,6 +592,7 @@ flowchart TD
 | --- | --- | --- |
 | [Vitest](../tests/unit/view.test.ts) | Projection, bounded drag and zoom, cursor anchoring, site cycling and workshop visibility at 720p and 1080p. | Actual mesh hits and screen appearance. |
 | [Playwright](../tests/browser/yard.spec.ts) | Canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. After a live change to reduced motion, compare paused frames around the stack and over the upwind ruins before and after playback. Check mean brightness and the proportion of amber pixels on the platform with the weather frozen. | Full fade duration, particle paths, colour and silhouette quality, context restoration and other browser engines. |
+| [Wave camera](../tests/unit/waveShot.test.ts), [mixer](../tests/unit/battleSound.test.ts) and [browser checks](../tests/browser/mission.spec.ts) | Final defeats, breaches, camera return, sound spacing, live hiding, paused settings, crew recovery and exit skip. | Comfort, vocal timbre and the balance between the whistle and aircraft. |
 | [Shot](../tests/unit/openingShot.test.ts) and [audio](../tests/unit/openingSound.test.ts) | Braking and framing at the crossing, a missing audio device, gain changes and release of all three voices. | Speaker balance and perceived pacing. |
 | [Opening paths](../tests/browser/opening.spec.ts) | Both cues across a simulated 9.1-second frame gap, skip and direct entry, media choices, reduced motion, dossier return, preserved booking, invalid slot and confirmed reset. | First-time player comprehension. |
 | [Flight tests](../tests/unit/flight.test.ts) | Replay framing, stereo direction, duration and resolution caps. | Listening quality and aircraft contrast. |

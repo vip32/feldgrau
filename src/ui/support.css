@@ -54,7 +54,7 @@
   min-width: 0; clip-path: none; width: 31px; height: 25px; padding: 0; border: 1px dashed #ecbc76;
   background: #10191dcc; color: var(--gold); font: 600 13px var(--mono);
 }
-#flags [data-alarm]:not([data-alarm=""]) { background: #a23022; color: #fff3d4; font-weight: bold }
+#flags [data-alarm]:not([data-alarm=""]) { background: #a23022; color: #fff3d4; font: 600 13px var(--mono); width: 29px; padding-inline: 1px }
 #flags button::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg,#ac3423 var(--pressure),transparent var(--pressure)) }
 #groups i[data-variant="runner"] { --health-color: #ffcc69 }
 #groups i[data-variant="guard"] { height: 7px; width: 33px; border: 1px solid #ffc8ab; --health-color: #df4731 }

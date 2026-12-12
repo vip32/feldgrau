@@ -18,7 +18,11 @@
 #overlay .timetable > svg { flex-shrink: 0; width: 1.17em }
 #overlay .timetable small { white-space: nowrap }
 #overlay .tools { top: 46%; gap: clamp(4px,1.1vh,10px) }
-#overlay .sky { align-items: flex-end }
+#overlay:is([data-mode="playing"],[data-mode="paused"]) .selection:has(button:disabled) { display: none }
+@media(min-width: 920px) {
+  #overlay:not([data-mode="ready"]) .location { display: none }
+  #overlay:not([data-mode="ready"]) #operations { top: var(--pad) }
+}
 [data-action="freeze"] svg, .controls svg { fill: currentColor; stroke-width: 1px }
 .console {
   position: absolute; top: calc(var(--pad) + var(--bar) + 5px); left: 50%; transform: translateX(-50%);
@@ -45,6 +49,13 @@
 .console > button svg { width: 17px; height: 17px; color: var(--gold) }
 #news, .console > button:not(.phase) { border-left-color: var(--gold); color: var(--gold) }
 #news { pointer-events: none }
+#overlay[data-finale] #news {
+  color: #201f19; background: var(--gold); border-left-color: #9e3824;
+}
+#overlay[data-finale] .vignette { background: radial-gradient(ellipse, transparent 30%, #0710218a) }
+#overlay[data-finale] :is(#flags,.camera,.selection,.map-area,.tools,.orders,#operations,#markers):not(:hover,:focus-within) {
+  opacity: .38;
+}
 .console .phase:disabled { border-color: var(--edge) }
 #flags, #groups { position: absolute; inset: 0; overflow: hidden }
 #flags button {
@@ -158,6 +169,8 @@
   margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--hairline); display: grid;
   grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center;
 }
+.experience .condition { grid-column: 1/-1; color: #a7d8c8 }
+.experience .condition[data-recovering] { color: #ff9777 }
 .experience strong { color: var(--gold); font-size: 14px; letter-spacing: .05em; text-transform: uppercase }
 .experience small { grid-column: 1/-1 }
 .experience meter { width: 100%; height: 14px }

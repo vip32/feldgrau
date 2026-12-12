@@ -6,7 +6,7 @@ The [architecture guide](architecture.md) explains the working browser demo thro
 
 ## How the yard works
 
-Start with the [runtime map](architecture.md#runtime-map), then follow [startup](architecture.md#startup), [3D scene construction](architecture.md#building-the-yard) and [a building selection](architecture.md#selecting-a-building). The [winter yard](winter-yard.md) animates snow, steam and the changing light independently of camera movement. The mission clock advances separately. Drawing stops when the mission, effects and camera are all still.
+Start with the [runtime map](architecture.md#runtime-map), then follow [startup](architecture.md#startup), [3D scene construction](architecture.md#building-the-yard) and [a building selection](architecture.md#selecting-a-building). The [winter yard](winter-yard.md) animates snow, steam and the changing light independently of camera movement. The mission clock advances separately. The [wave camera and departure](architecture.md#wave-and-departure-cues) consume visible frame time. Hiding the HUD with Tab keeps the mission live. Drawing stops when the mission, effects and camera are all still.
 
 ## Source guide
 

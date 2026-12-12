@@ -40,11 +40,12 @@ export function mapRenderer(map: HTMLElement) {
 
   /** Project the viewport onto the ground and clear the site marker when the selection is null. */
   return (view: View, size: Size, site: Site | null) => {
+    const elevation = view.elevation ?? pitch
     const k = scale(view, size)
-    const w = size.width / k, h = size.height / (k * Math.sin(pitch))
+    const w = size.width / k, h = size.height / (k * Math.sin(elevation))
     const angle = bearing + view.turn * quarter
-    const z = view.z + 1 / Math.tan(pitch) * Math.cos(angle)
-    const x = view.x + 1 / Math.tan(pitch) * Math.sin(angle)
+    const z = view.z + 1 / Math.tan(elevation) * Math.cos(angle)
+    const x = view.x + 1 / Math.tan(elevation) * Math.sin(angle)
     box.setAttribute('transform', `translate(${x} ${-z}) rotate(${angle * 180 / Math.PI})`)
     box.setAttribute('x', String(-w / 2))
     box.setAttribute('y', String(-h / 2))

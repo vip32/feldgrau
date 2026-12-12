@@ -6,6 +6,8 @@ The fifteen studies in this gallery were created with OpenAI's built-in image ge
 
 The production captions are in English. German lettering appears where the player would see it on a game screen or in-world object.
 
+**Playable comparison, 12 December 2026.** The [settings](../prototype/yard-settings.jpg), [wave ending](../prototype/yard-clear.jpg) and [departure](../prototype/yard-departure.jpg) are Chromium captures of the original Babylon.js scene. Compare their framing and controls with studies 03 and 06. They document the fictional pilot and its German interface. Still frames cannot convey the timing of the camera or sound.
+
 ## From the title to the mission
 
 | [01 · Title screen](01-title.png) | [02 · Command bunker](02-command-bunker.png) |

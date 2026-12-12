@@ -6,14 +6,16 @@ import { playback } from './playback'
 import { sites, type Site } from '../content/yard'
 import { adjacentSite } from '../simulation/selection'
 import type { makeYard } from '../presentation/scene'
-import { clamp, home, limit, pan, reveal, zoomAt, type View } from '../presentation/view'
+import { clamp, home, limit, pan, project, reveal, zoomAt, type Point, type View } from '../presentation/view'
 import { play, type openSession } from './play'
 import type { Entry } from './opening'
 import { showDossier } from './dossier'
 import { panel, type Action } from './panel'
 import { mapHeight, mapWidth } from './map'
 import { crossing, duration, engineSources, formation, supportFlight, type Pass } from '../presentation/flight'
+import { finalDefeat, waveShot } from '../presentation/waveShot'
 import { battleSound } from '../presentation/battleSound'
+import { trainSound } from '../presentation/trainSound'
 import { engineSound } from '../presentation/engineSound'
 import { presets, type Quality } from '../presentation/quality'
 
@@ -38,6 +40,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   const size = { width: canvas.clientWidth, height: canvas.clientHeight }
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let selected: Site | null = sites[0]
+  let picked = false
   let hovered: Site | null = null
   let view: View = { ...home }
   let transition: { from: View; to: View; start: number } | null = null
@@ -52,8 +55,13 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   let pass: Pass = { origin: view, start }
   const sound = engineSound()
   const battle = battleSound()
+  let train: ReturnType<typeof trainSound> | undefined
   let subtitles = entry?.subtitles ?? true
   let audible = false
+  let reactions = true
+  let focusWave = true
+  let shot: { point: Point; ms: number; obscured: boolean } | null = null
+  ui.motion(reducedMotion, focusWave)
   ui.sound(false)
   let dusk = true
   let phase = reducedMotion || entry?.watched ? 1 : .15
@@ -91,6 +99,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       if (t === 1) transition = null
       dirty = true
     }
+    const previousCleared = game.session.run.cleared
     game.sync()
     const { run, mode } = game.session
     const now = run.tick / ticksPerSecond
@@ -103,9 +112,14 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       lastRun = run
     }
     if (mode === 'ready') {
-      if (changed) move({ ...home })
+      if (changed) {
+        picked = false
+        selected = sites[0]
+        move({ ...home })
+      }
       previousMissionTime = -1
     } else {
+      if (previousMissionTime < 0 && !picked) selected = null
       if (previousMissionTime < 0 && !transition && view.x === home.x && view.z === home.z
         && view.zoom === home.zoom && view.turn === home.turn) move({ ...combatView })
       if (previousMissionTime < 0 || (previousMissionTime < duskSeconds && now >= duskSeconds)) {
@@ -143,20 +157,44 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     const impact = attack && !run.raid ? run.events.find(event => event.cause === 'support') : undefined
     const support = attack && run.raid ? supportFlight(run.raid, (run.tick - run.raid.impactTick) / ticksPerSecond)
       : impact ? supportFlight(impact.to, (run.tick - impact.tick) / ticksPerSecond) : []
-    const planes = support.length ? support : formation(pass, seconds)
-    const age = seconds - pass.start
-    const camera = game.aiming() ? supportView : view
-    game.update(camera, size, selected, dirty)
     const departure = media.update(run, elapsed, reducedMotion, subtitles)
+    const exiting = media.exiting()
+    const planes = exiting ? formation({ origin: home, start: 0 }, media.exitSeconds()) :
+      run.status !== 'holding' ? [] : support.length ? support : formation(pass, seconds)
+    const age = seconds - pass.start
+    const finish = finalDefeat(run, previousCleared)
+    const live = game.running()
+    if (shot) dirty = true
+    if (!live || !focusWave || reducedMotion || changed || transition || drag || game.aiming() || run.groups.length) {
+      shot = null
+    } else if (finish) {
+      const pixel = project(view, size, finish, .65)
+      shot = { point: finish, ms: 0, obscured: !!yard.pick(pixel.x, pixel.y) }
+      highlight(null)
+    }
+    let camera = game.aiming() ? supportView : view
+    if (shot) {
+      shot.ms += elapsed
+      camera = waveShot(view, shot.point, shot.ms, shot.obscured)
+      if (camera === view) shot = null
+      dirty = true
+    }
+    if (dirty) overlay.toggleAttribute('data-finale', !!shot)
+    game.update(camera, size, selected, dirty)
     yard.render(camera, size, seconds, phase * phase * (3 - 2 * phase), planes, run, departure, reducedMotion)
     ui.radio(planes.length > 0, mode === 'ready' && age >= 2.25 && age < 9, subtitles)
-    if (audible && !paused) sound.update(engineSources(planes, camera))
-    if (audible && game.running()) battle.update(run, view)
+    if (audible && (!paused || departure)) sound.update(engineSources(planes, camera))
+    const device = sound.context()
+    if (audible && exiting && device?.state === 'running') {
+      train ??= trainSound(device, 'departure')
+      train.update(media.exitSeconds())
+    } else train?.silence()
+    if (audible && live) battle.update(run, camera, reactions, finish)
     else battle.silence()
     if (fading && phase === Number(dusk)) updateSky()
-    if (dirty && !overlay.hidden) ui.render(view, size, selected, hovered)
+    if (dirty && !overlay.hidden) ui.render(camera, size, selected, hovered)
     dirty = false
-    if (transition || !paused || phase !== Number(dusk) || game.running() || media.exiting()) {
+    if (transition || !paused || phase !== Number(dusk) || live || exiting) {
       if (!frame) frame = requestAnimationFrame(draw)
     }
     else previousTime = null
@@ -168,6 +206,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   motion.addEventListener('change', event => {
     reducedMotion = event.matches
     paused = reducedMotion
+    ui.motion(reducedMotion, focusWave)
     if (reducedMotion) {
       settle()
       sound.silence()
@@ -180,6 +219,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     if (document.hidden) {
       sound.silence()
       battle.silence()
+      train?.silence()
       cancelAnimationFrame(frame)
       frame = 0
     } else requestDraw()
@@ -193,6 +233,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     requestDraw()
   })
   function move(next: View) {
+    shot = null
     transition = null
     view = next
     highlight(null)
@@ -203,6 +244,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     return view
   }
   function showSite(site: Site | null, center = false) {
+    picked = true
     selected = site
     settle()
     if (site && center) move({ ...view, x: site.x, z: clamp(site.z, -limit, limit) })
@@ -242,6 +284,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     media.mute(!audible)
     if (!audible) {
       battle.silence()
+      train?.silence()
       return sound.silence()
     }
     const ready = await sound.enable()
@@ -254,7 +297,16 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     } else if (replayIfNeeded && !paused && seconds - pass.start > crossing + 1) replay()
   }
   function action(key: Action) {
+    if (ui.settings.matches(':popover-open') && ['help','photo','flight'].includes(key)) ui.settings.hidePopover()
     switch (key) {
+      case 'reactions':
+        reactions = !reactions
+        ui.toggle('reactions', reactions)
+        break
+      case 'focusWave':
+        focusWave = !focusWave
+        ui.motion(reducedMotion, focusWave)
+        break
       case 'previous': showSite(adjacentSite(selected, -1)); break
       case 'next': showSite(adjacentSite(selected, 1)); break
       case 'focus': showSite(selected, true); break
@@ -286,8 +338,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       case 'help': ui.dialog.showModal(); break
       case 'close': ui.dialog.close(); break
       case 'photo':
-        overlay.hidden = !overlay.hidden
-        game.resetClock()
+        game.display(overlay.hidden ? 'play' : 'photo')
         canvas.focus()
         highlight(null)
         requestDraw()
@@ -299,7 +350,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     const target = (event.target as Element).closest<HTMLButtonElement>('[data-action]')
     if (target) {
       action(target.dataset.action as Action)
-      if (event.detail && !ui.dialog.open && !ui.briefing.open) canvas.focus()
+      if (event.detail && !ui.settings.matches(':popover-open') && !ui.dialog.open && !ui.briefing.open) canvas.focus()
     }
   })
   ui.map.addEventListener('pointerdown', event => {
@@ -324,7 +375,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   })
   canvas.addEventListener('pointermove', e => {
     if (!drag) {
-      if (!transition && !overlay.hidden) highlight(yard.pick(e.clientX, e.clientY))
+      if (!transition && !shot && !overlay.hidden) highlight(yard.pick(e.clientX, e.clientY))
       return
     }
     if (drag.id !== e.pointerId) return
@@ -385,7 +436,17 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       }
       return
     }
-    if (ui.briefing.open || ui.settings.matches(':popover-open')) return
+    if (ui.briefing.open) return
+    if (ui.settings.matches(':popover-open')) {
+      if (key === ',') {
+        e.preventDefault()
+        if (!e.repeat) ui.settings.hidePopover()
+      } else if (['m', 'u', 't', 'f', 'g', 'p', 'h', '?'].includes(key) && e.target !== ui.quality) {
+        e.preventDefault()
+        if (!e.repeat) action(bindings[key])
+      }
+      return
+    }
     if (media.exiting()) {
       if (key === 'escape' || key === 'v') {
         e.preventDefault()
@@ -396,6 +457,21 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     }
     if (ui.dialog.open) {
       if (key === 'h' || key === '?') ui.dialog.close()
+      return
+    }
+    if (key === 'tab' && !e.shiftKey && (game.watching() || game.running())) {
+      e.preventDefault()
+      if (e.repeat) return
+      game.display(game.watching() ? 'play' : 'watch')
+      canvas.focus()
+      highlight(null)
+      return
+    }
+    if (game.watching() && ['v', 'b', 'h', '?', ','].includes(key)) game.display('play')
+    if (key === ',' && !overlay.hidden && game.session.run.status === 'holding') {
+      e.preventDefault()
+      ui.settings.showPopover()
+      ui.settings.querySelector<HTMLButtonElement>('[data-action="audio"]')!.focus()
       return
     }
     if (key === ' ' && e.target instanceof HTMLButtonElement) return

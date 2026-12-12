@@ -89,9 +89,18 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     hudChanged = true
   }
 
+  let watching = false
+  function display(mode: 'play' | 'watch' | 'photo') {
+    const wasPhoto = overlay.hidden && !watching
+    watching = mode === 'watch'
+    overlay.hidden = mode !== 'play'
+    if (wasPhoto || mode === 'photo') previous = null
+    requestDraw()
+  }
+
   function running() {
     return session.mode === 'playing' && session.run.status === 'holding' && !document.hidden &&
-      !overlay.hidden && !overlay.querySelector('dialog[open], :popover-open')
+      (watching || !overlay.hidden) && !overlay.querySelector('dialog[open], :popover-open')
   }
 
   function show(title: string, content: string, kind: string) {
@@ -126,6 +135,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       if (previous !== null) session.advance(now - previous)
       previous = now
     } else previous = null
+    if (watching && (run.radio === 'pending' || run.status !== 'holding')) display('play')
     if (run.radio === 'pending' && !radio.open) {
       previous = null
       skipFlight = false
@@ -355,5 +365,5 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   for (const modal of overlay.querySelectorAll('dialog')) modal.addEventListener('close', resetClock)
   get('#settings').addEventListener('toggle', resetClock)
   document.addEventListener('visibilitychange', resetClock)
-  return { session, sync, update, clickSquad: weapons.clickSquad, aiming: weapons.aiming, running, command, resetClock, openReport, skipped: () => skipFlight }
+  return { session, sync, update, display, watching: () => watching, clickSquad: weapons.clickSquad, aiming: weapons.aiming, running, command, resetClock, openReport, skipped: () => skipFlight }
 }

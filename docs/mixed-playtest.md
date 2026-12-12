@@ -16,6 +16,22 @@
 6. Click a group or press **I** for a free directed burst every five seconds. **K** opens the friendly support preview. Move with the arrows and confirm with **Enter**, or cancel with **Esc**. Friendly support, priority, the radio delay and blackouts draw from the same three points. One recharges each minute.
 7. For a closer look, **Q** and **E** turn the view, **+** and **−** zoom, and **R** restores the combat framing. The workshop can briefly hide part of the eastern road. Vehicle badges and the minimap stay visible from above.
 
+## Watch a wave
+
+**Tab** hides everything over the yard while the mission runs. Press **Tab** again, **Esc** or click once to return. The radio decision, defeat or departure brings the display back automatically. The carriage deadline still runs while watching. **P** pauses for a photograph. Tab navigation remains available during setup, tactical pause and inside dialogs.
+
+**Comma** or the sliders on the right opens [settings](prototype/yard-settings.jpg). Switch on sound with **M**. Try disabling just the short combat cries or the camera move. Subtitles, lighting, weather, flyover replay, graphics quality, photo mode and help are available in the same menu. Changes last for this page session.
+
+**Read a post.** Hover over a flag or open it to see pressure. The red strip fills as a crew comes under fire. A red number counts down to automatic recovery in mission seconds. Ground pressure costs two seconds. An uncovered raid costs six, or two with a blackout. The relief upgrade absorbs one ground interruption per wave. The mobile reserve stays available once parked. Scorch marks are cosmetic. The station alone can fail, from breaches and completed captures.
+
+**Watch the first finish.** With the two rapid roofs above, no training or direct orders, the first wave ends at 00:50.4. The chime sounds as the camera moves in and back. When a roof blocks the last squad the camera rises above it. Pan to interrupt the move. A breach can end a wave without a chime or zoom. With reduced motion the camera stays put.
+
+| [Wave ending](prototype/yard-clear.jpg) | [Departure](prototype/yard-departure.jpg) |
+| --- | --- |
+| ![Elevated view past the workshop roof with the wave reward highlighted](prototype/yard-clear.jpg) | ![Two aircraft cross the yard as the train leaves at dusk](prototype/yard-departure.jpg) |
+
+**Hear the train.** Survive until 10:30 with sound on. A whistle precedes the closing pass. The wheel rhythm quickens as the wagons leave. **Esc**, **V** or the report button skips the ten-second scene. Reduced motion goes directly to the letter.
+
 ## What changes during the ten waves
 
 Times run from mission start. A slot measures scheduled wave strength. Two slots become a truck or car. Four become a tank. The infantry column counts squads on foot at entry. Each truck adds one or two squads later. Aircraft use a separate clock.

@@ -8,7 +8,7 @@
 
 [Play the yard](https://vip32.github.io/feldgrau/#yard) or [run locally](../README.md#run-the-demo-locally). The [mixed-wave guide](mixed-playtest.md) covers vehicles, hostile flights, upgrades and the mobile reserve. **B** opens the wave list, **X** selects a role, **L** moves the reserve and **O** orders a blackout. Winning unlocks optional training for a replay. Version 4 starts fresh on older checkpoints.
 
-**Next review** — [Try the final minute](mixed-playtest.md#what-to-tune-before-expanding-the-campaign) with and without air cover. Look for an unreadable escort, a missed warning or an automatic win from one reserve location. Keep the [campaign tuning notes](campaign.md#lessons-from-the-train-yard) for tasks 4.1 and 4.2. The next campaign task remains **4.1**, the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png).
+**Next review** — [Watch the yard](mixed-playtest.md#watch-a-wave) with sound enabled. Try **Tab** during a wave, then **P**. Compare the first wave ending with its camera move switched off. Check whether a crew's countdown explains the interruption and whether the whistle and aircraft leave room for the story. The next campaign task, **4.1**, stays on hold for this review. Keep [campaign tuning](campaign.md#lessons-from-the-train-yard) open before applying these prices and rewards to the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png).
 
 **Performance follow-up** — The [mixed finale](mixed-playtest.md#laptop-check) averaged 60.00 FPS on the Iris Xe laptop at 720p Low. Retest the new workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
@@ -99,7 +99,10 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] Review damage, warning symbols, searchlights, sound and the German controls in the yard. Keep scenery fixed.
 - [x] Play the original story paths and verify the [new outcomes](mixed-playtest.md#reproducible-playtests), undo, storage and six route rotations.
 - [x] Measure the final mixed build at 720p Low with sound, a support order and four camera angles.
-- [ ] Collect the owner's playtest feedback on the last minute before applying the yard economy to the campaign.
+- [x] Record the owner's last-minute feedback about HUD clutter, unclear crew damage, quiet departures and wave endings.
+- [x] Add live HUD hiding, one settings menu, crew recovery timers, occasional cries and a skippable departure with sound and a flyover.
+- [x] Test the wave camera with a blocking roof, reduced motion and a reload. Check the radio, both endings and recovery while using the new controls.
+- [ ] Review camera comfort, listening balance and crew clarity with the owner before starting 4.1. Retain the open economy checks in the [playtest notes](mixed-playtest.md#what-to-tune-before-expanding-the-campaign).
 
 ## Phase 4
 
@@ -183,6 +186,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-12 | Train map design | Drafted [vehicles and the night raid](rail-yard-proposal.md) in response to the request for more variety. Checked three example budgets against the existing mission. Gameplay and balance testing remain open. |
 | 2026-12-12 | Train map variety | Implemented [mixed waves and night raids](mixed-playtest.md) with the original timetable, strengthened the final wave and reduced reserve output after six seed checks. Strict TypeScript, 92 unit tests and 28 production Chromium tests passed. A muted 3× run covered undo, mastery, the passenger default and training on restart. Verified play with and without air cover. Recorded the [campaign handoff](campaign.md#lessons-from-the-train-yard). |
 | 2026-12-12 | Train map measurement | Replayed the [mixed finale](mixed-playtest.md#laptop-check) in Chromium 159 on Iris Xe at 1280 × 720 Low with sound, hostile flights, friendly support and eight views. All four cold and warm runs at 1× and 3× averaged 60.00 FPS. Zero of 8,936 draw intervals exceeded 50 ms. The laptop changed power source during the accelerated tests. |
+| 2026-12-12 | Train map feedback | Confirmed [live HUD hiding and crew recovery](mixed-playtest.md#watch-a-wave), a single settings menu, wave focus and the closing pass. Strict TypeScript, 96 unit tests and 31 Chromium tests passed. Rendered all 18 Mermaid diagrams. A continuous 3× Low run finished with 100 station points, 14 vocal cues across three variants, ten wave chimes and one train track. The report opened after the flyover and retry restored 09:18. Listening balance still needs a player review. |
 
 ## How to update this plan
 

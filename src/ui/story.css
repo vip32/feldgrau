@@ -62,7 +62,7 @@
   background: #161a1bef; color: var(--gold); width: max-content; max-width: 90vw; padding: 8px 20px; border: 1px solid var(--edge);
 }
 #overlay:has(#order[open]) #finish { display: none }
-#overlay[data-status="departed"] > :is(.dispatch,.console,.tools,.map-area,.selection,.timetable,.wave,.funds,#markers,#flags) { display: none }
+#overlay[data-status="departed"] > :not(#finish,dialog,.vignette) { display: none }
 #order[data-sheet="result"] { width: min(95vw,930px); padding: 0 }
 #order[data-sheet="result"] > header { padding: 0 24px }
 #order[data-sheet="result"] .order-detail { padding: 0 24px 16px }

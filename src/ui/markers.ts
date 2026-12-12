@@ -85,17 +85,19 @@ export function battleMarkers(overlay: HTMLElement) {
         }
       }
       flagPoints.push(pixel)
-      const suppressed = !!post && post.disabledUntil > run.tick
+      const remaining = post ? Math.ceil((post.disabledUntil - run.tick) / ticksPerSecond) : 0
       const state = post?.upgrade ?? (post ? 'occupied' : target.height ? 'available' : 'cell')
-      const alarm = suppressed ? de.suppressed : ''
+      const alarm = remaining > 0 ? de.recovery + ' ' + remaining + ' ' + de.seconds : ''
+      const pressure = post && post.upgrade !== 'aa' ? de.pressure + ' ' + post.pressure + '/' + endurance(post) : ''
       const coverage = run.air?.targets.includes(target.id) ? run.air.covered.includes(target.id) ? 'covered' : 'exposed' : ''
       const mastered = post?.mastered || false
       const veteran = post?.veteran || false
       const relief = mastered && state === 'capacity' && !post?.reliefUsed
       flag.style.setProperty('--pressure', (post ? post.pressure / endurance(post) * 100 : 0) + '%')
-      if (flag.dataset.state !== state || flag.dataset.alarm !== alarm || (flag.dataset.coverage ?? '') !== coverage ||
+      if (flag.dataset.pressure !== pressure || flag.dataset.state !== state || flag.dataset.alarm !== alarm || (flag.dataset.coverage ?? '') !== coverage ||
           flag.hasAttribute('data-mastered') !== mastered || flag.hasAttribute('data-veteran') !== veteran ||
           flag.hasAttribute('data-relief') !== relief) {
+        flag.dataset.pressure = pressure
         flag.dataset.state = state
         flag.dataset.alarm = alarm
         if (coverage) flag.dataset.coverage = coverage
@@ -104,9 +106,9 @@ export function battleMarkers(overlay: HTMLElement) {
         flag.toggleAttribute('data-veteran', veteran)
         flag.toggleAttribute('data-relief', relief)
         flag.title = [siteName(target.id), state === 'cell' ? de.build : de[state], veteran && de.veteran,
-          post?.mastered && post.upgrade && de.mastery[post.upgrade], alarm, coverage && de[coverage]].filter(Boolean).join(' · ')
+          post?.mastered && post.upgrade && de.mastery[post.upgrade], alarm || pressure, !alarm && coverage && de[coverage]].filter(Boolean).join(' · ')
         flag.setAttribute('aria-label', flag.title)
-        flag.innerHTML = suppressed ? '!' : coverage ? icon('flight') : state === 'cell' ? String.fromCharCode(65 + i - 4) + '+'
+        flag.innerHTML = alarm ? remaining + 's' : coverage ? icon('flight') : state === 'cell' ? String.fromCharCode(65 + i - 4) + '+'
           : icon(state === 'aa' ? 'flight' : state === 'range' ? 'home' : post ? post.upgrade ? 'command' : 'wave' : 'plus')
       }
       flag.style.transform = transform(pixel)

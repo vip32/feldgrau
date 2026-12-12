@@ -128,20 +128,57 @@ dialog p { color: #d3c7b1; margin-top: 16px; font: 500 14px/1.5 var(--mono) }
 }
 .actions { position: relative; flex-direction: column; padding: 3px }
 .actions button { width: var(--tool); min-width: 0; height: var(--tool) }
-.actions button + button { border-top: 1px solid var(--hairline) }
-.actions button[aria-pressed=true], [data-flight="passing"] [data-action="flight"] { color: var(--gold) }
-.actions button svg { flex: 0 0 21px }
 [data-action="flight"] svg { transform: rotate(-35deg) }
-.sky span, kbd { display: none }
-.sky:is(:hover, :focus-within) button[data-action="time"] { width: auto; gap: 8px; padding: 0 12px }
-.sky:is(:hover, :focus-within) span { display: block; text-transform: uppercase; letter-spacing: .05em }
+kbd { display: none }
 #settings, #sound-error {
-  pointer-events: auto; margin: 0; position: absolute; inset: auto; right: calc(var(--pad) + var(--tool) + 18px); top: 48%;
-  padding: 16px; color: var(--ivory); border: 1px solid var(--edge); background: var(--paper);
-  text-transform: uppercase; letter-spacing: .04em;
+  pointer-events: auto; margin: auto; position: fixed; inset: 0;
+  padding: 14px 20px; color: var(--ivory); border: 1px solid var(--edge);
+  background: linear-gradient(155deg,#292e2d,#161b1dfc 70%); box-shadow: 0 16px 40px #0008;
 }
-#sound-error { top: 39% }
-#quality { display: block; font: 500 16px var(--mono); color: var(--gold); padding: 6px 12px; margin-top: 10px; min-width: 174px; background: #101515 }
+#sound-error { width: fit-content; height: fit-content; max-width: 90vw; top: 39%; bottom: auto }
+#settings { width: min(394px,95vw); max-height: 94dvh; overflow-y: auto }
+#settings::backdrop { background: #070e1466 }
+#settings header, #settings label, #settings button { display: flex; align-items: center; gap: 12px }
+#settings header { border-bottom: 3px solid #a43523; justify-content: space-between; padding-bottom: 6px }
+#settings h2 { font-size: 23px; letter-spacing: .07em }
+#settings header button { margin-right: -6px }
+#settings > button, #settings label {
+  justify-content: start; width: 100%; padding: 0 4px; height: clamp(36px,6.6vh,52px);
+  font-size: 16px; border-bottom: 1px solid #aa9f893b;
+}
+#settings label, #settings footer { border-top: 1px solid var(--edge) }
+#settings label { height: 54px }
+#settings svg { width: 20px; height: 20px; color: var(--gold); flex-shrink: 0 }
+#settings kbd { display: block; font-size: 11px; margin: 0; color: var(--edge) }
+#settings b { margin-left: auto; font: 500 13px var(--mono); color: #cec6b6 }
+#settings :is([aria-pressed=true],[data-action=time]) b { color: var(--gold) }
+#settings [aria-pressed] b::before { content: '○ '; font-size: 14px }
+#settings [aria-pressed=true] b::before { content: '● ' }
+#settings :is([data-action=time],[data-action=freeze]) b::before { content: none }
+#settings small { color: var(--gold); font: 500 12px var(--mono) }
+#settings button:disabled { opacity: .6 }
+#settings footer { display: grid; grid-template-columns: repeat(3,1fr); margin-top: 6px; padding-top: 8px }
+#settings footer button { height: 70px; flex-direction: column; gap: 3px; font-size: 13px; padding: 0 }
+#settings footer svg { width: 100% }
+#settings footer b { display: none }
+#quality { margin-left: auto; font: 500 14px var(--mono); color: var(--gold); padding: 5px 8px; background: #101515 }
+@media (max-width: 390px) {
+  #settings { padding-inline: 10px }
+  #settings > button { gap: 6px; font-size: 14px }
+  #settings b { font-size: 11px }
+}
+@media (max-height: 530px) and (min-width: 630px) {
+  #settings:popover-open { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; width: min(750px,97vw) }
+  #settings :is(header,footer) { grid-column: span 2 }
+  #settings label { grid-column: 2; grid-row: 2; border-top: 0; height: 40px }
+  #settings > button { height: 40px; font-size: 14px; gap: 6px }
+  #settings b { font-size: 11px }
+  #settings > [data-action=captions] { grid-column: 1; grid-row: 4 }
+  #settings > [data-action=focusWave] { grid-column: 2; grid-row: 5 }
+  #settings small { grid-column: 1; grid-row: 5; align-self: center }
+  #settings footer button { height: 45px; flex-direction: row; gap: 6px }
+  #settings footer svg { width: 18px }
+}
 .map-area { position: absolute; left: var(--pad); bottom: calc(var(--pad) + 49px) }
 .overview { position: relative; width: clamp(155px, 13vw, 232px); padding: 6px; cursor: crosshair }
 .compass { width: clamp(55px,4.5vw,76px); line-height: 0; position: absolute; bottom: 1px; left: calc(100% + 6px) }

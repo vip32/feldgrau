@@ -37,6 +37,8 @@ In December 1942 the German Sixth Army under [Friedrich Paulus](https://www.dhm.
 
 **Primary objective.** Keep the station operational until the train leaves. The carriage options produce different secondary outcomes. If the player makes no choice, the playtest defaults to taking the waiting passengers. Announce this default in advance. The player loses if the station stops operating before departure. An ordinary breach costs ten of the initial hundred station points. An eight-second tank capture costs twenty. Zero ends the mission immediately.
 
+**Departure.** A whistle and a rush of steam precede the first wheel knocks. As the train picks up speed, the pair from the opening crosses the yard one last time. This fictional pass costs no points and changes no orders. The player can skip to the letter. Reduced motion goes directly to that result.
+
 **Aftermath.** The stationmaster’s letter records the reply, assignment or default and whether the train left. Historical context appears separately. Winning unlocks optional training for a replay of the yard. Campaign timelines and chapter selection remain proposals.
 
 ## Thirty seconds

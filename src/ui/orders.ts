@@ -1,5 +1,6 @@
 /** @file Builds the tactical site plan, price previews, requests and end-of-run reports. */
 
+import { endurance } from '../simulation/combat'
 import { story as text } from '../content/story'
 import { aftermath, workshopState } from './story'
 import { lines } from '../content/voice'
@@ -92,10 +93,15 @@ function requests(run: Run, id: string) {
     </section></div>`
 }
 
-function crew(post: Post) {
+function crew(post: Post, tick: number) {
   const air = post.upgrade === 'aa'
+  const seconds = Math.ceil((post.disabledUntil - tick) / ticksPerSecond)
+  const status = seconds > 0 ? de.recovery + ' ' + seconds + ' ' + de.seconds :
+    de.back + (air ? '' : ' · ' + de.pressure + ' ' + post.pressure + '/' + endurance(post))
   const goal = air ? rules.veteranFlights : rules.veteranExperience
   return `<div class="experience" title="${air ? de.earnedInAir : de.earnedOnGround}">
+    <strong class="condition"${seconds > 0 ? ' data-recovering' : ''}>${status}</strong>
+    <small>${air ? de.protected : de.safety}</small>
     <strong>${post.veteran ? '★ ' + de.veteran : de.experience + ' · ' + post.experience + '/' + goal}</strong>
     <meter min="0" max="${goal}" value="${Math.min(goal, post.experience)}" aria-label="${de.experience}"></meter>
     <small>${post.veteran ? '' : de.veteran + ' · '}${air ? de.airBonus : de.groundBonus}</small></div>`
@@ -126,7 +132,7 @@ function placement(run: Run, id: string, sheet: 'build' | 'upgrade') {
   return `<p>${de.plans[sheet]}</p><div class="placement">
     <div>${sitePlan(run, id, sheet)}
       <small>${de.occupy} · ${money(costs.occupy)} &nbsp; / &nbsp; ${de.newSite} · ${money(costs.build)}</small>
-      ${post ? crew(post) : ''}</div>
+      ${post ? crew(post, run.tick) : ''}</div>
     <div>
       <h3>${siteName(id)} <em>${state}</em></h3>
       ${upgrade ? specialization(run, id, post)

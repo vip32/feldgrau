@@ -12,7 +12,7 @@ function device() {
   const connect = (next: unknown) => next
   const source = () => ({
     connect, start: vi.fn(), stop: vi.fn(), playbackRate: parameter(),
-    loop: false, onended: () => {},
+    buffer: null as AudioBuffer | null, loop: false, onended: () => {},
   })
   const voices: ReturnType<typeof source>[] = []
   const pans: ReturnType<typeof parameter>[] = []
@@ -53,7 +53,7 @@ test('muted and unavailable devices are silent, and enabling a shared device syn
   expect(await sound.enable(context)).toBe(true)
   expect(await sound.enable(context)).toBe(true)
   expect(voices).toHaveLength(0)
-  expect(clips).toHaveLength(9)
+  expect(clips).toHaveLength(13)
   for (const clip of clips) {
     expect(clip.every(value => Number.isFinite(value) && Math.abs(value) <= 1)).toBe(true)
     expect(clip.some(value => Math.abs(value) > .3)).toBe(true)
@@ -154,4 +154,39 @@ test('slow frames drop old hits, a crowd shares a bounded channel and the raid c
   expect(voices[0].stop).toHaveBeenCalledOnce()
   expect(voices).toHaveLength(6)
   expect(pans.at(-1)!.value).toBeLessThan(0)
+})
+
+test('infantry calls rotate, respect seven real seconds and give way to a single wave cue', async () => {
+  const { context, voices } = device()
+  const sound = battleSound()
+  await sound.enable(context)
+  const run = createRun()
+  sound.update(run, home)
+  function fall(id: number, time: number, calls = true, clear = false) {
+    Object.assign(context, { currentTime: time })
+    run.fallen.push({
+      id, fellAt: ++run.tick, lane: 0, progress: .7, variant: 'line', health: 0, maxHealth: 4, facing: 0,
+      lastShot: -100, lastHit: 0, entered: 0, travelTicks: 210,
+    })
+    sound.update(run, home, calls, clear ? home : undefined)
+  }
+  fall(1, 0)
+  expect(voices).toHaveLength(0)
+  fall(3, 1)
+  voices[0].onended()
+  fall(14, 7.9)
+  expect(voices).toHaveLength(1)
+  fall(25, 8)
+  voices[1].onended()
+  fall(36, 15, false)
+  expect(voices).toHaveLength(2)
+  fall(47, 16)
+  expect(new Set(voices.map(v => v.buffer)).size).toBe(3)
+  fall(58, 16.3, true, true)
+  sound.update(run, home, true, home)
+  expect(voices[2].stop).toHaveBeenCalledOnce()
+  expect(voices).toHaveLength(4)
+  sound.silence()
+  sound.update(run, home, true, home)
+  expect(voices).toHaveLength(4)
 })

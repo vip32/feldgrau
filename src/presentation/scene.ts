@@ -141,10 +141,12 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     const effectsChanged = effects.update(run, dusk, reduced, quality === 'low')
     const fieldChanged = field.update(run, dusk, reduced)
     const platformChanged = updatePlatform(run, offset)
-    if (!last || last.x !== view.x || last.z !== view.z || last.zoom !== view.zoom || last.turn !== view.turn) {
+    if (!last || last.x !== view.x || last.z !== view.z || last.zoom !== view.zoom || last.turn !== view.turn ||
+      last.elevation !== view.elevation) {
       last = view
       const angle = bearing + view.turn * quarter
-      toEye.set(-Math.sin(angle) * Math.cos(pitch), Math.sin(pitch), -Math.cos(angle) * Math.cos(pitch))
+      const elevation = view.elevation ?? pitch
+      toEye.set(-Math.sin(angle) * Math.cos(elevation), Math.sin(elevation), -Math.cos(angle) * Math.cos(elevation))
       const target = new Vector3(view.x, 1, view.z)
       camera.position.copyFrom(toEye).scaleInPlace(180).addInPlace(target)
       camera.setTarget(target)

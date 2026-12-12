@@ -4,6 +4,8 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { crossing, engineSources } from '../../src/presentation/flight'
 import { openingDuration, openingShot } from '../../src/presentation/openingShot'
 import { openingSound } from '../../src/presentation/openingSound'
+import { trainSound } from '../../src/presentation/trainSound'
+import { departureDuration } from '../../src/presentation/departureShot'
 
 afterEach(() => { vi.unstubAllGlobals() })
 
@@ -68,4 +70,36 @@ test('one gesture enables rails and engines, mute releases all three and skip cl
   expect(await sound.enable()).toBe(false)
   draw(0)
   expect(start).toHaveBeenCalledTimes(6)
+})
+
+test('the departing train follows visible seconds across mute, slow frames and skip', () => {
+  const start = vi.fn(), stop = vi.fn()
+  const connect = (next: unknown) => next
+  const samples = new Float32Array(24000 * departureDuration)
+  const context = {
+    state: 'running', currentTime: 0,
+    createBuffer: () => ({ getChannelData: () => samples }),
+    createBufferSource: () => ({ start, stop, connect }),
+    createGain: () => ({ connect, gain: { setTargetAtTime: vi.fn() } }),
+  } as unknown as AudioContext
+  const train = trainSound(context, 'departure')
+  expect(start).not.toHaveBeenCalled()
+  for (const second of [0, 3, 7, 9]) {
+    const part = samples.slice(second * 24000, (second + 1) * 24000)
+    expect(part.every(Number.isFinite)).toBe(true)
+    expect(part.some(s => Math.abs(s) > .15)).toBe(true)
+  }
+  train.update(0)
+  train.update(.05)
+  train.silence()
+  train.silence()
+  expect(stop).toHaveBeenCalledTimes(1)
+  train.update(4)
+  expect(start).toHaveBeenLastCalledWith(0, 4)
+  Object.assign(context, { currentTime: 2 })
+  train.update(4.5)
+  expect(start).toHaveBeenLastCalledWith(0, 4.5)
+  train.update(departureDuration)
+  expect(start).toHaveBeenCalledTimes(3)
+  expect(stop).toHaveBeenCalledTimes(3)
 })

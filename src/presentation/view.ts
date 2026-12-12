@@ -9,7 +9,7 @@ export const minZoom = 0.8
 export const maxZoom = 1.85
 export const limit = 18
 export const home = { x: 0, z: 0, turn: 0, zoom: 1 }
-export type View = typeof home
+export type View = typeof home & { elevation?: number }
 export type Point = { x: number; z: number }
 export type Size = { width: number; height: number }
 
@@ -31,6 +31,7 @@ export function scale(view: View, size: Size) {
  * @returns CSS pixel coordinates measured from the top left of the viewport.
  */
 export function project(view: View, size: Size, point: Point, height = 0) {
+  const elevation = view.elevation ?? pitch
   const a = bearing + view.turn * quarter
   const dx = point.x - view.x
   const dz = point.z - view.z
@@ -38,7 +39,7 @@ export function project(view: View, size: Size, point: Point, height = 0) {
   const k = scale(view, size)
   return {
     x: size.width / 2 + k * (Math.cos(a) * dx - Math.sin(a) * dz),
-    y: size.height / 2 - k * (Math.sin(pitch) * depth + Math.cos(pitch) * (height - 1)),
+    y: size.height / 2 - k * (Math.sin(elevation) * depth + Math.cos(elevation) * (height - 1)),
   }
 }
 
@@ -48,9 +49,10 @@ export function project(view: View, size: Size, point: Point, height = 0) {
  * For a drag, pass the opposite of the pointer movement so the ground follows the pointer.
  */
 export function pan(view: View, size: Size, right: number, down: number): View {
+  const elevation = view.elevation ?? pitch
   const a = bearing + view.turn * quarter
   const k = scale(view, size)
-  const d = down / Math.sin(pitch)
+  const d = down / Math.sin(elevation)
   return {
     ...view,
     x: clamp(view.x + (right * Math.cos(a) - d * Math.sin(a)) / k, -limit, limit),
@@ -80,13 +82,14 @@ export function zoomAt(view: View, size: Size, factor: number, dx = 0, dy = 0) {
  */
 export function reveal(view: View, size: Size, site: Site) {
   const p = project(view, size, site, site.height / 2)
+  const elevation = view.elevation ?? pitch
   const angle = bearing + view.turn * quarter
   const c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle))
   const k = scale(view, size)
   // Include roof overhangs, then leave room for the label and controls.
   const halfWidth = site.width / 2 + .4, halfDepth = site.depth / 2 + .4
   const across = k * (c * halfWidth + s * halfDepth)
-  const along = k * ((s * halfWidth + c * halfDepth) * Math.sin(pitch) + site.height / 2 * Math.cos(pitch))
+  const along = k * ((s * halfWidth + c * halfDepth) * Math.sin(elevation) + site.height / 2 * Math.cos(elevation))
   const mx = Math.min(size.width * .48, Math.max(110, across + 20))
   const right = Math.min(size.width * .5, Math.max(mx, across + 86))
   // The tool column and two-line radio cue need more room than the top bar.
