@@ -82,6 +82,8 @@ test('the stopping distance stays printed in the snow while trucks reverse along
 test('powder at factory doors and reverse spray respect reduced motion and laptop budgets', () => {
   const frame = battleFrames(), run = createRun()
   run.groups = [{ ...squad, progress: 0 }]
+  expect(frame.draw(run, false)).toBe(0)
+  run.groups[0].progress = .03
   const full = frame.draw(run, false)
   const low = frame.draw(run, false, true)
   expect(low).toBeGreaterThan(0)

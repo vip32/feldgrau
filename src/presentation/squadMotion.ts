@@ -1,26 +1,28 @@
 /** @file Derives individual winter walking poses from route distance and the squad's recorded injuries. */
 
-import { groupPosition } from '../content/field'
 import { ticksPerSecond, type Group } from '../simulation/run'
-import { roadLengths } from './roadMotion'
+import { roadLengths, roadPoint } from './roadMotion'
 import { clamp } from './view'
 
 // Spacing in metres relative to the squad marker, with enough slack for a
 // trailing traveller to favour a leg. Mirror the whole pattern by squad.
 const patterns = {
-  line:   [[.48, 0], [-.36, -.87], [-.76, .72]],
-  guard:  [[.36, -.58], [.24, .58], [-.86, 0]],
-  runner: [[.94, -.28], [-.1, .53], [-1.23, -.41]],
+  line:   [[1.07, 0], [.05, -1.04], [.25, 1.07], [-1.12, -.46], [-.86, .71]],
+  guard:  [[.91, -.61], [-.15, -.88], [-.08, .93], [.81, .55], [-1.08, .06]],
+  runner: [[1.32, -.18], [-.17, -.8], [-.41, .47], [.66, .72], [-1.29, -.36]],
 }
 const stride = { runner: .87, line: .72, guard: .69 }
 export const squadSize = patterns.line.length
 
 /** Sample a formation in yard metres, smoothing the heading across corners without changing the route. */
 export function march(group: Group, tick: number, reduced: boolean) {
-  const { lane, progress, variant, id } = group
+  const { lane, progress, variant } = group
+  // Passenger counts can change before entry. Keep the same stride, coat
+  // variation and formation side on both sides of the playable boundary.
+  const id = (group.entered + 17 * lane) % 211
   const length = roadLengths[lane]
-  const back = groupPosition({ lane, progress: progress - 1.15 / length })
-  const front = groupPosition({ lane, progress: progress + 1.15 / length })
+  const back = roadPoint({ lane, progress: progress - 1.15 / length })
+  const front = roadPoint({ lane, progress: progress + 1.15 / length })
   const yaw = Math.atan2(back.z - front.z, front.x - back.x)
   const shotAge = (tick - group.lastShot) / ticksPerSecond
   const hitAge = (tick - group.lastHit) / ticksPerSecond
@@ -28,7 +30,7 @@ export function march(group: Group, tick: number, reduced: boolean) {
   const facing = yaw + Math.atan2(Math.sin(aim), Math.cos(aim)) * clamp((1 - shotAge) * 2, 0, 1)
   const injury = !group.health ? 0 : 1 - group.health / group.maxHealth
   return {
-    ...groupPosition(group), cosine: Math.cos(yaw), sine: Math.sin(yaw), facing,
+    ...roadPoint(group), cosine: Math.cos(yaw), sine: Math.sin(yaw), facing,
     spread: patterns[variant], side: id % 2 ? 1 : -1,
     phase: length * progress * Math.PI / stride[variant], id, progress, injury,
     recoil: reduced ? 0 : clamp(1 - hitAge * 2, 0, 1), reduced,
@@ -39,7 +41,7 @@ export function march(group: Group, tick: number, reduced: boolean) {
 }
 
 /**
- * Place a member of the three-person formation. Leg phase follows distance
+ * Place a member of the five-person formation. Leg phase follows distance
  * in radians, effort and limp are fractions and the heading stays in radians.
  */
 export function walker(motion: ReturnType<typeof march>, member: number) {

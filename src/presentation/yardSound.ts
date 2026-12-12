@@ -1,6 +1,6 @@
 /** @file The station's wind, footsteps, off-screen echoes, steam and original two-part score. */
 
-import { groupPosition } from '../content/field'
+import { emergence, forecastColumn, roadPoint } from './roadMotion'
 import { mission } from '../content/mission'
 import { ticksPerSecond, type Run } from '../simulation/run'
 import { snowFront } from './stationCues'
@@ -101,14 +101,14 @@ export function yardSound(context: AudioContext) {
     track.gain.gain.setTargetAtTime(0, context.currentTime, .009)
     track.audio.stop(context.currentTime + .06)
   }
-  function play(name: Effect, at: Point, view: View, gain: number) {
+  function play(name: Effect, at: Point, view: View, gain: number, rate = 1) {
     if (!sounds.has(name)) sounds.set(name, texture(context, name))
     const dx = at.x - view.x, dz = at.z - view.z
     const angle = bearing + quarter * view.turn
     const pan = clamp((Math.cos(angle) * dx - Math.sin(angle) * dz) * view.zoom / 36, -.83, .83)
     stop(voices[name])
     voices[name] = start(sounds.get(name)!, gain / (1 + Math.hypot(dx, dz) / 50),
-      pan, name === 'wind' ? 1 : .91 + .17 * Math.random(), name === 'wind')
+      pan, name === 'wind' ? 1 : rate * (.91 + .17 * Math.random()), name === 'wind')
   }
   function load(index: number) {
     if (decoded.has(index)) return
@@ -157,8 +157,11 @@ export function yardSound(context: AudioContext) {
         nextEcho = time + 6 + Math.random() * 11
       }
       if (time >= nextStep) {
-        const unit = run.groups.find(g => !g.vehicle)
-        if (unit) play('step', groupPosition(unit), view, speaking ? .038 : .105)
+        const unit = run.groups.find(g => !g.vehicle) ?? forecastColumn(run).find(g => !g.vehicle)
+        if (unit) {
+          const gain = emergence(unit)
+          play('step', roadPoint(unit), view, (speaking ? .038 : .105) * gain, .69 + .31 * gain)
+        }
         nextStep = time + .32 + .16 * Math.random()
       }
     }

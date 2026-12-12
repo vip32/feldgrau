@@ -67,7 +67,7 @@ export function district(b: Batch, moving: Batch) {
     b.cylinder(x, height, z, .94, .24, 0x463326, 'y', 16)
     b.cylinder(x, height + .14, z, .65, .05, 0x171719, 'y', 16)
   }
-  for (const [x, z, bays, seed] of factories) factory(b, x, z, bays, seed)
+  for (const [x, z, bays, seed, damage] of factories) factory(b, x, z, bays, seed, damage)
   stack(21, 17.45, 13)
   stack(-25, 27, 16)
   stack(31, -30, 11)
@@ -76,14 +76,14 @@ export function district(b: Batch, moving: Batch) {
   addLamps(b)
   coalBasket(b)
 
-  for (const [x, z] of [[-23, 9], [-31, 16], [-5, 17], [22.9, -15], [19, -25], [-23.8, -14],
-    [-26, -17], [33, 3], [35, 18], [1, -28], [5, 34], [18, 30], [-33, -10]]) {
+  for (const [x, z] of [[-23, 9], [-31, 16], [-5, 17], [22.9, -15], [19, -23.6], [-23.8, -14],
+    [-26, -17], [33, 3], [35, 18], [1, -28], [5, 34], [18, 30], [-31, -11.1]]) {
     tree(b, x, z, Math.round(random() * 10240))
   }
   // Railway stores on the platform and in the two courtyards.
   for (const [x, z, floor] of [[-18, 3.9, .88], [-8, 4, .88], [4, 4.2, .88], [-16, 11, 0],
     [16.9, -15, 0], [11, -18.3, 0], [-9, -14.5, 0], [-23, 4.6, 0], [19, 7, 0], [-12, 18, 0],
-    [9, 11.7, 0], [-32, -6, 0], [32, -19, 0], [-15, -28, 0], [1, 16.4, 0]]) {
+    [9, 11.7, 0], [-32, -6, 0], [32, -19, 0], [-17, -26.4, 0], [1, 16.4, 0]]) {
     for (let i = 0; i < 4; i++) {
       const px = x + (i % 3) * .94, y = floor + Math.floor(i / 3) * .95
       const pz = z + random() * .19
@@ -97,7 +97,7 @@ export function district(b: Batch, moving: Batch) {
       for (const y of [.23, .79]) b.cylinder(px, floor + y, z, .38, .054, 0x282424)
     }
   }
-  for (const [x, z] of [[-14, 12], [8, -26.5], [-33, -14], [-19, -25], [2, -30], [20, 15], [25, -26]]) {
+  for (const [x, z] of [[-14, 12], [8, -26.5], [-33, -14], [-19, -25], [2, -30], [20, 15], [25, -24]]) {
     for (let i = 0; i < 10; i++) b.box(x + Math.floor(i / 3) * .12, .17 + Math.floor(i / 3) * .32,
       z + (i % 3) * .54, 4.33 + random(), .29, .51, i >= 7 ? 0x979490 : 0x574331)
   }

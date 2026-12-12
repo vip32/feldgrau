@@ -22,6 +22,8 @@ uniform vec2 flightAxis;
 uniform vec3 lead;
 uniform vec3 wing;
 
+#include<stationMist>
+
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
   q += dot(q,q.yzx + 33.33);
@@ -88,10 +90,8 @@ float lamp(vec3 p, vec3 n) {
   return pool * (.29 + .94 * incidence) * (1.-smoothstep(-.4,.18,p.y));
 }
 void main() {
-  vec3 fog = mix(vec3(.70,.685,.64),vec3(.104,.154,.236),dusk);
+  vec3 fog = fogTint();
   float night = winter.z * dusk;
-  float squall = winter.x * winter.x;
-  fog += vec3(.28,.29,.31) * squall * (.54 + .46 * dusk) - vec3(.045,.065,.09) * night;
   float distanceToYard = length(pos.xz);
   if (distanceToYard > 69.) {
     gl_FragColor = vec4(fog,1.);
@@ -176,8 +176,7 @@ void main() {
     color = mix(vec3(.207,.256,.294),surface.rgb * 1.16,lit);
   }
   // Cool aerial perspective and subtle film grain.
-  float mist = smoothstep(19. - 10.*squall,69. - 13.*squall,distanceToYard);
-  mist += (1.-mist)*squall*.095;
+  float mist = yardMist(distanceToYard);
   // Soft single glow beyond the factory wall, away from the playable roads.
   float skyline = smoothstep(23.,44.,pos.z) * (1.-smoothstep(44.,68.,distanceToYard));
   color += vec3(.65,.27,.11) * skyline * winter.w;

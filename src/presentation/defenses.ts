@@ -269,8 +269,8 @@ export function defenses(scene: Scene, yard: ShaderMaterial) {
       worn: place(damaged), unused: place(abandoned), workerMesh, tools,
       platform: site.id === 'tower' ? place(rails) : null }
   })
-  function update(run: Run, dusk: number, reduced = false) {
-    let changed = soldiers.update(run, dusk, reduced)
+  function update(run: Run, dusk: number, reduced = false, winter?: number[]) {
+    let changed = soldiers.update(run, dusk, reduced, winter)
     function visible(mesh: typeof cargo, enabled: boolean) {
       if (mesh.isEnabled() === enabled) return
       mesh.setEnabled(enabled)

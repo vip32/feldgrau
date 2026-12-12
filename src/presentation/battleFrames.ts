@@ -261,10 +261,11 @@ export function battleFrames() {
       if ((group.lane === 2 || group.lane === 3) && group.progress < .1) {
         const { x, z } = groupPosition(group)
         const k = group.progress * 10
+        const mist = Math.min(1, k * 4) * (1 - k)
         emit(smoke, x + .56 * k, .58, z - .24 * k, 1.89 + .91 * k,
-          0xe9f0ff, .82 * (1 - k), k, group.id)
+          0xe9f0ff, .82 * mist, k, group.id)
         if (!low) emit(smoke, x - .69 + 1.2 * k, .32, z - .86, 1.63,
-          0xeff4ff, .63 * (1 - k), k, group.id + 4)
+          0xeff4ff, .63 * mist, k, group.id + 4)
       }
       if (low && group.id % 3) continue
       const t = (seconds * (group.variant === 'runner' ? .92 : .66) + group.id * .381) % 1

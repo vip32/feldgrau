@@ -81,7 +81,9 @@ test('in daylight a truck shares a pack with infantry and dismounts twice unless
   expect(run.radio).toBe('pending')
   expect(run.groups.some(g => g.variant === 'guard')).toBe(false)
   game.reply('schedule')
-  game.advance(7000)
+  game.advance(7750)
+  expect(run.groups.some(g => g.variant === 'guard')).toBe(false)
+  game.advance(50)
   expect(run.groups.some(g => g.variant === 'guard')).toBe(true)
 })
 

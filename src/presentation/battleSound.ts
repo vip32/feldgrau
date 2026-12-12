@@ -5,6 +5,7 @@ import { groupPosition, positions } from '../content/field'
 import type { Vehicle } from '../content/escalation'
 import type { Defeat } from './waveShot'
 import { finaleClip, reactionClip } from './reactionSound'
+import { emergence, forecastColumn, roadPoint } from './roadMotion'
 import { hostilePose } from './airRaid'
 import { bearing, clamp, quarter, type Point, type View } from './view'
 
@@ -184,7 +185,7 @@ function mix(context: AudioContext) {
     warning?.source.playbackRate.setTargetAtTime(.56 + .48 * remaining, context.currentTime, .036)
   }
   const motors = new Map<Engine, Voice>()
-  function motor(kind: Engine, at: Point | null, view: View, speed: number) {
+  function motor(kind: Engine, at: Point | null, view: View, speed: number, gain = 1) {
     const active = motors.get(kind)
     if (!at) {
       active?.release()
@@ -197,16 +198,18 @@ function mix(context: AudioContext) {
     const dx = at.x - view.x, dz = at.z - view.z
     const angle = bearing + view.turn * quarter
     const pan = (Math.cos(angle) * dx - Math.sin(angle) * dz) * view.zoom / 34
-    const volume = levels.engine / (1 + .043 * Math.hypot(dx, dz))
+    const volume = levels.engine * gain / (1 + .043 * Math.hypot(dx, dz))
     voice.stereo.pan.setTargetAtTime(clamp(pan, -.86, .86), context.currentTime, .036)
     voice.level.gain.setTargetAtTime(volume, context.currentTime, .074)
     voice.source.playbackRate.setTargetAtTime(rates[kind] * speed, context.currentTime, .092)
   }
   function traffic(run: Run, view: View, previousTick: number) {
+    const incoming = forecastColumn(run)
     for (const kind of ['truck', 'car', 'tank'] as const) {
-      const group = run.groups.find(g => g.vehicle === kind)
+      const group = run.groups.find(g => g.vehicle === kind) ?? incoming.find(g => g.vehicle === kind)
       const slow = group?.captureUntil || (group?.slowUntil ?? 0) > run.tick
-      motor(kind, group ? groupPosition(group) : null, view, slow ? .68 : 1)
+      const gain = group ? emergence(group) : 0
+      motor(kind, group ? roadPoint(group) : null, view, slow ? .68 : .84 + .16 * gain, gain)
     }
     const plane = hostilePose(run, 0, false)
     motor('air', plane, view, plane ? 1 - .083 * plane.age : 1)

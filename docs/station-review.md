@@ -6,7 +6,7 @@
 
 ## Start a comparison
 
-Before placing anything, open **B**. Pick a difficulty and type a seed or draw another one. Apply the choice. The starting balance changes immediately. Restart preserves the difficulty and seed so you can change one order and repeat the same wave. Use a fresh game after an incompatible checkpoint warning. Version 6 continues version 5 games from their saved state. Versions through 4 used a different timetable.
+Before placing anything, open **B**. Pick a difficulty and type a seed or draw another one. Apply the choice. The starting balance changes immediately. Restart preserves the difficulty and seed so you can change one order and repeat the same wave. Use a fresh game after an incompatible checkpoint warning. Version 7 continues version 5 and 6 games from their saved state. New spacing starts with the next unstarted wave. Versions through 4 used a different timetable.
 
 [![The difficulty and replay seed on the printed timetable](prototype/station-brief.jpg)](prototype/station-brief.jpg)
 
@@ -15,7 +15,9 @@ Try **Soldier, 1942**, with training off. Give the warehouse and freight shed th
 | Mission time | What to watch |
 | --- | --- |
 | 00:23 | The first occupied approaches brighten seven seconds before arrival. Switch route guidance off and the gate stays visible. |
-| 01:10 | The second wave reaches the yard sooner. Squads arrive in staggered groups. Watch their spacing, the different gaits and the way a wounded group moves. |
+| 00:25–00:30 | At 1× let the clock run. Listen for footsteps and watch five figures per squad appear through blowing snow. Hover over a squad as it enters play to reveal its health. Starting early skips ahead. |
+| 01:05–02:06 | The next group is already moving while the previous group crosses the yard. Check the [spacing](balance.md#spacing-within-waves) against the closing burst. |
+| 02:35–02:40 | Look through the east factory for the first truck. Its lights and engine emerge before its full outline. |
 | 02:40–04:34 | The first truck leaves tracks. Answer the radio at 03:35. Hold for the crew to see the spare workshop open at dusk. Watch for the first escort at 04:34. |
 | 04:56–05:30 | The warehouse takes lasting damage. At 05:09 two breaches cost 20 points. Compare repairing immediately with saving for outpost C and air cover at the tower. |
 | 06:30–07:30 | Seed 1942 offers 50 RM for keeping wave seven out of the gate. The first squall peaks as the last carriage becomes available. |
@@ -43,7 +45,9 @@ Scroll below the letter for the best-performing post and open the chronology. It
 
 ## Laptop check
 
-Build with `npm run build`, then run `npm run benchmark -- low` and `npm run benchmark -- low wave` separately. The second benchmark restores version 6 at tick 11,204, runs the tenth wave at 1× and 3× with sound and exercises four bearings at two zoom levels. Capture frame intervals, stalls and hardware identity before comparing results across machines.
+Build with `npm run build`, then run `npm run benchmark -- low` and `npm run benchmark -- low wave` separately. The second benchmark restores version 7 at tick 11,204, runs the tenth wave at 1× and 3× with sound and exercises four bearings at two zoom levels. Capture frame intervals, stalls and hardware identity before comparing results across machines.
+
+**Five-person squads, 12 December 2026.** A complete run of `wave-v6` on the local production build (`74e97fe3ff1f`, SHA-256 prefix) used hardware WebGL 2 on Intel Iris Xe, Core i7-1165G7, Linux and headless Chromium 159.0.8154.58. All four 1280 × 720 Low passes averaged 60.00 FPS. Cold and warm 1× each recorded 3,314 intervals, cold and warm 3× each recorded 1,106. The highest p95 and worst interval were both 16.8 ms. No interval exceeded 50 ms. All passes reached 10:25 with 40 station points and peaked at 16 live groups. The measurements include approaching models and sound. An interrupted attempt was discarded and all four passes were repeated together. Browser cadence cannot establish spare GPU capacity.
 
 **Measured 12 December 2026 before ground cover.** These figures use the previous version 5 checkpoint at tick 11,188. [Camera frames](performance/station/camera.json) and [wave frames](performance/station/wave.json) came from [92f676d](https://github.com/vip32/feldgrau/commit/92f676d26728b54150759a239461f24e024a877a) on the same laptop and production build. Headless Chromium 159.0.8154.58 used hardware WebGL 2 on Intel Iris Xe, Core i7-1165G7, 31.1 GiB memory and Linux. Resolution was 1280 × 720, Low. The subsequent score refresh and combined automatic boarding line leave the benchmark orders unchanged. The benchmark chooses passengers explicitly.
 
@@ -58,6 +62,8 @@ Build with `npm run build`, then run `npm run benchmark -- low` and `npm run ben
 All four wave runs peaked at 17 simultaneous groups and cleared at 10:25 with 40 station points. The runner measured 8,856 draw intervals from the early start of wave ten until it cleared. It includes the storm, combat, a requested support pass and a hostile raid. The runner checks actual WebGL draws, all eight camera positions, all three vehicle classes, an exposed crew, sound enabled and positive remaining station points. These intervals describe browser frame scheduling. They cannot establish spare GPU capacity or the quality of the mix on physical speakers.
 
 ## What still needs a player
+
+- Watch the six roads at 1× with route guidance off. Do the approaching figures read against the snow? Is it clear when a group becomes selectable? Check whether wave two feels continuous while leaving time to plan before wave three.
 
 - Compare **Recruit** and **Soldier**. Is the first damaged crew obvious without opening the guide? Does the next purchase feel worth delaying?
 - Try **Veteran**. Does the possibility of losing an experienced crew change when you repair it? Compare an additional ground position with air cover and blackouts on the same seed.

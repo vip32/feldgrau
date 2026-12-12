@@ -10,7 +10,7 @@ import { summarize } from './stats.mjs'
 // regenerate this exact checkpoint, including the wave boundary and balances.
 function ninthWave(speed) {
   return JSON.stringify({
-    version: 6, seed: 1942, difficulty: 'soldier', training: false, instructor: null, wave: 9, tick: 11204, speed,
+    version: 7, seed: 1942, difficulty: 'soldier', training: false, instructor: null, wave: 9, tick: 11204, speed,
     commands: [
       { tick: 0, order: { kind: 'occupy', id: 'store' } },
       { tick: 0, order: { kind: 'capacity', id: 'store' } },
@@ -217,5 +217,5 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
     server.close()
     server.closeAllConnections()
   }
-  return { route: 'wave-v5', wave: 10, startTick: 11400, graphics, devices, runs }
+  return { route: 'wave-v6', wave: 10, startTick: 11400, graphics, devices, runs }
 }

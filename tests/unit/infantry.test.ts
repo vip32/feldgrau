@@ -38,17 +38,17 @@ test('squads share one batch per variant through a fall, tactical pause and chec
       entered: 0, travelTicks: 200, lastHit: -50, lastShot: -50, facing: 0, variant: variants[i % 3],
     }))
     expect(field.update(run, 0)).toBe(true)
-    expect(counts()).toEqual([12, 12, 12])
+    expect(counts()).toEqual([20, 20, 20])
     expect(field.update(run, 0)).toBe(false)
 
     run.tick++
     run.fallen = run.groups.map(g => ({ ...g, health: 0, fellAt: run.tick }))
     run.groups = []
     expect(field.update(run, 1)).toBe(true)
-    expect(counts()).toEqual([12, 12, 12])
+    expect(counts()).toEqual([20, 20, 20])
     run.tick += rules.fallenTicks - 1
     expect(field.update(run, 1)).toBe(true)
-    expect(counts()).toEqual([12, 12, 12])
+    expect(counts()).toEqual([20, 20, 20])
     const replacement = createRun()
     replacement.tick = run.tick
     expect(field.update(replacement, 1)).toBe(true)

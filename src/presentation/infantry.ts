@@ -6,8 +6,10 @@ import type { Scene } from '@babylonjs/core/scene'
 import { ticksPerSecond, type Group, type Run, type Variant } from '../simulation/run'
 import { Batch } from './geometry'
 import { march, squadSize, walker } from './squadMotion'
+import { emergence, forecastColumn } from './roadMotion'
 import { vehicles } from './vehicles'
-import vertexSource from './approach.vert?raw'
+import modelSource from './approach.vert?raw'
+import mist from './mist.glsl?raw'
 
 const outfits = {
   line:   { cloth: 0xb48b51, trim: 0x684d39, cap: 0x59483b, size: 1.04, lean: .079 },
@@ -69,13 +71,14 @@ function infantryModel(variant: Variant) {
   return b
 }
 
+const vertexSource = modelSource.replace('#include<stationMist>', mist)
 const fragmentSource = `
 precision highp float;
 varying vec3 color;
 varying float fade;
 varying vec2 footprint;
 void main() {
-  // Dither only near the end, so the bodies can share the opaque depth pass.
+  // Dither at the fog boundary and end of a fall to keep the opaque depth pass.
   float transparency = fade + smoothstep(.04, .94, dot(footprint, footprint));
   if (transparency > 0. && fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) < transparency) discard;
   gl_FragColor = vec4(color, 1.);
@@ -91,6 +94,7 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
   // All visible squads of the same kind share one draw. Reserve enough for
   // a complete wave including the last few seconds of falling figures.
   let matrices = new Float32Array(0)
+  let clarity = new Float32Array(0)
   let poses = new Float32Array(0)
   let gaits = new Float32Array(0)
   let count = 0
@@ -99,6 +103,8 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
     if (length * 16 <= matrices.length) return
     const capacity = Math.max(length, 64 * squadSize)
     matrices = new Float32Array(capacity * 16)
+    clarity = new Float32Array(capacity)
+    mesh.thinInstanceSetBuffer('clarity', clarity, 1, false)
     poses = new Float32Array(capacity * 4)
     gaits = new Float32Array(capacity * 4)
     mesh.thinInstanceSetBuffer('matrix', matrices, 16, false)
@@ -113,6 +119,7 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
     for (let member = 0; member < squadSize; member++) {
       const i = count * 16, a = count * 4
       const step = walker(motion, member)
+      clarity[count] = emergence(group, step.variation)
       const height = size * (.96 + step.variation * .08)
       const c = Math.cos(step.angle) * size, s = Math.sin(step.angle) * size
       matrices[i] = c
@@ -121,7 +128,7 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
       matrices[i + 8] = s
       matrices[i + 10] = c
       matrices[i + 12] = step.x
-      const fall = fellAt === undefined ? -1 : (tick - fellAt) / ticksPerSecond - member * .08
+      const fall = fellAt === undefined ? -1 : (tick - fellAt) / ticksPerSecond - member * .04
       const age = Math.max(0, fall)
       // Only a standing figure can step aside for traffic. Settle the
       // fall against a fixed point before a passing truck can move it.
@@ -146,6 +153,7 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
     mesh.thinInstanceCount = count
     if (count) {
       mesh.thinInstanceBufferUpdated('matrix')
+      mesh.thinInstanceBufferUpdated('clarity')
       mesh.thinInstanceBufferUpdated('pose')
       mesh.thinInstanceBufferUpdated('gait')
     }
@@ -158,8 +166,8 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
 export function infantry(scene: Scene) {
   const fleet = vehicles(scene)
   const material = new ShaderMaterial('infantry', scene, { vertexSource, fragmentSource }, {
-    attributes: ['position', 'normal', 'paint', 'pose', 'gait'],
-    uniforms: ['viewProjection', 'dusk'],
+    attributes: ['position', 'normal', 'paint', 'clarity', 'pose', 'gait'],
+    uniforms: ['viewProjection', 'winter', 'dusk'],
   })
   const models = {
     line: company(scene, material, 'line'),
@@ -173,19 +181,21 @@ export function infantry(scene: Scene) {
   let lastDusk = -1
   let quiet = false
   let populated = false
-  function update(run: Run, dusk: number, reduced = false) {
+  function update(run: Run, dusk: number, reduced = false, winter = [0, 0, 0, 0]) {
     if (run === lastRun && run.tick === lastTick && lastOrder === run.reserve &&
       dusk === lastDusk && quiet === reduced) return false
-    material.setFloat('dusk', dusk)
+    material.setFloat('dusk', dusk).setArray4('winter', winter)
     lastDusk = dusk
     quiet = reduced
     lastOrder = run.reserve
     lastRun = run
     lastTick = run.tick
-    const changed = fleet.update(run, dusk, reduced)
-    const maximum = (run.groups.length + run.fallen.length) * squadSize
+    const incoming = forecastColumn(run)
+    const changed = fleet.update(run, dusk, reduced, winter, incoming)
+    const maximum = (run.groups.length + run.fallen.length + incoming.length) * squadSize
     if (!populated && !maximum) return changed
     for (const model of batches) model.reserve(maximum)
+    for (const g of incoming) if (!g.vehicle) models[g.variant].add(g, run.tick, fleet.verge, reduced)
     for (const g of run.groups) if (!g.vehicle) models[g.variant].add(g, run.tick, fleet.verge, reduced)
     for (const g of run.fallen) if (!g.vehicle) models[g.variant].add(g, run.tick, fleet.verge, reduced, g.fellAt)
     for (const model of batches) model.flush()

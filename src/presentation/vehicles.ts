@@ -6,11 +6,13 @@ import type { Scene } from '@babylonjs/core/scene'
 import { routes } from '../content/field'
 import { ticksPerSecond, type Group, type Run } from '../simulation/run'
 import { Batch } from './geometry'
-import { roadPose, withdrawal } from './roadMotion'
+import { emergence, roadPose, withdrawal } from './roadMotion'
 import { vehicleModels } from './vehicleModels'
-import vertexSource from './vehicles.vert?raw'
+import modelSource from './vehicles.vert?raw'
+import mist from './mist.glsl?raw'
 import groundSource from './vehicleGround.frag?raw'
 
+const vertexSource = modelSource.replace('#include<stationMist>', mist)
 const fragmentSource = `
 precision highp float;
 varying vec3 color;
@@ -28,6 +30,7 @@ const roadVertex = `
 precision highp float;
 attribute vec3 position;
 attribute vec4 drive;
+attribute float clarity;
 attribute vec3 route;
 attribute vec2 trace;
 attribute vec4 world0, world1, world2, world3;
@@ -52,7 +55,7 @@ void main() {
   } else {
     road = position.xz;
     sun = vec2(dot(world0.xz, vec2(.85, -.5)), dot(world2.xz, vec2(.85, -.5)));
-    fade = smoothstep(32., 34., abs(world3.x));
+    fade = 1. - clarity;
     gl_Position = viewProjection * mat4(world0, world1, world2, world3) * vec4(position, 1.);
   }
 }`
@@ -103,6 +106,7 @@ function pool(scene: Scene, name: string, model: Batch, material: ShaderMaterial
   mesh.setEnabled(false)
   let count = 0
   let matrices = new Float32Array(0)
+  let clarity = new Float32Array(0)
   let values = new Float32Array(0)
   let traces = new Float32Array(0)
 
@@ -110,6 +114,8 @@ function pool(scene: Scene, name: string, model: Batch, material: ShaderMaterial
     if (length * 16 <= matrices.length) return
     const capacity = Math.max(10, length)
     matrices = new Float32Array(capacity * 16)
+    clarity = new Float32Array(capacity)
+    mesh.thinInstanceSetBuffer('clarity', clarity, 1, false)
     values = new Float32Array(capacity * 4)
     mesh.thinInstanceSetBuffer('matrix', matrices, 16, false)
     mesh.thinInstanceSetBuffer('drive', values, 4, false)
@@ -120,7 +126,7 @@ function pool(scene: Scene, name: string, model: Batch, material: ShaderMaterial
   }
   reserve(1)
 
-  function add(pose: Pose, first: number, second: number, third: number, lane = -1, strength = 0) {
+  function add(pose: Pose, first: number, second: number, third: number, visible: number, lane = -1, strength = 0) {
     const i = count * 16, j = count * 4
     const c = Math.cos(pose.yaw), s = Math.sin(pose.yaw)
     matrices[i] = c
@@ -131,6 +137,7 @@ function pool(scene: Scene, name: string, model: Batch, material: ShaderMaterial
     matrices[i + 12] = pose.x
     matrices[i + 14] = pose.z
     matrices[i + 15] = 1
+    clarity[count] = visible
     values[j] = pose.travel
     values[j + 1] = first
     values[j + 2] = second
@@ -147,6 +154,7 @@ function pool(scene: Scene, name: string, model: Batch, material: ShaderMaterial
     mesh.thinInstanceCount = count
     if (count) {
       mesh.thinInstanceBufferUpdated('matrix')
+      mesh.thinInstanceBufferUpdated('clarity')
       mesh.thinInstanceBufferUpdated('drive')
       if (traces.length) mesh.thinInstanceBufferUpdated('trace')
     }
@@ -185,10 +193,10 @@ function roadSurface(scene: Scene, material: ShaderMaterial) {
  */
 export function vehicles(scene: Scene) {
   const body = new ShaderMaterial('vehicles', scene, { vertexSource, fragmentSource }, {
-    attributes: ['position', 'normal', 'paint', 'drive'], uniforms: ['viewProjection', 'dusk', 'seconds'],
+    attributes: ['position', 'normal', 'paint', 'clarity', 'drive'], uniforms: ['viewProjection', 'winter', 'dusk', 'seconds'],
   })
   const road = new ShaderMaterial('vehicleGround', scene, { vertexSource: roadVertex, fragmentSource: groundSource }, {
-    attributes: ['position', 'drive', 'route', 'trace'], uniforms: ['viewProjection', 'dusk'], needAlphaBlending: true,
+    attributes: ['position', 'drive', 'route', 'trace', 'clarity'], uniforms: ['viewProjection', 'dusk'], needAlphaBlending: true,
   })
   road.disableDepthWrite = true
   const ground = roadSurface(scene, road)
@@ -201,15 +209,15 @@ export function vehicles(scene: Scene) {
   const obstacles: { pose: Pose; width: number; length: number }[] = []
 
   function place(model: Model, pose: Pose, age: number, flash: number, look = 0,
-    lane = -1, strength = 1, distance = pose.travel) {
+    lane = -1, strength = 1, distance = pose.travel, visible = 1) {
     const { nose, offset, trail } = vehicleModels[model]
-    models[model].add(pose, age, flash, look)
+    models[model].add(pose, age, flash, look, visible)
     // After the smoke clears, the remaining scrap fits inside its scorch
     // mark. Leave a clear path for the next formation down the same road.
     const bulk = 1 - Math.min(1, Math.max(0, (age - 17) / 12))
     const size = .69 + .31 * bulk
     ground.add(distance === pose.travel ? pose : { ...pose, travel: distance },
-      nose * size, offset, age < 0 ? trail : -trail, lane, strength * Math.min(1, Math.max(0, (45 - age) / 34)))
+      nose * size, offset, age < 0 ? trail : -trail, visible, lane, strength * Math.min(1, Math.max(0, (45 - age) / 34)))
     if (model !== 'reserve' && bulk > 0) {
       obstacles.push({ pose, width: (offset + trail * .5 + .31) * bulk, length: nose * bulk })
     }
@@ -231,22 +239,25 @@ export function vehicles(scene: Scene) {
     if (!group.vehicle) return
     const age = fellAt === undefined ? -1 : (tick - fellAt) / ticksPerSecond
     const hit = Math.max(0, 1 - (tick - group.lastHit) * 3 / ticksPerSecond)
-    place(group.vehicle, roadPose(group.lane, group.progress), age, hit, 0, group.lane)
+    const pose = roadPose(group.lane, group.progress)
+    place(group.vehicle, pose, age, hit, 0, group.lane, 1, pose.travel, emergence(group))
   }
-  function update(run: Run, dusk: number, reduced: boolean) {
-    body.setFloat('dusk', dusk).setFloat('seconds', reduced ? -1 : run.tick / ticksPerSecond)
+  function update(run: Run, dusk: number, reduced: boolean, winter: number[], incoming: Group[]) {
+    body.setArray4('winter', winter).setFloat('dusk', dusk).setFloat('seconds', reduced ? -1 : run.tick / ticksPerSecond)
     road.setFloat('dusk', dusk)
     let count = run.wrecks.length + run.departedTrucks.length + Number(!!run.reserve)
+    for (const group of incoming) if (group.vehicle) count++
     for (const group of run.groups) if (group.vehicle) count++
     const active = count > 0
     if (!active && !populated) return false
     obstacles.length = 0
     for (const batch of batches) batch.reserve(count)
+    for (const group of incoming) approach(group, run.tick)
     for (const group of run.groups) approach(group, run.tick)
     for (const wreck of run.wrecks) approach(wreck, run.tick, wreck.fellAt)
     for (const truck of run.departedTrucks) {
       const { pose, distance, strength } = withdrawal(truck, run.tick)
-      place('truck', pose, -1, 0, 0, truck.lane, strength, distance)
+      place('truck', pose, -1, 0, 0, truck.lane, strength, distance, strength)
     }
     if (run.reserve) {
       const pose = reservePose(run.reserve, run.tick)

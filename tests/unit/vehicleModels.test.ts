@@ -7,6 +7,7 @@ import { expect, test } from 'vitest'
 import { grid, groupPosition } from '../../src/content/field'
 import { sites } from '../../src/content/yard'
 import { infantry } from '../../src/presentation/infantry'
+import { squadSize } from '../../src/presentation/squadMotion'
 import { reservePose } from '../../src/presentation/vehicles'
 import { dispatch } from '../../src/simulation/crew'
 import { createRun, rules, ticksPerSecond, type Group } from '../../src/simulation/run'
@@ -67,7 +68,7 @@ test('mixed groups, returning trucks and wrecks reuse five vehicle draws and nev
     expect(count('motor-tank')).toBe(7)
     expect(count('motor-reserve')).toBe(1)
     expect(count('motor-ground')).toBe(10)
-    expect(count('infantry-line')).toBe(3)
+    expect(count('infantry-line')).toBe(squadSize)
     const stop = groupPosition(run.groups[1])
     const walkers = model('infantry-line').thinInstanceGetWorldMatrices()
     expect(walkers.every(m => Math.abs(m.m[14] - stop.z) > 1.21)).toBe(true)
@@ -76,7 +77,7 @@ test('mixed groups, returning trucks and wrecks reuse five vehicle draws and nev
     run.departedTrucks = [{ lane: 1, progress: rules.truckStop, tick: run.tick }]
     run.groups = [unit(11), unit(12)]
     expect(field.update(run, 1)).toBe(true)
-    expect(count('infantry-line')).toBe(6)
+    expect(count('infantry-line')).toBe(2 * squadSize)
     expect(count('motor-truck')).toBe(1)
     // Babylon caches the first matrix snapshot for each mesh. Check the
     // footprint at the stop and the truck itself after reversing.

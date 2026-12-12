@@ -66,10 +66,10 @@ Times run from mission start. A slot measures scheduled wave strength. Two slots
 
 | Wave | Start | Infantry | Vehicles and hostile flights | What to watch |
 | --- | --- | ---: | --- | --- |
-| 1 | 00:30 | 8 | — | Normal squads approach from different roads. |
-| 2 | 01:10 | 20 | — | Faster scouts overtake slower groups. |
+| 1 | 00:30 | 8 | — | From 00:25 five figures per squad emerge through the snow. Hover after entry to see the shared health bar. |
+| 2 | 01:10 | 20 | — | Faster scouts overtake slower groups. Check the [staggered timetable](balance.md#spacing-within-waves). |
 | 3 | 02:30 | 18 | 1 truck | At 02:40 the first truck enters beside foot squads. Two dots show the passengers. |
-| 4 | 03:30 | 19 | 1 truck | The first heavy squad appears at 03:42, after the radio reply. |
+| 4 | 03:30 | 19 | 1 truck | The first heavy squad enters at 03:42.8, after the radio reply. |
 | 5 | 04:30 | 20 | 1 car, 1 truck | At 04:34 a line connects the first car to its escort. The forecast warns about wave six. |
 | 6 | 05:30 | 24 | 1 truck, 1 car, 1 flight | First siren at 05:32. The pass resolves at 05:50. |
 | 7 | 06:30 | 28 | 1 tank | The archive request has 15 seconds of its own before the tank appears. |
@@ -98,7 +98,7 @@ Times run from mission start. A slot measures scheduled wave strength. Two slots
 
 **Veterans.** A ground crew earns a star after 12 credited defeats. It tolerates one extra pressure mark. AA earns its star after two interceptions and recovers one command point on promotion, up to three. Crews keep their earned experience through the mission and checkpoint.
 
-**Training.** Departure unlocks an optional replay bonus in the same browser and origin. After restarting, open **B** in setup to enable it. The highest-experience veteran ground crew returns when its site is staffed again. Other ground crews start at four experience and AA starts at one interception of experience. A new run starts with the bonus off. The receiving mission still pays for each post and specialization. Blocked storage limits the award to the open page. Version 6 carries version 5 checkpoints forward and starts fresh on older formats. Cross-mission transfer belongs to Phase 4.
+**Training.** Departure unlocks an optional replay bonus in the same browser and origin. After restarting, open **B** in setup to enable it. The highest-experience veteran ground crew returns when its site is staffed again. Other ground crews start at four experience and AA starts at one interception of experience. A new run starts with the bonus off. The receiving mission still pays for each post and specialization. Blocked storage limits the award to the open page. Version 7 carries version 5 and 6 checkpoints forward and starts fresh on older formats. Cross-mission transfer belongs to Phase 4.
 
 [![A tank capture is underway with 22 seconds to departure](prototype/mixed-capture.jpg)](prototype/mixed-capture.jpg)
 

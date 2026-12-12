@@ -69,17 +69,22 @@ test('the first pack matches the advance warning and seed changes give bounded, 
       expect(warning.length).toBeGreaterThan(0)
       for (let pack = 0; pack < wave.count / wave.pack; pack++) {
         const planned = start + pack * wave.intervalSeconds * hz
-        run.tick = pack ? planned - hz : planned
-        while (run.tick <= planned + hz) {
-          enter(run)
-          if (run.groups.length) break
+        const target = run.spawned + wave.pack
+        const deadline = planned + (wave.intervalSeconds - 1) * hz
+        while (run.spawned < target && run.tick < deadline) {
           run.tick++
+          enter(run)
         }
-        expect(run.tick).toBeLessThanOrEqual(planned + hz)
+        expect(run.spawned).toBe(target)
+        expect(run.groups[0].entered).toBeGreaterThanOrEqual(planned - (index ? 1 : 1.2) * hz)
+        expect(run.groups[0].entered).toBeLessThanOrEqual(planned + hz)
         if (!pack) expect(run.groups.map(g => g.lane)).toEqual(warning)
         expect(incomingLanes(run)).toEqual([])
         expect(new Set(run.groups.map(g => g.lane)).size).toBe(run.groups.length)
-        arrivals.push({ tick: run.tick, lanes: run.groups.map(g => g.lane), roles: run.groups.map(g => g.vehicle ?? g.variant) })
+        arrivals.push({
+          tick: run.groups.map(g => g.entered), lanes: run.groups.map(g => g.lane),
+          roles: run.groups.map(g => g.vehicle ?? g.variant),
+        })
         run.groups = []
       }
       expect(lastPack(run)).toBe(true)

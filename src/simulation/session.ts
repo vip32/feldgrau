@@ -17,10 +17,11 @@ type Checkpoint = {
   version: number; seed: number; difficulty: Difficulty; training: boolean; instructor: string | null
   wave: number; tick: number; speed: Speed; commands: Command[]
   legacyThrough?: number
+  packedWaves?: number
 }
 const stepMs = 1000 / ticksPerSecond
 // Increment when rules, map or save format change. Migrated runs record the final tick of the old rules.
-const version = 6
+const version = 7
 
 function validSetup(difficulty: Difficulty, seed: number) {
   return typeof difficulty === 'string' && Object.hasOwn(startingFunds, difficulty)
@@ -185,17 +186,16 @@ export class Session {
   }
 
   private checkpoint() {
-    const { seed, difficulty, training, instructor, cleared, tick } = this.run
+    const { seed, difficulty, training, instructor, cleared, tick, packedWaves } = this.run
     // A cutover must be a real checkpoint. An invented boundary never switches
-    // to version 6, so the exact replay comparison below rejects it.
+    // to the current rules, so the exact replay comparison below rejects it.
     if (tick === this.run.replayingUntil) {
       this.legacyThrough = tick
       delete this.run.replayingUntil
     }
-    const legacy = this.run.replayingUntil !== undefined || tick === this.legacyThrough
     this.saved = JSON.stringify({
-      version: legacy ? 5 : version, seed, difficulty, training, instructor, wave: cleared, tick,
-      speed: this.speed, commands: this.commands, legacyThrough: legacy ? undefined : this.legacyThrough,
+      version, seed, difficulty, training, instructor, wave: cleared, tick,
+      speed: this.speed, commands: this.commands, legacyThrough: this.legacyThrough, packedWaves,
     } satisfies Checkpoint)
   }
 
@@ -211,7 +211,7 @@ function replay(saved: string): Session | null {
   if (saved.length > 32768) return null
   let data: Checkpoint
   try { data = JSON.parse(saved) } catch { return null }
-  if (!data || (data.version !== version && data.version !== 5) || typeof data.training !== 'boolean' || !validSetup(data.difficulty, data.seed)
+  if (!data || ![5, 6, version].includes(data.version) || typeof data.training !== 'boolean' || !validSetup(data.difficulty, data.seed)
     || (data.instructor !== null && (!data.training || !positions.some(p => p.id === data.instructor)))
     || !Number.isInteger(data.tick) || data.tick <= 0 || data.tick >= mission.departureSeconds * ticksPerSecond
     || ![0.5, 1, 2, 3].includes(data.speed) || !Array.isArray(data.commands) || data.commands.length > 320) return null
@@ -223,6 +223,14 @@ function replay(saved: string): Session | null {
   if (boundary !== undefined) {
     if (!Number.isInteger(boundary) || boundary <= 0 || boundary > data.tick) return null
     session.run.replayingUntil = boundary
+  }
+  // Some checkpoints (radio and carriage decisions) fall mid-wave. Finish
+  // that wave on its original clock so no pending slot is skipped or doubled.
+  const started = mission.waves.filter(w => w.startSeconds * ticksPerSecond <= data.tick).length
+  const packed = data.version < version ? started : data.packedWaves
+  if (packed !== undefined) {
+    if (!Number.isInteger(packed) || packed < 1 || packed > started) return null
+    session.run.packedWaves = packed
   }
   session.setTraining(data.training, data.instructor)
   session.speed = data.speed
@@ -247,5 +255,11 @@ function replay(saved: string): Session | null {
   }
   advanceTo(data.tick)
   // The replay must emit this exact checkpoint, including the wave boundary and command history.
-  return session.saved === saved ? session : null
+  if (!session.saved) return null
+  if (data.version === version) return session.saved === saved ? session : null
+  const original: Checkpoint = JSON.parse(session.saved)
+  original.version = data.version
+  delete original.packedWaves
+  if (data.version === 5) delete original.legacyThrough
+  return JSON.stringify(original) === saved ? session : null
 }

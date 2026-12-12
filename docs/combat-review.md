@@ -20,7 +20,7 @@
 
 ## What changes during the ten waves
 
-- **Infantry** have a plain bar and take 15 seconds to reach the station. **Scouts** have a gold arrow, two fewer health points and an 11-second crossing. **Heavy squads** have a shield, four extra health points and an 18-second crossing. Their return fire adds two pressure marks. Each squad has three figures and one shared health bar.
+- **Infantry** have a plain bar and take 15 seconds to reach the station. **Scouts** have a gold arrow, two fewer health points and an 11-second crossing. **Heavy squads** have a shield, four extra health points and an 18-second crossing. Their return fire adds two pressure marks. The [station update](balance.md#spacing-within-waves) raises the figure count from three to five per shared health bar.
 - **Buildings** cost 150 RM to occupy. **Outposts A–D** cost 250 RM and work independently of the buildings. Every crew fires as soon as it can reach a squad. It favours the earliest expected arrival. The permanent upgrade choice is faster single-target fire for 200 RM or slower area damage with longer reach for 250 RM.
 - **Command points** recover once a minute up to three. Priority speeds up all crews for twelve seconds. Priority, air support and holding the train each cost one point. If none are available at 03:35, the on-time reply is still free.
 

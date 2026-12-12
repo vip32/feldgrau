@@ -5,6 +5,7 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import { Vector2 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
+import { routes } from '../content/field'
 import { randomSequence, type XYZ } from './geometry'
 import { lamps } from './buildings'
 import { brazier } from './district'
@@ -54,6 +55,13 @@ export function weather(scene: Scene, viewport: Vector2) {
   emit(10, semaphore, 0)
   emit(10, [semaphore[0], semaphore[1] - .72, semaphore[2]], 1)
   for (const x of [-15, -.5, 11]) emit(11, [x, 1.71, 2.41], 0)
+  // Keep the banks at the six road mouths even on Low. They use the existing
+  // wind and depth pass, so a gust can pass in front of an approaching column.
+  for (const [lane, [start]] of routes.entries()) {
+    for (let i = 0; i < 4; i++) {
+      emit(5, [start.x - 6 - i, 0, start.z + 1.8 + (i % 2) * 1.7], (lane * .13 + i * .25) % 1)
+    }
+  }
   const fixedCount = indices.length
   // Thin sheets of loose powder move just above the ground under the flakes.
   for (let i = 0; i < 160; i++) {

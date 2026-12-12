@@ -30,7 +30,10 @@ import type { Plane } from './flight'
 import { initialQuality, pixelRatio, presets, type Quality } from './quality'
 import { snowTexture } from './snow'
 import vertexSource from './yard.vert?raw'
-import fragmentSource from './yard.frag?raw'
+import yardSource from './yard.frag?raw'
+import mist from './mist.glsl?raw'
+
+const fragmentSource = yardSource.replace('#include<stationMist>', mist)
 
 /**
  * Initialize the winter yard on a WebGL 2 canvas and wait for its shaders and scene.
@@ -146,8 +149,9 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     const attackChanged = attack(run, reduced)
     const damageChanged = damage(run)
     const effectsChanged = effects.update(run, dusk, reduced, quality === 'low')
-    const fieldChanged = field.update(run, dusk, reduced)
     const cues = stationCues(run, seconds, reduced)
+    const winter = [cues.storm, cues.cover, cues.night, cues.flash]
+    const fieldChanged = field.update(run, dusk, reduced, winter)
     const platformChanged = updatePlatform(run, offset, cues, reduced)
     if (!last || last.x !== view.x || last.z !== view.z || last.zoom !== view.zoom || last.turn !== view.turn ||
       last.elevation !== view.elevation) {
@@ -196,7 +200,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     }
     for (const material of [fixed, air.material]) {
       material.setArray4('lamps', circuits)
-        .setArray4('winter', [cues.storm, cues.cover, cues.night, cues.flash])
+        .setArray4('winter', winter)
         .setArray4('station', [wear, light, cues.signal, cues.pressure])
         .setFloat('breeze', breeze)
     }

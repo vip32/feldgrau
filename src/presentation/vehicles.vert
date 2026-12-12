@@ -6,6 +6,9 @@ attribute vec4 drive;
 attribute vec4 world0, world1, world2, world3;
 uniform mat4 viewProjection;
 uniform float dusk;
+uniform vec4 winter;
+attribute float clarity;
+#include<stationMist>
 uniform float seconds;
 varying vec3 color;
 varying vec3 grain;
@@ -58,7 +61,8 @@ void main() {
   n.xy = pitch * n.xy;
   n.yz = roll * n.yz;
   mat4 world = mat4(world0, world1, world2, world3);
-  fade = smoothstep(32., 34., abs(world3.x));
+  float visible = part == 1. ? smoothstep(0., .39, clarity) : clarity;
+  fade = 1. - smoothstep(0., .39, visible);
   vec3 norm = normalize(mat3(world) * n);
   vec3 sky = mix(vec3(.64, .672, .73), vec3(.408, .51, .67), dusk);
   float sun = max(0., dot(norm, normalize(vec3(-.85, 1., .5))));
@@ -71,5 +75,7 @@ void main() {
   color += vec3(.38, .13, .036) * (hit * hit + buck * .68);
   grain = vec3(position.x + position.z, position.y - position.z, -1.);
   if (part == 5.) grain = vec3(position.x + sign(.5 - position.y) * travel, position.z, 1.);
-  gl_Position = viewProjection * world * vec4(p, 1.);
+  vec4 point = world * vec4(p, 1.);
+  color = throughSnow(color, point.xyz, visible);
+  gl_Position = viewProjection * point;
 }

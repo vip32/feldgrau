@@ -38,10 +38,11 @@ void main() {
   float ahead = road.x - nose + .23;
   float cone = 1. - smoothstep(.024, .274 + .245 * max(ahead, 0.), abs(lateral - wheel * .9));
   float light = cone * smoothstep(0., .586, ahead) * (1. - smoothstep(.548, 4.8, ahead));
+  opacity *= 1. - fade;
   if (shape.w > 0. && light > 0.) {
-    float glow = light * mix(.192, .552, dusk);
+    float glow = light * mix(.24, .61, dusk) * smoothstep(0., .54, 1. - fade);
     ink = mix(ink, vec3(1., .718, .302), glow / max(.001, glow + opacity));
     opacity += glow;
   }
-  gl_FragColor = vec4(ink, opacity * (1. - fade));
+  gl_FragColor = vec4(ink, opacity);
 }

@@ -205,6 +205,12 @@ flowchart TD
     Aircraft["Two bodies and two propellers"] -->|Pose and depth| Blend
     Aircraft -->|Shadow positions| Frag
     Run["Mission tick and positions"] --> Actors["Instanced squads, crewed posts and cases"]
+    Run --> Upcoming["Next five seconds of scheduled arrivals"]
+    Upcoming --> Roads["Extended roads and individual strides"]
+    Roads --> Actors
+    Lighting --> Mist["Distance, squalls and approach visibility"]
+    Mist --> Actors
+    Upcoming --> Audio["Distant footsteps and engines"]
     Run --> Effects["Temporary combat effects"]
     Effects --> Blend
     Actors --> Blend
@@ -221,7 +227,9 @@ flowchart TD
 
 **Mission models.** The [defense renderer](../src/presentation/defenses.ts) prepares snow-capped foundations and base, rapid, area and AA crews with optional final upgrades. A roof deck uses the building height. A free-standing outpost rests on the snow. Both the renderer and simulation use [common offsets](../src/content/post.ts) for the crew and effects. The station staff stay on the platform while workers clear the approaches at the first wave. Five cases mark a booked arrival. Dynamic models stay out of picking and the static shadow bake.
 
-**Winter squads.** [Formation sampling](../src/presentation/squadMotion.ts) reads the road just ahead of and behind a squad to smooth turns. Its three members share one arrival time. Spacing, stride, body size and posture vary by role and member. A wounded walker drops back a step, catches up and favours one leg. [Infantry](../src/presentation/infantry.ts) sends one matrix and two four-value vectors per figure to the [vertex shader](../src/presentation/approach.vert). The shader bends the knees, transfers weight between steps and settles each fall. All live and fallen figures share up to three draws.
+**Road approaches.** [The road sampler](../src/presentation/roadMotion.ts) extends each first segment beyond the yard, easing around the west and south walls. [Broken factory bays](../src/content/yard.ts) give the elevated camera a view into the approaches. The eastern shed has an open aisle. The existing solid cover volumes and playable road lengths stay fixed. [Shared fog](../src/presentation/mist.glsl) matches the yard at dusk and during the two squalls. Per-instance visibility reveals lamps first, then silhouettes and coat detail. Twenty-four extra patches of ground snow share the weather draw on all presets. Sound uses the same approach clock and favours live groups when voices compete.
+
+**Winter squads.** [Formation sampling](../src/presentation/squadMotion.ts) reads the road just ahead of and behind a squad to smooth turns. Five members share one arrival time and one health bar. The entrance tick and lane keep strides continuous as a preview gains a live ID. Spacing, stride, body size and posture vary by role and member. A wounded walker drops back a step, catches up and favours one leg. [Infantry](../src/presentation/infantry.ts) sends one matrix, a visibility value and two four-value vectors per figure to the [vertex shader](../src/presentation/approach.vert). The shader bends the knees, transfers weight between steps and settles each fall. All approaching, live and fallen figures share up to three draws.
 
 ```mermaid
 flowchart LR
@@ -289,7 +297,7 @@ flowchart TD
     Clock["Next 50 ms tick"] --> Due["Regenerate points and settle booking or arrival"]
     Due --> Decisions["Latch radio pause or default the carriage when due"]
     Decisions --> Alert["Mark or resolve incoming flights"]
-    Alert --> Enter["Spawn a mixed pack on distinct seeded routes"]
+    Alert --> Enter["Admit the slots due on this tick"]
     Enter --> Travel["Move groups, count down captures and settle breaches"]
     Travel --> Orders["Resolve reserved burst and any due air impact"]
     Orders --> Actions["Resolve ground posts then the parked reserve"]
@@ -307,7 +315,7 @@ flowchart TD
 
 ## Playing a mission
 
-The [arrival scheduler](../src/simulation/column.ts) expands each wave into timed packs. The unsigned seed, wave and index rotate entries across six distinct roads. The [route sampler](../src/content/field.ts) measures each segment and interpolates by distance. Each squad reaches the station in the time assigned to its role regardless of the path length. The site plan, minimap, renderer and player orders share that sampler. The [combat guide](mixed-playtest.md) lists the fictional game values.
+The [arrival scheduler](../src/simulation/column.ts) expands each wave into timed packs. [Selected infantry packs](../src/content/escalation.ts) have per-slot offsets in seconds. A seeded shift moves the whole pack. The five-second forecast and live admissions share the same tick, role, vehicle slot cost and lane calculation. A preview has negative progress and a placeholder ID of zero. It stays outside the run, targeting, collision rules, HUD, rewards and replay log. The renderer recomputes it after a time jump. Calling a wave early advances straight to its first admission. The unsigned seed, wave and index rotate entries across six distinct roads. The [route sampler](../src/content/field.ts) measures each segment and interpolates by distance. Each squad reaches the station in the time assigned to its role regardless of the path length. The site plan, minimap, renderer and player orders share that sampler. The [combat guide](mixed-playtest.md) lists the fictional game values.
 
 [The session](../src/simulation/session.ts) multiplies positive elapsed milliseconds by speed and keeps fractional ticks across frames and speed changes. A long visible frame can run several steps. The title, bunker, hidden tab, photo mode, open dialog or open settings panel resets the elapsed-time reference. **F** controls weather and ambient flights independently of the clock. **V** applies a tactical pause. The rendering loop can keep drawing snow without advancing the mission.
 
@@ -381,7 +389,9 @@ flowchart LR
 ```mermaid
 flowchart TD
     Plan["Wave and pack data"] --> Forecast["Briefing and next-wave symbols"]
-    Plan --> Enter["Scheduled arrival"]
+    Plan --> Clock["Pack tick, seeded shift and slot offset"]
+    Clock -->|Up to five seconds early| Preview["Render and sound only"]
+    Clock -->|Due now| Enter["Assign live ID and consume slots"]
     Enter --> Truck{"Truck reaches its stop?"}
     Truck -->|Yes| Two["Two squads and a returning truck"]
     Truck -->|Stopped early| One["One squad and a wreck"]
@@ -509,7 +519,7 @@ flowchart LR
     Cost --> Run
     Run --> Arrival["Seeded arrivals and optional freight"]
     Arrival --> Run
-    Run --> Check["Version 6 command checkpoint"]
+    Run --> Check["Version 7 command checkpoint"]
     Check -->|validate and replay| Session
     Run --> Cues["Station condition and train clock"]
     Cues --> Scene["Lights, boarding and winter front"]
@@ -531,7 +541,7 @@ flowchart LR
 
 ## Checkpoint replay
 
-The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Version 6 accepts version 5 checkpoints. Versions through 4 use incompatible arrival and reward rules. The saved fields are the format version, difficulty, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.
+The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Version 7 accepts version 5 and 6 checkpoints. Versions through 4 use incompatible arrival and reward rules. The saved fields are the format version, difficulty, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.
 
 ```mermaid
 sequenceDiagram
@@ -546,6 +556,9 @@ sequenceDiagram
     Store-->>UI: Candidate checkpoint
     UI->>Session: Validate and replay
     Session->>Rules: Recreate from difficulty, seed and training choice
+    opt Migrated timetable
+        Session->>Rules: Keep simultaneous arrivals for previously started waves
+    end
     opt Previous station rules
         Session->>Rules: Replay distance-only orders through the original checkpoint
         Rules-->>Session: Confirm the saved boundary and enable cover
@@ -559,7 +572,7 @@ sequenceDiagram
     end
 ```
 
-A version 5 restore reconstructs the recorded portion with the original distance checks. Reaching the saved tick at a genuine checkpoint enables cover for new orders. Later version 6 checkpoints carry that tick in `legacyThrough` so retry reproduces both portions. Restart drops the boundary. [Replay tests](../tests/unit/sight.test.ts) exercise a previously valid order through a wall and reject an invented boundary.
+A version 5 restore reconstructs the recorded portion with the original distance checks. Reaching the saved tick at a genuine checkpoint enables cover for new orders. Later checkpoints carry that tick in `legacyThrough` so retry reproduces both portions. Version 7 also records the number of waves already started on the original timetable in `packedWaves`. This includes an active wave at a radio or carriage checkpoint. A later retry reproduces each transition independently. Restart clears both fields. [Cover tests](../tests/unit/sight.test.ts) and [arrival tests](../tests/unit/approach.test.ts) exercise older orders, a mid-wave save and rejection of invented boundaries.
 
 Replay is bounded to 32,768 characters, 320 commands including direct bursts and repeated reserve moves and the 10:30 mission duration. It validates the version, clock, difficulty, seed, speed and order history, then requires an exact match to the regenerated checkpoint. Balances, groups and rewards are reconstructed. No arrival callback or reward is repeated on load. This is a consistency check, with no tamper protection. Bump the version if a rules, map or save change makes a replay incompatible.
 

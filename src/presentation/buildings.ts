@@ -1,6 +1,6 @@
 /** @file Models the yard buildings, factory ruins and lamp fixtures. */
 
-import type { Site } from '../content/yard'
+import type { BrokenWall, Site } from '../content/yard'
 import { Batch, randomSequence, surface as mat, type XYZ } from './geometry'
 
 const iron = 0x3a3835, snow = 0xc3ced8, trim = 0x554940, glass = 0xffc477
@@ -261,21 +261,25 @@ export function addLamps(b: Batch) {
 
 /**
  * Add a ruined factory centred at (x, z). Each bay spans four metres along X.
- * The seed determines which walls and trusses survive and where the rubble lies.
+ * Damage opens a view of the road through broken piers. The seed varies the remaining walls and rubble.
  */
-export function factory(b: Batch, x: number, z: number, bays: number, seed: number) {
+export function factory(b: Batch, x: number, z: number, bays: number, seed: number, damage?: BrokenWall) {
   const random = randomSequence(seed)
   const brick = 0x8c5344, stone = 0x655553, width = bays * 4
-  b.box(x, .09, z, width, .18, 10, 0x807d7a)
+  // The eastern shed has an open aisle through both gables. Keep its
+  // outside walls and trusses, but let the column emerge through a doorway.
+  const passage = damage?.aisle
+  b.box(x, passage ? -.086 : .09, z, width, .18, 10, 0x807d7a)
   for (const side of [-1, 1]) {
     const wall = z + side * 5
     for (let i = 0; i <= bays; i++) {
       const px = x - width / 2 + i * 4
-      const h = random() < .32 ? 1 + random() * 4 : 7 + random()
+      const broken = damage?.side === side && i >= damage.first && i <= damage.last
+      const h = broken ? .6 + random() * 1.15 : random() < .32 ? 1 + random() * 4 : 7 + random()
       b.box(px, h / 2, wall, .9, h, .87, brick, mat.brick)
       b.box(px, h, wall, .94, .13, .92, snow)
       if (i === bays) continue
-      const base = .4 + random() * 2
+      const base = broken ? .22 + random() * .28 : .4 + random() * 2
       b.box(px + 2, base / 2, wall, 3.2, base, .5, brick, mat.brick)
       b.box(px + 2, base, wall, 3.2, .09, .53, snow)
       if (h > 6 && random() < .72) {
@@ -284,7 +288,7 @@ export function factory(b: Batch, x: number, z: number, bays: number, seed: numb
         for (const dx of [.52, 1.25, 2, 2.75, 3.48]) b.box(px + dx, (base + 5.4) / 2, wall, .095, 5.4 - base, .095, iron)
         for (const y of [2.4, 3.45, 4.45, 5.4]) b.box(px + 2, y, wall, 3.2, .09, .09, iron)
       } else {
-        for (let j = 0; j < 5; j++) b.box(px + .68 + j * .63, base, wall, .63, random() * 1.95, .53, brick, mat.brick)
+        for (let j = 0; j < 5; j++) b.box(px + .68 + j * .63, base, wall, .63, random() * (broken ? .81 : 1.95), .53, brick, mat.brick)
       }
     }
   }
@@ -292,12 +296,13 @@ export function factory(b: Batch, x: number, z: number, bays: number, seed: numb
     const end = x + side * width / 2
     for (let i = -4; i < 5; i++) {
       const h = 1 + random() * 4.5
+      if (passage && Math.abs(i) < 3) continue
       b.box(end, h / 2, z + i, .6, h, 1, brick, mat.brick)
       b.box(end, h, z + i, .61, .11, 1, snow)
     }
   }
   for (let i = 0; i <= bays; i++) {
-    if (random() < .42) continue
+    if (random() < .42 || (damage && i >= damage.first && i <= damage.last)) continue
     const px = x - width / 2 + i * 4
     b.box(px, 7, z, .21, .22, 10.65, iron)
     for (const s of [-1, 1]) {
@@ -307,7 +312,10 @@ export function factory(b: Batch, x: number, z: number, bays: number, seed: numb
   }
   for (let i = 0; i < bays * 25; i++) {
     const r = .1 + random() * .65
-    b.box(x + (random() - .5) * (width + 4), r * .27, z + (random() - .5) * 14,
+    const px = x + (random() - .5) * (width + 4)
+    const dz = (random() - .5) * 14
+    const verge = passage && Math.abs(dz) < 2.8 ? Math.sign(dz) * (2.8 + Math.abs(dz) * .5) : dz
+    b.box(px, r * .27, z + verge,
       r * 1.4, r * .7, r, [iron, brick, stone, snow][i % 4], 0, random() * 3, random() * .62)
   }
 }

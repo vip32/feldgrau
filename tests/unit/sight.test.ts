@@ -118,7 +118,7 @@ test('a version 5 checkpoint keeps its original orders and subsequent checkpoint
   expect(game.run).toMatchObject({ tick: 1070, repelled: 8, station: 100 })
   game.toggle()
   game.advance(88000)
-  expect(JSON.parse(game.saved!)).toMatchObject({ version: 6, legacyThrough: 1070, wave: 2 })
+  expect(JSON.parse(game.saved!)).toMatchObject({ version: 7, packedWaves: 1, legacyThrough: 1070, wave: 2 })
   const next = new Session(game.saved)
   expect(next.run.tick).toBe(2773)
   expect(next.run.replayingUntil).toBeUndefined()

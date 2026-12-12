@@ -86,6 +86,8 @@ export type Run = {
   tick: number
   /** Present only during version 5 replay. Cleared on reaching the original checkpoint. */
   replayingUntil?: number
+  /** Number of waves to replay on a pre-stagger checkpoint’s original timetable. */
+  packedWaves?: number
   seed: number
   difficulty: Difficulty
   bonusWave: number

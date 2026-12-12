@@ -7,6 +7,9 @@ attribute vec4 gait;
 attribute vec4 world0, world1, world2, world3;
 uniform mat4 viewProjection;
 uniform float dusk;
+uniform vec4 winter;
+attribute float clarity;
+#include<stationMist>
 varying vec3 color;
 varying float fade;
 varying vec2 footprint;
@@ -126,5 +129,8 @@ void main() {
     color = vec3(.385, .386, .432) + vec3(.1) * dot(footprint, footprint);
     fade += max(fall, dusk);
   }
+  // The same stipple also softens boots and shadows at the far end of each road.
+  color = throughSnow(color, point.xyz, clarity);
+  fade = max(fade, 1. - smoothstep(0., .37, clarity));
   gl_Position = viewProjection * point;
 }
