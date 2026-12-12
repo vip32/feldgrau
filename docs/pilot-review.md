@@ -52,9 +52,36 @@ The [Chromium playthroughs](../tests/browser/mission.spec.ts) exercise the four 
 
 ## What to review with players
 
-The first walkthrough exposed three points of confusion. The workshop starts selected even though it is locked, so the first guide button now opens the usable warehouse. The booking deadline can be mistaken for departure, so the last train has a separate permanent clock. The carriage could be assigned by holding down Enter, so repeated key events cannot trigger confirmation.
+The walkthrough and code review exposed three risks. The workshop starts selected even though it is locked, so the first guide button now opens the usable warehouse. The booking deadline can be mistaken for departure, so the last train has a separate permanent clock. The carriage could be assigned by holding down Enter, so repeated key events cannot trigger confirmation.
 
-The two-post opening can clear all 77 groups without further purchases. The pilot makes its story easy to reach. Review difficulty before reusing the prices. Ask a first-time player to find an open building and distinguish the two trains in under a minute, then explain the workshop and who stayed behind. Review the three synthetic roles with a German listener. Automated checks cannot settle these questions.
+A separate AI reviewer saw five story screenshots without access to the code or instructions. It correctly distinguished the budget, available warehouse, booking, local arrival, final departure, workshop lights and carriage outcome. It still found the initial gold outline distracting and needed to match the radio timer to the incoming clock. A human first-run check remains useful.
+
+The two-post opening can clear all 77 groups without further purchases. The pilot makes its story easy to reach. Review difficulty before reusing the prices. Ask a first-time player to find an available building and distinguish the two trains in under a minute, then explain the workshop and who stayed behind. Review the three synthetic roles with a German listener. Automated checks cannot settle these questions.
+
+## Hardware results
+
+On 12 December 2026 both reference devices ran [the same production revision](https://github.com/vip32/feldgrau/commit/443f9ec32a28a6fa90a8e3002daa907a61929f1e) with build SHA-256 `09b5caad8c1d8a9169fe027f5090739d3746146004308625508a18d7563dfead`. The table links to the raw timings. Each row represents one complete wave. All twelve runs reached tick 9,884. We recomputed the frame summaries from the raw intervals and checked all eight views per run.
+
+- **Laptop.** The Iris Xe averaged 59.75–60.00 fps on Low across the four runs. It met the 30 fps target in each run. Only the cold 1× run had a frame over 50 ms, at 66.6 ms. These figures apply to mains power.
+- **Older desktop.** The HD 630 averaged 25.23–29.29 fps on Medium, below the 60 fps target. The 214° close view was slowest in all four runs. At 720p it reached 46.21–52.14 fps. Use Low on this device. The individual stalls still need investigation.
+- **Scope.** Both measurements used hardware WebGL 2 and headless Chromium. The [HD 630 reference desktop](performance-baseline.md) was available for the test. The RTX 3080 machine was unreachable through the linked environment. Earlier flyover results cannot establish its full-wave performance.
+
+Both machines ran Linux 7.3.6-17-omarchy, Chromium 159.0.8154.58 and Mesa 26.3.1 with ANGLE OpenGL ES 3.2. The laptop has a Core i7-1165G7 and 31.1 GiB usable RAM. The desktop has a Core i5-7600K and 15.5 GiB usable RAM. Its headless browser needed the logged-in session’s display environment to start WebGL. The first launch timed out before measurement. Temporary test files were removed after transfer.
+
+| Device and raw samples | Run | Load / ready ms | FPS | P95 ms | Worst ms | Over 50 ms | JS heap MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Iris Xe · 720p](performance/pilot/iris-xe-low.json) | 1× cold | 660 / 2488 | 59.75 | 16.7 | 66.6 | 1 | 49.9 → 37.7 |
+| [Iris Xe · 720p](performance/pilot/iris-xe-low.json) | 1× warm | 422 / 2242 | 60.00 | 16.7 | 16.8 | 0 | 75.5 → 37.9 |
+| [Iris Xe · 720p](performance/pilot/iris-xe-low.json) | 3× cold | 405 / 2224 | 60.00 | 16.8 | 16.8 | 0 | 49.1 → 43.7 |
+| [Iris Xe · 720p](performance/pilot/iris-xe-low.json) | 3× warm | 322 / 2151 | 60.00 | 16.7 | 16.8 | 0 | 75.5 → 37.7 |
+| [HD 630 · 1080p](performance/pilot/hd-630-medium.json) | 1× cold | 1888 / 3908 | 26.01 | 133.3 | 566.6 | 145 | 36.7 → 37.5 |
+| [HD 630 · 1080p](performance/pilot/hd-630-medium.json) | 1× warm | 2402 / 3894 | 29.28 | 83.3 | 566.6 | 77 | 44.5 → 37.5 |
+| [HD 630 · 1080p](performance/pilot/hd-630-medium.json) | 3× cold | 2299 / 4008 | 29.29 | 133.4 | 533.3 | 26 | 39.8 → 52.8 |
+| [HD 630 · 1080p](performance/pilot/hd-630-medium.json) | 3× warm | 1874 / 3871 | 25.23 | 133.3 | 500.0 | 39 | 82.0 → 37.7 |
+| [HD 630 · 720p](performance/pilot/hd-630-low.json) | 1× cold | 3420 / 6578 | 46.21 | 33.4 | 350.0 | 70 | 42.0 → 37.0 |
+| [HD 630 · 720p](performance/pilot/hd-630-low.json) | 1× warm | 1561 / 3060 | 51.43 | 33.4 | 350.0 | 45 | 43.9 → 37.2 |
+| [HD 630 · 720p](performance/pilot/hd-630-low.json) | 3× cold | 1240 / 2772 | 46.92 | 50.0 | 116.7 | 24 | 45.2 → 37.5 |
+| [HD 630 · 720p](performance/pilot/hd-630-low.json) | 3× warm | 1165 / 2705 | 52.14 | 33.3 | 166.7 | 13 | 78.0 → 93.5 |
 
 ## Repeat the measurement
 

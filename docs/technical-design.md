@@ -69,6 +69,8 @@ Adjust reflections, ambient occlusion, light scattering, shadow resolution and p
 
 **Prototype baseline.** [Task 1.4](performance-baseline.md) measured the static yard at both resolutions. The Iris Xe laptop reached 60 fps at 720p. Edge on the RTX 3080 averaged 55.12 fps at 1080p. The HD 630 desktop showed repeated stalls. [Task 1.5](winter-yard.md#hardware-checks) adds visible browser measurements and a review of the winter yard. [Task 1.8](flyover-review.md) compares all four presets at dusk during a flyover. It records the slowest view, long frames, selection visibility and remaining hardware checks.
 
+**[Pilot results](pilot-review.md#hardware-results).** The Iris Xe laptop met the Low target. The HD 630 desktop missed Medium, with the largest cost at the 214° close view. Low improved average throughput there but left visible stalls. The RTX 3080 still needs a mission run.
+
 **[Full-wave measurement](pilot-review.md#repeat-the-measurement).** For task 3.7, repeat the same full wave at dusk in falling snow on a laptop and a desktop. Check four views, both zoom limits, 1× and 3×. Record hardware, operating system, browser, driver, resolution, preset and revision. Measure load time, frame rate, 95th percentile frame time, memory and visible stalls. Separate cold and warm cache runs. A 30 fps frame budget is about 33.3 ms. At 60 fps it is about 16.7 ms.
 
 ## Saves, distribution and verification

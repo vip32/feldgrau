@@ -4,20 +4,20 @@
 
 ## Current position
 
-**12 December 2026 · Phase 3 in progress · Ten-wave pilot playable**
+**12 December 2026 · Phase 3 complete · The Last Train**
 
 [Play The Last Train](https://vip32.github.io/feldgrau/), [go straight to the yard](https://vip32.github.io/feldgrau/#yard) or [run locally](../README.md#run-the-demo-locally). Press **Enter** to watch the train arrive, **M** for German speech and **U** for subtitles. The [playtest guide](pilot-review.md) explains the two trains, the decisions and the final letter. Checkpoints from the Phase 2 exercise are incompatible.
 
-**Next task · 3.7** — Finish the full-wave measurements on the reference laptop and desktop. Review the [branch results](pilot-review.md#results-and-recovery) with the timings before starting the campaign.
+**Next task · 4.1** — Build the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png). Connect the chapter file, briefing, settings, requisitions, letters and replay with keyboard access. Review the [first-run questions](pilot-review.md#what-to-review-with-players) before tuning later missions.
 
-**Performance follow-up** — Review the [earlier measurements](flyover-review.md). The Windows empty-page limit and laptop 4K stalls remain separate from the mission review.
+**Performance follow-up** — The [full-wave test](pilot-review.md#hardware-results) passed the laptop Low target. The HD 630 desktop missed Medium and still stalled on Low. Profile the close view at 214°, repeat on the RTX 3080 when available and keep the [earlier 4K issue](flyover-review.md) open.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
 | [0 · Preproduction](#phase-0) | Complete | 7 / 7 | Design record, concept art and a decision on the prototype |
 | [1 · Visual prototype](#phase-1) | Complete | 8 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Complete | 6 / 6 | A short tower defense game that can be won, lost, saved and replayed |
-| [3 · The Last Train](#phase-3) | In progress | 6 / 7 | One complete mission with German audio and consequences |
+| [3 · The Last Train](#phase-3) | Complete | 7 / 7 | One complete mission with German audio and consequences |
 | [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
 | [5 · Content production](#phase-5) | Planned | 0 / 5 | Tested chapters, difficulty settings and additional modes |
 | [6 · Release](#phase-6) | Planned | 0 / 6 | A reproducible browser release with offline play and save recovery |
@@ -80,7 +80,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 - [x] **3.4** In waves 5–7, show the workshop outcome at dusk and introduce the archive request. Confirm the original shed alone can still support a winning run.
 - [x] **3.5** In waves 8–10, present the passenger and archive choices, announce the default and show the result on the platform. End with a report, a letter and separate historical context.
 - [x] **3.6** Complete German voices, optional German subtitles, sound controls and keyboard navigation. Replay muted with effects reduced. Every deadline and consequence must still be understandable.
-- [ ] **3.7** Play both radio replies with both carriage outcomes. Test the default, defeat, retry and checkpoint recovery separately. Record full-wave performance on both reference devices using the [benchmark procedure](technical-design.md#performance-targets).
+- [x] **3.7** Play both radio replies with both carriage outcomes. Test the default, defeat, retry and checkpoint recovery separately. Record full-wave performance on both reference devices using the [benchmark procedure](technical-design.md#performance-targets).
 
 **Pass when** the four choice combinations produce the expected delivery, workshop, platform and letter states. A player can explain what changed and why. Report the measured duration and any confusing choices before building campaign progression.
 
@@ -159,7 +159,8 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | 3.2–3.3 | Added [guided setup](prototype/pilot-setup.jpg), two railway clocks and the [radio decision](prototype/pilot-radio.jpg). Chromium stopped at 03:35 with 01:20 remaining at 3×. Verified both costs, zero points, skip and pending and resolved reloads. [Version 2 replay](architecture.md#checkpoint-replay) replaces the short exercise. |
 | 2026-12-12 | 3.4–3.5 | Verified both workshop states, the archive request and [four outcomes](pilot-review.md#results-and-recovery). The [single-shed test](../tests/unit/run.test.ts) wins without electricians. Checked the default, departure, defeat, [letter](prototype/pilot-letter.jpg) and retry. |
 | 2026-12-12 | 3.6 | Added [thirteen German clips](voices.md), captions, mute and keyboard controls. A muted keyboard run reached the report. At 720p Low with motion reduced, verified both branches from four angles at 80% zoom. Moved the guide and roof markers clear of the controls. |
-| 2026-12-12 | 3.7 in progress | [Measured a continuous playthrough](pilot-review.md#timed-playthrough) at 3× and added the [cold and warm wave runner](../tools/benchmark/wave.mjs). Hardware timings pending. |
+| 2026-12-12 | 3.7 | [Measured a continuous playthrough](pilot-review.md#timed-playthrough) at 3× and added the [cold and warm wave runner](../tools/benchmark/wave.mjs). The report appeared after 222.8 seconds. |
+| 2026-12-12 | Phase 3 | Passed strict TypeScript, 59 unit and 26 Chromium tests and rendered 14 Mermaid diagrams. [Wave eight at dusk](pilot-review.md#hardware-results) in headless Chromium 159 averaged 59.75–60.00 fps on the Iris Xe laptop at 720p Low and 25.23–29.29 fps on the HD 630 desktop at 1080p Medium. A second desktop run on Low averaged 46.21–52.14 fps. Logged the missed Medium target, stalls and [remaining player questions](pilot-review.md#what-to-review-with-players). |
 
 ## How to update this plan
 
