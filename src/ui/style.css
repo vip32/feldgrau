@@ -98,7 +98,33 @@ dialog header { padding-bottom: 12px; border-bottom: 3px solid #842c23; letter-s
 dl div { padding: clamp(5px, 1.3vh, 12px) 0; border-bottom: 1px solid #ffffff20; font-size: 16px }
 dd { font: 500 13px var(--mono); text-align: right; color: var(--gold) }
 dialog p { color: #d3c7b1; margin-top: 16px; font: 500 14px/1.5 var(--mono) }
-#help dl div { padding: clamp(3px, calc(3vh - 16px), 10px) 0 }
+#help[open] { display: flex; flex-direction: column; max-height: 94dvh; overflow: hidden }
+#help header { flex: none }
+#help .shortcuts { overflow-y: auto; overscroll-behavior: contain }
+#help details { border-bottom: 1px solid #aa9f8945 }
+#help summary {
+  display: flex; gap: 14px; align-items: center; padding: 0 12px; min-height: clamp(40px, 7vh, 58px);
+  font-size: 18px; letter-spacing: .025em; cursor: pointer; list-style: none;
+}
+#help summary::-webkit-details-marker { display: none }
+#help summary svg { width: 21px; height: 21px; color: var(--gold); flex: none }
+#help summary svg:last-child { margin-left: auto; width: 18px }
+#help details[open] summary svg:last-child { transform: rotate(90deg) }
+#help details[open] summary, #help summary:is(:hover, :focus-visible) { color: var(--gold); background: #e6d6ad14 }
+#help summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px }
+#help dl { padding: 4px 12px 4px 47px; background: #10151566 }
+#help dl div { padding: clamp(3px, .75vh, 8px) 0; gap: 10px }
+#help dl div:last-child { border: 0 }
+#help dd { flex: none; max-width: 50% }
+#help p { margin: 0; padding: 4px 12px 12px 47px; font-size: 12px; background: #10151566 }
+@media (max-height: 500px), (max-width: 520px) {
+  #help { padding: 6px 12px }
+  #help header { padding-bottom: 4px }
+  #help summary { gap: 10px; padding-inline: 8px; font-size: 16px }
+  #help dl, #help p { padding-inline: 8px }
+  #help dl div { font-size: 14px }
+  #help dd { font-size: 12px }
+}
 .funds, .wave, .timetable, .orders {
   height: var(--bar); text-transform: uppercase; line-height: 1;
   font-size: clamp(25px, 2.45vw, 40px); letter-spacing: .025em;

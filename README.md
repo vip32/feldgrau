@@ -77,7 +77,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Toggle German subtitles | **U** |
 | [Compact view](docs/prototype/yard-compact.jpg) | **Tab** during play clears the panels. The map starts hidden in compact view. Click units and posts as usual. The gate, warnings and two quick orders stay available. **Tab** or **Esc** brings the panels back. |
 | Photo mode | **P** hides the interface and suspends the mission. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
-| Help | **H** or **?** opens the German controls guide. **Esc** closes it. |
+| Help | **H** or **?** opens six collapsed shortcut topics. Click a heading or use **Tab** to select it and **Enter** or **Space** to expand it. **Esc** closes help. |
 
 **Can a crew be lost?** All crews can be interrupted. Recruit crews recover automatically. On Soldier and Veteran, five interruptions in one wave leave lasting damage. An amber **!** opens a 50 RM repair. On Veteran, five more interruptions in a later wave can leave an unrepaired post vacant. Select **×** to spend 100 RM on a replacement. The site keeps its upgrades. New crews start without experience. See the [crew guide](docs/balance.md#crew-rules).
 

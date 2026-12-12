@@ -123,6 +123,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] **B.6** Show boarding, pressure releases, door closure and the signal. Give each carriage decision its own departure view and hold on the stopped train after defeat. Test skip.
 - [x] **B.7** Add spatial ambience, role-specific speech processing and original music. Keep captions, master sound, music and reactions independently controllable.
 - [x] **B.8** Add contextual actions, a seven-second route warning, quieter condition markers, cost feedback and scalable edge controls. Check the short landscape layout and map switch.
+  - [x] Group [help](architecture.md#who-owns-the-state) into collapsible topics and check pointer and keyboard access on short screens.
 - [x] **B.9** Add three difficulty levels, repeatable seeds, optional bonus freight and records per difficulty and training state. Keep the chronology and station score separate from the letter.
 - [x] **B.10** Run the full automated suite, replay both choices, check the screens and measure the final wave and camera on the laptop. Record evidence in the [review](station-review.md#laptop-check).
 
@@ -217,6 +218,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-12 | B.1–B.9 | Completed the [station refinements](station-review.md). All 125 unit tests and 45 Chromium tests passed against the local production build and simulation. The [24 balance runs](balance.md) completed with 30–100 points. Replayed both carriage decisions, verified damage and loss from checkpoints and corrected a map overlap at 640 × 360. |
 | 2026-12-12 | B.10 | Verified [camera and wave timings](station-review.md#laptop-check) from raw frames on the Iris Xe laptop, 720p Low. Rechecked the automatic boarding call and score updates across tabs. The owner review remains open. |
 | 2026-12-12 | B.10 | The [single-runner check](https://github.com/vip32/feldgrau/actions/runs/49016624326) reached the 12-minute job limit before publication. Split the [browser suite](architecture.md#build-and-delivery) across four runners. Compared all four test lists with the full list and verified all 45 tests appear exactly once. |
+| 2026-12-12 | B.8 follow-up | Replaced the long controls list with six collapsed topics. Checked [keyboard switching, scrolling and reopening](../tests/browser/yard.spec.ts) at 640 × 360 and inspected all six sections across five window sizes. |
 
 ## How to update this plan
 

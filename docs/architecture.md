@@ -59,7 +59,8 @@ flowchart TD
     Run -->|Confirmed support pass| Flight
     Run -->|Projected orders and balances| Panel
     Session <-->|Validated checkpoint| Storage["Browser storage"]
-    Text["German text"] --> Panel
+    Text["German text and shortcut topics"] --> Panel
+    Panel --> Help["Modal help with one topic open at a time"]
     Scene --> Canvas["WebGL 2 canvas"]
     Panel --> Overlay["HTML and SVG overlay"]
 ```
@@ -98,6 +99,8 @@ flowchart TD
 | [Interface](../src/ui/panel.ts) | Updates the atmosphere buttons and caches the previous site to avoid rebuilding its label and icon each frame. The [play adapter](../src/ui/play.ts) distinguishes a hidden live overlay from paused photo mode. The settings popover and help dialog suspend the clock. |
 
 The [German resource](../src/content/de.ts) maps English keys such as `de.buildings.workshop` to player-facing text. [Icons](../src/ui/icons.ts) use the same site IDs. A translated label can change without changing a selection or test. [CSS](../src/ui/style.css) handles the layout, keyboard focus, pointer feedback and locally bundled fonts.
+
+The [panel](../src/ui/panel.ts) builds the help dialog from `de.directions`. Native `details` elements share a name so opening one topic collapses the previous one. Only the topic list scrolls. A toggle brings the selected section into view, and closing help resets it to the six headings. The [yard tests](../tests/browser/yard.spec.ts) check keyboard and pointer use at 640 × 360.
 
 ## Startup
 

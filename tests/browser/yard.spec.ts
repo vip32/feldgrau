@@ -224,6 +224,40 @@ test('help captures shortcuts and photo mode hides the interface while keeping c
   await expect(page.locator('#object')).toHaveText(de.buildings.workshop)
 })
 
+test('help groups shortcuts one topic at a time and keeps the last topic in view on a short screen', async ({ page }) => {
+  await openYard(page)
+  await page.setViewportSize({ width: 640, height: 360 })
+  await page.keyboard.press('h')
+  const dialog = page.getByRole('dialog', { name: de.help })
+  const topics = dialog.locator('details')
+  const headings = dialog.locator('summary')
+  const expanded = dialog.locator('details[open]')
+  await expect(headings).toHaveText(de.directions.map(section => section.title))
+  await expect(expanded).toHaveCount(0)
+  await expect(headings.last()).toBeInViewport({ ratio: 1 })
+
+  await page.keyboard.press('Tab')
+  await expect(headings.first()).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(topics.first().locator('dl')).toBeVisible()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Space')
+  await expect(expanded).toHaveCount(1)
+  await expect(topics.nth(1).locator('dl')).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(expanded).toHaveCount(0)
+
+  await headings.last().click()
+  await expect(topics.last().locator('dd').last()).toBeInViewport({ ratio: 1 })
+  await expect(dialog.locator('header')).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await page.keyboard.press('h')
+  await expect(headings.first()).toBeVisible()
+  await expect(expanded).toHaveCount(0)
+  await expect(headings.first()).toBeInViewport({ ratio: 1 })
+})
+
 test('a missing graphics context presents a localized error and retry button', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null

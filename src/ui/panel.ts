@@ -128,12 +128,25 @@ export function panel(overlay: HTMLElement) {
     </aside>
     <dialog id="help" aria-labelledby="help-title">
       <header><h2 id="help-title">${de.help}</h2>${button('close')}</header>
-      <dl>${de.directions.map(([key, text]) => `<div><dt>${text}</dt><dd>${key}</dd></div>`).join('')}</dl>
-      <p>${de.previewHint}</p>
+      <div class="shortcuts">
+        ${de.directions.map(section => `
+          <details name="yard-controls">
+            <summary>${icon(section.icon)}${section.title}${icon('right')}</summary>
+            <dl>${section.rows.map(([key, text]) => `<div><dt>${text}</dt><dd>${key}</dd></div>`).join('')}</dl>
+            ${'hint' in section ? `<p>${section.hint}</p>` : ''}
+          </details>`).join('')}
+      </div>
     </dialog>
   `
   const get = <T extends Element = HTMLElement>(selector: string) => overlay.querySelector<T>(selector)!
   const dialog = get<HTMLDialogElement>('#help')
+  // Keep the selected heading and its keys together on short displays.
+  for (const section of dialog.querySelectorAll('details')) {
+    section.ontoggle = () => {
+      if (section.open && dialog.open) section.scrollIntoView({ block: 'nearest' })
+    }
+  }
+  dialog.addEventListener('close', () => dialog.querySelector('details[open]')?.removeAttribute('open'))
   const order = get<HTMLDialogElement>('#order')
   const briefing = get<HTMLDialogElement>('#briefing')
   const quality = get<HTMLSelectElement>('#quality')
