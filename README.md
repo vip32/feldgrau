@@ -106,7 +106,7 @@ For individual steps, run these from the same folder.
 | `npm run benchmark -- low` | After a build, replay the camera route on Low at 1280 × 720 on a real GPU. Use `medium`, `high` and `ultra` for 1080p, 1440p and 2160p. See the [setup and results](docs/flyover-review.md#repeat-the-test). |
 | `npm run benchmark -- low wave` | Measure the mixed finale with sound at 1× and 3× with cold and warm caches. Use `medium wave` for the desktop. See the [procedure](docs/pilot-review.md#repeat-the-measurement). |
 
-The [automated workflow](.github/workflows/checks.yml) installs the browser and its Linux dependencies before running the same checks. After a push to `main` passes, it publishes the tested build to [GitHub Pages](docs/architecture.md#build-and-delivery). Pull requests run the checks without publishing.
+The [automated workflow](.github/workflows/checks.yml) runs the unit tests and builds once. Four runners split the browser checks against that same build. After all four pass on a push to `main`, the workflow publishes the tested build to [GitHub Pages](docs/architecture.md#build-and-delivery). Pull requests run the checks without publishing.
 
 ## From the concept to the playable mission
 

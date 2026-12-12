@@ -16,16 +16,40 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium --only-shell
-      - run: npm run check
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
         with:
+          name: station-build
           path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  browser:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium --only-shell
+      - uses: actions/download-artifact@v8
+        with:
+          name: station-build
+          path: dist
+      - run: npm run test:browser -- --fully-parallel --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=list
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
+    needs: browser
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -34,5 +58,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: station-build
+          path: dist
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v5

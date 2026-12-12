@@ -56,6 +56,7 @@ These decisions record the intended game. The [roadmap](roadmap.md) tracks what 
 | 46 | [Separate crew damage from station loss](balance.md#crew-rules) | On 12 December 2026 we revised the temporary-only crew rule for Soldier and Veteran. Repeated interruptions can require a repair. Veteran can lose an unrepaired crew. Keep automatic recovery on Recruit. Preserve buildings and site upgrades, and continue to judge departure by station points alone. |
 | 47 | [Version the replay](architecture.md#checkpoint-replay) | On 12 December 2026 we superseded version 4 with version 5. The changed arrivals invalidate old commands. Save difficulty and seed, replay all orders, keep training separate and compare results only within a difficulty and training state. Keep the letter and history independent of the score. |
 | 48 | [Keep the last minute readable](architecture.md#station-refinement) | On 12 December 2026 we tied wear, snowstorms, boarding and the train signal to the mission clock. Weather remains cosmetic. Offer independent music, ending motion and interface scale controls. Respect reduced motion, route visibility and the elevated camera throughout. |
+| 49 | [Share the verified build across browser jobs](architecture.md#build-and-delivery) | On 12 December 2026 the full software-rendered browser suite reached the 12-minute job limit. Replace the single browser job with four shards. Preserve the local command, all checks and the rule that Pages publishes only the tested build after every job passes. |
 
 ## Phase 1 prototype review
 

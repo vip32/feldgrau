@@ -657,21 +657,23 @@ The [local setup and command reference](../README.md#run-the-demo-locally) uses 
 
 ```mermaid
 flowchart TD
-    PR["Pull request"] --> Install["Install packages and Chromium"]
+    PR["Pull request"] --> Install["Install packages"]
     Push["Push"] --> Install
     Install --> Tests["Unit tests and type check"]
     Tests --> Build["Vite builds dist"]
-    Build --> Preview["Playwright tests dist"]
-    Preview -->|Passed| Gate{"Main push?"}
+    Build --> Store["Share station-build"]
+    Store --> Preview["Four Playwright shards test the same dist"]
+    Preview -->|All passed| Gate{"Main push?"}
     Gate -->|No| Stop["Checks only"]
-    Gate -->|Yes| Upload["Upload tested dist"]
+    Gate -->|Yes| Upload["Package station-build for Pages"]
     Upload --> Deploy["GitHub Pages"]
 ```
 
 - **Development.** [The npm scripts](../package.json) run Vite at `127.0.0.1:5173`. The [lockfile](../package-lock.json) pins the dependency tree. [TypeScript](../tsconfig.json) checks the source, tests and tool configurations in strict mode with ES2022 as the target.
 - **Production.** `npm run build` runs `tsc --noEmit`, then [Vite](../vite.config.ts) writes `dist/`. It separates Babylon.js into a cacheable chunk, imports the shader source as text and packages the favicon, two WebP illustrations, styles and fonts. The dependency report and both font licenses go under `dist/licenses/`.
 - **Paths.** A relative asset base of `./` supports both the local root and [the Pages project path](https://vip32.github.io/feldgrau/). The [Playwright configuration](../playwright.config.ts) starts a separate preview at `127.0.0.1:4173/feldgrau/`. Leave port 4173 free while testing.
-- **Publication.** The [GitHub Actions workflow](../.github/workflows/checks.yml) runs `npm run check` on pushes and pull requests. A failed check stops publication. Only pushes to `main` upload the tested directory. The dependent deploy job gets Pages and identity-token write permissions in the `github-pages` environment. It publishes the artifact without rebuilding it.
+- **Continuous integration.** The [GitHub Actions workflow](../.github/workflows/checks.yml) runs the same stages as the local `npm run check`. The first job runs the unit tests and builds once. It [uploads](https://github.com/actions/upload-artifact) the production directory as `station-build`. Each of four Linux jobs [downloads](https://github.com/actions/download-artifact) the same directory and runs one Playwright shard with one Chromium worker. Splitting by test lets the long mission suite span several runners. To reproduce the first shard locally after a build, run `npm run test:browser -- --fully-parallel --shard=1/4 --reporter=list`.
+- **Publication.** Any failed shard stops publication. Only a successful push to `main` can start the deploy job. It gets Pages and identity-token write permissions in the `github-pages` environment and packages the same build for Pages without recompiling.
 
 ## Verification
 
