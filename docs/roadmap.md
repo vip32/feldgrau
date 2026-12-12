@@ -4,16 +4,18 @@
 
 ## Current position
 
-**12 December 2026 · Phase 1 · Winter yard under review**
+**12 December 2026 · Phase 1 · Winter yard complete**
 
 Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Watch the light fade over the train, then press **T** to change the light and **F** to pause or resume snow and steam. The [720p review](winter-yard.md) shows where to find the winter figures.
 
-**Current task · 1.5** — The models, atmosphere and controls are in place. Compare the winter build with the [original yard](performance-baseline.md) on the reference hardware before moving to the flyover.
+**Next task · 1.6** — Animate the two Stukas and add spatial engine audio. Verify that the player can still select the workshop as the aircraft pass over the train. Keep the camera elevated.
+
+**Performance follow-up · 1.8** — Repeat the [winter yard checks](winter-yard.md#hardware-checks) on battery and with the finished graphics presets. Include a display and browser that can sustain 60 callbacks per second on an empty page.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
 | [0 · Preproduction](#phase-0) | Complete | 7 / 7 | Design record, concept art and a decision on the prototype |
-| [1 · Visual prototype](#phase-1) | In progress | 4 / 8 | An interactive freight yard with measured laptop performance |
+| [1 · Visual prototype](#phase-1) | In progress | 5 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Planned | 0 / 6 | A short tower defense game that can be won, lost, saved and replayed |
 | [3 · The Last Train](#phase-3) | Planned | 0 / 7 | One complete mission with German audio and consequences |
 | [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
@@ -44,7 +46,7 @@ The counts reflect checked tasks. Tasks vary in size, so use the review criteria
 - [x] **1.2** Model the diagonal tracks, platform, train, water tower, brick factory shells and two sheds with simple geometry. Match the elevated view in [scene 03](concepts/03-stalingrad.png). Keep ruins static.
 - [x] **1.3** Add pan, bounded zoom, 90° turns and mouse and keyboard selection. Check that the selected shed stays visible behind roofs. Keep the camera elevated during transitions and photo mode.
 - [x] **1.4** Choose a laptop with integrated graphics for Low and a second device for Medium. Capture a repeatable camera movement in the simple yard. Record [screenshots, hardware, browsers and baseline frame times](performance-baseline.md).
-- [ ] **1.5** Replace the simple shapes with original or cleared models and materials. Record asset sources and rights. Add warm lamps, moving steam, snow, a dusk transition and winter figures. Check coat silhouettes at 720p.
+- [x] **1.5** Replace the simple shapes with original or cleared models and materials. Record asset sources and rights. Add warm lamps, moving steam, snow, a dusk transition and winter figures. Check coat silhouettes at 720p.
 - [ ] **1.6** Animate the two Stukas and add spatial engine audio. Verify that a player can select the shed during the flyover.
 - [ ] **1.7** Build a German interface preview using sample values from [HUD 06](concepts/06-gameplay.png). Check the minimap, timetable, command point icon, selection outline and two subtitle lines together. Test long labels and muted audio.
 - [ ] **1.8** Implement Low, Medium, High and Ultra. Repeat the camera movement from 1.4 with the flyover at dusk. Compare screenshots and timings with the baseline, including the slowest view. Recheck selection on Low.
@@ -135,6 +137,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | Phase 1 | Added the [architecture guide](architecture.md) and a separate [proposed radio decision](technical-design.md#mission-time-and-radio-decisions). Rendered the eight Mermaid diagrams locally. Verified both points in the [camera example](architecture.md#camera-coordinates) by clicking the workshop in Chromium at 1280 × 720. Task 1.4 remains next. |
 | 2026-12-12 | 1.4 | Recorded [24 timed laps and eight screenshots](performance-baseline.md) on three machines. At 720p the Iris Xe laptop averaged 60 fps in Chromium 159. At 1080p Edge 158 averaged 55.12 fps on the RTX 3080 and 37.95 fps on the default Radeon. Chromium 159 averaged 23.59 fps on the HD 630 with 42 intervals above 50 ms. Test the actual presets in 1.8. |
 | 2026-12-12 | 1.5 | Created the [winter yard and asset record](winter-yard.md). Checked the coats beside the brazier from four sides at 720p, verified 16 workshop picks with weather running and reviewed the visible browser baselines. Updated the [rendering and scheduling diagrams](architecture.md#building-the-yard). |
+| 2026-12-12 | 1.5 | Verified [30 measured laps on three machines](winter-yard.md#hardware-checks), including 12 before adding effects. The winter scene averaged 60 fps at 720p on Iris Xe in headless Chromium 159, 55.18 fps at 1080p on the RTX 3080 in visible Edge 158 and 23.87 fps at 720p on the HD 630 in visible Chromium 159. All 13 unit tests, 7 browser tests and 9 Mermaid diagrams passed. |
 
 ## How to update this plan
 
