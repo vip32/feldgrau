@@ -5,6 +5,7 @@ import { story as text } from '../content/story'
 import { aftermath, workshopState } from './story'
 import { lines } from '../content/voice'
 import { de } from '../content/de'
+import { stationPin } from './station'
 import { grid, groupPosition, positions, routes } from '../content/field'
 import { mission } from '../content/mission'
 import { sites, tracks } from '../content/yard'
@@ -39,6 +40,7 @@ function sitePlan(run: Run, id: string, sheet: Sheet) {
       ${sites.map(s=>`<rect x="${s.x-s.width/2}" y="${-s.z-s.depth/2}" width="${s.width}" height="${s.depth}" fill="#727465"/>`).join('')}
       ${routes.map(path=>`<polyline points="${path.map(p=>[p.x,-p.z].join(',')).join(' ')}"
         fill="none" stroke="#ff8d70" stroke-width=".55" stroke-dasharray="1 .6"/>`).join('')}
+      ${stationPin}
       ${run.groups.map(group=>{
         const p = groupPosition(group)
         return `<circle cx="${p.x}" cy="${-p.z}" r=".85" fill="#ff927a"/>`

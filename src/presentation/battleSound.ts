@@ -3,13 +3,14 @@
 import { rules, ticksPerSecond, type BattleEvent, type Run } from '../simulation/run'
 import { groupPosition, positions } from '../content/field'
 import type { Vehicle } from '../content/escalation'
-import { clearClip, reactionClip } from './reactionSound'
+import type { Defeat } from './waveShot'
+import { finaleClip, reactionClip } from './reactionSound'
 import { hostilePose } from './airRaid'
 import { bearing, clamp, quarter, type Point, type View } from './view'
 
 type Engine = Vehicle | 'air'
 const reactions = ['gasp', 'cry', 'groan'] as const
-type Cue = BattleEvent['kind'] | 'incoming' | 'siren' | 'engine' | 'clear' | typeof reactions[number]
+type Cue = BattleEvent['kind'] | 'incoming' | 'siren' | 'engine' | 'wail' | 'rasp' | 'crash' | typeof reactions[number]
 const rate = 24000
 const tau = Math.PI * 2
 
@@ -105,8 +106,9 @@ function engine(context: AudioContext) {
 }
 
 const levels = { gun: .22, burst: .19, return: .145, shell: .27, breach: .24, bomb: .44, incoming: .14,
-  siren: .16, engine: .125, gasp: .19, cry: .17, groan: .19, clear: .32 }
-const channels = { gun: 0, burst: 0, return: 1, shell: 2, breach: 3, bomb: 4, incoming: 5, siren: 6, engine: 7, gasp: 8, cry: 8, groan: 8, clear: 9 }
+  siren: .16, engine: .125, gasp: .19, cry: .17, groan: .19, wail: .38, rasp: .4, crash: .52 }
+const channels = { gun: 0, burst: 0, return: 1, shell: 2, breach: 3, bomb: 4, incoming: 5, siren: 6, engine: 7, gasp: 8, cry: 8, groan: 8,
+  wail: 9, rasp: 9, crash: 9 }
 const limits = [4, 3, 2, 1, 1, 1, 1, 4, 1, 1]
 const spacing = [.043, .06, .105, .2, .2, 0, 0, 0, 0, 0]
 const rates = { truck: 1, car: 1.44, tank: .72, air: 2.08 }
@@ -119,14 +121,15 @@ function mix(context: AudioContext) {
   const clips = new Map<Cue, AudioBuffer>()
   for (const cue of Object.keys(levels) as Cue[]) {
     clips.set(cue, cue === 'incoming' ? whistle(context) : cue === 'siren' ? siren(context)
-      : cue === 'engine' ? engine(context) : cue === 'clear' ? clearClip(context)
+      : cue === 'engine' ? engine(context)
+      : cue === 'wail' || cue === 'rasp' || cue === 'crash' ? finaleClip(context, cue)
       : cue === 'gasp' || cue === 'cry' || cue === 'groan' ? reactionClip(context, cue) : percussion(context, cue))
   }
   const last = limits.map(() => -Infinity)
   type Voice = { source: AudioBufferSourceNode; level: GainNode; stereo: StereoPannerNode; release: () => void }
   const active = limits.map(() => new Set<Voice>())
-  function play(cue: Cue, p: Point, view: View, variation: number) {
-    const channel = channels[cue]
+  function play(cue: Cue, p: Point, view: View, variation: number, shortCrash = false) {
+    const channel = shortCrash ? channels.bomb : channels[cue]
     const now = context.currentTime
     const voices = active[channel]
     if (voices.size >= limits[channel] || now - last[channel] < spacing[channel]) return
@@ -139,9 +142,10 @@ function mix(context: AudioContext) {
     const stereo = context.createStereoPanner()
     source.buffer = clips.get(cue)!
     source.loop = cue === 'incoming' || cue === 'engine'
-    source.playbackRate.value = 1 + .075 * variation
+    source.playbackRate.value = (shortCrash ? 1.65 : 1) + .075 * variation
     stereo.pan.value = clamp(across * view.zoom / 34, -.86, .86)
     level.gain.value = cue === 'engine' ? 0 : levels[cue] * (1 + variation * .08) / (1 + .013 * Math.hypot(dx, dz))
+    if (shortCrash) level.gain.value *= .65
     source.connect(level).connect(stereo).connect(ceiling)
     const voice = { source, level, stereo, release() {
       // Avoid cutting through a waveform on mute, impact, tab hide or retry.
@@ -208,12 +212,16 @@ function mix(context: AudioContext) {
     }
   }
   // One candidate per eleven squad IDs, with a real-time floor even at triple speed.
-  // Leave the final beat to the chime and never stack individual figures in a squad.
-  let nextCall = 0, variant = 0
-  function react(run: Run, view: View, after: number, enabled: boolean, finish?: Point) {
+  // The final defeat replaces any ordinary reaction still playing.
+  let nextCall = 0, variant = 0, ending = 0
+  function react(run: Run, view: View, after: number, enabled: boolean, finish?: Defeat) {
     if (finish) {
       for (const voice of active[channels.cry]) voice.release()
-      play('clear', view, view, 0)
+      if (finish.kind === 'vehicle') play('crash', finish, view, Math.sin(run.cleared))
+      else if (enabled) {
+        play(ending++ % 2 ? 'rasp' : 'wail', finish, view, Math.sin(run.cleared))
+        nextCall = context.currentTime + 7
+      }
       return
     }
     if (!enabled || context.currentTime < nextCall) return
@@ -259,7 +267,7 @@ export function battleSound() {
     if (previous) mixer?.stop()
     previous = undefined
   }
-  function update(run: Run, view: View, calls = true, finish?: Point) {
+  function update(run: Run, view: View, calls = true, finish?: Defeat) {
     if (!context || context.state !== 'running' || !mixer) return silence()
     const { tick, events, raid } = run
     if (previous === run && tick === lastTick) return
@@ -273,6 +281,11 @@ export function battleSound() {
       for (let i = events.length - 1; i >= 0; i--) {
         const { id, kind, from, to, tick: at } = events[i]
         if (id <= lastEvent || tick - at > 3) break
+        // Ordinary wrecks use a tighter cut of the same crash, sharing the impact limit.
+        if (events[i].cause === 'wreck') {
+          if (finish?.kind !== 'vehicle') mixer.play('crash', to, view, Math.sin(id), true)
+          continue
+        }
         const point = kind === 'bomb' || kind === 'breach' ? to : from
         mixer.play(kind, point, view, Math.sin(id * 19.37))
       }

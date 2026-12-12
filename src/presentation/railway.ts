@@ -1,5 +1,6 @@
 /** @file Builds snowbound rails and the arriving freight train in separate batches. */
 
+import { station } from '../content/field'
 import { tracks } from '../content/yard'
 import { Batch, randomSequence, surface as mat, type XYZ } from './geometry'
 
@@ -25,6 +26,30 @@ function trackBed(b: Batch) {
       b.box(0, .193, rail, 159, .085, .065, 0x6b4739)
       b.box(0, .247, rail, 159, .04, .124, 0x9b9b97, mat.steel)
       for (let x = -60; x <= 60; x += 12) b.box(x, .192, rail, .55, .082, .13, iron)
+    }
+  }
+}
+
+// The road ends at the gate apron. A pair of striped lantern posts marks
+// the way onto a timber crossing over the siding, clear of the train.
+function stationGate(b: Batch) {
+  const { x, z } = station
+  for (const side of [-1, 1]) {
+    const post = x + side * 2.85
+    const front = z + 2.12
+    b.box(post, .26, front, .75, .52, .75, 0x665c52)
+    b.box(post, 1.57, front, .3, 2.17, .3, 0xa04028)
+    for (let i = 0; i < 3; i++) b.box(post, .89 + .68 * i, front, .31, .33, .31, 0xf1dfba)
+    b.box(post, 2.7, front, .62, .18, .62, black)
+    b.box(post, 3.04, front, .45, .54, .45, 0xffc364, mat.lit)
+    b.box(post, 3.38, front, .68, .14, .68, iron)
+    b.box(post, 3.48, front, .71, .07, .71, snow)
+    for (const y of [.68, 1.18]) b.box(post + side * 1.8, y, front, 3.6, .16, .15, 0x684433, mat.timber)
+    b.box(post + side * 3.5, .76, front, .23, 1.52, .23, iron)
+  }
+  for (let i = -5; i <= 5; i++) {
+    for (const [offset, width] of [[0, 1.32], [-1.47, 1.01], [1.47, 1.01]]) {
+      b.box(x + i * .42, .19, tracks[0] + offset, .405, .12, width, i % 2 ? 0x725542 : 0x846952, mat.timber)
     }
   }
 }
@@ -192,6 +217,7 @@ function tender(b: Batch) {
  */
 export function railway(b: Batch, train: Batch) {
   trackBed(b)
+  stationGate(b)
   engine(train)
   tender(train)
   wagon(train, 13.18, 0, 0x844c3c)

@@ -9,7 +9,7 @@ export const positions = [...sites, ...grid]
 
 type Point = { x: number; z: number }
 type Traveller = { lane: number; progress: number }
-const station = { x: 0, z: -8 }
+export const station = { x: 0, z: -8 }
 const path = (...points: [number, number][]) => [...points.map(([x, z]) => ({ x, z })), station]
 
 // Two service roads, two factory gates and two passages between the sheds.

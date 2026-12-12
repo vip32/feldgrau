@@ -1,0 +1,47 @@
+/* The station sign belongs to the terrain. Input passes through every part of it. */
+#objective-layer, #objective-layer > svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none;
+}
+#objective-layer { --signal: #ffd58a }
+#approaches polyline {
+  stroke: #ac3724; stroke-width: 1.9; stroke-dasharray: 4 5; fill: none; vector-effect: non-scaling-stroke;
+}
+#approaches path { fill: #c64026; stroke: #fff1cd; stroke-width: .11; stroke-linejoin: round }
+#approaches { opacity: .96 }
+[data-mode="playing"] #approaches { opacity: .8 }
+#overlay[data-minimal] #approaches, #overlay[data-finale] #objective-layer { display: none }
+#objective-layer .perimeter { fill: #eead351c; stroke: #39291c; stroke-width: 4 }
+#objective-layer .rim { stroke: var(--signal); stroke-width: 2; fill: none; stroke-dasharray: 10 3 }
+#gate {
+  position: absolute; left: 0; top: 0; width: max-content; color: var(--signal);
+  display: grid; justify-items: center; text-align: center;
+}
+#gate strong, #gate small, #gate span {
+  padding: 4px 8px; background: #101719ed; border: 1px solid var(--signal);
+}
+#gate strong {
+  display: flex; align-items: center; gap: .38em; line-height: 1; text-transform: uppercase;
+  font-size: clamp(13px,1vw,17px); font-weight: inherit; letter-spacing: .06em;
+}
+#gate svg { width: 1.25em; height: 1.25em }
+#gate b { padding-left: .4em; border-left: 1px solid var(--hairline); color: #fff6db }
+#gate::after {
+  content: ''; position: absolute; top: 100%; border-top: 6px solid var(--signal);
+  border-inline: 5px solid transparent;
+}
+#gate small, #gate span { order: -1; border: 0; font: 500 11px/1.3 var(--mono); color: #fff0d6 }
+#gate small { display: none }
+#overlay[data-mode="ready"] #gate small { display: block }
+#objective-layer[data-danger] { --signal: #ff9a79 }
+#overlay[data-minimal]:has(#objective-layer[data-in-view]) #capture { display: none }
+#objective-layer[data-danger] .perimeter:not(.rim) { fill: #d32b203b }
+#gate span { background: #962e1f; font-size: 13px }
+@media (max-width: 860px), (max-height: 540px) {
+  #objective-layer[data-danger] #gate { display: flex; align-items: center }
+  #objective-layer[data-danger] #gate strong { font-size: 0 }
+  #objective-layer[data-danger] #gate b { padding: 0; border: 0; font: 500 10px/1.3 var(--mono) }
+  #objective-layer[data-danger] #gate::after { left: calc(50% - 5px) }
+  #gate strong { font-size: 11px; padding: 2px 4px }
+  #gate small, #gate span { font-size: 10px; padding: 2px 4px }
+  #approaches polyline { stroke-width: 1.25; stroke-dasharray: 2 3 }
+}

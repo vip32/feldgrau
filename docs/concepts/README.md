@@ -8,6 +8,8 @@ The production captions are in English. German lettering appears where the playe
 
 **Playable comparison, 12 December 2026.** The [settings](../prototype/yard-settings.jpg), [wave ending](../prototype/yard-clear.jpg) and [departure](../prototype/yard-departure.jpg) are Chromium captures of the original Babylon.js scene. Compare their framing and controls with studies 03 and 06. They document the fictional pilot and its German interface. Still frames cannot convey the timing of the camera or sound.
 
+**Gate and unit controls, 12 December 2026.** The [first breach](../prototype/yard-breach.jpg), [compact play](../prototype/yard-compact.jpg) and [tank countdown](../prototype/yard-capture.jpg) show the same original browser scene at 1280 × 720. The updated settings and wave ending above also come from this build. Compare the railway in study 03 and panel spacing in study 06. The striped gate, tactical markings and outcomes are fictional. The captures use selected mission times and do not measure performance.
+
 ## From the title to the mission
 
 | [01 · Title screen](01-title.png) | [02 · Command bunker](02-command-bunker.png) |

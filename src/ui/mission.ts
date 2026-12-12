@@ -8,6 +8,7 @@ import { positions } from '../content/field'
 import { rules } from '../simulation/run'
 import { composition, silhouette, threats } from './forecast'
 import { icon } from './icons'
+import { stationDisplay } from './station'
 import './intelligence.css'
 
 const { costs, delivery, departureSeconds, station, waves } = mission
@@ -60,7 +61,7 @@ function briefingSheet() {
       </header>
       <section class="instructions">
         <h3>${de.objective}<span>${de.departure} · ${clock(departureSeconds)}</span></h3>
-        <p id="objective">${objectiveText(station.lossPerBreach, station.failureAt)} ${de.counterfire} ${de.combatHelp}</p>
+        <p id="objective">${objectiveText(station.lossPerBreach, station.failureAt, rules.captureSeconds)} ${de.counterfire} ${de.combatHelp}</p>
       </section>
       <div class="ledger">
         <section>
@@ -102,6 +103,7 @@ export function missionDisplay() {
       <div id="guide" aria-live="polite"></div>
     </aside>
     <dialog id="transmission" aria-labelledby="radio-title" aria-describedby="radio-question"></dialog>
+    ${stationDisplay()}
     <svg id="escorts" aria-hidden="true"></svg>
     <div id="flags">${positions.map(p => `<button data-position="${p.id}" hidden></button>`).join('')}
       <button id="reserve-flag" data-instruct="request" aria-label="${de.reserve}" hidden></button>

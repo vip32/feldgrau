@@ -6,6 +6,8 @@
 
 ## The playable defense
 
+The attacker wins by stopping the train. All six roads end at the [station gate](mixed-playtest.md#follow-the-approaches). Each squad or command car that gets through costs 10 of the station’s 100 points. A tank takes 20 after eight uninterrupted seconds at the gate. The loss is applied once. If the station still has points after the final step at 10:30, the train leaves. A surviving enemy on a road cannot prevent departure.
+
 The player turns available buildings into crewed roof positions and can build four independent posts beside the approaches. Each crew attacks automatically. Upgrades change what happens on screen and in the simulation. One fires faster at a single squad. The other reaches farther and can hit several squads in a cluster. Return fire can interrupt a post. The red bar fills with pressure. A red number counts down the seconds until the crew recovers. No post, building or reserve can be destroyed in this mission. Only breaches and completed captures cost station points. Ground posts endure more pressure. A third option at the tower or a ground site trades ground activity for automatic air cover. From dusk, each role can purchase a final upgrade. Experience belongs to each crew.
 
 A truck carries passengers, a command car strengthens one escort and a tank starts a timed capture. Familiar squads keep coming as each vehicle joins. Air warnings name the crews at risk. An optional blackout shortens their interruptions. The mobile reserve moves between A–D in four seconds, including to a vacant cell. Victory unlocks optional training and the return of a veteran on a replay.

@@ -36,7 +36,7 @@ export const de = {
   captions: 'Untertitel',
   settings: 'Einstellungen',
   reactions: 'Rufe im Gefecht',
-  focusWave: 'Kamerafahrt zum Wellenende',
+  focusWave: 'Zeitlupe und Zoom am Wellenende',
   motionOff: 'Bewegung im System reduziert',
   enabled: 'An',
   disabled: 'Aus',
@@ -159,6 +159,9 @@ export const de = {
   elapsed: 'Einsatzzeit',
   held: 'Abgewehrt',
   breach: 'Durchbruch',
+  gate: 'Bahnhofstor',
+  goal: 'Halte das Tor! Bei 0 Punkten bleibt der Zug stehen.',
+  after: 'nach',
   active: 'Im Einsatz',
   available: 'Frei',
   occupied: 'Besetzt',
@@ -205,7 +208,6 @@ export const de = {
   runner: 'Späher',
   guard: 'Stoßtrupp',
   counterfire: 'Nur der Bahnhof verliert Punkte. Posten bleiben erhalten. Bei vollem Druck fallen sie zwei Sekunden aus. Die rote Zahl zeigt die Erholungszeit.',
-  startHint: 'Gebäude mit + besetzen oder Außenposten bauen.',
   startPlan: 'Gebäude und Bauplätze',
   crew: 'Funk',
   message: ['Das Gleis ist frei.', 'Haltet den Bahnhof bis zur Abfahrt!'],
@@ -230,7 +232,7 @@ export const de = {
     ['Klick auf Ziel / I', 'Salve auslösen · alle 5 Sek.'],
     ['K', 'Stukas · Ziel wählen und bestätigen'],
     ['O', 'Bei Fliegeralarm verdunkeln · 1 KP'],
-    ['Tab', 'Im Spiel die Anzeigen ein- oder ausblenden'],
+    ['Tab', 'Kompaktansicht mit Einheiten und Befehlen'],
     ['P', 'Fotomodus mit Spielpause'],
     [',', 'Einstellungen öffnen'],
     ['H / ?', 'Steuerung anzeigen'],
@@ -239,6 +241,6 @@ export const de = {
 } as const
 
 /** Describe the station's failure threshold and the condition lost per breach. */
-export function objectiveText(loss: number, threshold: number) {
-  return `Halte den Bahnhof bis zur Abfahrt in Betrieb. Jeder Durchbruch der Infanterie kostet ${loss} Punkte. Bei ${threshold} Punkten scheitert der Einsatz sofort.`
+export function objectiveText(loss: number, threshold: number, hold: number) {
+  return `Alle sechs Wege führen zum Bahnhofstor. Die Angreifer wollen die Abfahrt verhindern. Jeder Trupp und jeder Befehlswagen, der durchkommt, kostet ${loss} Punkte. Hält ein Panzer das Tor ${hold} Sekunden lang, verlierst du ${2 * loss} Punkte. Bei ${threshold} Punkten bleibt der Zug stehen. Halte den Bahnhof bis zur Abfahrt über ${threshold}.`
 }

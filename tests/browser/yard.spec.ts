@@ -142,8 +142,10 @@ test.describe('animated yard', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(time).toHaveAttribute('aria-busy', 'false')
     await expect(freeze).toHaveAttribute('aria-label', de.resume + ' (F)')
-    // Sample the stack and platform away from the controls. Compare within
-    // this run so differences in graphics drivers do not require new fixtures.
+    // Use photo mode so that the gate and approach arrows cannot mask changes
+    // in the stack, platform lighting or snow. The weather controls stay active.
+    await page.keyboard.press('p')
+    await expect(page.locator('#overlay')).toBeHidden()
     const stack = async () => pixels(page, await page.screenshot({ clip: { x: 208, y: 115, width: 130, height: 118 } }))
     // Sample the ruins upwind, where steam cannot mask a stalled snow effect.
     const snow = async () => pixels(page, await page.screenshot({ clip: { x: 140, y: 65, width: 86, height: 76 } }))

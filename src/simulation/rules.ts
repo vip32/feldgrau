@@ -12,7 +12,7 @@ export const rules = {
   airWarningSeconds: 18, airDisableSeconds: 6, blackoutSeconds: 2, blackoutPoints: 1,
   veteranFlights: 2, veteranExperience: 12, trainingExperience: 4,
   reserveSeconds: 4, reserveActionSeconds: 1.75, captureSeconds: 8, truckStop: .43, slowSeconds: 3,
-  eventTicks: 46, fallenTicks: 64,
+  eventTicks: 46, fallenTicks: 144,
 } as const
 
 // Offset the extra distance from the back row and across the tracks.

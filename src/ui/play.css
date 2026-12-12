@@ -186,3 +186,24 @@
 @media (max-width: 576px) {
   .requests { grid-template-columns: 1fr }
 }
+
+/* Tab keeps the live unit layer and its two immediate orders. P hides the entire overlay. */
+#overlay[data-minimal] > :is(.location,.funds,.wave,.console,.tools,.camera,.selection,.map-area,.timetable),
+#overlay[data-minimal] :is(#forecast,#guide:not(:has([data-play="carriage"])),.orders [data-order]) { display: none }
+#overlay[data-minimal] .dispatch {
+  left: 50%; width: min(94vw, 630px); bottom: var(--pad); margin: 0;
+}
+#overlay[data-minimal] .orders {
+  position: absolute; right: calc(50% - 50vw + var(--pad)); bottom: 0;
+  width: auto; height: auto; padding: 0; gap: 5px;
+  background: none; box-shadow: none; border: 0; filter: none; clip-path: none; pointer-events: none;
+}
+#overlay[data-minimal] .orders::before, #overlay[data-minimal] .orders::after { display: none }
+#overlay[data-minimal] .orders button {
+  pointer-events: auto; border: 1px solid var(--edge); height: 40px; min-width: 76px;
+  font-size: 13px; padding: 2px 6px; gap: 6px; box-shadow: 1px 2px 5px #0e111680;
+}
+#overlay[data-minimal] .orders svg { display: block; width: 20px; height: 20px }
+#overlay[data-minimal] .orders kbd { display: none }
+#overlay[data-minimal] .orders :enabled:hover { background: var(--gold); color: #141a1d }
+#overlay[data-minimal] :is(#spoken,#subtitle) { margin-bottom: 48px }

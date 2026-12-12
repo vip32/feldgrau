@@ -57,3 +57,10 @@ test('overlapping effects cannot exceed the preallocated mesh or leave an expire
   expect(buffer.every(Number.isFinite)).toBe(true)
   expect(frame.draw(createRun(), false)).toBe(0)
 })
+
+test('a successful crossing has no defeat explosion at the station', () => {
+  const run = createRun()
+  run.events = [event('breach')]
+  run.tick = 41
+  expect(battleFrames().draw(run, false)).toBe(0)
+})

@@ -13,7 +13,7 @@ import { showDossier } from './dossier'
 import { panel, type Action } from './panel'
 import { mapHeight, mapWidth } from './map'
 import { crossing, duration, engineSources, formation, supportFlight, type Pass } from '../presentation/flight'
-import { finalDefeat, waveShot } from '../presentation/waveShot'
+import { finalDefeat, waveRate, waveShot } from '../presentation/waveShot'
 import { battleSound } from '../presentation/battleSound'
 import { trainSound } from '../presentation/trainSound'
 import { engineSound } from '../presentation/engineSound'
@@ -60,7 +60,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   let audible = false
   let reactions = true
   let focusWave = true
-  let shot: { point: Point; ms: number; obscured: boolean } | null = null
+  let shot: { point: Point; ms: number; speed: number; obscured: boolean } | null = null
   ui.motion(reducedMotion, focusWave)
   ui.sound(false)
   let dusk = true
@@ -81,7 +81,8 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   // about 30 times per second and leaves the DOM and picking state alone.
   function draw(time: number) {
     frame = 0
-    const elapsed = previousTime === null ? 0 : Math.min(100, time - previousTime)
+    const frameMs = previousTime === null ? 0 : Math.max(0, time - previousTime)
+    const elapsed = Math.min(100, frameMs)
     if (!dirty && !transition && !game.running() && elapsed < 32) {
       frame = requestAnimationFrame(draw)
       return
@@ -100,7 +101,14 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       dirty = true
     }
     const previousCleared = game.session.run.cleared
-    game.sync()
+    // Use real display time for the lens and sound, even on a slow GPU.
+    // Scale only active mission time. Never overwrite the player's speed or saved orders.
+    if (shot) {
+      dirty = true
+      if (shot.speed !== game.session.speed || !game.running() || !focusWave || reducedMotion || drag) shot = null
+      else shot.ms += frameMs
+    }
+    game.sync(shot ? waveRate(shot.ms, shot.speed) : 1)
     const { run, mode } = game.session
     const now = run.tick / ticksPerSecond
     const { duskSeconds } = mission.story
@@ -164,24 +172,24 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     const age = seconds - pass.start
     const finish = finalDefeat(run, previousCleared)
     const live = game.running()
-    if (shot) dirty = true
     if (!live || !focusWave || reducedMotion || changed || transition || drag || game.aiming() || run.groups.length) {
       shot = null
     } else if (finish) {
       const pixel = project(view, size, finish, .65)
-      shot = { point: finish, ms: 0, obscured: !!yard.pick(pixel.x, pixel.y) }
+      shot = { point: finish, ms: 0, speed: game.session.speed, obscured: !!yard.pick(pixel.x, pixel.y) }
       highlight(null)
     }
     let camera = game.aiming() ? supportView : view
     if (shot) {
-      shot.ms += elapsed
       camera = waveShot(view, shot.point, shot.ms, shot.obscured)
-      if (camera === view) shot = null
+      if (shot.ms > 0 && camera === view) shot = null
       dirty = true
     }
     if (dirty) overlay.toggleAttribute('data-finale', !!shot)
     game.update(camera, size, selected, dirty)
-    yard.render(camera, size, seconds, phase * phase * (3 - 2 * phase), planes, run, departure, reducedMotion)
+    // Sample falls, smoke and impacts between the fixed 20 Hz simulation steps.
+    const picture = shot ? { ...run, tick: game.session.presentationTick } : run
+    yard.render(camera, size, seconds, phase * phase * (3 - 2 * phase), planes, picture, departure, reducedMotion)
     ui.radio(planes.length > 0, mode === 'ready' && age >= 2.25 && age < 9, subtitles)
     if (audible && (!paused || departure)) sound.update(engineSources(planes, camera))
     const device = sound.context()
@@ -217,6 +225,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   document.addEventListener('visibilitychange', () => {
     previousTime = null
     if (document.hidden) {
+      shot = null
       sound.silence()
       battle.silence()
       train?.silence()
@@ -489,6 +498,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       if (!e.repeat) game.command(key === 'v' ? 'toggle' : 'early')
     } else if (key === 'escape') {
       if (overlay.hidden) action('photo')
+      else if (game.watching()) game.display('play')
       else showSite(null)
       canvas.focus()
     } else if (Object.hasOwn(steps, key)) {

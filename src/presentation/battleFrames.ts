@@ -245,9 +245,10 @@ export function battleFrames() {
     for (const event of run.events) {
       const age = (run.tick - event.tick) / ticksPerSecond
       // Enemy raid impacts already have a persistent pocket on the targeted roof or deck.
-      if (age < 0 || event.cause === 'raid') continue
-      if (event.kind === 'bomb' || event.kind === 'breach') {
-        explosion(event.to.x, event.to.z, age, event.id, event.kind === 'bomb' && event.cause !== 'wreck', reduced)
+      // A breach transfers control at the gate. The station marker shows the loss.
+      if (age < 0 || event.cause === 'raid' || event.kind === 'breach') continue
+      if (event.kind === 'bomb') {
+        explosion(event.to.x, event.to.z, age, event.id, event.cause !== 'wreck', reduced)
       } else shot(event, age, reduced)
     }
     return count

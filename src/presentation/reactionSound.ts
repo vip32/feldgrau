@@ -1,4 +1,4 @@
-/** @file Synthesizes brief wordless vocal reactions and the rail yard's wave-ending chime. */
+/** @file Synthesizes wordless vocal reactions and the longer human and mechanical wave endings. */
 
 const rate = 24000
 const tau = 2 * Math.PI
@@ -6,6 +6,8 @@ const voices = {
   gasp: { length: .43, pitch: 265, rise: 118, first: 710, second: 1190 },
   cry: { length: .71, pitch: 315, rise: 155, first: 835, second: 1530 },
   groan: { length: .56, pitch: 218, rise: 76, first: 590, second: 1040 },
+  wail: { length: 1.52, pitch: 213, rise: 137, first: 782, second: 1340 },
+  rasp: { length: 1.31, pitch: 177, rise: 104, first: 645, second: 1100 },
 } as const
 
 // A pair of poles creates a moving vowel resonance. Let some of the breath
@@ -22,10 +24,14 @@ function resonance(width: number) {
 }
 
 /** Bake one short vocal gesture at 24 kHz. No speech recording or network access is required. */
-export function reactionClip(context: AudioContext, name: keyof typeof voices) {
+export function reactionClip(context: AudioContext, name: 'gasp' | 'cry' | 'groan') {
+  const buffer = context.createBuffer(1, Math.round(voices[name].length * rate), rate)
+  vocal(buffer.getChannelData(0), name)
+  return buffer
+}
+
+function vocal(data: Float32Array, name: keyof typeof voices) {
   const { length, pitch, rise, first, second } = voices[name]
-  const buffer = context.createBuffer(1, Math.round(length * rate), rate)
-  const data = buffer.getChannelData(0)
   const low = resonance(125), mid = resonance(175), high = resonance(310)
   let cycle = 0, jitter = 0, roughness = 0
   for (let i = 0; i < data.length; i++) {
@@ -48,26 +54,55 @@ export function reactionClip(context: AudioContext, name: keyof typeof voices) {
   for (let i = data.length - 1; i >= 0; i--) {
     data[i] += .16 * (data[i - 1620] ?? 0) * Math.min(1, (data.length - i - 1) / 800)
   }
-  return buffer
 }
 
-/** Generate a low impact followed by two resonant, rising metal notes for one clear. */
-export function clearClip(context: AudioContext) {
-  const notes = [[.055, 294], [.21, 440]]
-  const buffer = context.createBuffer(1, rate * 1.2, rate)
+// Feed a low, irregular impact through the same short reflections as the cry or metal scrape.
+function impact(data: Float32Array, start: number, strength: number, decay: number) {
+  let rumble = 0
+  const offset = Math.round(start * rate)
+  for (let i = offset; i < data.length; i++) {
+    const t = (i - offset) / rate
+    rumble += .046 * (Math.random() * 2 - 1 - rumble)
+    const drop = Math.sin(tau * (47 * t + 3.2 * (1 - Math.exp(-23 * t))))
+    data[i] += strength * (drop * .65 + rumble * 3) * Math.min(1, t * 170) * Math.exp(-decay * t)
+  }
+}
+
+/** Bake a strained exhale and landing or a collapsing vehicle with scattered secondary impacts. */
+export function finaleClip(context: AudioContext, cue: 'wail' | 'rasp' | 'crash') {
+  const metal = cue === 'crash'
+  const buffer = context.createBuffer(1, Math.round(rate * (metal ? 2.85 : 2.45)), rate)
   const data = buffer.getChannelData(0)
-  for (let i = 0; i < data.length; i++) {
-    const t = i / rate
-    const thud = Math.sin(tau * (62 * t + 2 * (1 - Math.exp(-38 * t)))) * Math.exp(-7 * t)
-    let sound = thud * .92
-    for (const [at, hz] of notes) {
-      const age = t - at
-      if (age <= 0) continue
-      const phase = tau * age * hz
-      sound += (.42 * Math.sin(phase) + .13 * Math.sin(phase * 2.06) + .08 * Math.sin(phase * 3.74)) *
-        Math.min(1, age * 190) * Math.exp(-3.9 * age)
+  if (metal) {
+    impact(data, 0, 1.2, 2.2)
+    impact(data, .58, .73, 4)
+    impact(data, 1.37, .42, 6)
+    const low = resonance(140), high = resonance(220)
+    for (let i = 0; i < data.length; i++) {
+      const t = i / rate, noise = Math.random() * 2 - 1
+      const slide = Math.exp(-1.35 * t)
+      const scrape = low(noise, 280 + 490 * slide) + 2.6 * high(noise, 975 + 1330 * slide)
+      const strain = Math.max(0, Math.sin(t * 11) + .43 * Math.sin(t * 31))
+      data[i] += scrape * (.28 + strain * .78) * Math.min(1, t * 8) * Math.exp(-1.5 * t)
     }
-    data[i] = Math.tanh(sound) * Math.min(1, t * 250, (data.length - 1 - i) / 1400)
+    for (let i = 0; i < 13; i++) {
+      const at = Math.round((.25 + .135 * i + .1 * Math.random()) * rate)
+      const shard = resonance(160 + i * 18)
+      const hz = 650 + Math.random() * 2450
+      for (let j = 0; j < rate / 6; j++) {
+        const clack = shard(Math.random() * 2 - 1, hz)
+        data[at + j] += clack * Math.exp(-36 * j / rate) * (2 - .09 * i)
+      }
+    }
+  } else {
+    const onset = Math.round(rate * .105)
+    vocal(data.subarray(onset, onset + Math.round(voices[cue].length * rate)), cue)
+    impact(data, .015, .42, 6)
+    impact(data, 1.78, .37, 9)
+  }
+  for (let i = 0; i < data.length; i++) {
+    const echo = .29 * (data[i - 3030] ?? 0) + .17 * (data[i - 5110] ?? 0)
+    data[i] = Math.tanh(data[i] + echo) * Math.min(1, (data.length - 1 - i) / 3600)
   }
   return buffer
 }

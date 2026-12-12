@@ -355,3 +355,19 @@ test('invalid, incompatible or impossible checkpoint histories are discarded saf
     expect(fresh.run).toEqual(createRun())
   }
 })
+
+test('the fractional presentation clock moves between fixed steps without changing the saved speed', () => {
+  const game = new Session()
+  game.speed = 3
+  game.toggle()
+  game.advance(7)
+  expect(game.run.tick).toBe(0)
+  expect(game.presentationTick).toBeCloseTo(.42)
+  game.advance(10)
+  expect(game.run.tick).toBe(1)
+  expect(game.presentationTick).toBeCloseTo(1.02)
+  game.toggle()
+  game.advance(1000)
+  expect(game.presentationTick).toBeCloseTo(1.02)
+  expect(game.speed).toBe(3)
+})

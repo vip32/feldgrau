@@ -16,7 +16,9 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **Ten waves · 10:30** · Keep the station running through the final departure. The [mixed-wave guide](docs/mixed-playtest.md) covers six approaches, three infantry roles, trucks, command cars, tanks and air raids. The [pilot guide](docs/pilot-review.md) explains the two trains, the radio call and the last carriage.
 
-[![The final capture countdown at the train](docs/prototype/mixed-capture.jpg)](https://vip32.github.io/feldgrau/)
+[![An eight-second capture begins at the station gate in the final wave](docs/prototype/yard-capture.jpg)](https://vip32.github.io/feldgrau/#yard)
+
+**Follow the red arrows.** All six approaches lead to the striped gate beside the engine. Attackers want to stop the train. Each squad or command car that gets through takes 10 points from the station’s 100. A tank has to hold the gate for eight mission seconds to take 20. Trucks drop off squads and reverse away. If the station reaches zero, the train is stranded. Keep one point or more through 10:30 to win.
 
 **Try the fighting.** Press **M** for sound. Click **B+** on the snow or press **Z** and choose outpost B. Confirm construction, press **N** and confirm the early wave. Crews fire automatically. Click a squad or press **I** for an extra burst. Press **K** to pause over the yard, pick a squad with the mouse or arrows, then confirm with **Enter**. **Esc** cancels for free.
 
@@ -60,13 +62,13 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Select a building | Click it or press **1** for the workshop, **2** for the warehouse, **3** for the freight shed or **4** for the water tower |
 | Center the selection | **Space** with the yard focused, or click the building name |
 | Reset the camera | **R** or **Home** |
-| Open [settings](docs/prototype/yard-settings.jpg) | **Comma** or the sliders on the right. The clock stops while the menu is open. Choose graphics quality here or disable combat cries and the automatic wave camera separately. |
+| Open [settings](docs/prototype/yard-settings.jpg) | **Comma** or the sliders on the right. The clock stops while the menu is open. Choose graphics quality here or disable combat cries and the automatic zoom with slow motion separately. |
 | Switch between afternoon and dusk | **T** |
 | Pause or resume weather and ambient flights | **F** |
 | Replay the flyover from the current view | **G** |
 | Toggle speech and effects, initially muted | **M** |
 | Toggle German subtitles | **U** |
-| Watch the live yard | **Tab** hides the entire HUD during play, including captions. **Tab**, **Esc** or a click brings it back. The clock keeps running. |
+| [Compact view](docs/prototype/yard-compact.jpg) | **Tab** during play clears the panels and map. Click units and posts as usual. The gate, warnings and two quick orders stay available. **Tab** or **Esc** brings the panels back. |
 | Photo mode | **P** hides the interface and suspends the mission. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
 | Help | **H** or **?** opens the German controls guide. **Esc** closes it. |
 

@@ -34,7 +34,7 @@ The interface sends a booking request. The simulation checks the deadline, budge
 
 ### Mission time and radio decisions
 
-The current simulation advances in 50 ms steps. Faster speeds multiply the number of steps. Pause stops them. The renderer shows the latest committed step. The [replay tests](../tests/unit/session.test.ts) compare outcomes, balances and checkpoint strings at 30 and 60 frames per second. Interpolation between states is a possible visual improvement.
+The current simulation advances in 50 ms steps. Faster speeds multiply the number of steps. Pause stops them. The renderer normally shows the latest committed step. A [wave ending](architecture.md#wave-and-departure-cues) slows the clock input and samples animation ages between steps. Commands and saves stay on whole ticks. The [replay tests](../tests/unit/session.test.ts) compare outcomes, balances and checkpoint strings at 30 and 60 frames per second. Continuous interpolation of moving groups remains a possible improvement.
 
 For the [wave 4 radio choice](the-last-train.md#thirty-seconds), the local delivery countdown triggers the pause. Stop any remaining steps in that frame so a player at triple speed sees the same decision as a player at normal speed.
 

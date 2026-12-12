@@ -9,6 +9,7 @@ import { endurance } from '../simulation/combat'
 import { rules, ticksPerSecond, workshopOpen, type Group, type Run } from '../simulation/run'
 import { siteName } from './orders'
 import { icon } from './icons'
+import { stationPin } from './station'
 import { silhouette } from './forecast'
 
 const transform = ({ x,y }: { x: number; y: number }) => `translate(${x}px,${y}px) translate(-50%,-100%)`
@@ -21,7 +22,7 @@ export function battleMarkers(overlay: HTMLElement) {
   const groups = overlay.querySelector<HTMLElement>('#groups')!
   const map = overlay.querySelector('.overview svg')!
   map.insertAdjacentHTML('beforeend', `<g>${routes.map(path => `<polyline points="${path.map(p => [p.x,-p.z].join(',')).join(' ')}"
-    stroke="#fc8568" stroke-dasharray="2 1" stroke-width=".8" fill="none"/>`).join('')}</g><g id="units"></g>`)
+    stroke="#fc8568" stroke-dasharray="2 1" stroke-width=".8" fill="none"/>`).join('')}</g>${stationPin}<g id="units"></g>`)
   const units = map.querySelector('#units')!
   // Keep the roof buttons reachable beneath the clock, including its news row.
   // Cache layout outside the draw loop to avoid a style flush per post and tick.

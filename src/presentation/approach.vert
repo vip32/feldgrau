@@ -92,7 +92,7 @@ void main() {
   color = paint.rgb * (sky * (.8 + .31 * norm.y) + sun * mix(vec3(.67, .54, .4), vec3(.19, .16, .15), dusk));
   color += vec3(.36, .141, .045) * (hit * hit + shot * shot * max(0., n.x));
   vec4 point = world * vec4(p, 1.);
-  fade = smoothstep(2.13, 3., age);
+  fade = smoothstep(5.5, 7., age);
   footprint = vec2(0.);
   if (part > 4.5) {
     footprint = position.xz / .47;

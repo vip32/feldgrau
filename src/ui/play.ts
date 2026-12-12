@@ -10,6 +10,7 @@ import { nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
 import { Session } from '../simulation/session'
 import { research } from './research'
 import { support } from './support'
+import { stationMarker } from './station'
 import { battleMarkers } from './markers'
 import { alerts } from './alerts'
 import { clock, money, points, schedule, type Sheet } from './mission'
@@ -47,6 +48,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   const undo = get('[data-play="undo"]')
   const train = get('.timetable')
   const news = get('#news')
+  const gate = stationMarker(overlay)
   const markers = battleMarkers(overlay)
   const signals = alerts(overlay)
   let previous: number | null = null
@@ -91,16 +93,17 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
 
   let watching = false
   function display(mode: 'play' | 'watch' | 'photo') {
-    const wasPhoto = overlay.hidden && !watching
+    const wasPhoto = overlay.hidden
     watching = mode === 'watch'
-    overlay.hidden = mode !== 'play'
+    overlay.toggleAttribute('data-minimal', watching)
+    overlay.hidden = mode === 'photo'
     if (wasPhoto || mode === 'photo') previous = null
     requestDraw()
   }
 
   function running() {
     return session.mode === 'playing' && session.run.status === 'holding' && !document.hidden &&
-      (watching || !overlay.hidden) && !overlay.querySelector('dialog[open], :popover-open')
+      !overlay.hidden && !overlay.querySelector('dialog[open], :popover-open')
   }
 
   function show(title: string, content: string, kind: string) {
@@ -127,12 +130,12 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     requestDraw()
   }
 
-  function sync() {
+  function sync(timeScale = 1) {
     const now = performance.now()
     const { run } = session
     const { station: before, cleared, delivery: state } = run
     if (running()) {
-      if (previous !== null) session.advance(now - previous)
+      if (previous !== null) session.advance((now - previous) * timeScale)
       previous = now
     } else previous = null
     if (watching && (run.radio === 'pending' || run.status !== 'holding')) display('play')
@@ -147,8 +150,9 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     }
     if (session.saved) persist()
     if (run.tick === lastTick) return
+    // A final crossing can also pay the wave reward. Keep the loss visible.
     if (before !== run.station) announce(de.breach + ' · −' + (before - run.station))
-    if (run.cleared > cleared) {
+    else if (run.cleared > cleared) {
       const save = run.cleared < waves.length && local ? ' · ' + de.saved : ''
       announce(de.wave + ' ' + run.cleared + ' · +' + money(rules.waveReward) + save)
     }
@@ -222,7 +226,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     if (!local && session.saved) info.push(de.unsaved)
     else if (notice && run.tick <= noticeUntil) info.push(notice)
     else if (run.delivery === 'booked' && mode === 'ready' && run.posts.some(post => post.upgrade)) info.push(text.ready)
-    else if (!run.posts.length && mode === 'ready' && !session.saved) info.push(de.startHint)
+    else if (!run.posts.length && mode === 'ready' && !session.saved) info.push(de.goal)
     else if (run.cleared === 0 && run.groups.length && run.posts.length) info.push(de.volleyHint)
     if (run.priorityUntil > run.tick) info.push(de.priority + ' · ' + clock((run.priorityUntil-run.tick)/ticksPerSecond))
     news.textContent = info.join(' · ')
@@ -239,6 +243,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       if (hudChanged || lastSecond !== Math.floor(run.tick / ticksPerSecond)
         || (lastTick < run.priorityUntil && run.tick >= run.priorityUntil)
         || run.groups.length !== get('#groups').childElementCount) refresh()
+      gate(view, size, run, session.mode !== 'playing')
       markers(view, size, session.preview, session.mode === 'ready')
       weapons.update(session.preview, view, size)
     }

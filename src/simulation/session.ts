@@ -114,6 +114,11 @@ export class Session {
     return true
   }
 
+  /** Include the unspent fraction of the current tick for smooth slow-motion rendering only. */
+  get presentationTick(): number {
+    return this.run.tick + Math.max(0, this.carryMs / stepMs)
+  }
+
   /** Advance by positive finite wall milliseconds. Discard excess time on entering the radio pause. */
   advance(ms: number): void {
     if (this.mode !== 'playing' || this.run.status !== 'holding' || !Number.isFinite(ms) || ms <= 0) return

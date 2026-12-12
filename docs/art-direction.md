@@ -35,7 +35,9 @@ The [combat revision](combat-review.md) keeps the station silhouette and warm pl
 
 During play, let the familiar engine sound fall away as a German voice breaks in. The [radio choice](the-last-train.md#thirty-seconds) stays readable independently of audio, shadows and the flight animation. Keep the elevated camera under player control. On Low, retain both silhouettes and simplify their shadows. Give aircraft no selection area so the player can still select a building underneath.
 
-The [current yard](mixed-playtest.md#watch-a-wave) keeps one settings control at the right edge. During a wave the player can put the whole interface away. For the last defeat, draw the eye toward the motion on the road, dim secondary controls and pick out the reward in brass. Lift the view if the workshop masks the figures. Give the player back the original framing within 1.2 seconds. A brief chime carries this beat with camera movement disabled.
+The [current yard](mixed-playtest.md#watch-a-wave) keeps one settings control at the right edge. The compact view keeps the unit controls and station sign. Use striped gateposts and warm lanterns to connect the six red approaches to the train. The sign turns red when attackers break through or a tank starts taking the gate.
+
+For a final defeat, dim secondary controls and pick out the reward in brass. Lift the view if the workshop masks the figures. Give the fall or collapsing vehicle time to settle in slow motion. Return to the original framing over the last 1.4 seconds of a 3.85-second shot. Sound follows the group that fell even with camera movement disabled.
 
 ## Creative references
 

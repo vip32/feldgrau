@@ -53,7 +53,7 @@ test('muted and unavailable devices are silent, and enabling a shared device syn
   expect(await sound.enable(context)).toBe(true)
   expect(await sound.enable(context)).toBe(true)
   expect(voices).toHaveLength(0)
-  expect(clips).toHaveLength(13)
+  expect(clips).toHaveLength(15)
   for (const clip of clips) {
     expect(clip.every(value => Number.isFinite(value) && Math.abs(value) <= 1)).toBe(true)
     expect(clip.some(value => Math.abs(value) > .3)).toBe(true)
@@ -168,7 +168,7 @@ test('infantry calls rotate, respect seven real seconds and give way to a single
       id, fellAt: ++run.tick, lane: 0, progress: .7, variant: 'line', health: 0, maxHealth: 4, facing: 0,
       lastShot: -100, lastHit: 0, entered: 0, travelTicks: 210,
     })
-    sound.update(run, home, calls, clear ? home : undefined)
+    sound.update(run, home, calls, clear ? { ...home, kind: 'infantry' } : undefined)
   }
   fall(1, 0)
   expect(voices).toHaveLength(0)
@@ -183,10 +183,38 @@ test('infantry calls rotate, respect seven real seconds and give way to a single
   fall(47, 16)
   expect(new Set(voices.map(v => v.buffer)).size).toBe(3)
   fall(58, 16.3, true, true)
-  sound.update(run, home, true, home)
+  sound.update(run, home, true, { ...home, kind: 'infantry' })
   expect(voices[2].stop).toHaveBeenCalledOnce()
   expect(voices).toHaveLength(4)
   sound.silence()
-  sound.update(run, home, true, home)
+  sound.update(run, home, true, { ...home, kind: 'infantry' })
   expect(voices).toHaveLength(4)
+})
+
+test('the last infantry voice obeys the reaction setting while metal replaces the ordinary wreck sound', async () => {
+  const { context, voices, pans } = device()
+  const sound = battleSound()
+  await sound.enable(context)
+  const run = createRun()
+  sound.update(run, home)
+  const foot = { x: 7, z: 0, kind: 'infantry' as const }
+  run.tick++
+  sound.update(run, home, false, foot)
+  expect(voices).toHaveLength(0)
+  for (let i = 0; i < 2; i++) {
+    run.tick++
+    sound.update(run, home, true, foot)
+    voices[i].onended()
+  }
+  run.events.push({ ...event(1, ++run.tick, 'bomb'), cause: 'wreck' })
+  sound.update(run, home, false, { x: -7, z: 0, kind: 'vehicle' })
+  expect(voices).toHaveLength(3)
+  expect(new Set(voices.map(v => v.buffer)).size).toBe(3)
+  expect(voices.every(v => v.buffer!.getChannelData(0).length > 2 * 24000)).toBe(true)
+  expect(pans[2].value).toBeCloseTo(-pans[0].value)
+  voices[2].onended()
+  run.events.push({ ...event(2, ++run.tick, 'bomb'), cause: 'wreck' })
+  sound.update(run, home)
+  expect(voices[3].buffer).toBe(voices[2].buffer)
+  expect(voices[3].playbackRate.value).toBeGreaterThan(voices[2].playbackRate.value)
 })

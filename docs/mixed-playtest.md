@@ -16,15 +16,35 @@
 6. Click a group or press **I** for a free directed burst every five seconds. **K** opens the friendly support preview. Move with the arrows and confirm with **Enter**, or cancel with **Esc**. Friendly support, priority, the radio delay and blackouts draw from the same three points. One recharges each minute.
 7. For a closer look, **Q** and **E** turn the view, **+** and **−** zoom, and **R** restores the combat framing. The workshop can briefly hide part of the eastern road. Vehicle badges and the minimap stay visible from above.
 
+## Follow the approaches
+
+The attackers want to block the last train. The six red routes converge on the gold ring by the striped posts. The diamond on the site plan and minimap marks the same entrance. During a wave the arrows follow occupied roads. Pause with **V** to see all six again.
+
+| What reaches the gate | What happens |
+| --- | --- |
+| Infantry squad or command car | The group passes through. The red sign reports a loss of 10 station points per group. No body or wreck appears. |
+| Tank | The countdown starts. Stopping the tank before eight mission seconds expire prevents the loss. A completed capture costs 20 points once. |
+| Truck | It unloads before the gate and reverses away. Its passengers can still break through. |
+
+The station starts at 100. A loss that takes it to zero stops the train immediately, even at 10:30. Any remaining condition after crossings at 10:30 lets it depart. Crew interruptions affect how many attackers get through. They do not deduct station points directly.
+
+**Try an undefended opening.** Start a fresh game with **V** and place nothing. At 00:45 four squads reach the gate together. Watch the sign turn red and the condition drop to 60. At 00:54 the next four leave 20. The wave reward still arrives. The train remains at risk.
+
+| [A breach in daylight](prototype/yard-breach.jpg) | [A capture at dusk](prototype/yard-capture.jpg) |
+| --- | --- |
+| ![The first four squads get through, costing 40 points](prototype/yard-breach.jpg) | ![The countdown shows what the tank can cost if it stays at the gate](prototype/yard-capture.jpg) |
+
 ## Watch a wave
 
-**Tab** hides everything over the yard while the mission runs. Press **Tab** again, **Esc** or click once to return. The radio decision, defeat or departure brings the display back automatically. The carriage deadline still runs while watching. **P** pauses for a photograph. Tab navigation remains available during setup, tactical pause and inside dialogs.
+**Tab** switches to the [compact view](prototype/yard-compact.jpg) during play. The title, map, resource bars, clock, selection panel, route lines and order strip disappear. Click squad markers or crew flags, order the reserve, and use the two small buttons in the lower right. The gate, time-sensitive alerts, carriage decision and enabled subtitles remain. The clock keeps running. **Tab** or **Esc** restores the full display. The radio, defeat and departure restore it automatically. **P** removes everything and pauses for a photograph. Tab still navigates setup, tactical pause and dialogs.
 
-**Comma** or the sliders on the right opens [settings](prototype/yard-settings.jpg). Switch on sound with **M**. Try disabling just the short combat cries or the camera move. Subtitles, lighting, weather, flyover replay, graphics quality, photo mode and help are available in the same menu. Changes last for this page session.
+**Comma** or the sliders on the right opens [settings](prototype/yard-settings.jpg). Switch on sound with **M**. Try disabling combat cries or the combined zoom and slowdown. Subtitles, lighting, weather, flyover replay, graphics quality, photo mode and help are available in the same menu. Changes last for this page session.
 
 **Read a post.** Hover over a flag or open it to see pressure. The red strip fills as a crew comes under fire. A red number counts down to automatic recovery in mission seconds. Ground pressure costs two seconds. An uncovered raid costs six, or two with a blackout. The relief upgrade absorbs one ground interruption per wave. The mobile reserve stays available once parked. Scorch marks are cosmetic. The station alone can fail, from breaches and completed captures.
 
-**Watch the first finish.** With the two rapid roofs above, no training or direct orders, the first wave ends at 00:50.4. The chime sounds as the camera moves in and back. When a roof blocks the last squad the camera rises above it. Pan to interrupt the move. A breach can end a wave without a chime or zoom. With reduced motion the camera stays put.
+**Watch the first finish.** With the two rapid roofs above, no training or direct orders, the first wave ends at 00:50.4. The camera takes 1.35 seconds to move in, holds for 1.1 seconds and eases back over 1.4 seconds. It rises if the workshop masks the last group. Watch the fall at 0.22× until the pullback restores your chosen speed. Infantry stay on the ground and fade by about seven mission seconds. With sound enabled, listen for a drawn-out cry and impact for infantry or metal buckling and settling for a vehicle. Ordinary wrecks use a quicker, quieter crash.
+
+Pan, change speed or pause to interrupt. Reduced motion and the camera setting both suppress the zoom and the slowdown. A successful breach gets the loss indicator even when it ends a wave. Reloading a checkpoint skips the previous finish.
 
 | [Wave ending](prototype/yard-clear.jpg) | [Departure](prototype/yard-departure.jpg) |
 | --- | --- |

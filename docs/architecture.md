@@ -276,7 +276,7 @@ The [arrival scheduler](../src/simulation/column.ts) expands each wave into time
 stateDiagram-v2
     [*] --> Setup
     Setup --> Running: Start or confirm early wave
-    Running --> Running: Toggle live HUD with Tab
+    Running --> Running: Toggle compact controls with Tab
     Running --> Paused: Tactical pause
     Paused --> Running: Apply queued orders and resume
     Running --> Running: Resolve wave and save between waves
@@ -310,6 +310,11 @@ flowchart LR
     Command --> Session
     Session --> Tick["Combat step on committed run"]
     Tick --> Active["Live groups, pressure, recovery and falls"]
+    Active --> Routes["Highlight occupied approaches"]
+    Tick --> Gate["Station condition and capture deadline"]
+    Gate --> Sign["Report points lost or seconds left"]
+    Routes --> Project["Project with the yard camera"]
+    Sign --> Project
     Tick --> History["Timed events with increasing IDs"]
     Active --> Models["Crew and infantry poses"]
     History --> Frames["One reusable effect batch"]
@@ -318,7 +323,8 @@ flowchart LR
 
 - **Camera and input.** Starting from the original setup view brings the approaches into frame at 88%, clearing the default workshop highlight. An explicit selection or an adjusted camera stays where the player left it. On wide screens the forecast takes the place of the chapter banner. **R** restores the combat framing during play. The air dialog temporarily projects all six roads at 80%, including squads outside a close-up. The previous view returns on close. Dragging still pans. Clicking near a squad takes precedence over selecting the building behind it.
 - **Return fire.** Hits add pressure to a nearby active crew. Four marks interrupt a roof post, seven interrupt a ground post. A veteran adds one to the threshold. A relief crew absorbs the first ground interruption in each wave. Ground interruptions last two seconds. [Post markers](../src/ui/markers.ts) show the remaining whole seconds, rounded up from `disabledUntil`. The [crew sheet](../src/ui/orders.ts) reads the same tick and pressure threshold. Damage marks never remove a crew. A shot toward the station without a nearby post is a visual cue. Breaches and completed captures cost station points. Clearing the last pack pays once and clears residual pressure.
-- **Presentation.** The run retains defeated squads for 64 ticks and events for 46 ticks after their start. [Frame generation](../src/presentation/battleFrames.ts) writes up to 768 quads into one shared buffer. The [vertex](../src/presentation/battle.vert) and [fragment](../src/presentation/battle.frag) shaders render trails, snow spray, smoke, flashes, the warning and impact. Overflow drops visuals only. Reduced motion keeps the warning and short hit feedback. The [support flight](../src/presentation/flight.ts) temporarily uses the same aircraft pair as the radio pass. Freezing weather hides that flight without changing the order.
+- **The station entrance.** The [railway](../src/presentation/railway.ts) places static striped posts, lamps and a crossing at the common [route endpoint](../src/content/field.ts). [The station overlay](../src/ui/station.ts) projects all six SVG paths with one transform and filters them by active lanes. It draws the destination ring, raises the sign for approaching vehicles, reads the capture deadline and accumulates observed losses over a five-second window. A replacement run clears the loss display. The overview diamond uses the same coordinates. These marks ignore pointer events. [The playtest guide](mixed-playtest.md#follow-the-approaches) explains the loss rules.
+- **Presentation.** The run retains defeated squads for 144 ticks and events for 46 ticks after their start. [Frame generation](../src/presentation/battleFrames.ts) writes up to 768 quads into one shared buffer. The [vertex](../src/presentation/battle.vert) and [fragment](../src/presentation/battle.frag) shaders render trails, snow spray, smoke, flashes, the warning and impact. The infantry shader fades bodies between 5.5 and 7 seconds after each stagger. A breach draws no fall or explosion. Overflow drops visuals only. Reduced motion keeps the warning and short hit feedback. The [support flight](../src/presentation/flight.ts) temporarily uses the same aircraft pair as the radio pass. Freezing weather hides that flight without changing the order.
 - **Sound.** A user gesture enables the battle mixer on the existing aircraft audio context. It synthesizes short buffers locally and varies pitch, level and stereo position. The mixer skips stale events, caps overlapping sources and stops on mute, suspension or a hidden page. Returning from a checkpoint never replays the entire sound history.
 
 ## Mixed waves and hostile flights
@@ -414,10 +420,14 @@ flowchart TD
     Step["Advance the live session"] --> Clear{"Fresh wave-ending defeat?"}
     Clear -->|No| Fall{"Eligible recent infantry fall?"}
     Fall -->|Yes| Call["Optional wordless call after cooldown"]
-    Clear -->|Yes| Chime["Low impact and two notes"]
+    Clear -->|Yes| Kind{"Final group?"}
+    Kind -->|Infantry| Cry["Optional long cry and landing"]
+    Kind -->|Vehicle| Crash["Full metal crash"]
     Clear -->|Yes| Move{"Camera enabled and motion allowed?"}
     Move -->|Yes| Shot["Sample a temporary elevated view"]
-    Shot --> Draw["Project scene, markers and minimap together"]
+    Shot --> Scale["Ease mission time back from 0.22x"]
+    Scale --> Step
+    Shot --> Draw["Sample poses and project the yard"]
     Move -->|No| Draw
     Step --> End{"Successful departure?"}
     End -->|Yes| Time["Visible exit seconds until skip or report"]
@@ -425,14 +435,16 @@ flowchart TD
     Time --> Pass["Two planes and stereo engine positions"]
     Train --> Draw
     Pass --> Draw
-    Chime --> Mix["Shared audio device when enabled"]
+    Cry --> Mix["Shared audio device when enabled"]
+    Crash --> Mix
     Call --> Mix
     Pass --> Mix
     Train --> Mix
 ```
 
-- **Temporary framing.** A single scene pick at the projected group position checks for a blocking building. The 1.2-second move tightens the view by up to 52% within the zoom cap and, only when blocked, increases downward pitch from 36° to 72°. The base view stays untouched. Input, another wave, a pause or reduced motion cancels the move. Returning to the base view also redraws the marker layer.
-- **Sound.** The [mixer](../src/presentation/battleSound.ts) caches [three vocal gestures and one chime](../src/presentation/reactionSound.ts). One in eleven group IDs is eligible for a call on an infantry fall within five ticks. A seven-second audio clock limit applies at every mission speed. The chime takes priority over a cry and can play with the camera disabled. Muting, pausing and replay discard old events.
+- **Temporary framing.** A single scene pick at the projected group position checks for a blocking building. A 1.35-second push tightens the view up to 2.1 times its starting magnification, capped at 185%. Only an obstruction increases pitch from 36° to 72°. After a 1.1-second hold, a 1.4-second pullback returns to the unchanged base camera. Camera input, a speed change, another wave, pause, hidden page or reduced motion cancels it.
+- **Time.** The shot uses visible frame time. [Play](../src/ui/play.ts) scales the elapsed input to [Session](../src/simulation/session.ts) so that even at 3× the mission advances at 0.22× until the pullback. The multiplier eases back to one while the selected speed stays intact. Only the renderer reads a fractional tick during the shot for smooth motion between 50 ms steps. The rule engine, orders and checkpoints keep their integer ticks. Disabling the camera also disables the time change.
+- **Sound.** The [mixer](../src/presentation/battleSound.ts) caches [three short calls, two extended cries and a mechanical crash](../src/presentation/reactionSound.ts). One in eleven group IDs is eligible for a call on an infantry fall within five ticks. A seven-second audio clock limit applies at every mission speed. The final defeat silences any short call and selects its sound by group type, independent of the camera setting. Ordinary wrecks reuse the crash at reduced gain and increased speed. Turning off cries leaves mechanical sounds intact. Muting, pausing and replay discard old events.
 - **Train.** The [playback controller](../src/ui/playback.ts) supplies visible departure seconds to both the flight and [rail mixer](../src/presentation/trainSound.ts). The latter samples distance from the same acceleration curve as the scene. The pass crosses at 4.25 seconds, even with ambient weather frozen. Hiding the page stops the sources. Returning resumes the train at the picture offset. The report stops the pass and rail track together.
 
 ## Checkpoint replay
@@ -501,7 +513,7 @@ sequenceDiagram
 - **Pointer.** The canvas captures a press. Moving at least four CSS pixels starts a pan. Releasing after a drag leaves the selection alone. On a click, Babylon.js checks the selectable meshes and a miss clears the selection. Hover uses the same picking operation.
 - **Keyboard and buttons.** Keys **1–4** index directly into `sites`. The previous and next buttons call `adjacentSite`. All paths converge on `showSite`. Keep the original site references because cycling and the selection counter use `sites.indexOf`.
 - **Outline.** The panel projects approximate foundation, eave and roof corners and joins their outermost points into an SVG polygon. The outline stays visible through intervening scenery. Clicking still tests the 3D mesh, so an empty corner inside the outline can miss.
-- **Modes.** During live play, **Tab** hides the entire overlay while **P** also suspends the clock. Both keep camera movement available. A click without dragging or **Esc** restores the overlay without issuing an order. The radio decision and both endings always restore the live overlay. The settings popover opens from the sliders or comma key. Setup, tactical pause, settings and modal dialogs retain keyboard navigation.
+- **Modes.** During play **Tab** toggles the compact layout with `data-minimal`. The overlay stays interactive for unit clicks, flags, reserve placement and quick orders. The gate sign, urgent alerts and enabled captions remain. **Esc** restores the panels. **P** alone hides the whole overlay and stops the clock for photography. Both modes allow camera movement. The radio decision and both endings always restore the live overlay. The settings popover opens from the sliders or comma key. Setup, tactical pause, settings and modal dialogs retain keyboard navigation.
 
 ## Camera coordinates
 
@@ -601,7 +613,7 @@ flowchart TD
 | [Mixed-wave tests](../tests/unit/escalation.test.ts), [vehicles](../tests/unit/vehicleModels.test.ts) and [flights](../tests/unit/airRaid.test.ts) | Slot totals, passenger counts, escort links, capture, coverage and blackout, crew progression, reserve timing, replay and six route rotations. | Campaign transfer and balance with new players. |
 | [Combat](../tests/unit/combat.test.ts), [figures](../tests/unit/infantry.test.ts), [effects](../tests/unit/battleFrames.test.ts) and [audio](../tests/unit/battleSound.test.ts) | Timed orders, mixed squads, shell overlap, pressure, falls, long replays, instance transforms, bounded effects and mute. | Check spacing, action legibility and the balance with speech by playing at normal speed. |
 | [Run](../tests/unit/run.test.ts) and [session](../tests/unit/session.test.ts) | Timed orders at 30 and 60 fps, placement, upgrades, lane seeds, bookings, both endings, replay, queued orders, undo, speed changes and invalid saves. | Results on other rules versions. |
-| [Browser playthroughs](../tests/browser/mission.spec.ts) | Real controls and browser storage, reserved grid site, direct burst, cancelled and confirmed support, four branch combinations, a mixed finale, optional training after restart, keyboard navigation, zero points, default, defeat, retry and reloads around decisions. Advance the clock in controlled increments while Chromium draws ordinary frames. | Sustained hardware frame rate and campaign progression. |
+| [Browser playthroughs](../tests/browser/mission.spec.ts) | Compact controls, station losses and tank clearance at 640 × 360, browser storage, reserved grid site, direct burst, cancelled and confirmed support, four branch combinations, a mixed finale, optional training after restart, keyboard navigation, zero points, default, defeat, retry and reloads around decisions. Advance the clock in controlled increments while Chromium draws ordinary frames. | Sustained hardware frame rate and campaign progression. |
 | [Platform](../tests/unit/platform.test.ts) and [speech](../tests/unit/voice.test.ts) | Sign, light and cargo state, train movement, local clip inventory and mute behaviour. | Visual legibility and German listening quality. |
 | [Full-wave runner](../tools/benchmark/wave.mjs) | Replays a verified save through wave ten with audio, a friendly support call and a hostile two-flight pass in four directions at both zoom limits. Records page cadence and WebGL draw intervals separately. See the [procedure](pilot-review.md#repeat-the-measurement). | Monitor scan-out and GPU memory consumption. |
 | [Statistics tests](../tests/unit/benchmark.test.mjs) | Elapsed-time FPS, percentiles, rounding, stall counts and invalid input. | Actual browser frame pacing. |
