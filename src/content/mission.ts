@@ -15,10 +15,10 @@ export const mission = {
     { startSeconds: 390, count: 32, pack: 4, intervalSeconds: 5, health: 7 },
     { startSeconds: 450, count: 36, pack: 4, intervalSeconds: 5, health: 7 },
     { startSeconds: 510, count: 40, pack: 5, intervalSeconds: 5, health: 8 },
-    { startSeconds: 570, count: 45, pack: 5, intervalSeconds: 5, health: 8 },
+    { startSeconds: 570, count: 45, pack: 5, intervalSeconds: 5, health: 9 },
   ],
   budget: { rm: 850, commandPoints: 3 },
-  costs: { occupy: 150, build: 250, capacity: 200, range: 250, delivery: 150, priorityPoints: 1 },
+  costs: { occupy: 150, build: 250, capacity: 200, range: 250, aa: 200, master: 200, reserve: 200, delivery: 150, priorityPoints: 1 },
   delivery: { bookingClosesSeconds: 210, arrivalSeconds: 295, spaces: 1 },
   story: {
     radioSeconds: 215, delaySeconds: 30, duskSeconds: 330, archiveSeconds: 390,

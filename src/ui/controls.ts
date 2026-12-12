@@ -17,9 +17,9 @@ import { battleSound } from '../presentation/battleSound'
 import { engineSound } from '../presentation/engineSound'
 import { presets, type Quality } from '../presentation/quality'
 
-// Bring the six entrances above the order strip once the train mission begins.
+// Frame the six entrances above the order strip and the water tower beside the chapter banner.
 // The temporary support overview also fits squads beyond a player's close view.
-const combatView = { ...home, z: -12, zoom: .92 }
+const combatView = { ...home, x: -5.5, z: -9.5, zoom: .88 }
 const supportView = { ...home, z: -13, zoom: .8 }
 
 type Yard = Awaited<ReturnType<typeof makeYard>>
@@ -140,7 +140,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       sound.silence()
     }
     const attack = run.radio !== 'pending' && !paused && run.status === 'holding'
-    const impact = attack && !run.raid ? run.events.find(event => event.kind === 'bomb') : undefined
+    const impact = attack && !run.raid ? run.events.find(event => event.cause === 'support') : undefined
     const support = attack && run.raid ? supportFlight(run.raid, (run.tick - run.raid.impactTick) / ticksPerSecond)
       : impact ? supportFlight(impact.to, (run.tick - impact.tick) / ticksPerSecond) : []
     const planes = support.length ? support : formation(pass, seconds)
@@ -399,9 +399,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       return
     }
     if (key === ' ' && e.target instanceof HTMLButtonElement) return
-    if (!overlay.hidden && ['z','x','l','c','j','k','i'].includes(key)) {
+    if (!overlay.hidden && ['z','x','l','c','j','k','i','o'].includes(key)) {
       if (!e.repeat) {
-        if (key === 'k' || key === 'i') game.command(key === 'k' ? 'support' : 'volley')
+        if (key === 'o') game.command('blackout')
+        else if (key === 'k' || key === 'i') game.command(key === 'k' ? 'support' : 'volley')
         else if (key === 'c' || key === 'j') game.command(key === 'c' ? 'carriage' : 'speed')
         else {
           const order = key === 'z' ? 'build' : key === 'x' ? 'upgrade' : 'request'

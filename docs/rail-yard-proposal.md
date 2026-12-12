@@ -1,10 +1,10 @@
 # The Last Train · vehicles and the night raid
 
-**Design proposal · 12 December 2026 · Open for review**
+**Accepted design brief · 12 December 2026 · [Implementation, exact timing and playtests](mixed-playtest.md)**
 
-[Current combat](combat-review.md) · [Story and historical setting](the-last-train.md) · [Development plan](roadmap.md#rail-yard-combat-review)
+[Earlier combat](combat-review.md) · [Story and historical setting](the-last-train.md) · [Development plan](roadmap.md#rail-yard-combat-review)
 
-The current game sends three infantry variants along six routes. Crews have one permanent upgrade and the player can call friendly Stukas. The vehicles, hostile flights, anti-aircraft role and second upgrade described here are proposals. All encounters, timings and costs are fictional game values.
+This is the original design brief. The owner accepted the recommendations and asked for each heavier unit to enter a mixed wave gradually. The [implemented schedule](mixed-playtest.md#what-changes-during-the-ten-waves) staggers the last truck five seconds behind the tank. The current guide also records mobile reserves, veterans, training and the tests. All encounters, timings and costs are fictional game values.
 
 ## The moment to aim for
 

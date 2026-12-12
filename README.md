@@ -14,13 +14,15 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **Phase 3 · The Last Train** · Press **Enter** to watch the locomotive arrive under two Stukas. **Esc** opens the [chapter dossier](docs/prototype/dossier.jpg). A saved game opens directly in tactical pause. To watch again without disturbing a save, use a private window.
 
-**Ten waves · 10:30** · Keep the station running through the final departure. The [combat guide](docs/combat-review.md) covers six approaches, three squad types and four fortified outposts. The [pilot guide](docs/pilot-review.md) explains the two trains, the radio call and the last carriage.
+**Ten waves · 10:30** · Keep the station running through the final departure. The [mixed-wave guide](docs/mixed-playtest.md) covers six approaches, three infantry roles, trucks, command cars, tanks and air raids. The [pilot guide](docs/pilot-review.md) explains the two trains, the radio call and the last carriage.
 
-[![The final wave closes on the train at dusk](docs/prototype/combat-wave.jpg)](https://vip32.github.io/feldgrau/)
+[![The final capture countdown at the train](docs/prototype/mixed-capture.jpg)](https://vip32.github.io/feldgrau/)
 
 **Try the fighting.** Press **M** for sound. Click **B+** on the snow or press **Z** and choose outpost B. Confirm construction, press **N** and confirm the early wave. Crews fire automatically. Click a squad or press **I** for an extra burst. Press **K** to pause over the yard, pick a squad with the mouse or arrows, then confirm with **Enter**. **Esc** cancels for free.
 
-**Play for departure.** Follow the left guide to occupy the warehouse, choose a specialization and book the local delivery before 03:30. Reinforce the approaches as the waves grow. Answer the radio at 03:35. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after the first nine waves and at story decisions. This revision starts fresh if it encounters an older checkpoint.
+**Try the new roles.** The first truck appears at 02:40. The command car joins at 04:35. Use **X** at the water tower or a ground post to choose AA before the first hostile pass at 05:50. From dusk each role can buy a final upgrade. **L** dispatches a mobile reserve after wave three. A tank joins the infantry at 06:45. Watch for the capture ring at the station.
+
+**Play for departure.** Follow the left guide to occupy the warehouse, choose a specialization and book the local delivery before 03:30. Reinforce the approaches as the waves grow. Answer the radio at 03:35. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after the first nine waves and at story decisions. Version 4 starts fresh on older checkpoints. Winning unlocks optional training and a returning veteran in **B** during setup.
 
 ## Run the demo locally
 
@@ -46,6 +48,8 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Answer the radio | **Tab** and **Enter** choose a reply. **G** skips the aircraft. The clock stays stopped until you reply. |
 | Direct a burst | Click a squad or press **I** to let a crew choose. Repeat after five mission seconds. |
 | Call the Stukas | **K**, then click a squad or use the arrow keys. Confirm with **Enter** for one command point. The marked location stays fixed. |
+| React to an air warning | **O** spends one point on a blackout for exposed crews. AA automatically covers one flight per raid, or two with the final upgrade. |
+| Move the reserve | **L**, select A–D and confirm. First call costs 200 RM, subsequent moves are free. |
 | Assign the last carriage | **C** or the left guide during waves eight and nine. Review both outcomes and confirm. Without an order the waiting passengers board at 09:30. |
 | Skip the departure | **Esc**, **V** or the report button. The report can be reopened after closing it. |
 | Start the next wave early | **N** or the wave countdown. Review the warning before confirming. |
@@ -88,7 +92,7 @@ For individual steps, run these from the same folder.
 | `npm run test:browser` | Exercise the opening and dossier, then play through victory, defeat and checkpoint recovery in Chromium and check the yard controls. Build first and leave port 4173 free for the test server. |
 | `npm run check` | Run the unit tests, build and browser tests in order. |
 | `npm run benchmark -- low` | After a build, replay the camera route on Low at 1280 × 720 on a real GPU. Use `medium`, `high` and `ultra` for 1080p, 1440p and 2160p. See the [setup and results](docs/flyover-review.md#repeat-the-test). |
-| `npm run benchmark -- low wave` | Measure wave eight at 1× and 3× with cold and warm caches. Use `medium wave` for the desktop. See the [procedure](docs/pilot-review.md#repeat-the-measurement). |
+| `npm run benchmark -- low wave` | Measure the mixed finale with sound at 1× and 3× with cold and warm caches. Use `medium wave` for the desktop. See the [procedure](docs/pilot-review.md#repeat-the-measurement). |
 
 The [automated workflow](.github/workflows/checks.yml) installs the browser and its Linux dependencies before running the same checks. After a push to `main` passes, it publishes the tested build to [GitHub Pages](docs/architecture.md#build-and-delivery). Pull requests run the checks without publishing.
 
@@ -111,7 +115,7 @@ The two Stukas from the title return in wave four. A crew radios from overhead. 
 | Agreed direction, proposals and open questions | [Decision log](docs/decisions.md) |
 | Play loop, economy, progression and defeat | [Game design](docs/game-design.md) |
 | Historical and alternate timelines across twelve chapters | [Campaign](docs/campaign.md) |
-| Current objective, ten waves, timetable and choices | [Yard combat](docs/combat-review.md) · [Pilot playtest](docs/pilot-review.md) · [Voice production](docs/voices.md) |
+| Current objective, ten waves, timetable and choices | [Mixed waves](docs/mixed-playtest.md) · [Pilot playtest](docs/pilot-review.md) · [Voice production](docs/voices.md) |
 | Story mission and playtest criteria | [The Last Train](docs/the-last-train.md) |
 | Visual direction, sound, camera and interface | [Art direction](docs/art-direction.md) |
 | Tailoring, materials, insignia and sources | [Costume guide](docs/costume-guide.md) |

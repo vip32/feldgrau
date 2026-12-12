@@ -14,7 +14,7 @@ The [title screen](prototype/title.jpg) leads into an [eight-second arrival](pro
 
 ## What the player should see immediately
 
-The water tower stands at the upper left. A railway cuts diagonally through the center. Warm platform lights lead the eye to the train. Three buildings and [four fortified sites](combat-review.md) are available at setup. Six approaches converge south of the railway. A fourth, the workshop, is selectable but locked. Only the outer walls of the factory remain. Side roads stay visible even in falling snow.
+The water tower stands at the upper left. A railway cuts diagonally through the center. Warm platform lights lead the eye to the train. Three buildings and [four fortified sites](mixed-playtest.md) are available at setup. Six approaches converge south of the railway. A fourth, the workshop, is selectable but locked. Only the outer walls of the factory remain. Side roads stay visible even in falling snow.
 
 > **Fictional announcement**
 >
@@ -29,15 +29,15 @@ In December 1942 the German Sixth Army under [Friedrich Paulus](https://www.dhm.
 | Stage | Decision | Visible result |
 | --- | --- | --- |
 | Before wave 1 | Use the existing shed or choose a new grid site. | Preview the selection outline, cost and available space before confirmation. |
-| Waves 1–3 | Pick a specialization, try a direct burst or a support call, and reserve space on the next local transport. | Scouts join the second wave and heavy squads the third. Enemy return fire can briefly silence a crew. |
-| Wave 4 | Two Stukas pass over the yard. Their crews can relay [one reply](#thirty-seconds) to a nearby siding. | The timetable shows when the local delivery will arrive and whether the electricians are aboard. |
-| Waves 5–7 | Dusk and snow set in. An additional order requests transport for an archive. | The announcement appears as text. Another entry lists the people waiting on the platform. |
-| Waves 8–9 | Assign the last carriage to people or files. Show both consequences before the player commits. | The platform reflects the selected cargo. The other task is marked incomplete. |
-| Wave 10 | Hold through nine groups of five squads and keep the station running until departure. | The countdown ends. The train leaves. A report and a letter reflect the decision. |
+| Waves 1–3 | Pick a specialization, try a direct burst or a support call, and reserve space on the next local transport. | Scouts join the second wave and a truck the third. Enemy return fire can briefly silence a crew. |
+| Wave 4 | Two Stukas pass over the yard. Their crews can relay [one reply](#thirty-seconds) to a nearby siding. | The timetable shows delivery and electrician status. Heavy squads appear after the reply. |
+| Waves 5–7 | A command car joins its escort. Choose air cover before the 05:50 pass or plan a blackout. An archive request precedes the first tank. | The announcement appears as text. Another entry lists the people waiting on the platform. |
+| Waves 8–9 | Assign the last carriage to people or files. Show both consequences before the player commits. | The platform reflects the selected cargo. Two hostile flights mark crews in wave nine. |
+| Wave 10 | Survive the two-flight pass and [mixed finale](mixed-playtest.md) with a tank and truck on opposite roads. | The countdown ends. The train leaves. A report and a letter reflect the decision. |
 
-**Primary objective.** Keep the station operational until the train leaves. The carriage options produce different secondary outcomes. If the player makes no choice, the playtest defaults to taking the waiting passengers. Announce this default in advance. The player loses if the station stops operating before departure. A breach costs ten of the initial hundred station points. Zero ends the mission immediately.
+**Primary objective.** Keep the station operational until the train leaves. The carriage options produce different secondary outcomes. If the player makes no choice, the playtest defaults to taking the waiting passengers. Announce this default in advance. The player loses if the station stops operating before departure. An ordinary breach costs ten of the initial hundred station points. An eight-second tank capture costs twenty. Zero ends the mission immediately.
 
-**Aftermath.** The stationmaster’s letter records the reply, assignment or default and whether the train left. Historical context appears separately. Campaign timelines, unlocks and standalone chapter replays remain proposals.
+**Aftermath.** The stationmaster’s letter records the reply, assignment or default and whether the train left. Historical context appears separately. Winning unlocks optional training for a replay of the yard. Campaign timelines and chapter selection remain proposals.
 
 ## Thirty seconds
 

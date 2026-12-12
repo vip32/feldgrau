@@ -125,7 +125,8 @@ test('pause reserves resources in order and undo releases only the latest reserv
 })
 
 test('a queued raid can be undone and a confirmed raid crosses the radio checkpoint exactly once', () => {
-  const game = prepared()
+  // This route seed keeps a squad on screen until the radio call.
+  const game = prepared(1943)
   advanceTo(game, story.radioSeconds - 1)
   game.toggle()
   const { lane, progress } = game.run.groups[0]
@@ -339,9 +340,10 @@ test('invalid, incompatible or impossible checkpoint histories are discarded saf
     commands: [...commands, { tick, order: { kind: 'reply', choice } }],
   })
   for (const value of [
-    '', '{', 'null', '[]', 'x'.repeat(24577), change({ version: 1 }), change({ version: 2 }), change({ seed: -1 }),
+    '', '{', 'null', '[]', 'x'.repeat(32769), change({ version: 1 }), change({ version: 2 }), change({ version: 3 }),
+    change({ training: 'yes' }), change({ seed: -1 }),
     change({ tick: valid.tick + 1 }), change({ tick: 1e15 }), change({ wave: 4 }), change({ speed: 0 }),
-    change({ commands: null }), change({ commands: [null] }), change({ commands: Array(193).fill(null) }),
+    change({ commands: null }), change({ commands: [null] }), change({ commands: Array(321).fill(null) }),
     change({ commands: [...valid.commands, valid.commands.at(-1)] }), change({ commands: [{ tick: -1, order: booking }] }),
     change({ commands: [{ tick: 1, order: { kind: 'unknown' } }] }),
     fakeReply(valid.tick - 1, 'hold'), fakeReply(valid.tick, 'unknown'), fakeReply(valid.tick + 1, 'schedule'),

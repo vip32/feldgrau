@@ -3,7 +3,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { battleSound } from '../../src/presentation/battleSound'
 import { home } from '../../src/presentation/view'
-import { createRun, type BattleEvent } from '../../src/simulation/run'
+import { createRun, rules, ticksPerSecond, type BattleEvent, type Group } from '../../src/simulation/run'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -53,11 +53,54 @@ test('muted and unavailable devices are silent, and enabling a shared device syn
   expect(await sound.enable(context)).toBe(true)
   expect(await sound.enable(context)).toBe(true)
   expect(voices).toHaveLength(0)
-  expect(clips).toHaveLength(7)
+  expect(clips).toHaveLength(9)
   for (const clip of clips) {
     expect(clip.every(value => Number.isFinite(value) && Math.abs(value) <= 1)).toBe(true)
     expect(clip.some(value => Math.abs(value) > .3)).toBe(true)
   }
+})
+
+test('one warning sounds on crossing the raid boundary and never restarts after silence or retry', async () => {
+  const { context, voices } = device()
+  const sound = battleSound()
+  await sound.enable(context)
+  const run = createRun()
+  sound.update(run, home)
+  run.tick = 5
+  run.air = { impactTick: 2 + rules.airWarningSeconds * ticksPerSecond, targets: ['store'], covered: [], blackout: false }
+  sound.update(run, home)
+  sound.update(run, home)
+  expect(voices).toHaveLength(1)
+  expect(voices[0].loop).toBe(false)
+  sound.silence()
+  sound.update(run, home)
+  sound.update({ ...run }, home)
+  expect(voices).toHaveLength(1)
+  expect(voices[0].stop).toHaveBeenCalledOnce()
+})
+
+test('engine loops share one voice per class, pan on camera turns and end with the pass or the last vehicle', async () => {
+  const { context, voices, pans } = device()
+  const sound = battleSound()
+  await sound.enable(context)
+  const run = createRun()
+  run.tick = 81
+  run.air = { impactTick: 100, targets: ['store', 'depot'], covered: [], blackout: false }
+  run.groups = (['truck', 'tank', 'car', 'truck'] as const).map((vehicle, i): Group => ({
+    id: i + 1, lane: 0, progress: .35, variant: 'line', vehicle, health: 1, maxHealth: 1, facing: 0,
+    lastShot: -100, lastHit: -100, entered: 0, travelTicks: 210,
+  }))
+  sound.update(run, home)
+  run.tick++
+  sound.update(run, { ...home, turn: 2 })
+  expect(voices).toHaveLength(4)
+  expect(voices.every(v => v.loop)).toBe(true)
+  expect(pans[0].setTargetAtTime.mock.calls[0][0]).toBeCloseTo(-pans[0].setTargetAtTime.mock.calls[1][0])
+  run.tick = 161
+  run.air = null
+  run.groups = []
+  sound.update(run, home)
+  for (const voice of voices) expect(voice.stop).toHaveBeenCalledOnce()
 })
 
 test('camera turns reverse the stereo image and historical events stay silent after mute and retry', async () => {

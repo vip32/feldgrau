@@ -1,9 +1,13 @@
 /** @file Synthesizes the yard firefight and plays a bounded stereo mix of recent mission events. */
 
-import { ticksPerSecond, type BattleEvent, type Run } from '../simulation/run'
+import { rules, ticksPerSecond, type BattleEvent, type Run } from '../simulation/run'
+import { groupPosition, positions } from '../content/field'
+import type { Vehicle } from '../content/escalation'
+import { hostilePose } from './airRaid'
 import { bearing, clamp, quarter, type Point, type View } from './view'
 
-type Cue = BattleEvent['kind'] | 'incoming'
+type Engine = Vehicle | 'air'
+type Cue = BattleEvent['kind'] | 'incoming' | 'siren' | 'engine'
 const rate = 24000
 const tau = Math.PI * 2
 
@@ -68,10 +72,42 @@ function whistle(context: AudioContext) {
   return buffer
 }
 
-const levels = { gun: .22, burst: .19, return: .145, shell: .27, breach: .24, bomb: .44, incoming: .14 }
-const channels = { gun: 0, burst: 0, return: 1, shell: 2, breach: 3, bomb: 4, incoming: 5 }
-const limits = [4, 3, 2, 1, 1, 1]
-const spacing = [.043, .06, .105, .2, .2, 0]
+function siren(context: AudioContext) {
+  const buffer = context.createBuffer(1, rate * 2, rate)
+  const data = buffer.getChannelData(0)
+  let phase = 0
+  for (let i = 0; i < data.length; i++) {
+    const t = i / rate
+    const envelope = Math.sin(t * Math.PI / 2)
+    phase += (276 + 218 * envelope) * tau / rate
+    const twin = Math.sin(phase) + .61 * Math.sin(phase * 1.26) + .23 * Math.sin(phase * 2.01)
+    data[i] = Math.tanh(twin) * envelope
+  }
+  return buffer
+}
+
+// Integer harmonics meet at the loop seam. Rate changes distinguish the engine classes.
+function engine(context: AudioContext) {
+  const buffer = context.createBuffer(1, rate, rate)
+  const data = buffer.getChannelData(0)
+  let rumble = 0
+  for (let i = 0; i < rate; i++) {
+    const t = tau * i / rate
+    const phase = 71 * t + .5 * Math.sin(3 * t)
+    const piston = Math.sin(phase) + .51 * Math.sin(phase * 2) + .32 * Math.sin(phase * 4)
+    rumble += .13 * (Math.random() * 2 - 1 - rumble)
+    const gravel = rumble * Math.min(1, i / 120, (rate - i) / 120)
+    data[i] = Math.tanh((piston + 1.64 * gravel) * (.59 + .25 * Math.sin(12 * t)))
+  }
+  return buffer
+}
+
+const levels = { gun: .22, burst: .19, return: .145, shell: .27, breach: .24, bomb: .44, incoming: .14,
+  siren: .16, engine: .125 }
+const channels = { gun: 0, burst: 0, return: 1, shell: 2, breach: 3, bomb: 4, incoming: 5, siren: 6, engine: 7 }
+const limits = [4, 3, 2, 1, 1, 1, 1, 4]
+const spacing = [.043, .06, .105, .2, .2, 0, 0, 0]
+const rates = { truck: 1, car: 1.44, tank: .72, air: 2.08 }
 
 function mix(context: AudioContext) {
   // A soft ceiling keeps room for the flyover and speech during crowded waves.
@@ -80,10 +116,11 @@ function mix(context: AudioContext) {
   ceiling.connect(context.destination)
   const clips = new Map<Cue, AudioBuffer>()
   for (const cue of Object.keys(levels) as Cue[]) {
-    clips.set(cue, cue === 'incoming' ? whistle(context) : percussion(context, cue))
+    clips.set(cue, cue === 'incoming' ? whistle(context) : cue === 'siren' ? siren(context)
+      : cue === 'engine' ? engine(context) : percussion(context, cue))
   }
   const last = limits.map(() => -Infinity)
-  type Voice = { source: AudioBufferSourceNode; release: () => void }
+  type Voice = { source: AudioBufferSourceNode; level: GainNode; stereo: StereoPannerNode; release: () => void }
   const active = limits.map(() => new Set<Voice>())
   function play(cue: Cue, p: Point, view: View, variation: number) {
     const channel = channels[cue]
@@ -98,12 +135,12 @@ function mix(context: AudioContext) {
     const level = context.createGain()
     const stereo = context.createStereoPanner()
     source.buffer = clips.get(cue)!
-    source.loop = cue === 'incoming'
+    source.loop = cue === 'incoming' || cue === 'engine'
     source.playbackRate.value = 1 + .075 * variation
     stereo.pan.value = clamp(across * view.zoom / 34, -.86, .86)
-    level.gain.value = levels[cue] * (1 + variation * .08) / (1 + .013 * Math.hypot(dx, dz))
+    level.gain.value = cue === 'engine' ? 0 : levels[cue] * (1 + variation * .08) / (1 + .013 * Math.hypot(dx, dz))
     source.connect(level).connect(stereo).connect(ceiling)
-    const voice = { source, release() {
+    const voice = { source, level, stereo, release() {
       // Avoid cutting through a waveform on mute, impact, tab hide or retry.
       level.gain.setTargetAtTime(0, context.currentTime, .004)
       source.stop(context.currentTime + .025)
@@ -129,12 +166,49 @@ function mix(context: AudioContext) {
     const remaining = clamp((raid.impactTick - tick) / ticksPerSecond, 0, 2)
     warning?.source.playbackRate.setTargetAtTime(.56 + .48 * remaining, context.currentTime, .036)
   }
+  const motors = new Map<Engine, Voice>()
+  function motor(kind: Engine, at: Point | null, view: View, speed: number) {
+    const active = motors.get(kind)
+    if (!at) {
+      active?.release()
+      motors.delete(kind)
+      return
+    }
+    const voice = active ?? play('engine', at, view, 0)
+    if (!voice) return
+    if (!active) motors.set(kind, voice)
+    const dx = at.x - view.x, dz = at.z - view.z
+    const angle = bearing + view.turn * quarter
+    const pan = (Math.cos(angle) * dx - Math.sin(angle) * dz) * view.zoom / 34
+    const volume = levels.engine / (1 + .043 * Math.hypot(dx, dz))
+    voice.stereo.pan.setTargetAtTime(clamp(pan, -.86, .86), context.currentTime, .036)
+    voice.level.gain.setTargetAtTime(volume, context.currentTime, .074)
+    voice.source.playbackRate.setTargetAtTime(rates[kind] * speed, context.currentTime, .092)
+  }
+  function traffic(run: Run, view: View, previousTick: number) {
+    for (const kind of ['truck', 'car', 'tank'] as const) {
+      const group = run.groups.find(g => g.vehicle === kind)
+      const slow = group?.captureUntil || (group?.slowUntil ?? 0) > run.tick
+      motor(kind, group ? groupPosition(group) : null, view, slow ? .68 : 1)
+    }
+    const plane = hostilePose(run, 0, false)
+    motor('air', plane, view, plane ? 1 - .083 * plane.age : 1)
+    if (!run.air?.targets.length) return
+    const { impactTick, covered } = run.air
+    const crossed = (tick: number) => previousTick < tick && tick <= run.tick && run.tick - tick <= 8
+    if (crossed(impactTick - rules.airWarningSeconds * ticksPerSecond)) play('siren', view, view, 0)
+    if (covered.length && (crossed(impactTick - ticksPerSecond) || crossed(impactTick - 5))) {
+      const site = positions.find(s => s.id === run.posts.find(p => p.upgrade === 'aa')?.id)
+      if (site) play('burst', site, view, .78)
+    }
+  }
   function stop() {
     warning = undefined
+    motors.clear()
     for (const voices of active) for (const voice of voices) voice.release()
     last.fill(-Infinity)
   }
-  return { play, approach, stop }
+  return { play, approach, traffic, stop }
 }
 
 /**
@@ -169,7 +243,8 @@ export function battleSound() {
     if (!context || context.state !== 'running' || !mixer) return silence()
     const { tick, events, raid } = run
     if (previous === run && tick === lastTick) return
-    if (previous !== run || tick < lastTick) {
+    const reset = previous !== run || tick < lastTick
+    if (reset) {
       silence()
       previous = run
     } else {
@@ -182,6 +257,7 @@ export function battleSound() {
       }
     }
     mixer.approach(raid, tick, view)
+    mixer.traffic(run, view, reset ? tick : lastTick)
     lastTick = tick
     lastEvent = events.at(-1)?.id ?? -1
   }

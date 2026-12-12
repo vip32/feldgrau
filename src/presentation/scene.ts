@@ -19,6 +19,8 @@ import { weather } from './weather'
 import { brazier, district } from './district'
 import { bakeShadows } from './shadows'
 import { flyover } from './flyover'
+import { hostileFlight } from './airRaid'
+import { aftermath } from './aftermath'
 import { battleEffects } from './battleEffects'
 import { defenses } from './defenses'
 import { platform } from './platform'
@@ -68,7 +70,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     attributes: ['position', 'normal', 'paint'],
     defines: ['#define LAMP_COUNT ' + lamps.length],
     uniforms: ['worldViewProjection', 'world', 'trainOffset', 'span', 'viewport', 'lamps', 'toEye', 'dusk', 'lampPower', 'brazier',
-      'workshopLights', 'samples', 'flightAxis', 'lead', 'wing'],
+      'workshopLights', 'samples', 'flightAxis', 'lead', 'wing', 'blackout'],
     samplers: ['snow', 'shadows'],
   })
   fixed.setArray3('lamps', lamps.flat()).setVector3('toEye', toEye)
@@ -88,6 +90,8 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   }))
   const air = weather(scene, viewport)
   const flight = flyover(scene, fixed, toEye)
+  const attack = hostileFlight(scene, flight.material)
+  const damage = aftermath(scene, fixed)
   const field = defenses(scene, fixed)
   const effects = battleEffects(scene)
   const updatePlatform = platform(scene, fixed)
@@ -105,6 +109,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   let last: View | null = null
   let lastDusk = -1, lastSeconds = -1
   let lastFlight = false
+  let dark = false
 
   /** Adapt the drawing buffer to the CSS viewport and invalidate the cached frame. */
   const resize = (size: Size) => {
@@ -130,8 +135,11 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   const render = (view: View, size: Size, seconds: number, dusk: number, planes: Plane[], run: Run,
     movement?: { offset: number; speed: number }, reduced = false) => {
     const offset = movement?.offset ?? 0
-    const effectsChanged = effects.update(run, dusk, reduced)
-    const fieldChanged = field.update(run, dusk)
+    const blackout = !!run.air?.blackout
+    const attackChanged = attack(run, reduced)
+    const damageChanged = damage(run)
+    const effectsChanged = effects.update(run, dusk, reduced, quality === 'low')
+    const fieldChanged = field.update(run, dusk, reduced)
     const platformChanged = updatePlatform(run, offset)
     if (!last || last.x !== view.x || last.z !== view.z || last.zoom !== view.zoom || last.turn !== view.turn) {
       last = view
@@ -146,7 +154,8 @@ export async function makeYard(canvas: HTMLCanvasElement) {
       camera.orthoTop = size.height * units
       camera.orthoBottom = -size.height * units
       air.material.setFloat('pixels', scale(view, size) * viewport.x / size.width)
-    } else if (!effectsChanged && !fieldChanged && !platformChanged && rolling.position.x === offset &&
+    } else if (!attackChanged && !damageChanged && dark === blackout &&
+      !effectsChanged && !fieldChanged && !platformChanged && rolling.position.x === offset &&
       lastDusk === dusk && lastSeconds === seconds && lastFlight === !!planes.length) return
     rolling.position.x = offset
     fixed.setFloat('trainOffset', offset)
@@ -157,9 +166,11 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     flight.update(planes, dusk)
     // Let daylight recede before the windows, pools of light and halos come on together.
     const level = clamp((dusk - .35) / .45, 0, 1)
-    const lampPower = level * level * (3 - 2 * level)
-    fixed.setFloat('dusk', dusk).setFloat('lampPower', lampPower)
+    dark = blackout
+    const lampPower = level * level * (3 - 2 * level) * (dark ? .05 : 1)
+    fixed.setFloat('dusk', dusk).setFloat('lampPower', lampPower).setFloat('blackout', Number(dark))
     air.material.setFloat('seconds', seconds).setFloat('dusk', dusk).setFloat('lampPower', lampPower)
+      .setFloat('blackout', Number(dark))
     scene.render()
   }
 

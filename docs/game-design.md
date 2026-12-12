@@ -2,13 +2,15 @@
 
 [Overview](../README.md) · [Campaign](campaign.md) · [Pilot mission](the-last-train.md)
 
-**Current playtest.** The [ten-wave pilot](pilot-review.md) implements preparation, timed waves, placement, upgrades, priority, one incoming booking, the radio decision, the last carriage, letters and local retries. Mobile groups, experience and campaign progression remain proposals.
+**Current playtest.** The [ten-wave pilot](pilot-review.md) now includes [mixed waves](mixed-playtest.md), three crew roles, promotions, a mobile reserve and an optional training reward. The two trains, radio choice, last carriage, letters and local retry remain. The wider campaign is a proposal.
 
 ## The playable defense
 
-The player turns available buildings into crewed roof positions and can build four independent posts beside the approaches. Each crew attacks automatically. Upgrades change what happens on screen and in the simulation. One fires faster at a single squad. The other reaches farther and can hit several squads in a cluster. Return fire can interrupt a post. The red pressure bar and exclamation mark show the danger and recovery. Ground posts endure more pressure.
+The player turns available buildings into crewed roof positions and can build four independent posts beside the approaches. Each crew attacks automatically. Upgrades change what happens on screen and in the simulation. One fires faster at a single squad. The other reaches farther and can hit several squads in a cluster. Return fire can interrupt a post. The red pressure bar and exclamation mark show the danger and recovery. Ground posts endure more pressure. A third option at the tower or a ground site trades ground activity for automatic air cover. From dusk, each role can purchase a final upgrade. Experience belongs to each crew.
 
-A direct burst is free and recharges every five seconds. The Stuka order pauses the yard while the player picks a location from the moving squads. Confirming spends one point shared with priority and the radio choice. The two-second delay lets squads move out of the marked area and others enter it. All timings and effects are fictional game values. See the [wave schedule and controls](combat-review.md).
+A truck carries passengers, a command car strengthens one escort and a tank starts a timed capture. Familiar squads keep coming as each vehicle joins. Air warnings name the crews at risk. An optional blackout shortens their interruptions. The mobile reserve moves between A–D in four seconds, including to a vacant cell. Victory unlocks optional training and the return of a veteran on a replay.
+
+A direct burst is free and recharges every five seconds. The Stuka order pauses the yard while the player picks a location from the moving squads. Confirming spends one point shared with priority, blackouts and the radio choice. The two-second delay lets squads move out of the marked area and others enter it. All timings and effects are fictional game values. See the [wave schedule and controls](mixed-playtest.md).
 
 ## The central decision
 
@@ -32,7 +34,7 @@ Players plan a classic tower defense layout and make brief interventions during 
 | Command points | Spend slowly regenerating points on temporary abilities | Show cost, available points and when the ability will be ready again. |
 | Requisitions | Choose from the available cargo, carriage spaces and next delivery time | Show whether the request is pending, confirmed, delivered or missed. No third currency. |
 
-RM represents the period currency as an abstract game budget. It has no real-money exchange. Each specialization rules out the other branch. Show both outcomes before confirmation. Upgrades change the silhouette. Veteran groups retain their identity.
+RM represents the period currency as an abstract game budget. It has no real-money exchange. Each specialization rules out the other roles. Show available outcomes before confirmation. Upgrades change the silhouette. Veteran groups retain their identity.
 
 ## How the five mechanics work together
 

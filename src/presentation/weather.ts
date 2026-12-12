@@ -60,7 +60,7 @@ export function weather(scene: Scene, viewport: Vector2) {
   mesh.freezeWorldMatrix()
   const material = new ShaderMaterial('weather', scene, { vertexSource, fragmentSource }, {
     attributes: ['position', 'uv', 'seed'],
-    uniforms: ['worldViewProjection', 'viewport', 'pixels', 'seconds', 'trainOffset', 'trainSpeed', 'dusk', 'lampPower'],
+    uniforms: ['worldViewProjection', 'viewport', 'pixels', 'seconds', 'trainOffset', 'trainSpeed', 'dusk', 'lampPower', 'blackout'],
     needAlphaBlending: true,
   })
   material.backFaceCulling = false

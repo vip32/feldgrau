@@ -7,11 +7,12 @@ import { de } from '../content/de'
 import { grid, groupPosition, positions, routes } from '../content/field'
 import { mission } from '../content/mission'
 import { sites, tracks } from '../content/yard'
-import { nextWave, radius, rules, ticksPerSecond, workshopOpen, type Run } from '../simulation/run'
+import { nextWave, radius, rules, ticksPerSecond, workshopOpen, type Post, type Run } from '../simulation/run'
 import { clock, money, points, recovery, schedule, type Sheet } from './mission'
 import { icon } from './icons'
+import { composition } from './forecast'
 
-const { costs, delivery, station, waves } = mission
+const { costs, delivery, station } = mission
 const cells = grid.map((_, i) => String.fromCharCode(65 + i))
 
 /** Resolve an authored site ID to its localized building name or prepared grid cell label. */
@@ -20,9 +21,10 @@ export function siteName(id: string) {
   return site ? de.buildings[site.id] : de.cell + ' ' + cells[grid.findIndex(s => s.id === id)]
 }
 
-function sitePlan(run: Run, id: string, upgrade: boolean) {
+function sitePlan(run: Run, id: string, sheet: Sheet) {
   const target = positions.find(p => p.id === id)!
   const post = run.posts.find(p => p.id === id)
+  const reserve = sheet === 'request'
   const circle = (branch: 'capacity' | 'range' | null) =>
     `<circle class="reach" cx="${target.x}" cy="${-target.z}" r="${radius({ id, upgrade: branch })}"/>`
   return `<div class="plan">
@@ -40,14 +42,15 @@ function sitePlan(run: Run, id: string, upgrade: boolean) {
         const p = groupPosition(group)
         return `<circle cx="${p.x}" cy="${-p.z}" r=".85" fill="#ff927a"/>`
       }).join('')}
-      ${upgrade && !post?.upgrade ? circle('range') : ''}
-      ${circle(post?.upgrade ?? null)}
+      ${sheet === 'upgrade' && !post?.upgrade ? circle('range') : ''}
+      ${reserve || post?.upgrade === 'aa' ? '' : circle(post?.upgrade ?? null)}
     </svg>
     ${positions.map((p,i) => {
-      const occupied = run.posts.some(post => post.id === p.id)
+      if (reserve && p.height) return ''
+      const occupied = run.posts.find(post => post.id === p.id)
       const locked = p.id === 'workshop' && !workshopOpen(run)
-      const title = siteName(p.id) + ' · ' + (locked ? text.locked : occupied ? de.occupied : de.available)
-      return `<button data-site-choice="${p.id}" style="left:${50+p.x/78*100}%;top:${(24-p.z)/54*100}%"
+      const title = siteName(p.id) + ' · ' + (locked ? text.locked : occupied ? de[occupied.upgrade ?? 'occupied'] : de.available)
+      return `<button ${reserve ? 'data-reserve-site' : 'data-site-choice'}="${p.id}" style="left:${50+p.x/78*100}%;top:${(24-p.z)/54*100}%"
           title="${title}" aria-label="${title}" aria-pressed="${p.id === id}" class="${locked ? 'locked' : occupied ? 'occupied' : ''}">
           ${i < sites.length ? i + 1 : cells[i - sites.length]}</button>`
     }).join('')}
@@ -56,28 +59,62 @@ function sitePlan(run: Run, id: string, upgrade: boolean) {
 
 const cancel = `<button data-play="cancel">${de.cancel}</button>`
 
-function choice(key: keyof typeof costs, rm: number, blocked: string, effect: string) {
-  const cost = costs[key]
+function choice(key: keyof typeof costs, rm: number, blocked: string, effect: string, label?: string, cost: number = costs[key]) {
   const priority = key === 'priorityPoints'
   const format = priority ? points : money
   const reason = blocked || (rm < cost ? (priority ? de.noPoints : de.noMoney) : '')
   const name = priority ? 'priority' : key
   return `<button class="choice" data-issue="${name}" ${reason ? 'disabled' : ''}>
-    <span>${de[name]}<b>${format(cost)}</b></span><small>${effect}</small>
+    <span>${label ?? de[name]}<b>${format(cost)}</b></span><small>${effect}</small>
     <small>${reason || format(rm) + ' → ' + format(rm - cost)}</small></button>`
 }
 
-function requests(run: Run) {
+function requests(run: Run, id: string) {
   const remaining = (run.priorityUntil - run.tick) / ticksPerSecond
   const state = de.deliveryState[run.delivery]
   const open = run.delivery === 'open'
-  return `<p>${de.plans.request}</p><ol>${schedule(run.arrivalSeconds)}</ol>
+  const { reserve } = run
+  const moving = reserve && reserve.arriveTick > run.tick
+  const transit = moving ? de.moving + ' · ' + clock((reserve.arriveTick - run.tick) / ticksPerSecond) : ''
+  const locked = run.cleared < 3 ? de.reserveLocked : transit || (reserve?.site === id ? de.stationed : '')
+  return `<div class="requests"><section><p>${de.plans.request}</p><ol>${schedule(run.arrivalSeconds)}</ol>
     <h3>${state} · ${de.spaces} ${open ? delivery.spaces : 0} / ${delivery.spaces}</h3>
     ${choice('delivery', run.rm, open ? '' : state, '+' + money(rules.deliveryReward) + ' · ' + clock(run.arrivalSeconds))}
     ${choice('priorityPoints', run.commandPoints, remaining > 0 ? de.active + ' · ' + clock(remaining) : '',
       de.boost + ' ' + rules.prioritySeconds + ' ' + de.seconds)}
     ${run.commandPoints < mission.budget.commandPoints ?
-      `<p>${de.refill} ${clock(rules.rechargeSeconds - (run.tick/ticksPerSecond) % rules.rechargeSeconds)}</p>` : ''}`
+      `<p>${de.refill} ${clock(rules.rechargeSeconds - (run.tick/ticksPerSecond) % rules.rechargeSeconds)}</p>` : ''}
+    </section><section>
+      <h3>${de.reserve} <em>${reserve ? siteName(reserve.site) : run.cleared < 3 ? text.locked : de.available}</em></h3>
+      ${sitePlan(run, id, 'request')}
+      ${choice('reserve', run.rm, locked, de.reserveEffect, (reserve ? de.move : de.request) + ' · ' +
+        cells[grid.findIndex(p => p.id === id)] + ' · ' + rules.reserveSeconds + ' ' + de.seconds, reserve ? 0 : costs.reserve)}
+    </section></div>`
+}
+
+function crew(post: Post) {
+  const air = post.upgrade === 'aa'
+  const goal = air ? rules.veteranFlights : rules.veteranExperience
+  return `<div class="experience" title="${air ? de.earnedInAir : de.earnedOnGround}">
+    <strong>${post.veteran ? '★ ' + de.veteran : de.experience + ' · ' + post.experience + '/' + goal}</strong>
+    <meter min="0" max="${goal}" value="${Math.min(goal, post.experience)}" aria-label="${de.experience}"></meter>
+    <small>${post.veteran ? '' : de.veteran + ' · '}${air ? de.airBonus : de.groundBonus}</small></div>`
+}
+
+function specialization(run: Run, id: string, post?: Post) {
+  const role = post?.upgrade
+  const reason = !post ? de.requirePost : role ? de.fixed : ''
+  const eligible = id === 'tower' || grid.some(p => p.id === id)
+  const locked = run.tick < mission.story.duskSeconds * ticksPerSecond
+  const gate = post?.mastered ? de.fixed : locked ? de.atDusk + ' · ' + clock(mission.story.duskSeconds) : ''
+  return `<div class="branches${role ? ' fixed' : ''}">
+    ${choice('capacity', run.rm, reason, de.capacityEffect)}
+    ${choice('range', run.rm, reason, de.rangeEffect + ' · ' + radius({id,upgrade:null}) + ' → ' + radius({id,upgrade:'range'}))}
+    ${eligible ? choice('aa', run.rm, reason || (run.volley?.post === id ? de.volleyQueued : ''),
+      de.aaEffect + (post?.experience ? ' ' + de.aaReset : '')) : `<small>${de.aaSites}</small>`}
+    </div>
+    ${role ? choice('master', run.rm, gate, de.masteryEffect[role], de.mastery[role]) : ''}
+    ${post?.mastered && role === 'capacity' ? `<small>${post.reliefUsed ? de.reliefSpent : de.mastery.capacity + ' · ' + de.back}</small>` : ''}`
 }
 
 function placement(run: Run, id: string, sheet: 'build' | 'upgrade') {
@@ -85,15 +122,14 @@ function placement(run: Run, id: string, sheet: 'build' | 'upgrade') {
   const cell = grid.some(p => p.id === id)
   const upgrade = sheet === 'upgrade'
   const locked = id === 'workshop' && !workshopOpen(run)
-  const reason = !post ? de.requirePost : post.upgrade ? de.fixed : ''
   const state = locked ? workshopState(run) : post?.upgrade ? de[post.upgrade] : post ? de.occupied : de.available
   return `<p>${de.plans[sheet]}</p><div class="placement">
-    <div>${sitePlan(run, id, upgrade)}
-      <small>${de.occupy} · ${money(costs.occupy)} &nbsp; / &nbsp; ${de.newSite} · ${money(costs.build)}</small></div>
+    <div>${sitePlan(run, id, sheet)}
+      <small>${de.occupy} · ${money(costs.occupy)} &nbsp; / &nbsp; ${de.newSite} · ${money(costs.build)}</small>
+      ${post ? crew(post) : ''}</div>
     <div>
       <h3>${siteName(id)} <em>${state}</em></h3>
-      ${upgrade ? choice('capacity', run.rm, reason, de.capacityEffect) +
-        choice('range', run.rm, reason, de.rangeEffect + ' · ' + radius({id,upgrade:null}) + ' → ' + radius({id,upgrade:'range'}))
+      ${upgrade ? specialization(run, id, post)
         : choice(cell ? 'build' : 'occupy', run.rm, locked ? text.untilDusk : post ? de.occupied : '', cell ? de.fortified : de.automatic)}
       ${post && !upgrade ? `<button class="switch" data-sheet="upgrade">${icon('upgrade')}${de.upgrade}</button>` : ''}
       ${!post && upgrade ? `<button class="switch" data-sheet="build">${icon('build')}${de.build}</button>` : ''}
@@ -103,7 +139,7 @@ function placement(run: Run, id: string, sheet: 'build' | 'upgrade') {
 
 /** Return a price and effect preview using the projected balance after any queued orders. */
 export function orderSheet(run: Run, id: string, sheet: Sheet, paused: boolean) {
-  const body = sheet === 'request' ? requests(run) : placement(run, id, sheet)
+  const body = sheet === 'request' ? requests(run, id) : placement(run, id, sheet)
   return `${body}<footer><small>${paused ? de.queue : de.money + ' · ' + money(run.rm) + ' · ' + points(run.commandPoints)}</small>${cancel}</footer>`
 }
 
@@ -112,10 +148,11 @@ export function earlySheet(run: Run) {
   const start = nextWave(run)!
   const missed = run.delivery === 'open' && start >= delivery.bookingClosesSeconds
   return `<h3>${de.wave} ${run.cleared + 1} · ${clock(start)} · +${money(rules.earlyReward)}</h3>
+    <div class="composition">${composition(run.cleared + 1, true)}</div>
     <p>${de.skipWarning}</p>
     ${missed ? `<p class="warning">${de.earlyRisk}</p>` : ''}
     ${run.carriage === 'open' && start >= mission.story.defaultSeconds ? `<p class="warning">${text.warning}</p>` : ''}
-    ${!run.posts.length ? `<p class="warning">${de.unprotected}</p>` : ''}
+    ${!run.posts.some(p => p.upgrade !== 'aa') && !run.reserve ? `<p class="warning">${de.unprotected}</p>` : ''}
     <footer>${cancel}<button class="go" data-play="jump">${de.early}</button></footer>`
 }
 
@@ -129,7 +166,10 @@ export function report(run: Run) {
   const won = run.status === 'departed'
   const held = run.repelled
   const rows = [[de.elapsed, clock(Math.floor(run.tick / ticksPerSecond))], [de.condition, run.station + ' / ' + station.initial],
-    [de.spent, String(run.strikes)], [de.held, held + ' / ' + waves.reduce((sum,w) => sum + w.count, 0)], [de.delivery, de.deliveryState[run.delivery]], [de.money, money(run.rm)]]
+    [de.held, held + ' / ' + run.totalEnemies], [de.escaped, run.escaped],
+    [de.vehicles, run.vehicles], [de.withdrawn, run.withdrawn],
+    [de.spent, run.strikes], [de.intercepted, run.intercepted], [de.disrupted, run.disrupted], [de.blackouts, run.blackouts],
+    [de.veteran, run.posts.filter(post => post.veteran).length], [de.delivery, de.deliveryState[run.delivery]], [de.money, money(run.rm)]]
   return `<div class="debrief"><div class="figures"><div id="outcome" data-status="${run.status}">
       <strong>${de[run.status]}</strong><p>${won ? de.departedReason : de.stationLostReason}</p>
     <p class="transcript">${won ? lines.departed.text : lines.lost.text}</p>

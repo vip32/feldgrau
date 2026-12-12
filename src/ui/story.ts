@@ -31,12 +31,27 @@ export function guide(run: Run) {
     if (run.carriage === 'open') return prompt(text.choose + ' · C', text.due + ' ' + clock(story.defaultSeconds), 'data-play="carriage"')
     return prompt(text.last, run.defaulted ? text.default : text[run.carriage], 'data-instruct="briefing"')
   }
+  if (run.cleared === 6 && run.groups.some(g => g.vehicle === 'tank')) {
+    return prompt(de.tank, text.capture, 'data-instruct="briefing"')
+  }
   if (now >= story.archiveSeconds) return prompt(text.archive, text.archiveRequest + ' ' + text.archiveHint + ' ' +
     clock(story.choiceSeconds), 'data-instruct="briefing"')
   if (now >= story.duskSeconds) return prompt(de.dusk, workshopState(run), workshopOpen(run) ? 'data-instruct="workshop"' : 'data-instruct="briefing"')
+  if (run.cleared === 4 && run.groups.some(g => g.vehicle === 'car')) {
+    return prompt(de.car, text.car, 'data-instruct="briefing"')
+  }
+  if (run.cleared === 5 && !run.posts.some(p => p.upgrade === 'aa')) {
+    return prompt(de.alert + ' · ' + de.wave + ' 6', text.warningFlight, 'data-instruct="tower"')
+  }
+  if (run.cleared === 3 && !run.reserve && now >= story.radioSeconds + 12) {
+    return prompt(de.reserve + ' · L', text.reserve, 'data-instruct="request"')
+  }
   if (now >= story.radioSeconds) return prompt(text.train + ' · ' + clock(run.arrivalSeconds), workshopState(run), 'data-instruct="request"')
   if (run.delivery === 'open' && now >= mission.waves[2].startSeconds) {
     return prompt(text.cargo, text.book + ' ' + clock(delivery.bookingClosesSeconds), 'data-instruct="request"')
+  }
+  if (run.cleared === 2 && now >= mission.waves[2].startSeconds) {
+    return prompt(de.truck, text.truck, 'data-instruct="briefing"')
   }
   if (!run.posts.length) return prompt('01 · ' + de.build, text.build, 'data-instruct="store"')
   if (!run.posts.some(p => p.upgrade)) return prompt('02 · ' + de.upgrade, text.upgrade, 'data-instruct="upgrade"')

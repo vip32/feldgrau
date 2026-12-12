@@ -1,6 +1,8 @@
 /** @file Drives the fixed mission clock, tactical orders, story decisions and replayable checkpoints. */
 
+import { positions } from '../content/field'
 import { mission } from '../content/mission'
+import { experience } from './crew'
 import {
   assign, createRun, earlyStart, issue, nextWave, reply, tick, ticksPerSecond,
   type Carriage, type Order, type Reply, type Run,
@@ -11,10 +13,10 @@ type Command = {
   tick: number
   order: Order | { kind: 'early' } | { kind: 'reply'; choice: Reply } | { kind: 'assign'; cargo: Carriage }
 }
-type Checkpoint = { version: number; seed: number; wave: number; tick: number; speed: Speed; commands: Command[] }
+type Checkpoint = { version: number; seed: number; training: boolean; instructor: string | null; wave: number; tick: number; speed: Speed; commands: Command[] }
 const stepMs = 1000 / ticksPerSecond
 // Increment when rules, map or save format change. A checkpoint replays under one ruleset.
-const version = 3
+const version = 4
 
 /** Owns one playthrough. The caller supplies active elapsed time and persists saved when it changes. */
 export class Session {
@@ -36,6 +38,17 @@ export class Session {
   /** Read the projected balances and placements after all queued orders, without committing them. */
   get preview(): Run {
     return this.planned ?? this.run
+  }
+
+  /** Set the optional campaign bonus in setup only. Checkpoints replay the same initial experience. */
+  setTraining(enabled: boolean, instructor: string | null = null): boolean {
+    if (this.mode !== 'ready' || (instructor !== null && !positions.some(p => p.id === instructor))) return false
+    this.run.training = enabled
+    this.run.instructor = enabled ? instructor : null
+    for (const post of this.run.posts) {
+      Object.assign(post, experience(this.run, post.id, post.upgrade === 'aa'))
+    }
+    return true
   }
 
   /** Pause, start or apply queued orders and resume. A pending radio pause needs an explicit reply. */
@@ -147,9 +160,9 @@ export class Session {
   }
 
   private checkpoint() {
-    const { seed, cleared, tick } = this.run
+    const { seed, training, instructor, cleared, tick } = this.run
     this.saved = JSON.stringify({
-      version, seed, wave: cleared, tick, speed: this.speed, commands: this.commands,
+      version, seed, training, instructor, wave: cleared, tick, speed: this.speed, commands: this.commands,
     } satisfies Checkpoint)
   }
 
@@ -161,16 +174,17 @@ export class Session {
 
 // Only replay bounded inputs. All balances, groups and rewards come from the normal simulation.
 function replay(saved: string): Session | null {
-  // Up to 126 bonus volleys fit alongside construction, wave and point orders.
-  if (saved.length > 24576) return null
+  // Allow 126 bonus volleys and 115 reserve moves alongside construction, wave and point orders.
+  if (saved.length > 32768) return null
   let data: Checkpoint
   try { data = JSON.parse(saved) } catch { return null }
-  if (!data || data.version !== version || !Number.isInteger(data.seed) || data.seed !== (data.seed >>> 0)
+  if (!data || data.version !== version || typeof data.training !== 'boolean' || !Number.isInteger(data.seed) || data.seed !== (data.seed >>> 0)
+    || (data.instructor !== null && (!data.training || !positions.some(p => p.id === data.instructor)))
     || !Number.isInteger(data.tick) || data.tick <= 0 || data.tick >= mission.departureSeconds * ticksPerSecond
-    || ![0.5, 1, 2, 3].includes(data.speed) || !Array.isArray(data.commands) || data.commands.length > 192) return null
+    || ![0.5, 1, 2, 3].includes(data.speed) || !Array.isArray(data.commands) || data.commands.length > 320) return null
 
   const session = new Session()
-  session.run = createRun(data.seed)
+  session.run = createRun(data.seed, data.training, data.instructor)
   session.speed = data.speed
   session.toggle()
   const advanceTo = (at: number) => session.advance((at - session.run.tick) * stepMs / data.speed)

@@ -1,11 +1,16 @@
 /** @file Converts recent game events into a bounded batch of temporary lights, trails and impact particles. */
 
 import { rules, ticksPerSecond, type BattleEvent, type Run } from '../simulation/run'
+import { groupPosition, positions } from '../content/field'
+import { deckHeight } from '../content/post'
+import { hostilePose, sweep } from './airRaid'
+import { impactPocket } from './aftermath'
 import { clamp } from './view'
 
 // Each quad stores its centre or tail, radius, optional direction vector, colour and painter settings.
 // Kind codes match the masks in battle.frag and the ground/line projections in battle.vert.
 const glow = 0, flash = 1, smoke = 2, flame = 3, trail = 4, falling = 5, pool = 6, ash = 7, ring = 8
+const shaft = 9, crater = 10
 const gold = 0xffae38, red = 0xff4b2c, fire = 0xff7623
 export const quadLimit = 768
 export const stride = 14
@@ -140,14 +145,109 @@ export function battleFrames() {
     }
   }
 
-  function draw(run: Run, reduced: boolean) {
+  function airDefense(run: Run, reduced: boolean, low: boolean) {
+    const raid = run.air
+    let response = 0
+    for (const post of run.posts) {
+      if (post.upgrade !== 'aa' || post.disabledUntil > run.tick) continue
+      const site = positions.find(s => s.id === post.id)!
+      const yaw = sweep(site, run.tick, reduced)
+      const y = deckHeight(site) + 1.82
+      const c = Math.cos(yaw), s = Math.sin(yaw)
+      for (let i = 0; i < (post.mastered ? 2 : 1); i++) {
+        const side = i ? -1 : 1
+        const x = site.x + .82 * c + side * .9 * s
+        const z = site.z - .82 * s + side * .9 * c
+        const aim = yaw - side * .17
+        const reach = site.id === 'tower' ? 23 : 12
+        if (!raid?.blackout) {
+          emit(glow, x, y, z, 1.51, 0xffc15e, .82)
+          if (site.id === 'tower' || raid) {
+            emit(shaft, x, y, z, reach * .108, 0xffdb92, raid ? .54 : .31, 0, 0,
+              Math.cos(aim) * reach, site.id === 'tower' ? 3.4 : 7.5, -Math.sin(aim) * reach)
+          }
+        }
+        const target = raid?.covered[response++]
+        if (!raid || !target || reduced) continue
+        const plane = hostilePose(run, raid.targets.indexOf(target), false)
+        if (!plane || plane.age < -1.32 || plane.age > .42) continue
+        const phase = ((run.tick + 3 * i) % 7) / 7
+        const dx = plane.x - x, dy = plane.y - y, dz = plane.z - z
+        const span = Math.min(1 - phase, .32)
+        emit(trail, x + dx * phase, y + dy * phase, z + dz * phase, .19, gold, .98, 0, 0,
+          dx * span, dy * span, dz * span)
+        if (phase < .16) emit(flash, x, y, z, 1.61, gold, .92)
+        if (plane.age < -.7) continue
+        const size = .73 + phase * .94
+        emit(smoke, plane.x, plane.y + .6, plane.z + 1, size, 0x262527, .86, phase, i)
+        emit(glow, plane.x, plane.y + .21, plane.z + 1, 2.71, fire, 1 - phase)
+        if (!low) emit(flash, plane.x, plane.y + .2, plane.z + 1, size, gold, 1 - phase)
+      }
+    }
+  }
+
+  function burn(x: number, y: number, z: number, age: number, id: number, reduced: boolean, low: boolean) {
+    if (age < 0 || age > 15) return
+    const heat = clamp(1.38 - age / 7, 0, 1)
+    if (reduced) {
+      emit(glow, x, y + .62, z, 2.23, fire, heat)
+      emit(smoke, x + .68, y + 1.91, z, 1.54, 0x362d2b, .8 - age / 19, .2, id)
+      return
+    }
+    const layers = low ? 3 : 7
+    for (let i = layers - 1; i >= 0; i--) {
+      const t = (i + ((age * 2.4 + id) % 1)) / layers
+      const wind = t * t * 3.6
+      emit(smoke, x + wind + Math.sin(id + i) * .32, y + .57 + t * 4.8, z - wind * .49,
+        .84 + t * 1.57, i % 2 ? 0x232429 : 0x4c4340, (1 - t * t) * (1 - age / 15), t, id + i)
+    }
+    if (heat <= 0) return
+    const flicker = .86 + .14 * Math.sin(age * 11 + id)
+    emit(glow, x, y + .7, z, 3 * flicker, fire, .92 * heat)
+    emit(flame, x, y + .66, z, 1.25 * flicker, fire, heat, .26 * (1 - flicker), id)
+    if (!low) {
+      emit(flame, x + .29, y + 1.01, z, .92 * flicker, gold, heat * .84, .17, id + 2)
+      const lift = (age + id * .53) % 1
+      emit(trail, x + .92 * lift, y + .47 + 2.12 * lift, z - .24, .069, gold, heat * (1 - lift), 0, 0, .18, .38, 0)
+    }
+  }
+
+  function damage(run: Run, reduced: boolean, low: boolean) {
+    for (const scar of run.scars) {
+      const age = (run.tick - scar.tick) / ticksPerSecond
+      if (age < 0) continue
+      const { x, y, z } = impactPocket(scar)
+      if (!y) emit(crater, x, .042, z, scar.site ? 3.4 : 3.14, 0x251d19, .88, 0, scar.tick)
+      if (!scar.site) continue
+      if (age < .68 && !reduced) {
+        emit(flash, x, y + 1.63, z, 5, gold, 1 - age / .43)
+        emit(glow, x, y + 1.21, z, 7, fire, .89 - age)
+      }
+      burn(x, y || .95, z, age, scar.tick, reduced, low)
+    }
+    for (const wreck of run.wrecks) {
+      const { x, z } = groupPosition(wreck)
+      burn(x, 1.46, z, (run.tick - wreck.fellAt) / ticksPerSecond, wreck.id, reduced, low)
+    }
+  }
+
+  function draw(run: Run, reduced: boolean, low = false) {
     count = 0
+    airDefense(run, reduced, low)
+    damage(run, reduced, low)
+    for (const group of run.groups) {
+      if (!group.captureUntil || group.captureUntil <= run.tick) continue
+      const { x, z } = groupPosition(group)
+      const left = (group.captureUntil - run.tick) / (rules.captureSeconds * ticksPerSecond)
+      emit(ring, x, .09, z, 4.5, red, .98, reduced ? 0 : 1 - left)
+    }
     if (run.raid) warning(run.raid, (run.raid.impactTick - run.tick) / ticksPerSecond, reduced)
     for (const event of run.events) {
       const age = (run.tick - event.tick) / ticksPerSecond
-      if (age < 0) continue
+      // Enemy raid impacts already have a persistent pocket on the targeted roof or deck.
+      if (age < 0 || event.cause === 'raid') continue
       if (event.kind === 'bomb' || event.kind === 'breach') {
-        explosion(event.to.x, event.to.z, age, event.id, event.kind === 'bomb', reduced)
+        explosion(event.to.x, event.to.z, age, event.id, event.kind === 'bomb' && event.cause !== 'wreck', reduced)
       } else shot(event, age, reduced)
     }
     return count

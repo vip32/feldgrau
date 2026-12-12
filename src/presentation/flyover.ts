@@ -37,5 +37,5 @@ export function flyover(scene: Scene, yard: ShaderMaterial, toEye: Vector3) {
       positions[index].copyFrom(body.position)
     })
   }
-  return { update, ready: material.forceCompilationAsync(models[0].body) }
+  return { update, material, ready: material.forceCompilationAsync(models[0].body) }
 }

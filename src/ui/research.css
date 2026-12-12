@@ -1,0 +1,11 @@
+/* A field note beside the briefing ledger and the final dispatch. */
+#briefing .training {
+  margin: 0 var(--gutter) 18px;
+  padding: 14px 0;
+  border-block: 1px solid var(--rule);
+}
+#briefing .training h3 { display: inline-flex; color: var(--red) }
+.training label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; margin-left: 16px; font: 600 14px var(--mono) }
+.training input { accent-color: var(--red); width: 18px; height: 18px }
+#order .training { font: 500 13px/1.5 var(--mono); margin-top: 12px; border-left: 3px solid var(--gold); padding-left: 12px }
+#order .training strong { color: var(--gold) }

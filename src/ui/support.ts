@@ -52,7 +52,15 @@ export function support(overlay: HTMLElement, session: Session, committed: (noti
     if (run.status !== 'holding') return false
     let best = Math.max(20, scale(view, size) * 1.55)
     let id: number | undefined
-    for (const group of run.groups) {
+    for (const [index, group] of run.groups.entries()) {
+      // The taller vehicle badges can clear both a roof and the normal hit radius.
+      if (group.vehicle) {
+        const area = overlay.querySelector('#groups')!.children[index]?.getBoundingClientRect()
+        if (area && x >= area.left && x <= area.right && y >= area.top - 20 && y <= area.bottom) {
+          volley(group.id)
+          return true
+        }
+      }
       const p = project(view, size, groupPosition(group), 1.55)
       const distance = Math.hypot(x - p.x, y - p.y)
       if (distance <= best) {
@@ -77,7 +85,7 @@ export function support(overlay: HTMLElement, session: Session, committed: (noti
     ring.setAttribute('rx', String(r))
     ring.setAttribute('ry', String(r * Math.sin(pitch)))
     map.querySelector('path')!.setAttribute('d', `M${point.x-13},${point.y}h26m-13,-13v26`)
-    output.value = de[squad.variant] + ' · ' + (chosen + 1) + '/' + groups.length
+    output.value = de[squad.vehicle ?? squad.variant] + ' · ' + (chosen + 1) + '/' + groups.length
   }
 
   function paint() {
@@ -86,7 +94,7 @@ export function support(overlay: HTMLElement, session: Session, committed: (noti
       return [x, y].join(',')
     }).join(' ')}"/>`).join('') + session.preview.groups.map(g => {
       const p = project(view, size, groupPosition(g))
-      return `<circle cx="${p.x}" cy="${p.y}" r="6"/>`
+      return `<circle cx="${p.x}" cy="${p.y}" r="${g.vehicle ? 9 : 6}"${g.vehicle ? ' class="vehicle"' : ''}/>`
     }).join('')
     preview(chosen)
   }

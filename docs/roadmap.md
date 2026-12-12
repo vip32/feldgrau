@@ -6,11 +6,11 @@
 
 **12 December 2026 · Phase 3 complete · Rail yard combat review**
 
-[Play the yard](https://vip32.github.io/feldgrau/#yard) or [run locally](../README.md#run-the-demo-locally). Try **M** for sound, build a ground post with **Z**, then start a wave with **N**. Click a squad or press **I** for a burst. **K** opens the air support preview. [Combat guide and screenshots](combat-review.md) · [Story and decisions](pilot-review.md). Version 3 starts fresh on older saves.
+[Play the yard](https://vip32.github.io/feldgrau/#yard) or [run locally](../README.md#run-the-demo-locally). The [mixed-wave guide](mixed-playtest.md) covers vehicles, hostile flights, upgrades and the mobile reserve. **B** opens the wave list, **X** selects a role, **L** moves the reserve and **O** orders a blackout. Winning unlocks optional training for a replay. Version 4 starts fresh on older checkpoints.
 
-**Next review** — [Choose the direction of the train map](rail-yard-proposal.md) before starting the campaign. Review vehicle variety, the water tower and whether air cover should be optional. Check the visibility of ground crews, the sound mix and the pressure of the final waves in the current game. The next campaign task remains **4.1**, the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png).
+**Next review** — [Try the final minute](mixed-playtest.md#what-to-tune-before-expanding-the-campaign) with and without air cover. Look for an unreadable escort, a missed warning or an automatic win from one reserve location. Keep the [campaign tuning notes](campaign.md#lessons-from-the-train-yard) for tasks 4.1 and 4.2. The next campaign task remains **4.1**, the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png).
 
-**Performance follow-up** — The [revised wave](combat-review.md#laptop-check) ran at 60.00 fps on the Iris Xe laptop at 720p Low. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. Retest the new workload on reference desktops when available and keep the [earlier 4K issue](flyover-review.md) open.
+**Performance follow-up** — Measure the [mixed finale](mixed-playtest.md#laptop-check) at 720p Low. Retest the new workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
@@ -88,12 +88,18 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 
 The owner prioritized the train map before Phase 4. These checks extend the completed pilot and keep the original task numbers intact.
 
-**Open design review.** [Vehicles and the night raid](rail-yard-proposal.md) explores three enemy vehicles, hostile flights, a water tower AA role and a second upgrade. The proposal keeps the two trains and the 10:30 departure. Review the final minute and the three dusk budgets before scheduling changes.
+**Direction accepted on 12 December 2026.** [Vehicles and the night raid](rail-yard-proposal.md) is now implemented in the [current train mission](mixed-playtest.md). The owner asked for gradual introductions within mixed waves and campaign tuning after the yard review.
 
 - [x] Add six routes, mixed packs, armed squads, return fire and non-graphic fall animations.
 - [x] Make A–D independent crewed defenses. Provide automatic fire, two specializations, directed bursts and player-called Stuka support.
 - [x] Add opt-in combat sounds, visible impacts and warnings. Replay decisions, undo, victory, defeat and retry on the new schedule.
-- [x] Measure the current wave on the low-power laptop and record the result beside the [test route](combat-review.md#laptop-check).
+- [x] Measure the infantry wave on the low-power laptop and record the result beside the [test route](combat-review.md#laptop-check).
+- [x] Introduce the truck, escort, first hostile pass and tank separately while keeping infantry in every wave. Combine them in wave ten.
+- [x] Add tower and ground AA, blackout, three final upgrades, the mobile reserve, crew experience and an optional training reward for replay.
+- [x] Review damage, warning symbols, searchlights, sound and the German controls in the yard. Keep scenery fixed.
+- [x] Play the original story paths and verify the [new outcomes](mixed-playtest.md#reproducible-playtests), undo, storage and six route rotations.
+- [ ] Measure the final mixed build at 720p Low with sound, a support order and four camera angles.
+- [ ] Collect the owner's playtest feedback on the last minute before applying the yard economy to the campaign.
 
 ## Phase 4
 
@@ -175,6 +181,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-12 | Train map | Added [six approaches and 262 squads](combat-review.md), ground crews, direct orders, air support, return fire, falls and combat sound. Strict TypeScript, 74 unit tests and 27 production Chromium tests passed. Rendered all 15 Mermaid diagrams. Older saves require a fresh run. |
 | 2026-12-12 | Train map performance | Replayed the [updated eighth wave](combat-review.md#laptop-check) four times in Chromium 159.0.8154.58 on Iris Xe, mains power, 720p Low. All four runs met the 30 fps target at 60.00 fps. None of the 7,956 draw intervals exceeded 50 ms. The longest was 16.8 ms. |
 | 2026-12-12 | Train map design | Drafted [vehicles and the night raid](rail-yard-proposal.md) in response to the request for more variety. Checked three example budgets against the existing mission. Gameplay and balance testing remain open. |
+| 2026-12-12 | Train map variety | Implemented [mixed waves and night raids](mixed-playtest.md) with the original timetable, strengthened the final wave and reduced reserve output after six seed checks. Strict TypeScript, 92 unit tests and 28 production Chromium tests passed. A muted 3× run covered undo, mastery, the passenger default and training on restart. Verified play with and without air cover. Recorded the [campaign handoff](campaign.md#lessons-from-the-train-yard). |
 
 ## How to update this plan
 

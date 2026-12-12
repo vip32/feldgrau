@@ -1,4 +1,4 @@
-/** @file Measures wave eight through the production UI with cold and warm browser caches. */
+/** @file Measures wave ten through the production UI with cold and warm browser caches. */
 
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
@@ -8,9 +8,9 @@ import { summarize } from './stats.mjs'
 
 // Recorded through Session on the Soldier timetable. The production loader must
 // regenerate this exact checkpoint, including the wave boundary and balances.
-function seventhWave(speed) {
+function ninthWave(speed) {
   return JSON.stringify({
-    version: 3, seed: 1942, wave: 7, tick: 8670, speed,
+    version: 4, seed: 1942, training: false, instructor: null, wave: 9, tick: 11191, speed,
     commands: [
       { tick: 0, order: { kind: 'occupy', id: 'store' } },
       { tick: 0, order: { kind: 'capacity', id: 'store' } },
@@ -20,6 +20,9 @@ function seventhWave(speed) {
       { tick: 4300, order: { kind: 'reply', choice: 'schedule' } },
       { tick: 6600, order: { kind: 'build', id: 'grid3' } },
       { tick: 6600, order: { kind: 'range', id: 'grid3' } },
+      { tick: 6600, order: { kind: 'occupy', id: 'tower' } },
+      { tick: 6600, order: { kind: 'aa', id: 'tower' } },
+      { tick: 9000, order: { kind: 'assign', cargo: 'passengers' } },
     ],
   })
 }
@@ -60,9 +63,9 @@ async function sample(speed) {
   const needle = get('#needle')
   const key = value => window.dispatchEvent(new KeyboardEvent('keydown', { key: value }))
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
-  if (hud.dataset.mode !== 'paused' || hud.dataset.cleared !== '7' || hud.dataset.radio !== 'schedule'
+  if (hud.dataset.mode !== 'paused' || hud.dataset.cleared !== '9' || hud.dataset.radio !== 'schedule'
     || get('.speed').textContent !== speed + '×' || get('.timetable').dataset.delivery !== 'arrived') {
-    throw new Error('Expected the verified wave seven checkpoint at ' + speed + 'x')
+    throw new Error('Expected the verified wave nine checkpoint at ' + speed + 'x')
   }
 
   key('r')
@@ -73,7 +76,7 @@ async function sample(speed) {
   await frame()
   key('n')
   const start = get('[data-play="jump"]')
-  if (!start || start.disabled) throw new Error('Cannot start wave eight')
+  if (!start || start.disabled) throw new Error('Cannot start wave ten')
   const gl = get('#yard').getContext('webgl2')
   const clear = gl.clear
   let drawn = false
@@ -85,6 +88,8 @@ async function sample(speed) {
   try {
     let lastFrame, lastDraw, current = 0, activeFrames = 0, peakSquads = 0
     const checked = new Set()
+    const seen = new Set()
+    let called = false
     const cadenceMs = []
     const intervalsMs = {}
     const deadline = performance.now() + 70000
@@ -92,7 +97,7 @@ async function sample(speed) {
     for (;;) {
       const time = await frame()
       if (document.hidden || performance.now() > deadline || hud.dataset.mode !== 'playing') {
-        throw new Error('Wave eight stalled, paused or left the foreground')
+        throw new Error('Wave ten stalled, paused or left the foreground')
       }
       if (lastFrame !== undefined) cadenceMs.push(Number((time - lastFrame).toFixed(3)))
       lastFrame = time
@@ -115,22 +120,35 @@ async function sample(speed) {
       peakSquads = Math.max(peakSquads, count)
       if (Math.abs(needle.transform.baseVal.getItem(0).angle + angle) < .001 &&
           zoom.textContent === scale + '%') checked.add(leg)
-      if (hud.dataset.cleared === '8') break
+      for (const unit of get('#groups').querySelectorAll('[data-vehicle]')) seen.add(unit.dataset.vehicle)
+      if (!get('#air-warning').hidden && get('[data-coverage="exposed"]')) seen.add('raid')
+      if (hud.dataset.cleared === '10') break
 
       // Change shot every five mission seconds. Include the turn in the
       // incoming view's timing, then verify the actual heading and zoom.
       const [minutes, seconds] = elapsed.textContent.split(':').map(Number)
-      if (current < 7 && minutes * 60 + seconds >= 450 + (current + 1) * 5) {
+      const now = minutes * 60 + seconds
+      // The command arrives during the raid warning. Use the same first-group selection as K and Enter.
+      if (!called && now >= 588 && !get('#support').disabled) {
+        key('k')
+        get('[data-launch]').click()
+        called = true
+      }
+      if (current < 7 && now >= 570 + (current + 1) * 6) {
         current++
         if (current % 2 === 0) key('e')
         for (let i = 0; i < 6; i++) key(current % 2 ? '+' : '-')
       }
     }
     const save = JSON.parse(localStorage.getItem('feldgrau.stalingrad.checkpoint'))
-    if (checked.size !== 8 || !activeFrames || save.wave !== 8 || save.tick !== 9994) {
+    if (checked.size !== 8 || !activeFrames || save.wave !== 9 || save.tick !== 11191 || !called
+      || seen.size !== 4 || Number(get('#health').textContent) <= 0 || !get('[data-action="audio"][aria-pressed="true"]')) {
       throw new Error('Camera route or wave result did not match the recorded playthrough')
     }
-    return { activeFrames, peakSquads, intervalsMs, cadenceMs, endTick: save.tick }
+    return {
+      activeFrames, peakSquads, intervalsMs, cadenceMs, clearedAt: elapsed.textContent,
+      station: Number(get('#health').textContent), seen: [...seen], support: called, audio: true,
+    }
   } finally { delete gl.clear }
 }
 
@@ -155,7 +173,7 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
       try {
         await context.addInitScript(save => {
           localStorage.setItem('feldgrau.stalingrad.checkpoint', save)
-        }, seventhWave(speed))
+        }, ninthWave(speed))
         const page = await context.newPage()
         const errors = []
         page.on('pageerror', error => errors.push(error.message))
@@ -180,6 +198,8 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
           if (graphics && device.renderer !== graphics.renderer) throw new Error('Renderer changed between runs')
           graphics = device
           const readyMs = await page.evaluate(() => Math.round(performance.now()))
+          await page.keyboard.press('m')
+          await page.locator('[data-action="audio"][aria-pressed="true"]').waitFor({ state: 'attached' })
           const heapBefore = await cdp.send('Runtime.getHeapUsage')
           const data = await page.evaluate(sample, speed)
           const heapAfter = await cdp.send('Runtime.getHeapUsage')
@@ -196,5 +216,5 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
     server.close()
     server.closeAllConnections()
   }
-  return { route: 'wave-v2', wave: 8, startTick: 9000, graphics, devices, runs }
+  return { route: 'wave-v3', wave: 10, startTick: 11400, graphics, devices, runs }
 }

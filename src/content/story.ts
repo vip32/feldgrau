@@ -3,6 +3,11 @@
 export const story = {
   build: 'Lagerhaus mit + besetzen oder Außenposten auf A–D bauen.',
   upgrade: 'Schnellfeuer oder Sprenggranaten? Wähle einen Ausbau.',
+  truck: 'Am Ring steigen zwei Trupps aus. Stoppe den Lkw vorher, dann kommt nur einer.',
+  car: 'Der Wagen erhöht den Druck der orange markierten Trupps.',
+  reserve: 'Verstärkung für A–D anfordern. Später kostenlos verlegen.',
+  warningFlight: 'Flak am Wasserturm oder auf A–D. Ohne Deckung hilft die Verdunkelung.',
+  capture: 'Nach acht Sekunden am Bahnhof kostet der Panzer 20 Punkte.',
   book: 'Buche die Lieferung vom Nebengleis vor',
   ready: 'Bereit · V für Start · M für Ton',
   train: 'Vom Nebengleis',

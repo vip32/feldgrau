@@ -1,0 +1,87 @@
+# The Last Train · mixed waves
+
+[Play the yard](https://vip32.github.io/feldgrau/#yard) · [Run locally](../README.md#run-the-demo-locally) · [Story](the-last-train.md) · [Architecture](architecture.md#mixed-waves-and-hostile-flights) · [Design brief](rail-yard-proposal.md)
+
+**12 December 2026 · Soldier · 10:30 to departure.** The player learns each new threat alongside familiar squads. The final wave brings back every role. The railway, two trains, six roads, story decisions and deadline stay fixed. All unit roles, prices, timings and outcomes are fictional game values.
+
+[![A truck and tank arrive from opposite roads with 34 seconds left](prototype/mixed-finale.jpg)](prototype/mixed-finale.jpg)
+
+## Play a first game
+
+1. Open **B** for the timetable. The upcoming wave also appears on the left. Press **M** for the optional sound mix. The warning, exposed posts and countdown work when muted.
+2. Use **Z** to occupy the warehouse and freight shed. Give each the rapid specialization with **X**. Use **L** to book the local train before 03:30. This spends the starting 850 RM. **V** starts or pauses. **J** cycles speeds. **N** offers a paid bonus for skipping a gap.
+3. At 03:35 answer the radio. Both replies deliver booked cargo before dusk. Only holding the service opens the spare workshop. The reply never changes the departure deadline.
+4. At 05:30, with five wave rewards and the freight, spend 500 RM on outpost C and its area upgrade. For air cover spend the remaining 350 RM on the water tower and AA. Choosing a role is permanent. A–D can also host AA. **O** spends one command point during a warning to shorten any uncovered interruptions.
+5. Press **C** from 07:30 to choose the last carriage. At this point another 200 RM can buy a second response at the tower. At 09:30 the waiting passengers board by default. Try the reserve at C with **L** before the final rush.
+6. Click a group or press **I** for a free directed burst every five seconds. **K** opens the friendly support preview. Move with the arrows and confirm with **Enter**, or cancel with **Esc**. Friendly support, priority, the radio delay and blackouts draw from the same three points. One recharges each minute.
+7. For a closer look, **Q** and **E** turn the view, **+** and **−** zoom, and **R** restores the combat framing. The workshop can briefly hide part of the eastern road. Vehicle badges and the minimap stay visible from above.
+
+## What changes during the ten waves
+
+Times run from mission start. A slot measures scheduled wave strength. Two slots become a truck or car. Four become a tank. The infantry column counts squads on foot at entry. Each truck adds one or two squads later. Aircraft use a separate clock.
+
+| Wave | Start | Infantry | Vehicles and hostile flights | What to watch |
+| --- | --- | ---: | --- | --- |
+| 1 | 00:30 | 8 | — | Normal squads approach from different roads. |
+| 2 | 01:30 | 12 | — | Faster scouts overtake slower groups. |
+| 3 | 02:30 | 14 | 1 truck | At 02:40 the first truck enters beside foot squads. Two dots show the passengers. |
+| 4 | 03:30 | 19 | 1 truck | The first heavy squad appears at 03:42, after the radio reply. |
+| 5 | 04:30 | 20 | 1 car, 1 truck | At 04:35 a line connects the first car to its escort. The forecast warns about wave six. |
+| 6 | 05:30 | 24 | 1 truck, 1 car, 1 flight | First siren at 05:32. The pass resolves at 05:50. |
+| 7 | 06:30 | 28 | 1 tank | The archive request has 15 seconds of its own before the tank appears. |
+| 8 | 07:30 | 30 | 2 trucks, 1 car | The carriage decision opens while familiar groups return. |
+| 9 | 08:30 | 34 | 2 cars, 1 truck, 2 flights | Two different crews are marked at 08:37. The pass resolves at 08:55. |
+| 10 | 09:30 | 37 | 1 car, 1 tank, 1 truck, 2 flights | Warning at 09:32. The tank arrives with the pass at 09:50. The truck joins on the opposite road at 09:55. |
+
+[![The first command car with its linked escort in the afternoon](prototype/mixed-escort.jpg)](prototype/mixed-escort.jpg)
+
+- A **truck** unloads two staggered squads at the marked stop and reverses away. Stopping it earlier leaves one squad there. A truck cannot breach. The report counts vehicles that returned separately.
+- A **command car** adds a pressure mark to each hit by its linked squads. The link ends when the car falls or leaves. The same squad in a different pack gets no bonus.
+- A **tank** starts an eight-second capture on arrival. The ring and countdown stay active until the tank falls or the station loses 20 points once. Each ordinary breach costs ten. Every wave waits for its passengers and any capture to resolve.
+- A **hostile flight** marks a crew 18 seconds ahead. One AA crew covers one mark across the whole yard. Uncovered crews pause for six seconds, or two with a blackout. Live interruptions never cost station points directly. An AA purchase during the warning updates the forecast immediately. The friendly pair remains available separately.
+
+[![Two protected crews during a raid while a friendly support order is pending](prototype/mixed-raid.jpg)](prototype/mixed-raid.jpg)
+
+## Crew choices and continuity
+
+| Site role | Specialization | Final upgrade from 05:30 for 200 RM |
+| --- | --- | --- |
+| Rapid | 200 RM | A relief crew absorbs the first ground interruption in each wave. |
+| Area | 250 RM | The first hit slows a moving vehicle for three seconds. This happens once per vehicle. The capture timer stays fixed. |
+| AA at the tower or A–D | 200 RM | Two searchlights and two automatic responses per raid. An AA post gives up its ground action. |
+
+**Mobile reserve.** After clearing wave three, spend 200 RM once on the requests sheet. Select A–D, with or without a built post. Arrival takes four mission seconds. The car acts automatically while parked. Moving it again is free once it arrives. Tactical pause lets the player reserve the cost, inspect the destination and undo the order.
+
+**Veterans.** A ground crew earns a star after 12 credited defeats. It tolerates one extra pressure mark. AA earns its star after two interceptions and recovers one command point on promotion, up to three. Crews keep their earned experience through the mission and checkpoint.
+
+**Training.** Departure unlocks an optional replay bonus in the same browser and origin. After restarting, open **B** in setup to enable it. The highest-experience veteran ground crew returns when its site is staffed again. Other ground crews start at four experience and AA starts at one interception of experience. A new run starts with the bonus off. The receiving mission still pays for each post and specialization. Blocked storage limits the award to the open page. Version 4 checkpoints start fresh on older formats. Cross-mission transfer belongs to Phase 4.
+
+[![A tank capture is underway with 22 seconds to departure](prototype/mixed-capture.jpg)](prototype/mixed-capture.jpg)
+
+## Reproducible playtests
+
+The [simulation cases](../tests/unit/escalation.test.ts) and [browser suite](../tests/browser/mission.spec.ts) exercise player orders. Run `npm test`, then `npm run build` and `npm run test:browser` from the repository root. The [setup guide](../README.md#build-and-test) includes the browser installation.
+
+The following scripted runs used seed 1942, no training, two rapid roofs, booked freight and the on-time reply. Except for the first row, all added C with its area upgrade at 05:30. No early starts, priority, directed bursts or friendly support were used. A second AA response was purchased at 07:30 and a late reserve was ordered to C at 09:30 where listed.
+
+| Additional decisions | Station remaining out of 100 | Result |
+| --- | ---: | --- |
+| Keep the two roofs alone throughout | 0 | Lost at 09:00 |
+| C only, accept all interruptions | 20 | Departed |
+| C and blackout at every raid | 50 | Departed |
+| C and tower AA | 30 | Departed |
+| C and tower AA with second response | 40 | Departed |
+| C and a late mobile reserve | 60 | Departed |
+| C, tower AA with second response and a late reserve | 70 | Departed |
+
+The C-only run reached 18 simultaneous groups. At 09:56 the truck and tank shared the yard with infantry. The capture remained active for 6.45 seconds. The [browser run](../tests/browser/mission.spec.ts) also checks a held train, the free passenger default, muted 3× warnings, undo, a mobile crew, a late AA upgrade and the opt-in reward after reload. Separate checks cover all four story combinations. Desktop Chromium runs at 1280 × 720 and 640 × 360 reached the report. At 640 pixels the sheets scroll and the carriage reminder shortens during raids.
+
+## What to tune before expanding the campaign
+
+The initial final wave let the ordinary tower plan finish at 100. Raising the last wave's base health from 8 to 9 and adding four to each tank's game health made the countdown matter. Moving the first escort to the other factory approach kept its link visible for about nine seconds in the reference opening. The initial reserve removed all station losses in six route rotations. After reducing its action to one point every 1.75 seconds, the full plan finished at **70, 100, 90, 100, 90 and 100** for seeds 1942–1947. The unassisted C-only plan lost twice on those same rotations. These are deterministic outcomes, not human win rates.
+
+For the next player review, ask when the truck, escort and timer first made sense, which crew the player expected to lose during the raid, and what they spent the final 200 RM on. Watch the eastern road at the opening angle and check the siren against the dialogue at 3×. If nearly everyone buys C and leaves the reserve parked there, test the other sites and arrival timings before changing the campaign economy. Repeat with training disabled and enabled. Preserve a viable ground-only route on the authored seed.
+
+## Laptop check
+
+The [wave runner](../tools/benchmark/wave.mjs) now measures the last mixed wave. Use `npm run benchmark -- low wave` after a production build. See the [repeat procedure](pilot-review.md#repeat-the-measurement). The earlier infantry timings apply only to their recorded builds.

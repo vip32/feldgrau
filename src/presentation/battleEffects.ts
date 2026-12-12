@@ -5,6 +5,7 @@ import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { Scene } from '@babylonjs/core/scene'
 import type { Run } from '../simulation/run'
+import { positions } from '../content/field'
 import { battleFrames, quadLimit, stride } from './battleFrames'
 import vertexSource from './battle.vert?raw'
 import fragmentSource from './battle.frag?raw'
@@ -48,17 +49,27 @@ export function battleEffects(scene: Scene) {
   let current: Run | null = null
   let tick = -1, eventCount = 0
   let raid: Run['raid'] = null
-  let quiet = false
-  function update(run: Run, dusk: number, reduced: boolean) {
+  let quiet = false, economy = false, blackout = false
+  let lights = 0
+  function update(run: Run, dusk: number, reduced: boolean, low: boolean) {
     material.setFloat('dusk', dusk)
+    // AA purchases, mastery and blackout orders can change a paused frame without a new tick.
+    let active = 0
+    for (const post of run.posts) {
+      if (post.upgrade === 'aa') active |= (post.mastered ? 2 : 1) << (positions.findIndex(p => p.id === post.id) * 2)
+    }
     if (current === run && tick === run.tick && eventCount === run.events.length &&
-        raid === run.raid && reduced === quiet) return false
+        raid === run.raid && reduced === quiet && economy === low && lights === active &&
+        blackout === !!run.air?.blackout) return false
     current = run
     tick = run.tick
     eventCount = run.events.length
     raid = run.raid
     quiet = reduced
-    const count = frame.draw(run, reduced)
+    economy = low
+    blackout = !!run.air?.blackout
+    lights = active
+    const count = frame.draw(run, reduced, low)
     const wasVisible = mesh.isEnabled()
     if (count) {
       // Upload only live quads while retaining Babylon's full CPU copy for context recovery.

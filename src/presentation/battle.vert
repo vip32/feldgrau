@@ -20,7 +20,8 @@ void main() {
   vec3 p = position;
   // Row lengths convert world units to clip space for every orthographic zoom and aspect ratio.
   vec2 scale = vec2(length(vec3(m[0].x,m[1].x,m[2].x)), length(vec3(m[0].y,m[1].y,m[2].y)));
-  if (mask.x > 5.5) {
+  bool shaft = mask.x > 8.5 && mask.x < 9.5;
+  if (mask.x > 5.5 && !shaft) {
     // Pools of light, soot and the warning ring lie flat in the snow.
     p.xz += radius * uv;
     gl_Position = m * vec4(p,1.);
@@ -32,7 +33,11 @@ void main() {
     vec2 along = span > .001 ? path / span : vec2(0.,1.);
     vec2 width = vec2(-along.y,along.x);
     gl_Position = m * vec4(p + motion.yzw * (.5 + uv.x * .5),1.);
-    gl_Position.xy += (width * uv.y + along * uv.x * .52) * radius * scale;
+    if (shaft) {
+      gl_Position.xy += width * uv.y * mix(.26, radius, .5 + uv.x * .5) * scale;
+    } else {
+      gl_Position.xy += (width * uv.y + along * uv.x * .52) * radius * scale;
+    }
   } else {
     gl_Position = m * vec4(p,1.);
     gl_Position.xy += uv * radius * scale;

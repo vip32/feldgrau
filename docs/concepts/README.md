@@ -93,6 +93,12 @@ These are unretouched game screenshots. The journal was opened with stepped miss
 
 On 12 December 2026 we captured [wave ten](../prototype/combat-wave.jpg), [the support preview](../prototype/combat-support.jpg) and [the impact](../prototype/combat-impact.jpg) in Chromium at 1280 × 720 on High, using stepped mission time. These unretouched screenshots show the original WebGL scene and live German controls. The [three winter silhouettes](../../src/presentation/infantry.ts), [crewed posts](../../src/presentation/defenses.ts), [fall animation](../../src/presentation/approach.vert) and [effects](../../src/presentation/battleFrames.ts) are original procedural work. Studies [03](03-stalingrad.png), [06](06-gameplay.png) and [09](09-winter.png) informed the composition, HUD and clothing. Shapes and proportions exaggerate the game roles for visibility from above. The scene and equipment are fictional. These stills cannot establish timing or audio quality.
 
+## Mixed-wave captures
+
+On 12 December 2026 we captured the [command car and escort](../prototype/mixed-escort.jpg), [interception and friendly support](../prototype/mixed-raid.jpg), [two vehicles in one wave](../prototype/mixed-finale.jpg) and [station capture timer](../prototype/mixed-capture.jpg) directly in Chromium at 1280 × 720, High preset, with stepped mission time. The two runs differ in purchases and story choices. The [yard](03-stalingrad.png), [HUD](06-gameplay.png) and [winter](09-winter.png) studies informed the elevated views.
+
+The [vehicle geometry](../../src/presentation/vehicleModels.ts), [aircraft](../../src/presentation/airRaid.ts), [crew models](../../src/presentation/defenses.ts), [broken roof and glazing overlays](../../src/presentation/aftermath.ts) and [wave symbols](../../src/ui/forecast.ts) are original procedural work. There are no imported vehicle assets. The silhouettes exaggerate role differences and the damage leaves the scenery intact. These captures illustrate play and cannot establish historical appearance, frame pacing or sound quality.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

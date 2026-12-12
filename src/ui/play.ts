@@ -3,12 +3,15 @@
 import { de } from '../content/de'
 import { story as text } from '../content/story'
 import { mission } from '../content/mission'
+import { grid } from '../content/field'
 import { sites, type Site } from '../content/yard'
 import type { Size, View } from '../presentation/view'
 import { nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
 import { Session } from '../simulation/session'
+import { research } from './research'
 import { support } from './support'
 import { battleMarkers } from './markers'
+import { alerts } from './alerts'
 import { clock, money, points, schedule, type Sheet } from './mission'
 import { earlySheet, orderSheet, report, restartSheet, siteName } from './orders'
 import { carriageSheet, guide, journal, radioSheet } from './story'
@@ -45,11 +48,13 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   const train = get('.timetable')
   const news = get('#news')
   const markers = battleMarkers(overlay)
+  const signals = alerts(overlay)
   let previous: number | null = null
   let selected: Site | null = sites[0]
   let target: string = sites[0].id
   let sheet: Sheet = 'build'
   const { session } = state
+  const training = research(briefing, session, requestDraw)
   let local = state.local
   // An invalid slot still needs removal on a confirmed restart.
   let lastAttempt = state.invalid ? undefined : session.saved
@@ -94,6 +99,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     get('#order-name').textContent = title
     dialog.dataset.sheet = kind
     detail.innerHTML = content
+    training.sheet(kind, detail)
     const retry = detail.querySelector<HTMLButtonElement>('[data-play="retry"]')
     if (retry) retry.disabled = !session.saved
     if (!dialog.open) dialog.showModal()
@@ -142,6 +148,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   }
 
   function refresh() {
+    training.update()
     const run = session.preview
     const { mode, speed, queue } = session
     const seconds = run.tick / ticksPerSecond
@@ -164,11 +171,15 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     toggle.innerHTML = icon(!finished && mode === 'playing' ? 'freeze' : 'resume') + button
     toggle.title = button + ' (V)'
     early.disabled = !waiting
-    early.title = waiting ? de.early + ' (N) · +' + money(rules.earlyReward) : de.groups
-    const entered = run.spawned - waves.slice(0, wave - 1).reduce((sum, w) => sum + w.count, 0)
+    early.title = waiting ? de.early + ' (N) · +' + money(rules.earlyReward) : de.present
     early.innerHTML = waiting ? label + ' ' + de.inTime + ' ' + clock(start - seconds) + icon('right')
       : run.cleared === waves.length ? de.departure + ' · ' + clock(departureSeconds - seconds)
-      : label + ' · ' + de.groups + ' ' + entered + '/' + waves[wave - 1].count
+      : label + ' · ' + de.present + ' ' + run.groups.length
+    signals(run, wave, waiting)
+    if (overlay.dataset.wave !== String(wave)) {
+      overlay.dataset.wave = String(wave)
+      briefing.querySelectorAll('.wave-list li').forEach((row, i) => row.toggleAttribute('data-active', i === wave - 1))
+    }
     undo.hidden = !queue.length
     if (queue.length) undo.innerHTML = de.pending + ' · ' + queue.length + icon('close')
     const arriving = seconds < run.arrivalSeconds
@@ -229,6 +240,9 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     hudChanged = true
     if (action === 'support') weapons.open()
     else if (action === 'volley') return weapons.volley()
+    else if (action === 'blackout') {
+      if (session.order({ kind: 'blackout' })) announce(de.blackout + ' · ' + (session.mode === 'paused' ? de.pending : de.active))
+    }
     else if (action === 'skip') {
       skipFlight = true
       get('[data-play="skip"]').hidden = true
@@ -279,7 +293,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   }
 
   function submit(kind: Exclude<Order['kind'], 'raid' | 'volley'>) {
-    const order: Order = kind === 'delivery' || kind === 'priority' ? { kind } : { kind, id: target }
+    const order: Order = kind === 'delivery' || kind === 'priority' || kind === 'blackout' ? { kind } : { kind, id: target }
     if (!session.order(order)) return
     const label = 'id' in order ? siteName(target) : ''
     announce(kind === 'priority' ? '' : [label, kind === 'delivery' ? de.deliveryState.booked : de[kind]].filter(Boolean).join(' · '))
@@ -290,9 +304,10 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   overlay.addEventListener('click', event => {
     const button = (event.target as Element).closest('button')
     if (!button) return
-    const { play, order, issue, siteChoice, position, sheet: change, reply, cargo, confirm } = button.dataset
+    const { play, order, issue, siteChoice, reserveSite, position, sheet: change, reply, cargo, confirm } = button.dataset
     const task = button.dataset.instruct
     if (task === 'briefing') briefing.showModal()
+    else if (task === 'tower') openSheet(session.preview.posts.some(p => p.id === task) ? 'upgrade' : 'build', task)
     else if (task === 'store' || task === 'workshop' || task === 'grid3') openSheet('build', task)
     else if (task === 'request' || task === 'upgrade') get(`.orders [data-order="${task}"]`).click()
     else if (reply === 'schedule' || reply === 'hold') {
@@ -315,12 +330,18 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     else if (order) {
       const id = selected?.id ?? sites[0].id
       const posts = session.preview.posts
-      const first = posts.find(p => !p.upgrade) ?? posts[0]
       const current = posts.find(p => p.id === id)
+      const first = posts.find(p => !p.upgrade) ?? current ?? posts.find(p => !p.mastered) ?? posts[0]
       const upgradeId = current && !current.upgrade ? id : first?.id ?? id
-      openSheet(order as Sheet, order === 'upgrade' ? upgradeId : id)
+      openSheet(order as Sheet, order === 'upgrade' ? upgradeId :
+        order === 'request' ? session.preview.reserve?.site ?? grid[0].id : id)
     } else if (position) {
       openSheet(session.preview.posts.some(p => p.id === position) ? 'upgrade' : 'build', position)
+    } else if (reserveSite) {
+      const scroll = dialog.scrollTop
+      openSheet('request', reserveSite)
+      dialog.scrollTop = scroll
+      get(`[data-reserve-site="${reserveSite}"]`).focus({ preventScroll: true })
     } else if (siteChoice || change) {
       openSheet((change as Sheet | undefined) ?? sheet, siteChoice ?? target)
       get(`[data-site-choice="${target}"]`).focus({ preventScroll: true })

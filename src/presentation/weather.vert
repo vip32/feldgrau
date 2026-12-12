@@ -10,6 +10,7 @@ uniform float trainOffset;
 uniform float trainSpeed;
 uniform float dusk;
 uniform float lampPower;
+uniform float blackout;
 varying vec2 local;
 varying vec4 tint;
 varying vec3 vapor;
@@ -117,7 +118,7 @@ void main() {
     float alpha = lamp ? .43 * mix(t, 1., lampPower)
       : (.16 * (1. - t) + (t == 0. ? .66 : 0.)) * mix(.18,1.,dusk);
     if (!lamp) alpha *= smoothstep(-69., -19., trainOffset);
-    tint = vec4(1.,.61,.21,alpha);
+    tint = vec4(1.,.61,.21,alpha * (1.-blackout));
   }
   // Expand in the image plane while retaining the source's depth. Opaque roofs,
   // rolling stock and tower legs can therefore hide particles behind them.

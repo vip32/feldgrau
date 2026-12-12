@@ -6,6 +6,7 @@ import type { Scene } from '@babylonjs/core/scene'
 import { groupHeading, groupPosition } from '../content/field'
 import { ticksPerSecond, type Group, type Run, type Variant } from '../simulation/run'
 import { Batch } from './geometry'
+import { vehicles } from './vehicles'
 import vertexSource from './approach.vert?raw'
 
 const outfits = {
@@ -95,7 +96,7 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
   }
   reserve(1)
 
-  function add(group: Group, tick: number, fellAt?: number) {
+  function add(group: Group, tick: number, verge: ReturnType<typeof vehicles>['verge'], fellAt?: number) {
     const position = groupPosition(group)
     const yaw = groupHeading(group)
     const cosine = Math.cos(yaw), sine = Math.sin(yaw)
@@ -116,8 +117,9 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
       matrices[i + 5] = size
       matrices[i + 8] = s
       matrices[i + 10] = c
-      matrices[i + 12] = position.x + x * cosine + z * sine
-      matrices[i + 14] = position.z - x * sine + z * cosine
+      const px = position.x + x * cosine + z * sine, pz = position.z - x * sine + z * cosine
+      matrices[i + 12] = px
+      matrices[i + 14] = group.lane < 2 ? verge(px, pz, z * cosine < 0 ? -1 : 1) : pz
       matrices[i + 15] = 1
       const fall = fellAt === undefined ? -1 : (tick - fellAt) / ticksPerSecond - member * .08
       poses[a] = (fellAt ?? tick) * pace / ticksPerSecond + group.id * 2.3 + member * 2.5
@@ -140,8 +142,9 @@ function company(scene: Scene, material: ShaderMaterial, variant: Variant) {
   return { mesh, reserve, add, flush }
 }
 
-/** Prepare three reusable mesh batches. Update their poses only on a changed mission tick or run. */
+/** Prepare troop and vehicle batches. Reuse a frame until mission state or presentation settings change. */
 export function infantry(scene: Scene) {
+  const fleet = vehicles(scene)
   const material = new ShaderMaterial('infantry', scene, { vertexSource, fragmentSource }, {
     attributes: ['position', 'normal', 'paint', 'pose'],
     uniforms: ['viewProjection', 'dusk'],
@@ -153,21 +156,30 @@ export function infantry(scene: Scene) {
   }
   const batches = Object.values(models)
   let lastRun: Run | null = null
+  let lastOrder: Run['reserve'] = null
   let lastTick = -1
+  let lastDusk = -1
+  let quiet = false
   let populated = false
-  function update(run: Run, dusk: number) {
+  function update(run: Run, dusk: number, reduced = false) {
+    if (run === lastRun && run.tick === lastTick && lastOrder === run.reserve &&
+      dusk === lastDusk && quiet === reduced) return false
     material.setFloat('dusk', dusk)
-    if (run === lastRun && run.tick === lastTick) return false
+    lastDusk = dusk
+    quiet = reduced
+    lastOrder = run.reserve
     lastRun = run
     lastTick = run.tick
+    const changed = fleet.update(run, dusk, reduced)
     const maximum = (run.groups.length + run.fallen.length) * formation.length
-    if (!populated && !maximum) return false
+    if (!populated && !maximum) return changed
     for (const model of batches) model.reserve(maximum)
-    for (const g of run.groups) models[g.variant].add(g, run.tick)
-    for (const g of run.fallen) models[g.variant].add(g, run.tick, g.fellAt)
+    for (const g of run.groups) if (!g.vehicle) models[g.variant].add(g, run.tick, fleet.verge)
+    for (const g of run.fallen) if (!g.vehicle) models[g.variant].add(g, run.tick, fleet.verge, g.fellAt)
     for (const model of batches) model.flush()
     populated = maximum !== 0
     return true
   }
-  return { update, ready: material.forceCompilationAsync(models.line.mesh, { useInstances: true }) }
+  const ready = Promise.all([material.forceCompilationAsync(models.line.mesh, { useInstances: true }), fleet.ready])
+  return { update, ready }
 }

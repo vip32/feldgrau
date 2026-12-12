@@ -34,6 +34,11 @@ void main() {
     density = max(body,tail);
     color += vec3(.45,.44,.38) * smoothstep(.29,.55,local.y);
     if (abs(local.x - .36) < .1) color = vec3(1.,.73,.26);
+  } else if (kind > 8.5 && kind < 9.5) {
+    float reach = .5 + local.x * .5;
+    float beam = 1. - smoothstep(.44,1.,abs(local.y));
+    density = beam * (1.-reach) * (1.-.52*reach);
+    color += vec3(.08,.13,.19) * (1.-reach);
   } else if (r > 1.) {
     discard;
   } else if (kind < .5 || (kind > 5.5 && kind < 6.5)) {
@@ -43,6 +48,15 @@ void main() {
     float crossLight = exp(-13. * min(abs(local.x),abs(local.y)));
     density = (1. - r) * (1.35 * crossLight + 2. * exp(-6. * r));
     color = mix(color, vec3(1.,1.,.89), smoothstep(.1,1.8,density));
+  } else if (kind > 9.5) {
+    vec2 p = local*5.7 + mod(shape.z, 133.);
+    float grit = .68*noise(p) + .32*noise(p*6.);
+    float radius = sqrt(r) + .3 * (grit-.5);
+    float lip = smoothstep(.37,.57,radius) * (1.-smoothstep(.59,.79,radius));
+    color += lip * vec3(.36,.33,.31) * (.44 + grit + local.y*.51);
+    color *= mix(vec3(1.),vec3(.41,.44,.6),dusk);
+    density = (1.-smoothstep(.64,.93,radius)) * (.76+.36*grit);
+    density = max(density, step(.76,grit) * (1.-smoothstep(.88,1.,r)));
   } else if (kind > 7.5) {
     // A continuous boundary conveys the fixed area. The inner ring closes as time runs out.
     float distance = sqrt(r);

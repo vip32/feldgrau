@@ -1,8 +1,4 @@
 /* A dispatch on the left keeps orders clear of the rolling clock and the spare workshop. */
-#guide {
-  position: absolute; top: 30vh; left: var(--pad);
-  width: min(230px, 20vw); z-index: 1;
-}
 #guide button {
   position: relative; display: block; width: 100%; height: auto; text-align: left;
   background: linear-gradient(110deg, #1a1e1ff7, #101719ea); border-left: 3px solid #aa4030;
@@ -101,7 +97,6 @@
   #briefing .trial { padding-block: 8px }
 }
 @media (max-width:900px), (max-height:540px) {
-  #guide { width: 23vw; left: 6px }
   #guide button { padding: 5px 16px 6px 6px; font-size: 11px }
   #guide small { font-size: 13px }
   #transmission { left: 3vw; width: min(72vw,525px); bottom: 4vh; padding: 0 12px 5px }
@@ -114,7 +109,6 @@
   #spoken { font-size: 11px; padding: 5px; width: min(85vw,520px); max-width: none; position: relative; left: 50%; transform: translateX(-50%) }
 }
 @media (max-width:575px) {
-  #guide { width: 38vw; top: 108px }
   #transmission { width: 94vw }
   #transmission .answers, .cargo-options { grid-template-columns: 1fr }
   #transmission footer { flex-wrap: wrap }

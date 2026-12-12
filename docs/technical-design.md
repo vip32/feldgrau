@@ -26,7 +26,7 @@ The [story mission](pilot-review.md) already implements the schedule, prices, mo
 
 ### Combat budget
 
-[The yard simulation](architecture.md#rail-yard-combat) owns combat, including interruptions, delayed effects and removals. Render three figures per squad through shared instance buffers. Keep impact effects in one bounded batch. Use the same event IDs for the optional Web Audio mix. Keep warning shapes, order previews and the mission clock available at every preset. The [current wave measurement](combat-review.md#laptop-check) uses the new schedule and outpost.
+[The yard simulation](architecture.md#rail-yard-combat) owns combat, including interruptions, delayed effects and removals. Render three figures per squad through shared instance buffers. Keep impact effects in one bounded batch. Use the same event IDs for the optional Web Audio mix. Keep warning shapes, order previews and the mission clock available at every preset. The [mixed-wave test](mixed-playtest.md#laptop-check) exercises the final wave, sound, vehicles, hostile flights and a player support call. The [runtime diagram](architecture.md#mixed-waves-and-hostile-flights) shows the separate clocks and owners.
 
 ### Booking a carriage
 
@@ -50,7 +50,7 @@ stateDiagram-v2
     Confirmed --> [*]: Restore prior speed
 ```
 
-The [version 3 command log](architecture.md#checkpoint-replay) restores the pending or resolved reply, speed, arrival time and crew status by replay. A pending decision must reopen paused. A resolved decision must restore its result without charging again. Apply the cost and schedule change together exactly once. Only the local delivery changes. Dusk, later waves and the final departure keep their original schedules. Camera position, animation and audio playback have no effect on the decision.
+The [version 4 command log](architecture.md#checkpoint-replay) restores the pending or resolved reply, speed, arrival time and crew status by replay. The checkpoint includes the selected training bonus and returning site. A second local key holds the optional next-run reward. A pending decision must reopen paused. A resolved decision must restore its result without charging again. Apply the cost and schedule change together exactly once. Only the local delivery changes. Dusk, later waves and the final departure keep their original schedules. Camera position, animation and audio playback have no effect on the decision.
 
 ### Graphics and storage
 

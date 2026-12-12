@@ -3,6 +3,8 @@
 import { groupPosition, positions } from '../content/field'
 import { mission } from '../content/mission'
 import { postOrigin } from '../content/post'
+import { credit, scar } from './crew'
+import { dismount } from './column'
 import { radius, rules, ticksPerSecond } from './rules'
 import type { BattleEvent, Group, Post, Run } from './run'
 
@@ -11,18 +13,26 @@ const distance = (a: Location, b: Location) => (a.x - b.x) ** 2 + (a.z - b.z) **
 const facing = (a: Location, b: Location) => Math.atan2(a.z - b.z, b.x - a.x)
 const sites = new Map<string, typeof positions[number]>(positions.map(p => [p.id, p]))
 
-function emit(run: Run, kind: BattleEvent['kind'], from: BattleEvent['from'], to: BattleEvent['to']) {
-  run.events.push({ id: ++run.eventId, tick: run.tick, kind, from, to })
+function emit(run: Run, kind: BattleEvent['kind'], from: BattleEvent['from'], to: BattleEvent['to'], cause?: BattleEvent['cause']) {
+  run.events.push({ id: ++run.eventId, tick: run.tick, kind, from, to, cause })
 }
 
-function damage(group: Group, points: number, tick: number) {
+function deadline(group: Group) {
+  return group.captureUntil ?? group.entered + group.travelTicks
+}
+
+function damage(run: Run, group: Group, points: number, post?: Post) {
   group.health = Math.max(0, group.health - points)
-  group.lastHit = tick
+  group.lastHit = run.tick
+  if (post && !group.health) credit(run, post)
+  if (post?.upgrade === 'range' && post.mastered && group.vehicle && !group.slowUntil && !group.captureUntil) {
+    group.slowUntil = run.tick + rules.slowSeconds * ticksPerSecond
+  }
 }
 
 /** Return how many pressure marks this defense can take before an automatic two-second pause. */
 export function endurance(post: Post) {
-  return sites.get(post.id)?.height ? 4 : 7
+  return (sites.get(post.id)?.height ? 4 : 7) + Number(post.veteran)
 }
 
 /** Find a ready crew for a clicked squad, or for the most urgent reachable group if no ID is given. */
@@ -32,12 +42,12 @@ export function volleyTarget(run: Run, id?: number): Run['volley'] {
   let soonest = Infinity
   for (const group of run.groups) {
     if (id !== undefined && group.id !== id) continue
-    const deadline = group.entered + group.travelTicks
-    if (deadline <= run.tick + 1 || deadline >= soonest) continue
+    const dueAt = deadline(group)
+    if (dueAt <= run.tick + 1 || dueAt >= soonest) continue
     const at = groupPosition(group)
-    const post = run.posts.find(p => p.disabledUntil <= run.tick && distance(sites.get(p.id)!, at) <= radius(p) ** 2)
+    const post = run.posts.find(p => p.upgrade !== 'aa' && p.disabledUntil <= run.tick && distance(sites.get(p.id)!, at) <= radius(p) ** 2)
     if (!post) continue
-    soonest = deadline
+    soonest = dueAt
     chosen = { group: group.id, post: post.id }
   }
   return chosen
@@ -45,6 +55,7 @@ export function volleyTarget(run: Run, id?: number): Run['volley'] {
 
 // Resolve in stable placement order. Faster squads can overtake the front line.
 function defend(run: Run, post: Post, points: Location[]) {
+  if (post.upgrade === 'aa') return
   const heavy = post.upgrade === 'range'
   const rapid = post.upgrade === 'capacity'
   const delay = rules.actionSeconds * ticksPerSecond * (heavy ? 2 : rapid ? .5 : 1)
@@ -56,10 +67,10 @@ function defend(run: Run, post: Post, points: Location[]) {
   let chosen = -1
   let soonest = Infinity
   for (const [i, group] of run.groups.entries()) {
-    const deadline = group.entered + group.travelTicks
-    if (group.health && deadline < soonest && distance(site, points[i]) <= reach) {
+    const dueAt = deadline(group)
+    if (group.health && dueAt < soonest && distance(site, points[i]) <= reach) {
       chosen = i
-      soonest = deadline
+      soonest = dueAt
     }
   }
   if (chosen < 0) return
@@ -71,21 +82,22 @@ function defend(run: Run, post: Post, points: Location[]) {
   emit(run, heavy ? 'shell' : rapid ? 'burst' : 'gun', postOrigin(site, post.upgrade), { ...target, y: 1.15 })
   if (heavy) {
     run.groups.forEach((g, i) => {
-      if (g.health && distance(points[i], target) <= 5 ** 2) damage(g, 3, run.tick)
+      if (g.health && distance(points[i], target) <= 5 ** 2) damage(run, g, 3, post)
     })
-  } else damage(run.groups[chosen], 1, run.tick)
+  } else damage(run, run.groups[chosen], 1, post)
 }
 
 // Shots from the attackers build pressure. The temporary interruption is a
 // gameplay state on the post, so no scenery or building geometry is destroyed.
 function respond(run: Run, group: Group, at: Location) {
+  if (group.vehicle === 'truck') return
   const age = run.tick - group.entered
-  const guard = group.variant === 'guard'
+  const guard = group.variant === 'guard' || group.vehicle === 'tank'
   if (age < 12 + group.id % 13 || run.tick - group.lastShot < (guard ? 36 : 55)) return
   let nearest: Post | undefined
   let score = (guard ? 21 : 16) ** 2
   for (const post of run.posts) {
-    if (post.disabledUntil > run.tick) continue
+    if (post.upgrade === 'aa' || post.disabledUntil > run.tick) continue
     const d = distance(at, sites.get(post.id)!)
     if (d < score) {
       score = d
@@ -98,27 +110,71 @@ function respond(run: Run, group: Group, at: Location) {
   group.facing = facing(at, target)
   emit(run, 'return', { ...at, y: 1.35 }, target)
   if (!nearest) return
-  nearest.pressure += guard ? 2 : 1
+  nearest.pressure += (guard ? 2 : 1) + Number(!!group.linked)
   if (nearest.pressure >= endurance(nearest)) {
     nearest.pressure = 0
+    if (nearest.mastered && nearest.upgrade === 'capacity' && !nearest.reliefUsed) {
+      nearest.reliefUsed = true
+      return
+    }
     nearest.disabledUntil = run.tick + rules.rallySeconds * ticksPerSecond
   }
+}
+
+function reserveAction(run: Run, points: Location[]) {
+  const reserve = run.reserve
+  if (!reserve || run.tick < reserve.arriveTick || run.tick - reserve.lastAction < rules.reserveActionSeconds * ticksPerSecond) return
+  let chosen = -1
+  for (const [i, group] of run.groups.entries()) {
+    if (group.health && distance(reserve.to, points[i]) <= rules.baseRadius ** 2
+      && (chosen < 0 || deadline(group) < deadline(run.groups[chosen]))) chosen = i
+  }
+  if (chosen < 0) return
+  reserve.facing = facing(reserve.to, points[chosen])
+  reserve.lastAction = run.tick
+  emit(run, 'gun', { ...reserve.to, y: 1.8 }, { ...points[chosen], y: 1.15 })
+  damage(run, run.groups[chosen], 1)
+}
+
+function move(run: Run, group: Group) {
+  if (group.slowUntil && run.tick <= group.slowUntil && run.tick % 2 === 0) group.entered++
+  group.progress = Math.min(1, (run.tick - group.entered) / group.travelTicks)
+  const point = groupPosition(group)
+  if (group.progress < 1) return point
+  if (group.vehicle === 'tank') {
+    group.captureUntil ??= run.tick + rules.captureSeconds * ticksPerSecond
+    if (group.captureUntil > run.tick) return point
+  }
+  const penalty = mission.station.lossPerBreach * (group.vehicle === 'tank' ? 2 : 1)
+  run.station = Math.max(0, run.station - penalty)
+  group.health = 0
+  run.escaped++
+  emit(run, 'breach', { ...point, y: 0 }, { ...point, y: .2 })
+  return point
+}
+
+function settle(run: Run, group: Group, at: Location) {
+  if (!group.health && (group.progress < 1 || (group.captureUntil ?? 0) > run.tick)) {
+    if (group.vehicle) {
+      run.wrecks.push({ ...group, fellAt: run.tick })
+      if (run.wrecks.length > 6) run.wrecks.shift()
+      run.vehicles++
+      scar(run, at)
+      emit(run, 'bomb', { ...at, y: 1 }, { ...at, y: 0 }, 'wreck')
+    } else run.fallen.push({ ...group, fellAt: run.tick })
+    run.repelled++
+  }
+  if (group.vehicle === 'truck' && (!group.health || group.progress >= rules.truckStop)) {
+    dismount(run, group)
+  } else if (group.health) respond(run, group, at)
 }
 
 /** Resolve one fixed game step, retaining a bounded history for animation and audio. */
 export function fight(run: Run) {
   while (run.events.length && run.tick - run.events[0].tick > rules.eventTicks) run.events.shift()
+  while (run.departedTrucks.length && run.tick - run.departedTrucks[0].tick >= 7 * ticksPerSecond) run.departedTrucks.shift()
   while (run.fallen.length && run.tick - run.fallen[0].fellAt > rules.fallenTicks) run.fallen.shift()
-  const points = run.groups.map(group => {
-    group.progress = (run.tick - group.entered) / group.travelTicks
-    const point = groupPosition(group)
-    if (group.progress >= 1) {
-      run.station = Math.max(0, run.station - mission.station.lossPerBreach)
-      group.health = 0
-      emit(run, 'breach', { ...point, y: 0 }, { ...point, y: .2 })
-    }
-    return point
-  })
+  const points = run.groups.map(group => move(run, group))
   if (run.volley) {
     // Resolve the reserved burst on the next step so pausing and undo never play effects.
     const { group, post } = run.volley
@@ -127,24 +183,25 @@ export function fight(run: Run) {
     const site = sites.get(post)!
     crew.facing = facing(site, points[i])
     emit(run, 'burst', postOrigin(site, crew.upgrade), { ...points[i], y: 1.15 })
-    damage(run.groups[i], 4, run.tick)
+    damage(run, run.groups[i], 4, crew)
     run.volley = null
   }
   if (run.raid && run.raid.impactTick <= run.tick) {
     const { x, z } = run.raid
-    emit(run, 'bomb', { x, y: 13, z }, { x, y: 0, z })
+    scar(run, run.raid)
+    emit(run, 'bomb', { x, y: 13, z }, { x, y: 0, z }, 'support')
     run.groups.forEach((g, i) => {
-      if (g.health && distance(points[i], { x, z }) <= rules.bombRadius ** 2) damage(g, 14, run.tick)
+      if (g.health && distance(points[i], { x, z }) <= rules.bombRadius ** 2) damage(run, g, 14)
     })
     run.raid = null
   }
   for (const post of run.posts) defend(run, post, points)
-  run.groups.forEach((group, i) => {
-    if (group.health) respond(run, group, points[i])
-    else if (group.progress < 1) {
-      run.fallen.push({ ...group, fellAt: run.tick })
-      run.repelled++
-    }
-  })
+  reserveAction(run, points)
+  // Resolve the link before anyone answers, even if the car was defeated on this tick.
+  for (const group of run.groups) {
+    if (group.linked) group.linked = run.groups.some(g => g.id === group.escort && g.health)
+  }
+  // forEach snapshots the original length. Dismounted passengers first act on the following tick.
+  run.groups.forEach((group, i) => settle(run, group, points[i]))
   run.groups = run.groups.filter(group => group.health > 0)
 }

@@ -1,9 +1,12 @@
 /** @file Deterministic rules for The Last Train, independent of the renderer and wall clock. */
 
+import type { Vehicle } from '../content/escalation'
 import { groupPosition, positions, routes } from '../content/field'
 import { mission } from '../content/mission'
 import { sites } from '../content/yard'
 import { missionStatus } from './mission'
+import { enter, lastPack } from './column'
+import { airStep, cover, dispatch, experience } from './crew'
 import { fight, volleyTarget } from './combat'
 import { rules, ticksPerSecond } from './rules'
 
@@ -13,14 +16,18 @@ export type Reply = 'schedule' | 'hold'
 export type Carriage = 'passengers' | 'archive'
 
 export type Order =
-  | { kind: 'occupy' | 'build' | 'capacity' | 'range'; id: string }
-  | { kind: 'delivery' | 'priority' }
+  | { kind: 'occupy' | 'build' | 'capacity' | 'range' | 'aa' | 'master' | 'reserve'; id: string }
+  | { kind: 'delivery' | 'priority' | 'blackout' }
   | { kind: 'volley'; group: number }
   | { kind: 'raid'; lane: number; progress: number }
 
 export type Post = {
   id: string
-  upgrade: 'capacity' | 'range' | null
+  upgrade: 'capacity' | 'range' | 'aa' | null
+  mastered: boolean
+  veteran: boolean
+  reliefUsed: boolean
+  experience: number
   lastAction: number
   disabledUntil: number
   pressure: number
@@ -34,6 +41,11 @@ export type Group = {
   progress: number
   health: number
   maxHealth: number
+  vehicle?: Vehicle
+  captureUntil?: number
+  linked?: boolean
+  escort?: number
+  slowUntil?: number
   variant: Variant
   facing: number
   lastShot: number
@@ -42,10 +54,12 @@ export type Group = {
   travelTicks: number
 }
 
+type Location = { x: number; z: number }
 type Point = { x: number; y: number; z: number }
 export type BattleEvent = {
   id: number
   tick: number
+  cause?: 'support' | 'raid' | 'wreck'
   kind: 'gun' | 'burst' | 'shell' | 'return' | 'bomb' | 'breach'
   from: Point
   to: Point
@@ -53,7 +67,7 @@ export type BattleEvent = {
 
 /**
  * Time and priority expiry use mission ticks. Arrival uses absolute mission seconds.
- * Spawned and cleared are cumulative counts of groups and waves.
+ * Spawned and cleared are cumulative counts of timetable slots and waves.
  */
 export type Run = {
   tick: number
@@ -63,6 +77,23 @@ export type Run = {
   commandPoints: number
   status: ReturnType<typeof missionStatus>
   spawned: number
+  training: boolean
+  instructor: string | null
+  intercepted: number
+  disrupted: number
+  vehicles: number
+  blackouts: number
+  totalEnemies: number
+  escaped: number
+  withdrawn: number
+  air: { impactTick: number; targets: string[]; covered: string[]; blackout: boolean } | null
+  reserve: {
+    site: string; arriveTick: number; from: Location; to: Location; startTick: number
+    lastAction: number; facing: number
+  } | null
+  departedTrucks: { lane: number; progress: number; tick: number }[]
+  wrecks: (Group & { fellAt: number })[]
+  scars: (Location & { tick: number; site?: string })[]
   cleared: number
   delivery: 'open' | 'booked' | 'missed' | 'arrived'
   arrivalSeconds: number
@@ -84,22 +115,17 @@ export type Run = {
 }
 
 const { costs, budget, station, waves, delivery, story } = mission
-const entries = waves.flatMap(wave =>
-  Array.from({ length: wave.count }, (_, i) => ({
-    tick: (wave.startSeconds + Math.floor(i / wave.pack) * wave.intervalSeconds) * ticksPerSecond,
-    index: i,
-    health: wave.health,
-    last: i === wave.count - 1,
-  })))
 // A new post is ready on its first tick even with the longest action interval.
 const initialAction = -2 * rules.actionSeconds * ticksPerSecond
 
 /** Return a fresh mission. The seed is normalized to an unsigned 32-bit integer and never advances. */
-export function createRun(seed = 1942): Run {
+export function createRun(seed = 1942, training = false, instructor: string | null = null): Run {
   return {
     tick: 0, seed: seed >>> 0, station: station.initial, ...budget,
     status: 'holding', spawned: 0, cleared: 0, delivery: 'open',
     arrivalSeconds: delivery.arrivalSeconds, radio: 'waiting', carriage: 'open', defaulted: false,
+    training, instructor, intercepted: 0, disrupted: 0, vehicles: 0, blackouts: 0, totalEnemies: 0, escaped: 0, withdrawn: 0,
+    air: null, reserve: null, departedTrucks: [], wrecks: [], scars: [],
     posts: [], groups: [], priorityUntil: 0,
     volley: null, volleyReady: 0,
     fallen: [], events: [], eventId: 0, raid: null, raidReady: 0, strikes: 0, repelled: 0,
@@ -138,6 +164,23 @@ export function assign(run: Run, cargo: Carriage): boolean {
 export function issue(run: Run, order: Order): boolean {
   if (run.status !== 'holding' || run.radio === 'pending') return false
   switch (order.kind) {
+    case 'reserve': return dispatch(run, order.id)
+    case 'blackout': {
+      const air = run.air
+      if (!air || air.blackout || run.tick >= air.impactTick || air.covered.length >= air.targets.length
+        || run.commandPoints < rules.blackoutPoints) return false
+      air.blackout = true
+      run.commandPoints -= rules.blackoutPoints
+      run.blackouts++
+      return true
+    }
+    case 'master': {
+      const post = run.posts.find(p => p.id === order.id)
+      if (!post?.upgrade || post.mastered || run.tick < story.duskSeconds * ticksPerSecond || run.rm < costs.master) return false
+      post.mastered = true
+      cover(run)
+      break
+    }
     case 'volley': {
       if (!Number.isInteger(order.group)) return false
       const volley = volleyTarget(run, order.group)
@@ -172,37 +215,32 @@ export function issue(run: Run, order: Order): boolean {
       if (run.rm < costs[order.kind] || !positions.some(site => site.id === order.id)) return false
       if (sites.some(site => site.id === order.id) !== (order.kind === 'occupy')) return false
       if (run.posts.some(post => post.id === order.id)) return false
-      run.posts.push({ id: order.id, upgrade: null, lastAction: initialAction, pressure: 0, disabledUntil: 0, facing: 0 })
+      run.posts.push({
+        id: order.id, upgrade: null, lastAction: initialAction, pressure: 0, disabledUntil: 0, facing: 0,
+        mastered: false, reliefUsed: false, ...experience(run, order.id),
+      })
       break
     }
+    case 'aa':
     case 'capacity':
     case 'range': {
       const post = run.posts.find(post => post.id === order.id)
       if (!post || post.upgrade || run.rm < costs[order.kind]) return false
+      if (order.kind === 'aa') {
+        if (post.id !== 'tower' && !post.id.startsWith('grid')) return false
+        if (run.volley?.post === post.id) return false
+        Object.assign(post, experience(run, post.id, true))
+        post.pressure = 0
+        post.disabledUntil = 0
+      }
       post.upgrade = order.kind
+      cover(run)
       break
     }
     default: return false
   }
   run.rm -= costs[order.kind]
   return true
-}
-
-// Rotate the six entry roads by seed and wave. Simultaneous squads never overlap at spawn.
-function enter(run: Run) {
-  while (entries[run.spawned]?.tick === run.tick) {
-    const { index, health } = entries[run.spawned]
-    const id = ++run.spawned
-    const lane = (index + run.seed + 2 * run.cleared) % routes.length
-    const variant: Variant = run.cleared >= 2 && index % 5 === 2 ? 'guard'
-      : run.cleared >= 1 && index % 4 === 1 ? 'runner' : 'line'
-    const maxHealth = Math.max(1, health + (variant === 'guard' ? 4 : variant === 'runner' ? -2 : 0))
-    const seconds = variant === 'runner' ? 11 : variant === 'guard' ? rules.travelSeconds : 15
-    run.groups.push({
-      id, lane, variant, maxHealth, health: maxHealth, progress: 0,
-      lastShot: -100, lastHit: -100, facing: 0, entered: run.tick, travelTicks: seconds * ticksPerSecond,
-    })
-  }
 }
 
 /** Advance by 50 ms of mission time, settling breaches before departure. Pending decisions and terminal runs stay frozen. */
@@ -224,13 +262,17 @@ export function tick(run: Run): void {
     run.delivery = 'arrived'
     run.rm += rules.deliveryReward
   }
+  airStep(run)
   enter(run)
   const active = run.groups.length > 0
-  if (active || run.events.length || run.fallen.length || run.raid) fight(run)
-  if (active && !run.groups.length && entries[run.spawned - 1].last && run.station > station.failureAt) {
+  if (active || run.events.length || run.fallen.length || run.departedTrucks.length || run.raid) fight(run)
+  if (active && !run.groups.length && lastPack(run) && run.station > station.failureAt) {
     run.cleared++
     run.rm += rules.waveReward
-    for (const post of run.posts) post.pressure = 0
+    for (const post of run.posts) {
+      post.pressure = 0
+      post.reliefUsed = false
+    }
   }
   run.status = missionStatus(mission, run.tick / ticksPerSecond, run.station)
 }

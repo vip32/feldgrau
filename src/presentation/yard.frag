@@ -13,6 +13,7 @@ uniform vec3 brazier;
 uniform vec3 toEye;
 uniform float dusk;
 uniform float lampPower;
+uniform float blackout;
 uniform float workshopLights;
 uniform float samples;
 uniform vec2 flightAxis;
@@ -146,15 +147,15 @@ void main() {
   vec3 head = pos - vec3(trainOffset-5.4,2.47,0.);
   float beam = length(vec2(head.z,head.y-.31*head.x));
   glow += (1.-smoothstep(.1, .41+.28*abs(head.x), beam))
-    * smoothstep(0.,1.,-head.x) * (1.-smoothstep(4.,11.,-head.x)) * mix(.12,1.,dusk);
+    * smoothstep(0.,1.,-head.x) * (1.-smoothstep(4.,11.,-head.x)) * mix(.12,1.,dusk) * (1.-blackout);
   color += vec3(1.,.552,.183)*glow;
   vec3 coal = pos - brazier;
   float warmth = 1. - smoothstep(.1,6.25,dot(coal,coal));
   color += vec3(.54,.207,.048)*warmth*(.28+max(0.,dot(-coal,n)))*mix(.35,1.,dusk);
-  if(kind>4.5 && kind<5.5) color = surface.rgb * mix(.91,1.12,dusk);
+  if(kind>4.5 && kind<5.5) color = surface.rgb * mix(.91,1.12,dusk) * mix(1.,.28,blackout);
   if(kind>6.5) {
     // Surface 7 follows the street lamps. Higher values number the workshop circuits.
-    float lit = kind < 7.5 ? lampPower : step(kind - 7., workshopLights);
+    float lit = kind < 7.5 ? lampPower : step(kind - 7., workshopLights) * (1.-blackout);
     color = mix(vec3(.207,.256,.294),surface.rgb * 1.16,lit);
   }
   // Cool aerial perspective and subtle film grain.

@@ -2,6 +2,8 @@
 
 [Play the yard](https://vip32.github.io/feldgrau/#yard) · [Local setup](../README.md#run-the-demo-locally) · [Chapter and story](the-last-train.md) · [How combat works](architecture.md#rail-yard-combat)
 
+**Earlier infantry build.** The [mixed-wave playtest](mixed-playtest.md) supersedes this balance, benchmark route and checkpoint format. The following notes describe version 3.
+
 **12 December 2026 · Soldier difficulty.** Keep the station above zero for 10:30. This update adds active defense to the existing winter yard. All numbers, unit roles, attacks and outcomes are fictional game rules. The two trains and the story decisions keep their original timetable.
 
 [![Wave ten at dusk. The warehouse crew is firing and ground post C is briefly interrupted.](prototype/combat-wave.jpg)](prototype/combat-wave.jpg)

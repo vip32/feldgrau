@@ -31,6 +31,12 @@ The long-term plan covers 36–48 missions across chapters of varying length. Th
 
 The early chapters explicitly show German aggression and occupation. Defensive play covers local counterattacks, transport corridors and shifting playable areas. The player's German perspective is limited. Chapter notes address criminal orders, persecution, forced labor and civilian consequences. See the [German Historical Museum's overview of the war](https://www.dhm.de/lemo/kapitel/zweiter-weltkrieg/kriegsverlauf) and the [US Holocaust Memorial Museum's account of the Eastern Front](https://encyclopedia.ushmm.org/content/de/article/the-soviet-union-and-the-eastern-front).
 
+## Lessons from the train yard
+
+**12 December 2026 · Direction for Phase 4.** Keep the [mixed-wave progression and playtest results](mixed-playtest.md#what-to-tune-before-expanding-the-campaign) as a reference. Introduce a new role among familiar groups and let the next encounter vary the combination. Leave space around dialogue and give players advance warning of the first new decision. Vary roads and prices per chapter. The pilot's clock and damage values are provisional.
+
+The yard can already remember training and one veteran for a replay. In task 4.2, give a returning crew a campaign identity independent of its roof or outpost. Carry the letter and research choice into a second mission while resetting money and temporary orders. Compare first-time, trained and returning crews against the same waves. Keep a viable opening for a player who lost the previous mission or skipped the bonus. Test both a ground-only plan and an AA plan, the value of moving the reserve, and the result of silence at each decision. Keep standalone progress separate from the campaign timeline.
+
 ## A recurring flight
 
 In the proposed French valley scene, two Stukas cross the river. A crew relays word that travelers are still walking down from the castle. The player can hold the ferry for them or send it back for the next group in the village. Let the player see who is waiting on each bank before answering. The same sound over the [Stalingrad freight yard](the-last-train.md#thirty-seconds) announces a different decision. Both messages are fictional.

@@ -5,7 +5,10 @@ import { openingText } from '../content/opening'
 import { story as text } from '../content/story'
 import { mission } from '../content/mission'
 import { positions } from '../content/field'
+import { rules } from '../simulation/run'
+import { composition, silhouette, threats } from './forecast'
 import { icon } from './icons'
+import './intelligence.css'
 
 const { costs, delivery, departureSeconds, station, waves } = mission
 const orders = ['build', 'upgrade', 'request'] as const
@@ -23,8 +26,10 @@ export const money = (value: number) => value + ' ' + de.currency
 export const points = (value: number) => value + ' ' + de.pointUnit
 const prices = {
   build: [[de.occupy, money(costs.occupy)], [de.newSite, money(costs.build)]],
-  upgrade: [[de.capacity, money(costs.capacity)], [de.range, money(costs.range)]],
-  request: [[de.delivery, money(costs.delivery)], [de.priority, points(costs.priorityPoints)]],
+  upgrade: [[de.capacity, money(costs.capacity)], [de.range, money(costs.range)],
+    [de.aa, money(costs.aa)], [de.master, money(costs.master)]],
+  request: [[de.delivery, money(costs.delivery)], [de.priority, points(costs.priorityPoints)],
+    [de.reserve, money(costs.reserve)], [de.blackout, points(rules.blackoutPoints)]],
 }
 
 function priceList(key: Sheet) {
@@ -61,15 +66,21 @@ function briefingSheet() {
         <section>
           <h3>${icon('wave')}${de.wavePlan}</h3>
           <ol class="wave-list">
-            ${waves.map((wave, i) => `<li><time>${clock(wave.startSeconds)}</time>${de.wave} ${i + 1}
+            ${waves.map((wave, i) => `<li><time>${clock(wave.startSeconds)}</time><strong>${i + 1}</strong>
+              <div class="composition">${composition(i + 1)}</div>
               <span>${wave.count} ${de.groups}</span></li>`).join('')}
           </ol>
+          <p class="strength">${de.strength}</p>
         </section>
         <section>
           <h3>${icon('train')}${de.schedule}</h3>
           <ol id="schedule"></ol><ol id="journal"></ol>
         </section>
       </div>
+      <section class="recognition">
+        <h3>${de.threats}</h3>
+        ${threats.map(key => `<p>${silhouette(key)}<strong>${de[key]}</strong> ${de[`${key}Role`]}</p>`).join('')}
+      </section>
       <div class="costs">
         ${orders.map(key => `<section><h3>${icon(key)}${de[key]}</h3>${priceList(key)}</section>`).join('')}
       </div>
@@ -81,9 +92,20 @@ function briefingSheet() {
 /** Return the localized markup shared by the live HUD, radio cue and mission dialogs. */
 export function missionDisplay() {
   return `
-    <aside id="guide" aria-live="polite"></aside>
+    <aside id="operations">
+      <button id="forecast" data-instruct="briefing" aria-haspopup="dialog" aria-controls="briefing" hidden></button>
+      <section id="air-warning" hidden>
+        <div role="status"></div>
+        <button data-play="blackout" title="${de.blackoutEffect}"></button>
+      </section>
+      <div id="capture" role="status" hidden></div>
+      <div id="guide" aria-live="polite"></div>
+    </aside>
     <dialog id="transmission" aria-labelledby="radio-title" aria-describedby="radio-question"></dialog>
-    <div id="flags">${positions.map(p => `<button data-position="${p.id}" hidden></button>`).join('')}</div>
+    <svg id="escorts" aria-hidden="true"></svg>
+    <div id="flags">${positions.map(p => `<button data-position="${p.id}" hidden></button>`).join('')}
+      <button id="reserve-flag" data-instruct="request" aria-label="${de.reserve}" hidden></button>
+    </div>
     <div id="groups" aria-hidden="true"></div>
     <div class="plate funds" aria-label="${de.money}">
       <span title="${de.money}">${icon('coins')}<b id="money"></b></span>
