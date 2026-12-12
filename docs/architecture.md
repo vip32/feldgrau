@@ -247,7 +247,7 @@ flowchart TD
     Stats --> Save["Local JSON and two untimed captures"]
 ```
 
-Set `BENCHMARK_VISIBLE=1` to open a browser window and measure 120 empty-page frame intervals before loading the game. This gives a reference for the browser's own callback rate on that display. The default headless run skips that step. Compare like browser modes, GPUs and resolutions when reading the [original baseline](performance-baseline.md) and [winter yard review](winter-yard.md).
+Set `BENCHMARK_VISIBLE=1` to open a browser window and measure 120 empty-page frame intervals before loading the game. This gives a reference for the browser's own callback rate on that display. The default headless run skips that step. Compare like browser modes, GPUs and resolutions when reading the [original baseline](performance-baseline.md), [winter yard review](winter-yard.md) and [flyover results](flyover-review.md).
 
 The [statistics module](../tools/benchmark/stats.mjs) summarizes intervals between browser animation callbacks. These intervals include time spent waiting for the browser to schedule the next frame. Measuring GPU time or verifying what reached a physical display requires separate instrumentation.
 
@@ -282,9 +282,9 @@ flowchart TD
 | [Flight tests](../tests/unit/flight.test.ts) | Replay framing, stereo direction, duration and resolution caps. | Listening quality and aircraft contrast. |
 | [Mission display tests](../tests/browser/yard.spec.ts) | Two lines of muted text, command point label, preview dialog, unavailable audio, Low selection and interface clearance at maximum zoom. | A live simulation and voiced dialogue. |
 | [Statistics tests](../tests/unit/benchmark.test.mjs) | Elapsed-time FPS, percentiles, rounding, stall counts and invalid input. | Actual browser frame pacing. |
-| [Hardware review](winter-yard.md) | The [baseline](performance-baseline.md) and winter yard runs use the same camera route to compare frame intervals and stalls. Screenshots support visual checks. | Frame presentation on a monitor and the cost of a full mission. |
+| [Hardware review](flyover-review.md) | The [baseline](performance-baseline.md), winter yard and flyover runs use the same camera route to compare frame intervals and stalls. Screenshots support visual checks. | Frame presentation on a monitor and the cost of a full mission. |
 
-The browser suite uses headless Chromium with software rendering. Most tests use reduced motion. The default viewport is 1280 × 720 and the scaled laptop case uses 1024 × 640 at 125% scaling. The animated yard test starts with normal motion at 640 × 360 to limit work on software WebGL. It takes still captures before and after a burst of motion, so screenshot timing does not compete with continuous scene updates. Failure screenshots go to `test-results/`. The workflow tests a local copy of the build. After publication, open the public URL to check the live site.
+The browser suite uses headless Chromium with software rendering. Most tests use reduced motion. The default viewport is 1280 × 720 and the scaled laptop case uses 1024 × 640 at 125% scaling. The animated yard test starts with normal motion at 640 × 360 to limit work on software WebGL. It takes still captures before and after a burst of motion, so screenshot timing does not compete with continuous scene updates. The test counts a pixel as changed if any RGB channel moves by more than four levels out of 255. This allows for rounding in the compositor. No pixels may exceed the threshold while paused. After playback, more than 1% of the pixels must change in each sample. Failure screenshots go to `test-results/`. The workflow tests a local copy of the build. After publication, open the public URL to check the live site.
 
 ## Change guide
 

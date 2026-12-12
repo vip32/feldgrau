@@ -4,18 +4,18 @@
 
 ## Current position
 
-**12 December 2026 · Phase 1 · Flyover and mission preview**
+**12 December 2026 · Phase 1 complete · Visual prototype ready for review**
 
-Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Watch the wind sweep loose snow across the tracks as the platform lamps come on. Press **T** to switch between afternoon and dusk and **F** to pause or resume snow and steam. The [720p review](winter-yard.md) shows where to find the winter figures.
+Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Press **M** for engine sound, **G** to replay the pass and **U** to switch captions. Try selecting the workshop as the two aircraft cross the lit platform. The monitor button selects one of [four graphics presets](architecture.md#graphics-presets). The timetable, budget and wave counter still show sample values.
 
-**Next task · 1.8** — Repeat the camera route with the [four graphics presets](architecture.md#graphics-presets). Press **M** to enable engine audio, **G** to replay the flyover and **U** to switch captions.
+**Next task · 2.1** — Define a three-wave test mission in data. Start with the station's failure threshold, wave timing, prices and win condition. Show the objective and give the player a reason for each ending. Balance and mission rules remain proposals.
 
-**Performance follow-up · 1.8** — Repeat the [winter yard checks](winter-yard.md#hardware-checks) on battery and with the finished graphics presets. Include a display and browser that can sustain 60 callbacks per second on an empty page.
+**Performance follow-up** — Review the [frame times and captures](flyover-review.md). Before expanding the scene, repeat Low on battery, test Medium on a Windows setup that delivers 60 fps on an empty page and investigate the laptop's 4K stalls.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
 | [0 · Preproduction](#phase-0) | Complete | 7 / 7 | Design record, concept art and a decision on the prototype |
-| [1 · Visual prototype](#phase-1) | In progress | 7 / 8 | An interactive freight yard with measured laptop performance |
+| [1 · Visual prototype](#phase-1) | Complete | 8 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Planned | 0 / 6 | A short tower defense game that can be won, lost, saved and replayed |
 | [3 · The Last Train](#phase-3) | Planned | 0 / 7 | One complete mission with German audio and consequences |
 | [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
@@ -49,7 +49,7 @@ The counts reflect checked tasks. Tasks vary in size, so use the review criteria
 - [x] **1.5** Replace the simple shapes with original or cleared models and materials. Record asset sources and rights. Add warm lamps, moving steam, snow, a dusk transition and winter figures. Check coat silhouettes at 720p.
 - [x] **1.6** Animate the two Stukas and add spatial engine audio. Verify that a player can select the shed during the flyover.
 - [x] **1.7** Build a German interface preview using sample values from [HUD 06](concepts/06-gameplay.png). Check the minimap, timetable, command point icon, selection outline and two subtitle lines together. Test long labels and muted audio.
-- [ ] **1.8** Implement Low, Medium, High and Ultra. Repeat the camera movement from 1.4 with the flyover at dusk. Compare screenshots and timings with the baseline, including the slowest view. Recheck selection on Low.
+- [x] **1.8** Implement Low, Medium, High and Ultra. Repeat the camera movement from 1.4 with the flyover at dusk. Compare screenshots and timings with the baseline, including the slowest view. Recheck selection on Low.
 
 **Pass when** the train, routes, aircraft and selection are readable at all four rotations and both zoom limits. Compare the results with the [performance targets](technical-design.md#performance-targets), especially Low at 720p and 30 fps and Medium at 1080p and 60 fps. Record any shortfall and the follow-up before expanding the scene.
 
@@ -145,6 +145,8 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | 1.7 | Added the [German display](prototype/flight.jpg) with the sample train time, command point label, radio captions and three order previews. Adjusted camera framing to clear the controls at 185%. Verified both subtitle lines at 720p, the long freight shed label and operation with audio unavailable. |
 | 2026-12-12 | 1.8 | Implemented four presets and updated the [camera route](../tools/benchmark/camera.mjs). All 18 unit tests and nine browser tests passed. Verified 32 workshop clicks across presets, bearings and zoom limits. Hardware comparisons remain open. |
 | 2026-12-12 | 1.8 review | The first 720p benchmark showed that a wheel zoom over the selected workshop could hide the roof behind the budget. Applied the [camera framing rule](architecture.md#camera-coordinates) to that case. The [browser regression test](../tests/browser/yard.spec.ts) passed at the 124° close view. |
+| 2026-12-12 | 1.8 review | Reproduced a one-level colour difference between paused snow captures in software Chromium. The [weather test](architecture.md#verification) now compares decoded pixels and requires visible motion in both regions after playback. Four consecutive runs passed, followed by all 18 unit tests and nine browser tests on the corrected build. |
+| 2026-12-12 | 1.8 complete | Checked [24 timed laps and four captures](flyover-review.md) after the framing fix. Visible Chromium on the plugged-in Iris Xe averaged 60.03 fps on Low and Medium. Visible Edge on the RTX 3080 reached 55.15 fps on Medium against 55.18 on an empty page. Ultra in headless Chromium had 36 long intervals. Repeated all eight Low workshop picks during the pass. Phase 2 starts with mission data. |
 
 ## How to update this plan
 

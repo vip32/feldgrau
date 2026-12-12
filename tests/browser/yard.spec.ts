@@ -16,9 +16,8 @@ function bearing(page: Page) {
   return page.locator('#needle').evaluate(node => (node as SVGGElement).transform.baseVal.getItem(0).angle)
 }
 
-// Decode the captured pixels in Chromium. A changed image alone could just
-// mean one flake moved. Check both the daylight and the warm platform lights.
-function measureLight(page: Page, capture: Buffer) {
+// Decode in Chromium so the checks measure visible colours, independent of PNG encoding.
+function pixels(page: Page, capture: Buffer) {
   return page.evaluate(async src => {
     const image = new Image()
     image.src = src
@@ -26,15 +25,31 @@ function measureLight(page: Page, capture: Buffer) {
     const { width, height } = image
     const context = new OffscreenCanvas(width, height).getContext('2d')!
     context.drawImage(image, 0, 0)
-    const { data } = context.getImageData(0, 0, width, height)
-    let luma = 0, amber = 0
-    for (let i = 0; i < data.length; i += 4) {
-      const red = data[i], green = data[i + 1], blue = data[i + 2]
-      luma += .2126 * red + .7152 * green + .0722 * blue
-      if (red > 175 && red - blue > 82) amber++
-    }
-    return { meanLuma: luma / (width * height), amberFraction: amber / (width * height) }
+    return Array.from(context.getImageData(0, 0, width, height).data)
   }, 'data:image/png;base64,' + capture.toString('base64'))
+}
+
+function measureLight(data: number[]) {
+  let luma = 0, amber = 0
+  for (let i = 0; i < data.length; i += 4) {
+    const red = data[i], green = data[i + 1], blue = data[i + 2]
+    luma += .2126 * red + .7152 * green + .0722 * blue
+    if (red > 175 && red - blue > 82) amber++
+  }
+  const count = data.length / 4
+  return { meanLuma: luma / count, amberFraction: amber / count }
+}
+
+// Software compositing can round a paused channel by one level out of 255.
+// Count pixels with a visible change, and require movement across the sample.
+function changedFraction(before: number[], after: number[]) {
+  expect(after.length).toBe(before.length)
+  let changed = 0
+  for (let i = 0; i < before.length; i += 4) {
+    if (Math.abs(after[i] - before[i]) > 4 || Math.abs(after[i + 1] - before[i + 1]) > 4
+      || Math.abs(after[i + 2] - before[i + 2]) > 4) changed++
+  }
+  return changed / (before.length / 4)
 }
 
 test('the workshop can be picked on the canvas from all four sides', async ({ page }) => {
@@ -122,20 +137,20 @@ test.describe('animated yard', () => {
     await expect(freeze).toHaveAccessibleName(de.resume + ' (F)')
     // Sample the stack and platform away from the controls. Compare within
     // this run so differences in graphics drivers do not require new fixtures.
-    const stack = () => page.screenshot({ clip: { x: 208, y: 115, width: 130, height: 118 } })
+    const stack = async () => pixels(page, await page.screenshot({ clip: { x: 208, y: 115, width: 130, height: 118 } }))
     // Sample the ruins upwind, where steam cannot mask a stalled snow effect.
-    const snow = () => page.screenshot({ clip: { x: 140, y: 65, width: 86, height: 76 } })
-    const dusk = await measureLight(page, await stack())
+    const snow = async () => pixels(page, await page.screenshot({ clip: { x: 140, y: 65, width: 86, height: 76 } }))
+    const dusk = measureLight(await stack())
     await page.keyboard.press('t')
     await expect(time).toHaveAttribute('aria-busy', 'false')
     await expect(time).toContainText(de.afternoon)
     const still = await stack()
     const frozenSnow = await snow()
-    const afternoon = await measureLight(page, still)
+    const afternoon = measureLight(still)
     expect(afternoon.meanLuma - dusk.meanLuma).toBeGreaterThan(45)
     expect(dusk.amberFraction - afternoon.amberFraction).toBeGreaterThan(.02)
-    expect((await stack()).equals(still)).toBe(true)
-    expect((await snow()).equals(frozenSnow)).toBe(true)
+    expect(changedFraction(still, await stack())).toBe(0)
+    expect(changedFraction(frozenSnow, await snow())).toBe(0)
     // Let several weather updates reach the canvas, then freeze again before
     // capture. A continuously redrawn canvas can starve screenshots on CI.
     await page.keyboard.press('f')
@@ -148,8 +163,8 @@ test.describe('animated yard', () => {
     })
     await page.keyboard.press('f')
     await expect(freeze).toHaveAccessibleName(de.resume + ' (F)')
-    expect((await stack()).equals(still)).toBe(false)
-    expect((await snow()).equals(frozenSnow)).toBe(false)
+    expect(changedFraction(still, await stack())).toBeGreaterThan(.01)
+    expect(changedFraction(frozenSnow, await snow())).toBeGreaterThan(.01)
   })
 })
 

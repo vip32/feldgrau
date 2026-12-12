@@ -68,7 +68,7 @@ For individual steps, run these from the same folder.
 | `npm run preview` | Serve the built site at [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Stop it with **Ctrl+C**. |
 | `npm run test:browser` | Run Playwright against the latest build. Build first and leave port 4173 free for the test server. |
 | `npm run check` | Run the unit tests, build and browser tests in order. |
-| `npm run benchmark -- low` | After a build, replay the camera route on Low at 1280 × 720 on a real GPU. Use `medium`, `high` and `ultra` for 1080p, 1440p and 2160p. See the [setup and results](docs/performance-baseline.md). |
+| `npm run benchmark -- low` | After a build, replay the camera route on Low at 1280 × 720 on a real GPU. Use `medium`, `high` and `ultra` for 1080p, 1440p and 2160p. See the [setup and results](docs/flyover-review.md#repeat-the-test). |
 
 The [automated workflow](.github/workflows/checks.yml) installs the browser and its Linux dependencies before running the same checks. After a push to `main` passes, it publishes the tested build to [GitHub Pages](docs/architecture.md#build-and-delivery). Pull requests run the checks without publishing.
 
@@ -97,6 +97,7 @@ The two Stukas from the title return in wave four. A crew radios from overhead. 
 | How the demo starts, draws the yard, handles clicks and reaches GitHub Pages | [Architecture and diagrams](docs/architecture.md) |
 | Camera route, screenshots and measurements on real hardware | [Performance baseline](docs/performance-baseline.md) |
 | Detailed models, asset sources, 720p captures and hardware follow-up | [Winter yard review](docs/winter-yard.md) |
+| Flyover, selection checks and frame times for all four graphics presets | [Phase 1 review](docs/flyover-review.md) |
 | Proposed mission systems, graphics targets, saves and performance tests | [Technical design](docs/technical-design.md) |
 | Phase checklists, completion criteria and progress log | [Development plan](docs/roadmap.md) |
 | Working in this repository | [Agent guide](AGENTS.md) |

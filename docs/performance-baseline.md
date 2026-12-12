@@ -4,7 +4,7 @@
 
 **Task 1.4 · 12 December 2026.** The Iris Xe laptop averaged **60 fps at 720p**, twice the Low target. At 1080p on the Windows desktop, Edge averaged **55.12 fps on the RTX 3080** and **37.95 fps on the integrated Radeon** it selected by default. Both results fell short of the Medium target.
 
-The [Low and Medium targets](technical-design.md#performance-targets) are 30 fps at 1280 × 720 and 60 fps at 1920 × 1080. The benchmark names currently choose only the resolution. All runs used the same scene, lighting and interface. Graphics presets, moving steam, falling snow and aircraft still need testing in [task 1.8](roadmap.md#phase-1).
+The [Low and Medium targets](technical-design.md#performance-targets) are 30 fps at 1280 × 720 and 60 fps at 1920 × 1080. For this baseline the benchmark names chose only the resolution. All runs used the same scene, lighting and interface. [Task 1.8](flyover-review.md) repeats the route with graphics presets, moving steam, falling snow and aircraft.
 
 ## Results
 

@@ -50,7 +50,7 @@ Build one Stalingrad freight yard that the player can explore in a desktop brows
 
 1. **First demonstration, tasks 1.1–1.3.** Start with simple shapes. Select the shed at the lower right, rotate the yard a quarter turn and find it again. Repeat from all four sides. Zoom in and out. Flag any roof that hides the selection or any turn that makes it hard to keep your bearings.
 2. **Detailed scene, tasks 1.4–1.8.** Watch the steam and snow against the platform lights at dusk. Select the shed during the Stuka flyover. With sound muted, read the German countdown and two subtitle lines together. Switch between the four graphics settings. The same controls and landmarks should remain usable.
-3. **Performance check.** Repeat the [baseline route](performance-baseline.md) on the reference devices. Report any visible stutter alongside the measurements. The [targets](technical-design.md#performance-targets) are 30 frames per second at 720p on Low and 60 at 1080p on Medium. Both presets still need testing with effects enabled.
+3. **Performance check.** Repeat the [baseline route](performance-baseline.md) on the reference devices. Report any visible stutter alongside the measurements. The [targets](technical-design.md#performance-targets) are 30 frames per second at 720p on Low and 60 at 1080p on Medium. See the [measured results with effects enabled](flyover-review.md) for the limits of each comparison.
 
 ### Tools and scope
 

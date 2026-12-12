@@ -63,6 +63,8 @@ The [task 1.5 review](../winter-yard.md) pairs [afternoon](../prototype/winter-a
 
 [The 720p capture](../prototype/flight.jpg) shows the pair above the platform and both lines of the radio cue. Playwright captured the running game in Chromium on High. The [aircraft](../../src/presentation/aircraft.ts), [shader](../../src/presentation/airframe.frag), [engine sound](../../src/presentation/engineSound.ts) and [interface icons](../../src/ui/icons.ts) are original procedural work for FELDGRAU, guided by [03](03-stalingrad.png) and [06](06-gameplay.png). The models are unmarked miniatures. The engines use synthesized sound. This image documents sample values and a fictional exchange. It cannot demonstrate audio, timing or mission rules.
 
+The [Phase 1 review](../flyover-review.md#visual-checks) adds four Playwright captures from the same models and interface. The Low pair came from Chromium on Iris Xe and the Medium pair from Edge on the RTX 3080. They show the wide and close views with the pass paused near the crossing. Compare these with the [original camera stops](../performance-baseline.md#screenshots) to judge the contrast at dusk.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.
