@@ -7,7 +7,7 @@ import { postOrigin } from '../content/post'
 import { rules, ticksPerSecond } from './rules'
 import type { Post, Run } from './run'
 
-const parking = new Map([
+export const parking = new Map([
   ['grid1', { x: -31.8, z: -11.4 }], ['grid2', { x: -10.7, z: -12.25 }],
   ['grid3', { x: 0, z: -17.3 }], ['grid4', { x: 30.8, z: -12.7 }],
 ])

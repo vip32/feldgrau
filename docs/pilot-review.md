@@ -97,7 +97,7 @@ npm run benchmark -- low wave
 npm run benchmark -- medium wave
 ```
 
-The [wave route](../tools/benchmark/wave.mjs) serves the production files on loopback. The [station revision](station-review.md) uses route `wave-v4` and a version 5 Soldier wave-nine checkpoint at tick 11,188 with two rapid roofs, area outpost C, tower AA, booked freight, the on-time reply and passengers. It enables sound, starts wave ten at tick 11,400 and calls friendly support during the raid warning. It checks all three vehicle roles, an exposed crew, a surviving station, eight views and the wave reward. The last wave leaves the ninth checkpoint intact. The original measurements above used an earlier route.
+The [wave route](../tools/benchmark/wave.mjs) serves the production files on loopback. The [station revision](station-review.md) uses route `wave-v5` and a version 6 Soldier wave-nine checkpoint at tick 11,204 with two rapid roofs, area outpost C, tower AA, booked freight, the on-time reply and passengers. It enables sound, starts wave ten at tick 11,400 and calls friendly support during the raid warning. It checks all three vehicle roles, an exposed crew, a surviving station, eight views and the wave reward. The last wave leaves the ninth checkpoint intact. The original measurements above used an earlier route.
 
 At dusk with snow moving, verify four bearings at 80% and 185% zoom. Each of the first seven views gets six mission seconds. The eighth lasts until wave clear. Include turns in the incoming view. Each speed gets a new browser context, followed by a warm reload with script cache hits verified. See the [mixed-wave measurements](mixed-playtest.md#laptop-check).
 

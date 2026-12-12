@@ -46,7 +46,7 @@ function reload(session: Session) {
 test('identical timed orders at 30 and 60 fps produce the same victory, checkpoints and balances', () => {
   const orders = new Map<number, Order>([
     [0, store], [1, capacity], [5, { kind: 'occupy', id: 'depot' }],
-    [15, { kind: 'capacity', id: 'depot' }], [32, priority], [50, booking], [91, priority], [151, priority],
+    [15, { kind: 'capacity', id: 'depot' }], [32, priority], [50, booking], [91, priority], [151, priority], [600, priority],
   ])
   function play(fps: number) {
     const game = new Session()
@@ -295,6 +295,8 @@ test('the automatic choice and an early jump to wave ten both leave a recoverabl
     expect(after.run.carriage).toBe('passengers')
     expect(after.assign('archive')).toBe(false)
     after.toggle()
+    advanceTo(after, 600)
+    expect(after.order(priority)).toBe(true)
     advanceTo(after, departureSeconds)
     expect(after.run.status).toBe('departed')
     expect(after.run.rm).toBe(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - outpostCost + (skip ? rules.earlyReward : 0))

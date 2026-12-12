@@ -302,8 +302,11 @@ test('the first live clear returns to the chosen lens and speed and a reload nev
   const overlay = page.locator('#overlay')
   const zoom = page.locator('[data-action="zoomReset"]')
   const base = await zoom.textContent()
-  // The two rapid roofs clear the first wave at 50.4 mission seconds on this seed.
-  await advance(page, 16_800)
+  // Follow the deterministic first clear even if scenery changes the last arrival.
+  const reference = prepared()
+  reference.advance(20_000)
+  const clearTick = new Session(reference.saved).run.tick
+  await advance(page, clearTick * 1000 / ticksPerSecond / reference.speed)
   await expect(overlay).toHaveAttribute('data-finale', '')
   await expect(zoom).not.toHaveText(base!)
   await expect(page.locator('#objective-layer')).toBeHidden()
@@ -354,6 +357,19 @@ test('a ground crew takes direct orders and a confirmed support pass spends one 
   await page.keyboard.press('n')
   await page.locator('[data-play="jump"]').click()
   await expect(page.locator('#groups i')).toHaveCount(waves[0].pack)
+  await expect(page.locator('#volley')).toBeDisabled()
+  const hidden = (await page.locator('#groups i').first().boundingBox())!
+  await page.mouse.click(hidden.x + hidden.width / 2, hidden.y + hidden.height)
+  await expect(page.locator('#news')).toContainText(de.blockedView)
+  await page.keyboard.press('z')
+  await page.locator('[data-site-choice="grid3"]').click()
+  await expect(page.locator('.plan .reach')).toHaveAttribute('mask', 'url(#ground-view)')
+  await expect(page.locator('#order .coverage')).toHaveText(de.coverage)
+  // C's view of the road is blocked beyond the workshop and open near the gate.
+  const behindCover = await page.locator('#ground-view polygon').evaluateAll(polygons =>
+    [8, 0].map(x => polygons.some(p => (p as SVGPolygonElement).isPointInFill(new DOMPoint(x, 9)))))
+  expect(behindCover).toEqual([true, false])
+  await page.locator('[data-issue="build"]').click()
   await expect(page.locator('#volley')).toBeEnabled()
   await page.keyboard.press('Tab')
   await expect(page.locator('.map-area')).toBeHidden()
@@ -411,7 +427,9 @@ test.describe('decision and recovery paths', () => {
     session.advance((story.duskSeconds - story.radioSeconds) * 1000 / session.speed)
     session.order({ kind: 'build', id: 'grid3' })
     session.order({ kind: 'range', id: 'grid3' })
-    session.advance(228_000 / session.speed)
+    session.order({ kind: 'occupy', id: 'tower' })
+    session.order({ kind: 'aa', id: 'tower' })
+    session.advance(233_000 / session.speed)
     await restore(page, session)
     await play(page)
     const savedSeconds = new Session(session.saved).run.tick / ticksPerSecond
@@ -603,6 +621,10 @@ test.describe('decision and recovery paths', () => {
           await page.keyboard.press('Escape')
           await expect(page.locator('#order')).toBeHidden()
         }
+        // The workshop screens C, so include the mobile reserve on the other approach.
+        await page.keyboard.press('l')
+        await enterByTab(page, '[data-reserve-site="grid2"]')
+        await enterByTab(page, '[data-issue="reserve"]')
         await advance(page, (story.archiveSeconds - story.duskSeconds) * 1000 / session.speed)
         await expect(page.locator('#guide')).toContainText(text.archiveRequest)
         await advance(page, (story.choiceSeconds - story.archiveSeconds) * 1000 / session.speed)
@@ -634,7 +656,7 @@ test.describe('decision and recovery paths', () => {
         }
         await advance(page, departureSeconds * 1000)
         const report = page.locator('#outcome[data-status="departed"]')
-        const funds = money(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - costs.build - costs.range - (useWorkshop ? costs.occupy : 0))
+        const funds = money(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - costs.build - costs.range - costs.reserve - (useWorkshop ? costs.occupy : 0))
         await expect(report).toContainText(de.departedReason)
         await expect(page.locator('#money')).toHaveText(funds)
         await expect(page.locator('#letter')).toContainText(reply === 'hold' ? text.fromCrew : text.withoutCrew)
@@ -670,6 +692,7 @@ test.describe('decision and recovery paths', () => {
     session.advance((story.duskSeconds - story.radioSeconds) * 1000 / session.speed)
     expect(session.order({ kind: 'build', id: 'grid3' })).toBe(true)
     expect(session.order({ kind: 'range', id: 'grid3' })).toBe(true)
+    expect(session.order({ kind: 'reserve', id: 'grid2' })).toBe(true)
     session.advance((story.defaultSeconds - 1 - story.duskSeconds) * 1000 / session.speed)
     await restore(page, session)
     await expect(page.locator('#guide')).toContainText(text.due)
@@ -786,6 +809,7 @@ test('the last train and flyover share the exit and stop on skip', async ({ page
   session.advance((story.duskSeconds - story.radioSeconds) * 1000 / session.speed)
   session.order({ kind: 'build', id: 'grid3' })
   session.order({ kind: 'range', id: 'grid3' })
+  session.order({ kind: 'reserve', id: 'grid2' })
   session.advance(90_000)
   await restore(page, session)
   await page.emulateMedia({ reducedMotion: 'no-preference' })

@@ -84,6 +84,8 @@ export type BattleEvent = {
  */
 export type Run = {
   tick: number
+  /** Present only during version 5 replay. Cleared on reaching the original checkpoint. */
+  replayingUntil?: number
   seed: number
   difficulty: Difficulty
   bonusWave: number

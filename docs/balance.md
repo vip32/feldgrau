@@ -4,7 +4,7 @@
 
 ## What changes during play
 
-- **Arrival, waves 1–2.** Wave two starts at 01:10. Its 20 slots arrive in five small groups. In the two-roof opening below, the first two breaks now last 19.6 and 13.1 mission seconds. They previously lasted 39.6 and 27.8 seconds.
+- **Arrival, waves 1–2.** Wave two starts at 01:10. Its 20 slots arrive in five small groups. In the two-roof opening below, the first two breaks now last 19.25 and 12.85 mission seconds with building cover.
 - **Pressure, waves 3–5.** Wave three has 20 slots. The truck still arrives at 02:40 and the radio interrupts at 03:35. The first escort arrives at 04:34. Four-second spacing gives the player a reason to intervene before the 05:30 lighting change.
 - **Encirclement, waves 6–8.** The first air warning, capture timer and last-carriage choice overlap with decisions about repairs. Once each game, the seed selects a wave from 4–8 for extra freight. Clearing it without a breach or completed capture adds 50 RM to the regular reward. Seed 1942 uses wave seven.
 - **Last train, waves 9–10.** The two late raids and 10:30 departure remain fixed. The final vehicle capture still takes eight mission seconds. The weather has no effect on simulation.
@@ -21,26 +21,26 @@ Qualifying interruptions are full pressure bars and uncovered air interruptions.
 
 ## Reproduce the balance check
 
-Run `npx vitest run tests/unit/refinement.test.ts tests/unit/escalation.test.ts` from the [project root](../README.md#run-the-demo-locally). The [simulation checks](../tests/unit/refinement.test.ts) exercise the same session orders as the browser. The [escalation tests](../tests/unit/escalation.test.ts) also cover air warnings, veterans, vehicle timings and reserve moves.
+Run `npx vitest run tests/unit/refinement.test.ts tests/unit/escalation.test.ts tests/unit/sight.test.ts` from the [project root](../README.md#run-the-demo-locally). The [simulation checks](../tests/unit/refinement.test.ts) exercise the same session orders as the browser. The [escalation tests](../tests/unit/escalation.test.ts) also cover air warnings, veterans, vehicle timings and reserve moves.
 
 Use Soldier with training off. Start with rapid crews on the warehouse and freight shed. Book freight at 01:00 and keep the original timetable. At 05:30 build the indicated area post and staff the water tower for air cover. Buy the tower's final upgrade at 07:30. Dispatch the reserve to C at 09:30. Let passengers board by default. These runs used no repairs, direct orders, early starts or priority.
 
 | Area post | Station left, seed 1942 | 1943 | 1944 | 1945 | 1946 | 1947 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 30 | 50 | 40 | 80 | 70 | 60 |
-| B | 50 | 100 | 90 | 90 | 100 | 100 |
-| C | 50 | 70 | 100 | 90 | 40 | 100 |
-| D | 40 | 60 | 50 | 60 | 80 | 90 |
+| A | 30 | 50 | 30 | 90 | 80 | 80 |
+| B | 70 | 100 | 100 | 90 | 100 | 90 |
+| C | 50 | 80 | 100 | 90 | 100 | 100 |
+| D | 0 | 0 | 60 | 30 | 20 | 50 |
 
-The former B plan returned 100 on all six original route rotations. D failed on the original seed. We reduced overlapping coverage at B, increased it on the eastern spur and adjusted the shared area effect. Today's seeds vary pack timing and roles in addition to approaches. The table covers one scripted spending plan. Human win rates remain unknown.
+**Effect of cover.** The same orders used to win 24 of 24 runs. With [building cover](architecture.md#rail-yard-combat), two runs at D now strand the train. Giving one priority order at 10:00 on each of the same 24 runs rescues both losses and preserves the other 22 departures. The schedule, unit values and prices stayed fixed. These are scripted outcomes. Human win rates remain unknown.
 
-**Watch seed 1942.** The warehouse first shows persistent damage at 04:56.6. Two breaches at 05:09 leave the station at 80. The C plan finishes at 50. With only C added to the two roofs, the last capture completes at 10:15 and the station finishes at 10. A single tower response or a blackout alone also finishes at 10 on this route. Review the relative value of extra ground posts, blackouts and air coverage with players. Ask when they noticed damage and what they spent the final 200 RM on.
+**Watch seed 1942.** The warehouse first shows persistent damage at 04:56.6. Two breaches at 05:09 leave the station at 80. The full C plan finishes at 50. With only C added to the two roofs, the last capture and breaches strand the train at 10:15. Adding just the tower with one response or using a blackout at every raid instead leaves 10. Ask players when they noticed the workshop blocking the road and what they spent the final 200 RM on.
 
 **Check the Veteran recovery path.** On seed 1942, add only C at dusk. Repairing the warehouse at 05:00 or replacing its lost crew at 06:29 leaves the new or recovered crew vulnerable. In both tests it suffers damage in wave seven and is lost in wave eight. A separate script checks for repairs every 15 seconds and issues six priority orders. It departs with 100 station points, six repairs and no lost crews.
 
 ## Replays and records
 
-[Session](../src/simulation/session.ts) accepts a saved checkpoint, difficulty and unsigned 32-bit seed. A valid checkpoint supplies its own settings. The briefing offers seeds 1–999999. Calling `configure(difficulty, seed)` succeeds only in an empty setup. Restart preserves the difficulty and seed. Version 5 rejects older saves because different schedules would replay old orders against different groups.
+[Session](../src/simulation/session.ts) accepts a saved checkpoint, difficulty and unsigned 32-bit seed. A valid checkpoint supplies its own settings. The briefing offers seeds 1–999999. Calling `configure(difficulty, seed)` succeeds only in an empty setup. Restart preserves the difficulty and seed. Version 6 resumes version 5 games with their original station condition. Use a fresh game to reproduce the table with cover from the start.
 
 The [arrival planner](../src/simulation/column.ts) derives a stable value for each pack. Seed 1942 keeps the authored order. Other seeds shift approaches, vary squad roles and move intermediate infantry packs by up to one second. Opening, closing and vehicle packs keep their times. The warning uses `incomingLanes(run)` so it predicts the same first pack that enters the yard.
 

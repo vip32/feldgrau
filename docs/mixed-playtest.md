@@ -15,8 +15,8 @@
 3. At 03:35 answer the radio. Both replies deliver booked cargo before dusk. Only holding the service opens the spare workshop. The reply never changes the departure deadline.
 4. At 05:30, with five wave rewards and the freight, spend 500 RM on outpost C and its area upgrade. For air cover spend the remaining 350 RM on the water tower and AA. Choosing a role is permanent. A–D can also host AA. **O** spends one command point during a warning to shorten any uncovered interruptions.
 5. Press **C** from 07:30 to choose the last carriage. At this point another 200 RM can buy a second response at the tower. At 09:30 the waiting passengers board by default. Try the reserve at C with **L** before the final rush.
-6. Click a group or press **I** for a free directed burst every five seconds. **K** opens the friendly support preview. Move with the arrows and confirm with **Enter**, or cancel with **Esc**. Friendly support, priority, the radio delay and blackouts draw from the same three points. One recharges each minute.
-7. For a closer look, **Q** and **E** turn the view, **+** and **−** zoom, and **R** restores the combat framing. The workshop can briefly hide part of the eastern road. Vehicle badges and the minimap stay visible from above.
+6. Click a group or press **I** for a free directed burst every five seconds. A blocked click leaves the order available. The shortcut picks the most urgent group in clear view. **K** opens the friendly support preview. Move with the arrows and confirm with **Enter**, or cancel with **Esc**. Friendly support, priority, the radio delay and blackouts draw from the same three points. One recharges each minute.
+7. For a closer look, **Q** and **E** turn the view, **+** and **−** zoom, and **R** restores the combat framing. The workshop blocks C’s view of part of the eastern road. Check the [gold coverage on the plan](station-review.md#read-the-yard) before spending. Vehicle badges and the minimap stay visible from above.
 
 ## Follow the approaches
 
@@ -98,7 +98,7 @@ Times run from mission start. A slot measures scheduled wave strength. Two slots
 
 **Veterans.** A ground crew earns a star after 12 credited defeats. It tolerates one extra pressure mark. AA earns its star after two interceptions and recovers one command point on promotion, up to three. Crews keep their earned experience through the mission and checkpoint.
 
-**Training.** Departure unlocks an optional replay bonus in the same browser and origin. After restarting, open **B** in setup to enable it. The highest-experience veteran ground crew returns when its site is staffed again. Other ground crews start at four experience and AA starts at one interception of experience. A new run starts with the bonus off. The receiving mission still pays for each post and specialization. Blocked storage limits the award to the open page. Version 5 checkpoints start fresh on older formats. Cross-mission transfer belongs to Phase 4.
+**Training.** Departure unlocks an optional replay bonus in the same browser and origin. After restarting, open **B** in setup to enable it. The highest-experience veteran ground crew returns when its site is staffed again. Other ground crews start at four experience and AA starts at one interception of experience. A new run starts with the bonus off. The receiving mission still pays for each post and specialization. Blocked storage limits the award to the open page. Version 6 carries version 5 checkpoints forward and starts fresh on older formats. Cross-mission transfer belongs to Phase 4.
 
 [![A tank capture is underway with 22 seconds to departure](prototype/mixed-capture.jpg)](prototype/mixed-capture.jpg)
 

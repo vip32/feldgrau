@@ -16,10 +16,11 @@ type Command = {
 type Checkpoint = {
   version: number; seed: number; difficulty: Difficulty; training: boolean; instructor: string | null
   wave: number; tick: number; speed: Speed; commands: Command[]
+  legacyThrough?: number
 }
 const stepMs = 1000 / ticksPerSecond
-// Increment when rules, map or save format change. A checkpoint replays under one ruleset.
-const version = 5
+// Increment when rules, map or save format change. Migrated runs record the final tick of the old rules.
+const version = 6
 
 function validSetup(difficulty: Difficulty, seed: number) {
   return typeof difficulty === 'string' && Object.hasOwn(startingFunds, difficulty)
@@ -36,6 +37,7 @@ export class Session {
   private planned: Run | null = null
   private commands: Command[] = []
   private carryMs = 0
+  private legacyThrough?: number
 
   /** Restore a valid checkpoint into tactical pause. Missing or invalid data leaves a fresh setup. */
   constructor(saved?: string | null, difficulty: Difficulty = 'soldier', seed = 1942) {
@@ -162,6 +164,7 @@ export class Session {
     if (!restored) return false
     this.clearQueue()
     this.run = restored.run
+    this.legacyThrough = restored.legacyThrough
     this.commands = restored.commands
     this.speed = restored.speed
     this.mode = 'paused'
@@ -174,6 +177,7 @@ export class Session {
     this.clearQueue()
     this.run = createRun(this.run.seed, false, null, this.run.difficulty)
     this.commands = []
+    this.legacyThrough = undefined
     this.saved = null
     this.mode = 'ready'
     this.carryMs = 0
@@ -182,8 +186,16 @@ export class Session {
 
   private checkpoint() {
     const { seed, difficulty, training, instructor, cleared, tick } = this.run
+    // A cutover must be a real checkpoint. An invented boundary never switches
+    // to version 6, so the exact replay comparison below rejects it.
+    if (tick === this.run.replayingUntil) {
+      this.legacyThrough = tick
+      delete this.run.replayingUntil
+    }
+    const legacy = this.run.replayingUntil !== undefined || tick === this.legacyThrough
     this.saved = JSON.stringify({
-      version, seed, difficulty, training, instructor, wave: cleared, tick, speed: this.speed, commands: this.commands,
+      version: legacy ? 5 : version, seed, difficulty, training, instructor, wave: cleared, tick,
+      speed: this.speed, commands: this.commands, legacyThrough: legacy ? undefined : this.legacyThrough,
     } satisfies Checkpoint)
   }
 
@@ -199,12 +211,19 @@ function replay(saved: string): Session | null {
   if (saved.length > 32768) return null
   let data: Checkpoint
   try { data = JSON.parse(saved) } catch { return null }
-  if (!data || data.version !== version || typeof data.training !== 'boolean' || !validSetup(data.difficulty, data.seed)
+  if (!data || (data.version !== version && data.version !== 5) || typeof data.training !== 'boolean' || !validSetup(data.difficulty, data.seed)
     || (data.instructor !== null && (!data.training || !positions.some(p => p.id === data.instructor)))
     || !Number.isInteger(data.tick) || data.tick <= 0 || data.tick >= mission.departureSeconds * ticksPerSecond
     || ![0.5, 1, 2, 3].includes(data.speed) || !Array.isArray(data.commands) || data.commands.length > 320) return null
 
   const session = new Session(null, data.difficulty, data.seed)
+  // Replay the old prefix exactly. From the first new step onward cover applies,
+  // including when the player reloads a later save from this same playthrough.
+  const boundary = data.version === 5 ? data.tick : data.legacyThrough
+  if (boundary !== undefined) {
+    if (!Number.isInteger(boundary) || boundary <= 0 || boundary > data.tick) return null
+    session.run.replayingUntil = boundary
+  }
   session.setTraining(data.training, data.instructor)
   session.speed = data.speed
   session.toggle()

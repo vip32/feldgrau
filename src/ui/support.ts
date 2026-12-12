@@ -4,7 +4,7 @@ import { de } from '../content/de'
 import { groupPosition, routes } from '../content/field'
 import { pitch, project, scale, type Size, type View } from '../presentation/view'
 import { rules, ticksPerSecond, type Run } from '../simulation/run'
-import { volleyTarget } from '../simulation/combat'
+import { volleyChoice, volleyTarget } from '../simulation/combat'
 import type { Session } from '../simulation/session'
 import { clock, points } from './mission'
 import { icon } from './icons'
@@ -37,9 +37,11 @@ export function support(overlay: HTMLElement, session: Session, committed: (noti
   let chosen = 0
 
   function volley(id?: number) {
-    const order = volleyTarget(session.preview, id)
-    if (!order) {
-      if (id !== undefined && session.preview.tick >= session.preview.volleyReady) committed(de.noCrew)
+    const order = volleyChoice(session.preview, id)
+    if (!order || order === 'blocked') {
+      if (id !== undefined && session.preview.tick >= session.preview.volleyReady) {
+        committed(order === 'blocked' ? de.blockedView : de.noCrew)
+      }
       return
     }
     if (session.order({ kind: 'volley', group: order.group })) {

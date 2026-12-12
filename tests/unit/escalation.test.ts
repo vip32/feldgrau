@@ -216,8 +216,9 @@ test('relief resets between waves and area mastery delays each moving vehicle on
   const post = run.posts[0]
   expect(post.veteran).toBe(true)
   expect(endurance(post)).toBe(endurance({ ...post, veteran: false }) + 1)
-  game.order({ kind: 'build', id: 'grid3' })
-  game.order({ kind: 'range', id: 'grid3' })
+  // The workshop now hides this road from C. Use the clear eastern approach at D.
+  game.order({ kind: 'build', id: 'grid4' })
+  game.order({ kind: 'range', id: 'grid4' })
   let relieved = false
   while (run.cleared < 6 && run.status === 'holding') {
     game.advance(50)
@@ -228,7 +229,7 @@ test('relief resets between waves and area mastery delays each moving vehicle on
   }
   expect(relieved).toBe(true)
   expect(post.reliefUsed).toBe(false)
-  expect(game.order({ kind: 'master', id: 'grid3' })).toBe(true)
+  expect(game.order({ kind: 'master', id: 'grid4' })).toBe(true)
   game.advance((405 * hz - run.tick) * 50)
   const tank = run.groups.find(g => g.vehicle === 'tank')!
   const start = tank.entered
@@ -296,12 +297,14 @@ test('mixed finale is survivable, with or without air cover', () => {
     expect(vehicles.map(g => g.vehicle)).toEqual(['tank', 'truck'])
     expect(new Set(vehicles.map(g => g.lane)).size).toBe(2)
     expect(run.groups.length).toBeGreaterThan(vehicles.length)
-    game.advance(34000)
+    game.advance(4000)
+    expect(game.order({ kind: 'priority' })).toBe(true)
+    game.advance(30000)
     expect(run.status).toBe('departed')
     expect(run.cleared).toBe(10)
     expect(run.repelled + run.escaped + run.withdrawn).toBe(run.totalEnemies)
     expect(run.intercepted + run.disrupted).toBe(5)
-    expect(run.station).toBe({ none: 10, blackout: 10, tower: 10, double: 20 }[defense])
+    expect(run.station).toBe({ none: 40, blackout: 70, tower: 70, double: 80 }[defense])
     expect(run.wrecks.length).toBeLessThanOrEqual(6)
     expect(run.scars.length).toBeLessThanOrEqual(18)
   }
@@ -334,5 +337,5 @@ test('the tower and a late reserve keep the train moving on the first six timeta
     expect(game.run.status).toBe('departed')
     conditions.push(game.run.station)
   }
-  expect(conditions).toEqual([50, 70, 100, 90, 40, 100])
+  expect(conditions).toEqual([50, 80, 100, 90, 100, 100])
 })

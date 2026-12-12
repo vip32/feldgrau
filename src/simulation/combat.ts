@@ -2,16 +2,22 @@
 
 import { groupPosition, positions } from '../content/field'
 import { mission } from '../content/mission'
-import { postOrigin } from '../content/post'
+import { postOrigin, reserveHeight } from '../content/post'
 import { credit, interrupt, scar } from './crew'
 import { dismount } from './column'
 import { radius, rules, ticksPerSecond } from './rules'
+import { clearView, groupHeight } from './sight'
 import type { BattleEvent, Group, Post, Run } from './run'
 
 type Location = { x: number; z: number }
 const distance = (a: Location, b: Location) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2
 const facing = (a: Location, b: Location) => Math.atan2(a.z - b.z, b.x - a.x)
 const sites = new Map<string, typeof positions[number]>(positions.map(p => [p.id, p]))
+
+// Only the recorded portion of a version 5 checkpoint predates cover.
+function visible(run: Run, origin: BattleEvent['from'], at: Location, roof?: string) {
+  return run.replayingUntil !== undefined || clearView(origin, at, roof)
+}
 
 function emit(run: Run, kind: BattleEvent['kind'], from: BattleEvent['from'], to: BattleEvent['to'], cause?: BattleEvent['cause']) {
   run.events.push({ id: ++run.eventId, tick: run.tick, kind, from, to, cause })
@@ -35,22 +41,35 @@ export function endurance(post: Post) {
   return (sites.get(post.id)?.height ? 4 : 7) + Number(post.veteran)
 }
 
-/** Find a ready crew for a clicked squad, or for the most urgent reachable group if no ID is given. */
-export function volleyTarget(run: Run, id?: number): Run['volley'] {
+/** Check a clicked squad or the most urgent reachable group. Distinguish cover from an unavailable crew. */
+export function volleyChoice(run: Run, id?: number): Run['volley'] | 'blocked' {
   if (run.tick < run.volleyReady || run.status !== 'holding' || run.radio === 'pending') return null
   let chosen = null
+  let blocked = false
   let soonest = Infinity
   for (const group of run.groups) {
     if (id !== undefined && group.id !== id) continue
     const dueAt = deadline(group)
     if (dueAt <= run.tick + 1 || dueAt >= soonest) continue
     const at = groupPosition(group)
-    const post = run.posts.find(p => !p.lost && p.upgrade !== 'aa' && p.disabledUntil <= run.tick && distance(sites.get(p.id)!, at) <= radius(p) ** 2)
+    const post = run.posts.find(p => {
+      const site = sites.get(p.id)!
+      if (p.lost || p.upgrade === 'aa' || p.disabledUntil > run.tick || distance(site, at) > radius(p) ** 2) return false
+      if (visible(run, postOrigin(site, p.upgrade), at, p.id)) return true
+      blocked = true
+      return false
+    })
     if (!post) continue
     soonest = dueAt
     chosen = { group: group.id, post: post.id }
   }
-  return chosen
+  return chosen ?? (blocked ? 'blocked' : null)
+}
+
+/** Find a valid crew and group for a manual order. Unavailable or obstructed orders return null. */
+export function volleyTarget(run: Run, id?: number): Run['volley'] {
+  const choice = volleyChoice(run, id)
+  return choice === 'blocked' ? null : choice
 }
 
 // Resolve in stable placement order. Faster squads can overtake the front line.
@@ -63,26 +82,27 @@ function defend(run: Run, post: Post, points: Location[]) {
   const due = post.lastAction + cadence
   if (post.disabledUntil > run.tick || run.tick < due) return
   const site = sites.get(post.id)!
+  const origin = postOrigin(site, post.upgrade)
   const reach = radius(post) ** 2
   let chosen = -1
   let soonest = Infinity
   for (const [i, group] of run.groups.entries()) {
     const dueAt = deadline(group)
-    if (group.health && dueAt < soonest && distance(site, points[i]) <= reach) {
+    if (group.health && dueAt < soonest && distance(site, points[i]) <= reach && visible(run, origin, points[i], post.id)) {
       chosen = i
       soonest = dueAt
     }
   }
   if (chosen < 0) return
-  const target = points[chosen]
+  const target = { ...points[chosen], y: groupHeight }
   post.facing = facing(site, target)
   // A boosted rapid post alternates three and two ticks. Carry only the half-tick
   // rounding error, never a backlog from an idle or interrupted post.
   post.lastAction = Math.ceil(due) === run.tick ? due : run.tick
-  emit(run, heavy ? 'shell' : rapid ? 'burst' : 'gun', postOrigin(site, post.upgrade), { ...target, y: 1.15 })
+  emit(run, heavy ? 'shell' : rapid ? 'burst' : 'gun', origin, target)
   if (heavy) {
     run.groups.forEach((g, i) => {
-      if (g.health && distance(points[i], target) <= 5.5 ** 2) damage(run, g, 3, post)
+      if (g.health && distance(points[i], target) <= 5.5 ** 2 && visible(run, target, points[i])) damage(run, g, 3, post)
     })
   } else damage(run, run.groups[chosen], 1, post)
 }
@@ -98,14 +118,16 @@ function respond(run: Run, group: Group, at: Location) {
   let score = (guard ? 21 : 16) ** 2
   for (const post of run.posts) {
     if (post.lost || post.upgrade === 'aa' || post.disabledUntil > run.tick) continue
-    const d = distance(at, sites.get(post.id)!)
-    if (d < score) {
+    const site = sites.get(post.id)!
+    const d = distance(at, site)
+    if (d < score && visible(run, postOrigin(site, post.upgrade), at, post.id)) {
       score = d
       nearest = post
     }
   }
   if (!nearest && group.progress < .6) return
   const target = nearest ? postOrigin(sites.get(nearest.id)!, nearest.upgrade) : { x: 0, y: .5, z: -6 }
+  if (!nearest && !visible(run, target, at)) return
   group.lastShot = run.tick
   group.facing = facing(at, target)
   emit(run, 'return', { ...at, y: 1.35 }, target)
@@ -125,15 +147,16 @@ function respond(run: Run, group: Group, at: Location) {
 function reserveAction(run: Run, points: Location[]) {
   const reserve = run.reserve
   if (!reserve || run.tick < reserve.arriveTick || run.tick - reserve.lastAction < rules.reserveActionSeconds * ticksPerSecond) return
+  const origin = { ...reserve.to, y: reserveHeight }
   let chosen = -1
   for (const [i, group] of run.groups.entries()) {
     if (group.health && distance(reserve.to, points[i]) <= rules.baseRadius ** 2
-      && (chosen < 0 || deadline(group) < deadline(run.groups[chosen]))) chosen = i
+      && (chosen < 0 || deadline(group) < deadline(run.groups[chosen])) && visible(run, origin, points[i])) chosen = i
   }
   if (chosen < 0) return
   reserve.facing = facing(reserve.to, points[chosen])
   reserve.lastAction = run.tick
-  emit(run, 'gun', { ...reserve.to, y: 1.8 }, { ...points[chosen], y: 1.15 })
+  emit(run, 'gun', origin, { ...points[chosen], y: groupHeight })
   damage(run, run.groups[chosen], 1)
 }
 
@@ -188,9 +211,13 @@ export function fight(run: Run) {
     const i = run.groups.findIndex(g => g.id === group)
     const crew = run.posts.find(p => p.id === post)!
     const site = sites.get(post)!
-    crew.facing = facing(site, points[i])
-    emit(run, 'burst', postOrigin(site, crew.upgrade), { ...points[i], y: 1.15 })
-    damage(run, run.groups[i], 4, crew)
+    const origin = postOrigin(site, crew.upgrade)
+    if (run.groups[i]?.health && visible(run, origin, points[i], post)
+      && (run.replayingUntil !== undefined || distance(site, points[i]) <= radius(crew) ** 2)) {
+      crew.facing = facing(site, points[i])
+      emit(run, 'burst', origin, { ...points[i], y: groupHeight })
+      damage(run, run.groups[i], 4, crew)
+    } else run.volleyReady = run.tick
     run.volley = null
   }
   if (run.raid && run.raid.impactTick <= run.tick) {

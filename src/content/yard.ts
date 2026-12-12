@@ -12,3 +12,13 @@ export type Site = typeof sites[number]
 export type SiteId = Site['id']
 export const tracks = [-3.6, 0]
 export const extent = 160
+
+// Each ruined factory spans four yard units per bay. Keep the same outline
+// for the scene, the order map and the solid remains around the approaches.
+export const factories = [
+  [10, 23, 8, 223], [-28, 26, 6, 43], [41, 12, 4, 101],
+  [40, -8, 4, 499], [17, -33, 6, 318], [-22, -36, 5, 789],
+  [-44, -15, 5, 94], [-44, 8, 5, 404], [4, 46, 9, 15],
+] as const
+
+export const ruins = factories.map(([x, z, bays]) => ({ x, z, width: bays * 4, depth: 10, height: 2.5 }))

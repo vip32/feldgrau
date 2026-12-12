@@ -10,7 +10,7 @@ import { summarize } from './stats.mjs'
 // regenerate this exact checkpoint, including the wave boundary and balances.
 function ninthWave(speed) {
   return JSON.stringify({
-    version: 5, seed: 1942, difficulty: 'soldier', training: false, instructor: null, wave: 9, tick: 11188, speed,
+    version: 6, seed: 1942, difficulty: 'soldier', training: false, instructor: null, wave: 9, tick: 11204, speed,
     commands: [
       { tick: 0, order: { kind: 'occupy', id: 'store' } },
       { tick: 0, order: { kind: 'capacity', id: 'store' } },
@@ -141,7 +141,7 @@ async function sample(speed) {
       }
     }
     const save = JSON.parse(localStorage.getItem('feldgrau.stalingrad.checkpoint'))
-    if (checked.size !== 8 || !activeFrames || save.wave !== 9 || save.tick !== 11188 || !called
+    if (checked.size !== 8 || !activeFrames || save.wave !== 9 || save.tick !== 11204 || !called
       || seen.size !== 4 || Number(get('#health').textContent) <= 0 || !get('[data-action="audio"][aria-pressed="true"]')) {
       throw new Error('Camera route or wave result did not match the recorded playthrough')
     }
@@ -217,5 +217,5 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
     server.close()
     server.closeAllConnections()
   }
-  return { route: 'wave-v4', wave: 10, startTick: 11400, graphics, devices, runs }
+  return { route: 'wave-v5', wave: 10, startTick: 11400, graphics, devices, runs }
 }

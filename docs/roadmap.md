@@ -8,9 +8,9 @@
 
 Every launch now opens the [title](prototype/title.jpg). With a valid save select [Continue](prototype/continue.jpg). Choose Campaign for the [command bunker](art-direction.md#command-bunker), then use **1** for the [map](prototype/campaign.jpg) and **Enter** for the station briefing. Press **F2** to revisit the room from the yard. The [settings](prototype/yard-settings.jpg) switch for the red routes persists separately from the save.
 
-[Play the yard](https://vip32.github.io/feldgrau/) or [run locally](../README.md#run-the-demo-locally). The [mixed-wave guide](mixed-playtest.md) covers vehicles, hostile flights, upgrades and the mobile reserve. **B** opens the wave list, **X** selects a role, **L** moves the reserve and **O** orders a blackout. Winning unlocks optional training for a replay. Checkpoint version 5 starts fresh on older saves. Training remains separate.
+[Play the yard](https://vip32.github.io/feldgrau/) or [run locally](../README.md#run-the-demo-locally). The [mixed-wave guide](mixed-playtest.md) covers vehicles, hostile flights, upgrades and the mobile reserve. **B** opens the wave list, **X** selects a role, **L** moves the reserve and **O** orders a blackout. Winning unlocks optional training for a replay. Version 6 restores version 5 saves and applies [building cover](architecture.md#rail-yard-combat) on resume. Training remains separate.
 
-**Next review** — [Play the station](station-review.md) with seed 1942. Compare the damaged warehouse on Soldier with the same wave on Recruit and Veteran. Listen to the final announcement, compare the two boarding scenes and inspect the service record below the letter. **Hold 4.2 onward and all work on new missions until the owner is satisfied with this station.** Keep [campaign tuning](campaign.md#lessons-from-the-train-yard) open.
+**Next review** — [Play the station](station-review.md) with seed 1942. Use **Z** to preview C, watch the road behind the workshop and check the [final wave at D](balance.md#reproduce-the-balance-check). Compare the damaged warehouse on Soldier with the same wave on Recruit and Veteran. Listen to the final announcement, compare the two boarding scenes and inspect the service record below the letter. **Hold 4.2 onward and all work on new missions until the owner is satisfied with this station.** Keep [campaign tuning](campaign.md#lessons-from-the-train-yard) open.
 
 **Performance follow-up** — The [station benchmark](station-review.md#laptop-check) met the 720p Low target on the Iris Xe laptop. Retest the workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
@@ -124,6 +124,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] **B.7** Add spatial ambience, role-specific speech processing and original music. Keep captions, master sound, music and reactions independently controllable.
 - [x] **B.8** Add contextual actions, a seven-second route warning, quieter condition markers, cost feedback and scalable edge controls. Check the short landscape layout and map switch.
   - [x] Group [help](architecture.md#who-owns-the-state) into collapsible topics and check pointer and keyboard access on short screens.
+  - [x] Apply [building cover](architecture.md#rail-yard-combat) to both sides and show it on the build, upgrade and reserve plans. Verify the workshop corner, old checkpoints and final-wave balance.
 - [x] **B.9** Add three difficulty levels, repeatable seeds, optional bonus freight and records per difficulty and training state. Keep the chronology and station score separate from the letter.
 - [x] **B.10** Run the full automated suite, replay both choices, check the screens and measure the final wave and camera on the laptop. Record evidence in the [review](station-review.md#laptop-check).
 
@@ -219,6 +220,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-12 | B.10 | Verified [camera and wave timings](station-review.md#laptop-check) from raw frames on the Iris Xe laptop, 720p Low. Rechecked the automatic boarding call and score updates across tabs. The owner review remains open. |
 | 2026-12-12 | B.10 | The [single-runner check](https://github.com/vip32/feldgrau/actions/runs/49016624326) reached the 12-minute job limit before publication. Split the [browser suite](architecture.md#build-and-delivery) across four runners. Compared all four test lists with the full list and verified all 45 tests appear exactly once. |
 | 2026-12-12 | B.8 follow-up | Replaced the long controls list with six collapsed topics. Checked [keyboard switching, scrolling and reopening](../tests/browser/yard.spec.ts) at 640 × 360 and inspected all six sections across five window sizes. |
+| 2026-12-12 | B.8 follow-up | Fixed ground attacks passing through the workshop and other solid scenery. Checked [cover and checkpoint replay](../tests/unit/sight.test.ts), compared 14,485 points on the plan with all six roads and repeated the [24 Soldier runs](balance.md). The production build, 131 unit tests and 46 Chromium tests passed. Review the two losses at D before retuning the station. |
 
 ## How to update this plan
 

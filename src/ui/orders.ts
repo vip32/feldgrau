@@ -10,7 +10,8 @@ import { de } from '../content/de'
 import { stationPin } from './station'
 import { grid, groupPosition, positions, routes } from '../content/field'
 import { mission } from '../content/mission'
-import { sites, tracks } from '../content/yard'
+import { ruins, sites, tracks } from '../content/yard'
+import { coverage } from './coverage'
 import { nextWave, radius, rules, ticksPerSecond, workshopOpen, type Post, type Run } from '../simulation/run'
 import { clock, money, points, recovery, schedule, type Sheet } from './mission'
 import { icon } from './icons'
@@ -29,8 +30,8 @@ function sitePlan(run: Run, id: string, sheet: Sheet) {
   const target = positions.find(p => p.id === id)!
   const post = run.posts.find(p => p.id === id)
   const reserve = sheet === 'request'
-  const circle = (branch: 'capacity' | 'range' | null) =>
-    `<circle class="reach" cx="${target.x}" cy="${-target.z}" r="${radius({ id, upgrade: branch })}"/>`
+  const compare = sheet === 'upgrade' && !post?.upgrade
+  const ground = reserve || post?.upgrade !== 'aa'
   return `<div class="plan">
     <svg viewBox="-39 -24 78 54" aria-hidden="true">
       <defs><pattern id="cells" x="-1" y="-7.5" width="8" height="8" patternUnits="userSpaceOnUse">
@@ -39,7 +40,10 @@ function sitePlan(run: Run, id: string, sheet: Sheet) {
       <rect x="-39" y="-24" width="78" height="54" fill="url(#cells)"/>
       ${tracks.map(z=>`<path d="M-39 ${-z}h78" stroke="#918e77" stroke-dasharray=".3 1" stroke-width="2.2"/>
         <path d="M-39 ${-z-.8}h78M-39 ${-z+.8}h78" stroke="#918e77" stroke-width=".28"/>`).join('')}
+      ${ruins.map(s=>`<rect x="${s.x-s.width/2}" y="${-s.z-s.depth/2}" width="${s.width}" height="${s.depth}" fill="#4a423b"/>`).join('')}
       ${sites.map(s=>`<rect x="${s.x-s.width/2}" y="${-s.z-s.depth/2}" width="${s.width}" height="${s.depth}" fill="#727465"/>`).join('')}
+      ${compare ? coverage(target, 'range', true) : ''}
+      ${ground ? coverage(target, reserve ? 'reserve' : post?.upgrade ?? null) : ''}
       ${routes.map(path=>`<polyline points="${path.map(p=>[p.x,-p.z].join(',')).join(' ')}"
         fill="none" stroke="#ff8d70" stroke-width=".55" stroke-dasharray="1 .6"/>`).join('')}
       ${stationPin}
@@ -47,8 +51,6 @@ function sitePlan(run: Run, id: string, sheet: Sheet) {
         const p = groupPosition(group)
         return `<circle cx="${p.x}" cy="${-p.z}" r=".85" fill="#ff927a"/>`
       }).join('')}
-      ${sheet === 'upgrade' && !post?.upgrade ? circle('range') : ''}
-      ${reserve || post?.upgrade === 'aa' ? '' : circle(post?.upgrade ?? null)}
     </svg>
     ${positions.map((p,i) => {
       if (reserve && p.height) return ''
@@ -59,7 +61,8 @@ function sitePlan(run: Run, id: string, sheet: Sheet) {
           title="${title}" aria-label="${title}" aria-pressed="${p.id === id}" class="${locked ? 'locked' : occupied ? 'occupied' : ''}">
           ${i < sites.length ? i + 1 : cells[i - sites.length]}</button>`
     }).join('')}
-  </div>`
+  </div>
+    ${ground ? `<small class="coverage">${de.coverage}${compare ? ' &nbsp; ' + de.extendedCoverage : ''}</small>` : ''}`
 }
 
 const cancel = `<button data-play="cancel">${de.cancel}</button>`

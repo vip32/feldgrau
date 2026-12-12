@@ -203,8 +203,12 @@ test('a bonus is awarded only once, and a breach instead cancels that wave’s e
   }
 })
 
-test('every prepared site can hold the Soldier timetable across six seeds without perfect passive outcomes', () => {
-  for (const site of ['grid1', 'grid2', 'grid3', 'grid4']) {
+test('every prepared site can hold six Soldier timetables with one priority order in the final wave', () => {
+  const unattended = {
+    grid1: [30, 50, 30, 90, 80, 80], grid2: [70, 100, 100, 90, 100, 90],
+    grid3: [50, 80, 100, 90, 100, 100], grid4: [0, 0, 60, 30, 20, 50],
+  }
+  for (const [site, expected] of Object.entries(unattended)) {
     const results = []
     for (let seed = 1942; seed < 1948; seed++) {
       const game = start('soldier', seed)
@@ -215,12 +219,17 @@ test('every prepared site can hold the Soldier timetable across six seeds withou
       expect(game.order({ kind: 'master', id: 'tower' })).toBe(true)
       advanceTo(game, story.defaultSeconds)
       expect(game.order({ kind: 'reserve', id: 'grid3' })).toBe(true)
+      advanceTo(game, 600)
+      // Compare the same final 30 seconds with and without intervention.
+      const passive = structuredClone(game.run)
+      while (passive.status === 'holding' && passive.tick < mission.departureSeconds * hz) tick(passive)
+      results.push(passive.station)
+      expect(game.order({ kind: 'priority' })).toBe(true)
       advanceTo(game, mission.departureSeconds)
       expect(game.run.status).toBe('departed')
       expect(game.run.spent).toBe(2100)
-      results.push(game.run.station)
     }
-    expect(Math.min(...results)).toBeLessThan(mission.station.initial)
+    expect(results).toEqual(expected)
   }
 })
 

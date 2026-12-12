@@ -15,11 +15,15 @@ test('the first pack comes from four directions and a ground post can fire a dir
   const run = createRun()
   expect(issue(run, { kind: 'build', id: 'grid2' })).toBe(true)
   earlyStart(run)
-  const { groups, tick: start, rm, commandPoints } = run
+  const { groups, tick: start, commandPoints } = run
   expect(new Set(groups.map(g => g.lane)).size).toBe(mission.waves[0].pack)
   expect(issue(run, { kind: 'volley', group: groups[1].id })).toBe(false)
+  // B cannot see the first squad behind the warehouse. C can.
+  expect(volleyTarget(run)).toBeNull()
+  expect(issue(run, { kind: 'build', id: 'grid3' })).toBe(true)
+  const { rm } = run
   const choice = volleyTarget(run)!
-  expect(choice).toEqual({ group: groups[0].id, post: 'grid2' })
+  expect(choice).toEqual({ group: groups[0].id, post: 'grid3' })
   expect(issue(run, { kind: 'volley', group: choice.group })).toBe(true)
   expect(volleyTarget(run)).toBeNull()
   expect(run.repelled).toBe(0)

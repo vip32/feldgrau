@@ -342,7 +342,12 @@ The simulation advances at 20 ticks per second. It never waits for a tracer to a
 
 ```mermaid
 flowchart LR
-    Pick["Click a squad or press I"] --> Burst["Choose an available post"]
+    Yard["Building and factory footprints"] --> Sight["Height and visibility"]
+    Sight --> Map["Gold coverage on order plan"]
+    Pick["Click a squad or press I"] --> Burst["Choose a ready post with a clear view"]
+    Sight --> Burst
+    Sight --> Ground["Check both sides and reserve after movement"]
+    Ground --> Tick
     Aim["K opens paused overview"] --> Confirm{"Confirm location?"}
     Confirm -->|Cancel| Back["Restore camera, no charge"]
     Confirm -->|Yes| Command["Reserve one point and record the location"]
@@ -362,6 +367,8 @@ flowchart LR
 ```
 
 - **Camera and input.** Starting from the original setup view brings the approaches into frame at 88%, clearing the default workshop highlight. An explicit selection or an adjusted camera stays where the player left it. On wide screens the forecast takes the place of the chapter banner. **R** restores the combat framing during play. The air dialog temporarily projects all six roads at 80%, including squads outside a close-up. The previous view returns on close. Dragging still pans. Clicking near a squad takes precedence over selecting the building behind it.
+- **Ground cover.** The [yard](../src/content/yard.ts) supplies the four building footprints and the same factory positions used by the scene. The [visibility check](../src/simulation/sight.ts) treats each as a solid box. After the radius check it clips the segment from a [post](../src/content/post.ts) or [parked reserve](../src/simulation/crew.ts) to the group's reference height against each box. The host building is exempt. Touching a wall counts as blocked. A high position can see past a lower roof. Camera rotation, fog, graphics settings, the train and small props cannot change the result.
+- **Orders and preview.** The [order map](../src/ui/coverage.ts) projects the same boxes and height limits into SVG masks over the current and proposed range discs. [Combat](../src/simulation/combat.ts) skips obstructed candidates, including on return fire. A blocked click explains the obstruction. The next step checks the reserved group again after movement and returns the cooldown if the view or range was lost. A ground area effect checks visibility from the impact to each nearby group. Air orders and interceptions are independent.
 - **Return fire.** Hits add pressure to a nearby active crew. Four marks interrupt a roof post, seven interrupt a ground post. A veteran adds one to the threshold. A relief crew absorbs the first ground interruption in each wave. Ground interruptions last two seconds. [Post markers](../src/ui/markers.ts) show the remaining whole seconds, rounded up from `disabledUntil`. The [crew sheet](../src/ui/orders.ts) reads the same tick and pressure threshold. Repeated interruptions can damage a crew on Soldier and Veteran. On Veteran a damaged crew can be lost in a later wave. A shot toward the station without a nearby post is a visual cue. Breaches and completed captures cost station points. Clearing the last pack pays once and clears residual pressure.
 - **The station entrance.** The [railway](../src/presentation/railway.ts) places static striped posts, lamps and a crossing at the common [route endpoint](../src/content/field.ts). [The station overlay](../src/ui/station.ts) projects all six SVG paths with one transform and filters them by active lanes. It draws the destination ring, raises the sign for approaching vehicles, reads the capture deadline and accumulates observed losses over a five-second window. A replacement run clears the loss display. The overview diamond uses the same coordinates. These marks ignore pointer events. [The playtest guide](mixed-playtest.md#follow-the-approaches) explains the loss rules.
 - **Presentation.** The run retains defeated squads for 144 ticks and events for 46 ticks after their start. [Frame generation](../src/presentation/battleFrames.ts) writes up to 768 quads into one shared buffer. The [vertex](../src/presentation/battle.vert) and [fragment](../src/presentation/battle.frag) shaders render trails, snow spray, smoke, flashes, the warning and impact. The infantry shader fades bodies between 5.5 and 7 seconds after each stagger. A breach draws no fall or explosion. Overflow drops visuals only. Reduced motion keeps the warning and short hit feedback. The [support flight](../src/presentation/flight.ts) temporarily uses the same aircraft pair as the radio pass. Freezing weather hides that flight without changing the order.
@@ -502,7 +509,7 @@ flowchart LR
     Cost --> Run
     Run --> Arrival["Seeded arrivals and optional freight"]
     Arrival --> Run
-    Run --> Check["Version 5 command checkpoint"]
+    Run --> Check["Version 6 command checkpoint"]
     Check -->|validate and replay| Session
     Run --> Cues["Station condition and train clock"]
     Cues --> Scene["Lights, boarding and winter front"]
@@ -524,7 +531,7 @@ flowchart LR
 
 ## Checkpoint replay
 
-The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Version 5 rejects older saves because arrival timing, persistent damage and the reward rules changed. The saved fields are the format version, difficulty, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.
+The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Version 6 accepts version 5 checkpoints. Versions through 4 use incompatible arrival and reward rules. The saved fields are the format version, difficulty, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.
 
 ```mermaid
 sequenceDiagram
@@ -538,7 +545,12 @@ sequenceDiagram
     UI->>Store: Read on reload
     Store-->>UI: Candidate checkpoint
     UI->>Session: Validate and replay
-    Session->>Rules: Recreate from difficulty, seed, training choice and timed orders
+    Session->>Rules: Recreate from difficulty, seed and training choice
+    opt Previous station rules
+        Session->>Rules: Replay distance-only orders through the original checkpoint
+        Rules-->>Session: Confirm the saved boundary and enable cover
+    end
+    Session->>Rules: Replay remaining timed orders with cover
     Rules-->>Session: Regenerated checkpoint
     alt Exact match
         Session-->>UI: Hold the restored run in tactical pause and offer Continue
@@ -547,9 +559,11 @@ sequenceDiagram
     end
 ```
 
+A version 5 restore reconstructs the recorded portion with the original distance checks. Reaching the saved tick at a genuine checkpoint enables cover for new orders. Later version 6 checkpoints carry that tick in `legacyThrough` so retry reproduces both portions. Restart drops the boundary. [Replay tests](../tests/unit/sight.test.ts) exercise a previously valid order through a wall and reject an invented boundary.
+
 Replay is bounded to 32,768 characters, 320 commands including direct bursts and repeated reserve moves and the 10:30 mission duration. It validates the version, clock, difficulty, seed, speed and order history, then requires an exact match to the regenerated checkpoint. Balances, groups and rewards are reconstructed. No arrival callback or reward is repeated on load. This is a consistency check, with no tamper protection. Bump the version if a rules, map or save change makes a replay incompatible.
 
-A blocked write leaves retry available in memory and shows a warning. A confirmed restart clears the slot when storage is writable. Different browsers, profiles and origins have separate slots. Campaign saves, export, migration and offline recovery are future work.
+A blocked write leaves retry available in memory and shows a warning. A confirmed restart clears the slot when storage is writable. Different browsers, profiles and origins have separate slots. Campaign saves, export, general migration and offline recovery are future work.
 
 The [training adapter](../src/ui/research.ts) writes a separate versioned award under `feldgrau.stalingrad.research` after a successful departure. It records the site of the most experienced veteran ground crew, or null if none qualified. The briefing offers the bonus before the clock starts. Switching it on or off recomputes initial experience for existing crews. New posts use the same calculation. The active checkpoint contains a snapshot of the choice, so a later award cannot alter a retry. Restart clears checkpoint progress and leaves training available but off. Blocked storage retains the award in memory for this page.
 

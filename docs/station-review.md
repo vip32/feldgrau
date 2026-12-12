@@ -6,7 +6,7 @@
 
 ## Start a comparison
 
-Before placing anything, open **B**. Pick a difficulty and type a seed or draw another one. Apply the choice. The starting balance changes immediately. Restart preserves the difficulty and seed so you can change one order and repeat the same wave. Use a fresh game after an incompatible checkpoint warning. Version 5 cannot reproduce orders from version 4 on the new timetable.
+Before placing anything, open **B**. Pick a difficulty and type a seed or draw another one. Apply the choice. The starting balance changes immediately. Restart preserves the difficulty and seed so you can change one order and repeat the same wave. Use a fresh game after an incompatible checkpoint warning. Version 6 continues version 5 games from their saved state. Versions through 4 used a different timetable.
 
 [![The difficulty and replay seed on the printed timetable](prototype/station-brief.jpg)](prototype/station-brief.jpg)
 
@@ -22,6 +22,10 @@ Try **Soldier, 1942**, with training off. Give the warehouse and freight shed th
 | 09:30–10:30 | The last squall builds, the platform clears and the snow thins again. Look for steam at 09:45, the signal at 10:00 and the last whistle at 10:15. |
 
 ## Read the yard
+
+**Check the workshop corner.** Press **Z** and choose C on the plan. Look for the gap in the gold area on the road north of the workshop. Watch a group follow that road toward the gate. C and the group should only exchange fire once they have a clear view of each other. A different crew may still have a clear view. Turn the camera and repeat. The same parts of the road stay covered.
+
+**Compare positions.** Press **X** to see the dashed outline for the area upgrade before choosing a role. Press **L** to compare the reserve’s coverage from its parking spot. Try the water tower and a ground post to see how height affects the shape. The plan treats buildings and factory ruins as solid. Trains, trees and stacks of supplies are scenery.
 
 A red countdown means a temporary interruption. An amber **!** means damage will remain after that countdown. Select the post to see the effect and cost. On Veteran a red **×** marks a vacant position. Repairs preserve experience. Replacement crews inherit the site and upgrades. **V** pauses play so you can plan and undo an order before paying. See the [difficulty table](balance.md#crew-rules) for the exact rules.
 
@@ -39,9 +43,9 @@ Scroll below the letter for the best-performing post and open the chronology. It
 
 ## Laptop check
 
-Build with `npm run build`, then run `npm run benchmark -- low` and `npm run benchmark -- low wave` separately. The second benchmark restores version 5 at tick 11,188, runs the tenth wave at 1× and 3× with sound and exercises four bearings at two zoom levels. Capture frame intervals, stalls and hardware identity before comparing results across machines.
+Build with `npm run build`, then run `npm run benchmark -- low` and `npm run benchmark -- low wave` separately. The second benchmark restores version 6 at tick 11,204, runs the tenth wave at 1× and 3× with sound and exercises four bearings at two zoom levels. Capture frame intervals, stalls and hardware identity before comparing results across machines.
 
-**Measured 12 December 2026.** [Camera frames](performance/station/camera.json) and [wave frames](performance/station/wave.json) came from [92f676d](https://github.com/vip32/feldgrau/commit/92f676d26728b54150759a239461f24e024a877a) on the same laptop and production build. Headless Chromium 159.0.8154.58 used hardware WebGL 2 on Intel Iris Xe, Core i7-1165G7, 31.1 GiB memory and Linux. Resolution was 1280 × 720, Low. The subsequent score refresh and combined automatic boarding line leave the benchmark orders unchanged. The benchmark chooses passengers explicitly.
+**Measured 12 December 2026 before ground cover.** These figures use the previous version 5 checkpoint at tick 11,188. [Camera frames](performance/station/camera.json) and [wave frames](performance/station/wave.json) came from [92f676d](https://github.com/vip32/feldgrau/commit/92f676d26728b54150759a239461f24e024a877a) on the same laptop and production build. Headless Chromium 159.0.8154.58 used hardware WebGL 2 on Intel Iris Xe, Core i7-1165G7, 31.1 GiB memory and Linux. Resolution was 1280 × 720, Low. The subsequent score refresh and combined automatic boarding line leave the benchmark orders unchanged. The benchmark chooses passengers explicitly.
 
 | Route | Frame intervals | Mean FPS | P95 ms | Worst ms | Over 50 ms |
 | --- | ---: | ---: | ---: | ---: | ---: |

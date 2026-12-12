@@ -1,5 +1,6 @@
 /** @file Lays out the industrial district and small props around the tracks. */
 
+import { factories } from '../content/yard'
 import { Batch, randomSequence, surface as mat, type XYZ } from './geometry'
 import { addLamps, factory } from './buildings'
 
@@ -66,15 +67,7 @@ export function district(b: Batch, moving: Batch) {
     b.cylinder(x, height, z, .94, .24, 0x463326, 'y', 16)
     b.cylinder(x, height + .14, z, .65, .05, 0x171719, 'y', 16)
   }
-  factory(b, 10, 23, 8, 223)
-  factory(b, -28, 26, 6, 43)
-  factory(b, 41, 12, 4, 101)
-  factory(b, 40, -8, 4, 499)
-  factory(b, 17, -33, 6, 318)
-  factory(b, -22, -36, 5, 789)
-  factory(b, -44, -15, 5, 94)
-  factory(b, -44, 8, 5, 404)
-  factory(b, 4, 46, 9, 15)
+  for (const [x, z, bays, seed] of factories) factory(b, x, z, bays, seed)
   stack(21, 17.45, 13)
   stack(-25, 27, 16)
   stack(31, -30, 11)

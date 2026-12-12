@@ -76,7 +76,9 @@
 .placement { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; margin-top: 18px }
 .plan { position: relative; border: 1px solid var(--hairline); background: #101515; margin-bottom: 8px }
 .plan svg { display: block; width: 100% }
-.reach { stroke: #f1bd76; fill: #f1bd7612; stroke-width: .27; stroke-dasharray: 1.2 .7 }
+.reach { stroke: #ffce84; fill: #f1bd7647; stroke-width: .35 }
+.reach.extended { fill: #f1bd761a; stroke-dasharray: 1.2 .7 }
+#order .coverage { color: var(--gold); font-size: 11px; margin: -4px 0 5px }
 .plan button {
   position: absolute; transform: translate(-50%,-50%); clip-path: var(--frame);
   --cut: 4px; padding: 0; min-width: 0; width: clamp(22px,3vw,28px); aspect-ratio: 1; height: auto;

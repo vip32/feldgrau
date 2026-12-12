@@ -4,6 +4,7 @@ import type { Post } from '../simulation/run'
 import type { positions } from './field'
 
 type Site = typeof positions[number]
+export const reserveHeight = 1.8
 
 /** Return the standing surface in yard metres, clear of the ridge, tank lid or snow. */
 export function deckHeight(site: Site) {
