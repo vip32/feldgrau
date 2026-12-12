@@ -1,4 +1,4 @@
-/** @file Builds one depth-tested batch of airborne snow, steam and lamp haze for the yard. */
+/** @file Builds one depth-tested batch of falling snow, blowing powder, steam and lamp haze. */
 
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
@@ -42,7 +42,11 @@ export function weather(scene: Scene, viewport: Vector2) {
   // For fixed halos the phase records the fraction that stays lit in daylight.
   emit(3, brazier, .3)
   for (let i = 0; i < 20; i++) emit(4, [-5.4, 2.47, 0], i / 20)
-  for (let i = 0; i < 3600; i++) {
+  // Thin sheets of loose powder move just above the ground under the flakes.
+  for (let i = 0; i < 160; i++) {
+    emit(5, [(random() - .5) * 112 - 7, 0, (random() - .5) * 112 + 3], random())
+  }
+  for (let i = 0; i < 5400; i++) {
     emit(0, [(random() - .5) * 142, 0, (random() - .5) * 142], random())
   }
   data.positions = positions

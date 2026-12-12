@@ -12,7 +12,7 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Architecture and diagrams](docs/architecture.md) · [Completed work](docs/roadmap.md#progress-log)
 
-**Phase 1 · Interactive 3D demo** · Explore the Stalingrad freight yard and select four buildings from an elevated camera. Follow the steam from the locomotive as the light fades, or zoom in on the two people warming up between the sheds. The train and figures stay in place. Aircraft, sound and the mission interface come later in [Phase 1](docs/roadmap.md#phase-1). Construction, deliveries and waves begin in [Phase 2](docs/roadmap.md#phase-2).
+**Phase 1 · Interactive 3D demo** · Explore the Stalingrad freight yard and select four buildings from an elevated camera. Watch gusts carry loose snow across the rails and bend the locomotive’s steam as the light fades. Zoom in on the two people warming up between the sheds. The train and figures stay in place. Aircraft, sound and the mission interface come later in [Phase 1](docs/roadmap.md#phase-1). Construction, deliveries and waves begin in [Phase 2](docs/roadmap.md#phase-2).
 
 [![Open the Stalingrad demo with the workshop selected beside the tracks](docs/prototype/winter-dusk.jpg)](https://vip32.github.io/feldgrau/)
 

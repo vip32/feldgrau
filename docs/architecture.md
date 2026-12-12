@@ -94,8 +94,10 @@ flowchart TD
     Bake -->|Shadow texture| Frag
     Snow["Snow, ruts and footprints"] -->|Ground texture| Frag
     Frag -->|Colour and depth| Blend["Depth test and blend"]
-    Sources["Flakes, steam and lights"] --> Air["One transparent mesh"]
+    Sources["Flakes, powder, steam and lights"] --> Air["One transparent mesh"]
     Air --> Weather["Weather shaders"]
+    Clock["Weather time"] --> Wind["Wind speed and distance in the vertex shader"]
+    Wind --> Weather
     Lighting["Daylight and lamp power"] --> Frag
     Lighting --> Weather
     Weather --> Blend
@@ -115,8 +117,10 @@ flowchart TD
 
 The [weather builder](../src/presentation/weather.ts) allocates four vertices and two triangles per particle. Each set of four vertices shares a source position, effect type, starting phase and two seeded variations. The GPU reuses these buffers on every frame.
 
-- **Motion.** The [weather vertex shader](../src/presentation/weather.vert) moves the particle centres in yard coordinates. Snow falls in a crosswind. Exhaust rises from the stack and smaller wisps spread from the locomotive's cylinders. Lamp haze stays at the fixtures. The shader expands each centre into a rectangle facing the camera, using the current drawing buffer scale.
-- **Appearance.** The [weather fragment shader](../src/presentation/weather.frag) softens the edges of the flakes and light pools. Three scales of noise give the steam uneven edges. The steam picks up the colour of the sky. A dark edge keeps selection and hover outlines readable against bright snow.
+- **Wind.** The [weather vertex shader](../src/presentation/weather.vert) combines two oscillations with a steady crosswind. The distance curve always increases, so a fading gust slows the snow without pulling it backwards. Subtracting the distance at the birth of a puff from the current distance tells us how far the wind has carried the steam or powder. The GPU needs only the weather clock to reconstruct the motion.
+- **Falling snow.** Each of the 5,400 flakes has its own fall speed and sideways flutter. Projecting its velocity through the camera gives the angle and length of its streak on screen. Turning the camera preserves the direction of the wind relative to the tracks. Flakes fade near the edges of the yard before wrapping around.
+- **Blowing powder.** Gusts lift 160 shallow patches of loose snow. Their corners sit at different depths so a wagon can hide part of a patch as it crosses the tracks. The [fragment shader](../src/presentation/weather.frag) breaks up the edges with two scales of noise. The ground texture and footprints stay fixed.
+- **Steam and lights.** The stack plume and smaller wisps from the cylinders bend in the same wind. Three scales of noise give the steam uneven edges. The steam picks up the colour of the sky. Lamp haze stays at the fixtures. Both use rectangles facing the camera.
 - **Lighting.** The scenery shader fades the directional sunlight and its cast shadows into blue skylight. The renderer raises lamp power smoothly between dusk values of 0.35 and 0.8. Both shaders receive that value so the station lamps, windows, pools of light and halos brighten together. The headlamp and brazier stay lit throughout. Changing the light reuses the baked shadows and existing meshes.
 - **Independent controls.** **F** freezes or resumes the weather clock. **T** reverses the lighting transition from its current point, even when the weather is frozen. The opening starts 15% into a seven-second fade. Choosing a time with the button or keyboard switches to a 1.2-second full fade. A reversal covers only the remaining distance. The time button's `aria-pressed` reports the target and `aria-busy` reports whether the fade is underway.
 
@@ -234,7 +238,7 @@ flowchart TD
 | Check | What it establishes | What still needs review |
 | --- | --- | --- |
 | [Vitest](../tests/unit/view.test.ts) | Projection, bounded drag and zoom, cursor anchoring, site cycling and workshop visibility at 720p and 1080p. | Actual mesh hits and screen appearance. |
-| [Playwright](../tests/browser/yard.spec.ts) | Canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. Also checks the time and freeze controls, a live change to reduced motion and rendered pixels around the stack. The light test checks the change in mean brightness and the proportion of amber pixels with the weather frozen. | Full fade duration, particle paths, colour and silhouette quality, context restoration and other browser engines. |
+| [Playwright](../tests/browser/yard.spec.ts) | Canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. After a live change to reduced motion, compare paused frames around the stack and over the upwind ruins before and after playback. Check mean brightness and the proportion of amber pixels on the platform with the weather frozen. | Full fade duration, particle paths, colour and silhouette quality, context restoration and other browser engines. |
 | [Statistics tests](../tests/unit/benchmark.test.mjs) | Elapsed-time FPS, percentiles, rounding, stall counts and invalid input. | Actual browser frame pacing. |
 | [Hardware review](winter-yard.md) | The [baseline](performance-baseline.md) and winter yard runs use the same camera route to compare frame intervals and stalls. Screenshots support visual checks. | Frame presentation on a monitor and the cost of the planned flyover, presets and full mission. |
 

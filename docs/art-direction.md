@@ -38,7 +38,7 @@ During play, let the familiar engine sound fall away as a German voice breaks in
 - Use an elevated, nearly isometric 3D view with panning, bounded zoom and 90° rotations. Photo mode can hide the HUD within the same camera limits. Keep all transitions and spectator views above the scene. No first-person or ground-level camera.
 - Vary the miniature effect across castles, industrial districts and forest bunkers. Keep the scale of people, paths and controls consistent. Fade or cut away tall roofs when they hide a selection.
 - Build damage into modular industrial structures, railways, roads, vegetation, concrete and civilian buildings. Exclude dynamic collapse from the first version. Usable buildings should stand out from static scenery by shape.
-- Weather includes rain, snow, thunderstorms and fog. Other planned effects include changing daylight, wind, searchlights, fires, ash, wet surfaces and traces of civilian life. Show casualties and blood with restraint. Make grain, scratches, camera shake and intense light effects optional.
+- In the winter yard, let the wind build and fall away. Drive the flakes, loose powder and locomotive steam in the same direction. Keep the tracks and workshop outline legible through the strongest gust. Future scenes may add rain, thunderstorms, fog, searchlights, fires, ash, wet surfaces and traces of civilian life. Show casualties and blood with restraint. Make grain, scratches, camera shake and intense light effects optional.
 
 ## Navigation
 

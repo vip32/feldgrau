@@ -57,7 +57,7 @@ The [task 1.4 captures](../performance-baseline.md#screenshots) show the same or
 
 ## Winter yard captures · 12 December 2026
 
-The [task 1.5 review](../winter-yard.md) pairs [afternoon](../prototype/winter-afternoon.jpg) and [dusk](../prototype/winter-dusk.jpg) with the same camera and frozen weather. The revised captures show the shift from sunlit snow to blue skylight and illuminated windows. The [closer view](../prototype/winter-coats.jpg) shows two different coat lengths beside the brazier. Playwright captured these JPEGs from the running game in Chromium at 1280 × 720. The team built the models and shaders for FELDGRAU using [03](03-stalingrad.png), [06](06-gameplay.png) and [09](09-winter.png) as visual guidance. The figures are posed miniatures. The [asset record](../winter-yard.md#asset-record) covers provenance and limits on reuse.
+The [task 1.5 review](../winter-yard.md) pairs [afternoon](../prototype/winter-afternoon.jpg) and [dusk](../prototype/winter-dusk.jpg) from the same camera position. Both views capture a gust 7.2 seconds into the weather animation. Look for streaks of snow against the dark wagons and loose powder crossing the tracks. The [closer view](../prototype/winter-coats.jpg) shows two different coat lengths beside the brazier. Playwright captured these JPEGs from the running game in Chromium at 1280 × 720. The team built the models and shaders for FELDGRAU using [03](03-stalingrad.png), [06](06-gameplay.png) and [09](09-winter.png) as visual guidance. The figures are posed miniatures. The [asset record](../winter-yard.md#asset-record) covers provenance and limits on reuse.
 
 ## What to check
 

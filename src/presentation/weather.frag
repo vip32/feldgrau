@@ -18,7 +18,12 @@ void main() {
   if (r >= 1.) discard;
   float density = (1. - r) * (1. - r);
   vec3 light = tint.rgb;
-  if (vapor.z > 0.) {
+  if (vapor.z < 0.) {
+    // Tattered ribbons of powder ripple across the ground in a gust.
+    vec2 p = local * vec2(2.4, 3.6) + vapor.xy + vec2(2.3, .7) * vapor.z;
+    float ripple = noise(p) * .68 + noise(p * 2.6) * .32;
+    density *= smoothstep(.16, .74, ripple);
+  } else if (vapor.z > 0.) {
     // Fold three scales of turbulent detail into the edge of each expanding puff.
     vec2 p = local * 2.1 + vapor.xy - vapor.z * vec2(.4,1.3);
     float eddy = noise(p) * .63 + noise(p * 2.8) * .26 + noise(p * 7.1) * .11;

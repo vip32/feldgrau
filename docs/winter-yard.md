@@ -8,12 +8,12 @@
 | --- | --- |
 | [![Winter sunlight on the workshop and snow](prototype/winter-afternoon.jpg)](prototype/winter-afternoon.jpg) | [![Warm platform lamps and workshop windows at dusk](prototype/winter-dusk.jpg)](prototype/winter-dusk.jpg) |
 
-The two captures use the same camera and frozen weather. Follow the shadow of the water tower across the snow in the afternoon. At dusk the sun has gone, and the platform lamps pick out the people and freight beneath the canopy. The coal basket and engine headlamp stay lit in both views.
+Both captures show the same gust, frozen 7.2 seconds into the weather animation. Follow the shadow of the water tower across the snow in the afternoon. At dusk the sun has gone, and the platform lamps pick out the people and freight beneath the canopy. The coal basket and engine headlamp stay lit in both views.
 
 ## Try it at 720p
 
-1. Open the yard and watch the afternoon fade into dusk. **R** resets the camera without changing the light. Look for low wisps beside the wheels and a higher plume drifting from the stack. The snow passes both behind and in front of the buildings.
-2. Press **F** to hold the flakes and steam in place. Press **T** to switch in about 1.2 seconds. The gold workshop outline should stay visible against both the snow and the lamp over the door. Compare the [afternoon](prototype/winter-afternoon.jpg) and [dusk](prototype/winter-dusk.jpg) captures.
+1. Open the yard and watch the afternoon fade into dusk. **R** resets the camera without changing the light. As the platform lamps come on, watch the snow streak past the dark wagons. The wind lifts loose powder across the rails and bends the plume from the stack. A few seconds later the powder settles and the flakes fall more steeply.
+2. Press **F** to freeze the flakes, powder and steam. Turn with **Q** or **E** to check the wind direction against the train. Press **T** to switch in about 1.2 seconds. The gold workshop outline should stay visible against both the snow and the lamp over the door. Compare the [afternoon](prototype/winter-afternoon.jpg) and [dusk](prototype/winter-dusk.jpg) captures.
 3. Clear the selection with **Esc**. Zoom to 185% and click the minimap halfway across and three quarters down. Press **P** for a clear view of the coats, then **E** to look from each side. Both **F** and **T** still work. Press **P** again to restore the controls.
 4. With reduced motion enabled, reload the page. It opens at dusk with the weather still. **T** changes the light instantly. **F** starts the weather if desired.
 
@@ -21,7 +21,7 @@ The two captures use the same camera and frozen weather. Follow the shadow of th
 
 **Visual check.** At 1280 × 720, a shed initially hid the hem of the long coat after one turn. We moved the pair, their brazier and nearby crates. The two silhouettes now separate at all four bearings at 185%. At the home view, coat length, headwear and luggage carry more information than faces. The platform canopy hides some of the five people under it when viewed from behind. At 80%, treat the figures as scenery. A future mission that asks players to distinguish people will need an additional cue.
 
-**Interaction check.** In hardware-accelerated Chromium 159 on Intel Iris Xe, we cleared the selection and clicked the workshop after each animated turn with snow and steam running. All 32 picks passed across afternoon and dusk, 80% and 185% zoom, and both 1280 × 720 and 1920 × 1080. The light reached both endpoints while the weather was paused. After the light settled, two captures matched byte for byte and WebGL submitted no new draws between them. Resuming the weather advanced the shader clock again. We also forced a WebGL context loss in photo mode. The restored image matched the paused image pixel for pixel and weather resumed on request. The [browser suite](../tests/browser/yard.spec.ts) checks a fixed patch around the stack. Afternoon must be brighter by more than 45 points on a 0–255 luma scale, and at dusk the share of amber pixels must rise by more than two percentage points.
+**Interaction check.** In hardware-accelerated Chromium 159 on Intel Iris Xe, we cleared the selection and clicked the workshop after each animated turn with snow and steam running. All 32 picks passed across afternoon and dusk, 80% and 185% zoom, and both 1280 × 720 and 1920 × 1080. The light reached both endpoints while the weather was paused. After the light settled, two captures matched byte for byte and WebGL submitted no new draws between them. Resuming the weather advanced the shader clock again. We also forced a WebGL context loss in photo mode. The restored image matched the paused image pixel for pixel and weather resumed on request. The [browser suite](../tests/browser/yard.spec.ts) checks the stack and platform, then samples the ruins upwind to verify that the snow also stops and resumes. Afternoon must be brighter by more than 45 points on a 0–255 luma scale, and at dusk the share of amber pixels must rise by more than two percentage points.
 
 ## Asset record
 
@@ -39,7 +39,7 @@ This fictional Stalingrad yard draws on [the rail yard study](concepts/03-stalin
 
 ## Hardware checks
 
-The measurements below are from the initial task 1.5 build, before the lighting revision shown above. Use the [same route and GPU checks](performance-baseline.md#repeat-the-test) at both resolutions. To include a visible window, set `BENCHMARK_VISIBLE=1` before the command in a POSIX shell, or set `$env:BENCHMARK_VISIBLE = '1'` in PowerShell. Keep the desktop unlocked and the test window visible. The runner closes the browser after two minutes if the test stalls.
+The measurements below are from the initial task 1.5 build, before the lighting and wind revisions shown above. Use the [same route and GPU checks](performance-baseline.md#repeat-the-test) at both resolutions. To include a visible window, set `BENCHMARK_VISIBLE=1` before the command in a POSIX shell, or set `$env:BENCHMARK_VISIBLE = '1'` in PowerShell. Keep the desktop unlocked and the test window visible. The runner closes the browser after two minutes if the test stalls.
 
 Visible runs sample 120 empty-page intervals first. The winter build waits for settled dusk, then runs the warm-up lap and three measured laps with snow and steam moving. The profile names select only the resolution. All runs measure the interval between browser animation callbacks while the camera is moving. They cannot establish GPU headroom or how many frames reached a monitor.
 

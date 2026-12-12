@@ -122,16 +122,20 @@ test.describe('animated yard', () => {
     await expect(freeze).toHaveAccessibleName(de.resume + ' (F)')
     // Sample the stack and platform away from the controls. Compare within
     // this run so differences in graphics drivers do not require new fixtures.
-    const stack = () => page.screenshot({ clip: { x: 250, y: 95, width: 110, height: 80 } })
+    const stack = () => page.screenshot({ clip: { x: 208, y: 115, width: 130, height: 118 } })
+    // Sample the ruins upwind, where steam cannot mask a stalled snow effect.
+    const snow = () => page.screenshot({ clip: { x: 140, y: 65, width: 86, height: 76 } })
     const dusk = await measureLight(page, await stack())
     await page.keyboard.press('t')
     await expect(time).toHaveAttribute('aria-busy', 'false')
     await expect(time).toContainText(de.afternoon)
     const still = await stack()
+    const frozenSnow = await snow()
     const afternoon = await measureLight(page, still)
     expect(afternoon.meanLuma - dusk.meanLuma).toBeGreaterThan(45)
     expect(dusk.amberFraction - afternoon.amberFraction).toBeGreaterThan(.02)
     expect((await stack()).equals(still)).toBe(true)
+    expect((await snow()).equals(frozenSnow)).toBe(true)
     // Let several weather updates reach the canvas, then freeze again before
     // capture. A continuously redrawn canvas can starve screenshots on CI.
     await page.keyboard.press('f')
@@ -145,6 +149,7 @@ test.describe('animated yard', () => {
     await page.keyboard.press('f')
     await expect(freeze).toHaveAccessibleName(de.resume + ' (F)')
     expect((await stack()).equals(still)).toBe(false)
+    expect((await snow()).equals(frozenSnow)).toBe(false)
   })
 })
 
