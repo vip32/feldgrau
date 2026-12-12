@@ -17,5 +17,4 @@ export const dossierText = {
   start: 'Mit V startest du den Einsatz.',
   enter: 'Zum Bahnhof',
   back: 'Zum Titelbild',
-  returnToMission: 'Zurück zum Einsatz',
 } as const

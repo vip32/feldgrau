@@ -9,6 +9,8 @@
 #approaches path { fill: #c64026; stroke: #fff1cd; stroke-width: .11; stroke-linejoin: round }
 #approaches { opacity: .96 }
 [data-mode="playing"] #approaches { opacity: .8 }
+/* Keep the objective, unit marks and selection circles even when route ink is off. */
+[data-hide-routes] :is(#approaches, .overview polyline, .plan polyline, .roads polyline, #dossier .rail-record polyline),
 #overlay[data-minimal] #approaches, #overlay[data-finale] #objective-layer { display: none }
 #objective-layer .perimeter { fill: #eead351c; stroke: #39291c; stroke-width: 4 }
 #objective-layer .rim { stroke: var(--signal); stroke-width: 2; fill: none; stroke-dasharray: 10 3 }

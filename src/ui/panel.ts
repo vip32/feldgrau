@@ -12,6 +12,7 @@ const actions = {
   previous: ['left', ''], next: ['right', ''], rotateLeft: ['turn', 'Q'], rotateRight: ['turn', 'E'],
   zoomOut: ['minus', '−'], zoomIn: ['plus', '+'], reset: ['home', 'R'], photo: ['camera', 'P'],
   help: ['help', 'H'], close: ['close', 'Esc'],
+  routes: ['routes', ''], bunker: ['map', 'F2'],
   reactions: ['reactions', ''], focusWave: ['plus', ''],
   time: ['dusk', 'T'], freeze: ['freeze', 'F'],
   flight: ['flight', 'G'], audio: ['silent', de.soundKey], captions: ['captions', 'U'],
@@ -92,6 +93,7 @@ export function panel(overlay: HTMLElement) {
           `<option value="${key}" ${key === initialQuality ? 'selected' : ''}>${de.qualities[key]}</option>`).join('')}</select>
       </label>
       ${option('time')}${option('freeze')}${option('focusWave', true)}
+      ${option('routes', true)}${option('bunker')}
       <small hidden>${de.motionOff}</small>
       <footer>${option('flight')}${option('photo')}${option('help')}</footer>
     </div>
@@ -144,7 +146,7 @@ export function panel(overlay: HTMLElement) {
   const captions = get('[data-action="captions"]')
   const subtitle = get('#subtitle')
   const error = get('#sound-error')
-  function toggle(key: 'audio' | 'captions' | 'focusWave' | 'reactions', enabled: boolean) {
+  function toggle(key: 'routes' | 'audio' | 'captions' | 'focusWave' | 'reactions', enabled: boolean) {
     const button = get('[data-action="' + key + '"]')
     button.setAttribute('aria-pressed', String(enabled))
     button.querySelector('b')!.textContent = enabled ? de.enabled : de.disabled
@@ -155,6 +157,18 @@ export function panel(overlay: HTMLElement) {
     get('#settings small').hidden = !reduced
   }
   toggle('reactions', true)
+  const routeKey = 'feldgrau.settings.routes'
+  const viewer = overlay.parentElement!
+  function routes(enabled: boolean) {
+    toggle('routes', enabled)
+    viewer.toggleAttribute('data-hide-routes', !enabled)
+  }
+  try { routes(localStorage.getItem(routeKey) !== 'off') } catch { routes(true) }
+  function toggleRoutes() {
+    const enabled = viewer.hasAttribute('data-hide-routes')
+    routes(enabled)
+    try { localStorage.setItem(routeKey, enabled ? 'on' : 'off') } catch { /* Keep this page's choice. */ }
+  }
   function sound(enabled: boolean, failed = false) {
     toggle('audio', enabled)
     audio.querySelector('svg')!.outerHTML = icon(enabled ? 'audio' : 'silent')
@@ -203,5 +217,5 @@ export function panel(overlay: HTMLElement) {
     hover.setAttribute('points', hovered && hovered !== site ? silhouette(hovered, view, size) : '')
     renderMap(view, size, site)
   }
-  return { render, dialog, order, briefing, map, atmosphere, sound, toggle, motion, radio, quality, settings }
+  return { render, dialog, order, briefing, map, atmosphere, sound, toggle, toggleRoutes, motion, radio, quality, settings }
 }

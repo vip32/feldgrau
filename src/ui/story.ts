@@ -1,5 +1,6 @@
 /** @file Builds the mission's progressive instructions, two decision sheets and debrief letter. */
 
+import { bunkerText } from '../content/bunker'
 import { lines } from '../content/voice'
 import { de } from '../content/de'
 import { mission } from '../content/mission'
@@ -107,23 +108,30 @@ export function journal(run: Run) {
   return items.map(([name,value]) => `<li>${name}<span>${value}</span></li>`).join('')
 }
 
-/** Derive a single letter and manifest from the final state so re-opening a report has no side effects. */
-export function aftermath(run: Run) {
+/** Choose the station master's letter for the current result. Only the debrief owns the report anchor. */
+export function letter(run: Run, report = false) {
   const departed = run.status === 'departed'
   const first = run.radio === 'hold' ? time(run) < run.arrivalSeconds ? text.beforeDelivery :
     workshopOpen(run) ? text.fromCrew : text.beforeDusk : run.radio === 'schedule' ? text.withoutCrew : text.beforeReply
   const ending = !departed ? text.lostLetter : run.defaulted ? text.defaultLetter :
     run.carriage === 'passengers' ? text.peopleLetter : text.filesLetter
+  const writing = run.status === 'holding'
+  return `<article class="field-post"${report ? ' id="letter"' : ''}>
+      <header><h3>${text.letter}</h3><span>${text.fiction}</span></header>
+      <p>${text.greeting}</p><p>${writing ? bunkerText.dispatch : first}</p><p>${writing ? bunkerText.dispatchEnd : ending}</p><p>${text.farewell}</p>
+      <small>${text.author}</small>
+    </article>`
+}
+
+/** Derive the manifest, letter and history from a completed mission without changing it. */
+export function aftermath(run: Run) {
+  const departed = run.status === 'departed'
   const result = (key: 'passengers' | 'archive') => !departed ? text.noDeparture : run.carriage === key ? text.done : text.left
   return `<section class="manifest">
     <h3>${text.manifest}${run.defaulted ? ' · ' + text.automatic : ''}</h3>
     <dl>${(['passengers','archive'] as const).map(k => `<div><dt>${text[k]}</dt><dd>${result(k)}</dd></div>`).join('')}</dl>
     <small>${workshopState(run)}</small>
     </section>
-    <article id="letter">
-      <header><h3>${text.letter}</h3><span>${text.fiction}</span></header>
-      <p>${text.greeting}</p><p>${first}</p><p>${ending}</p><p>${text.farewell}</p>
-      <small>${text.author}</small>
-    </article>
+    ${letter(run, true)}
     <aside class="historical"><h3>${text.history}</h3><p>${text.context}</p></aside>`
 }

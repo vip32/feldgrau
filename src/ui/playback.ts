@@ -96,9 +96,9 @@ export function playback(overlay: HTMLElement, requestDraw: () => void, openRepo
   }
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) player.stop() })
-  function mute(muted: boolean) {
+  function mute(muted: boolean, replay = true) {
     player.mute(muted)
-    if (!muted && (cue || current?.radio === 'pending')) player.play(current?.radio === 'pending' ? 'radio' : cue!)
+    if (!muted && replay && (cue || current?.radio === 'pending')) player.play(current?.radio === 'pending' ? 'radio' : cue!)
   }
-  return { update, mute, showReport, exitSeconds: () => exit, exiting: () => current?.status === 'departed' && !reported }
+  return { update, mute, stop: player.stop, showReport, exitSeconds: () => exit, exiting: () => current?.status === 'departed' && !reported }
 }

@@ -76,13 +76,13 @@ export function dossierContent(inMission: boolean, arrival: number = mission.del
   </div>
   <footer>
     ${inMission ? '' : `<button data-entry="title">${icon('left')}${text.back}</button>`}
-    <button data-entry="enter">${inMission ? text.returnToMission : text.enter}${icon('right')}</button>
+    <button data-entry="enter">${inMission ? de.close : de.bunker}${icon('right')}</button>
   </footer>`
 }
 
 /**
  * Open the chapter file above the title or the paused briefing. Only the
- * pre-mission confirmation enters the yard. Escape returns to the caller.
+ * pre-mission confirmation enters the bunker. Escape returns to the caller.
  */
 export function showDossier(enterMission?: () => void, arrival?: number) {
   const dialog = document.querySelector<HTMLDialogElement>('#dossier')!

@@ -182,5 +182,5 @@ export function report(run: Run) {
       <strong>${de[run.status]}</strong><p>${won ? de.departedReason : de.stationLostReason}</p>
     <p class="transcript">${won ? lines.departed.text : lines.lost.text}</p>
     </div><dl>${rows.map(([key,value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl>
-    </div>${aftermath(run)}</div><footer class="recover">${recovery}</footer>`
+    </div>${aftermath(run)}</div><footer class="recover"><button data-action="bunker">${de.bunker}</button>${recovery}</footer>`
 }

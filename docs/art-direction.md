@@ -50,24 +50,26 @@ For a final defeat, dim secondary controls and pick out the reward in brass. Lif
 - Build damage into modular industrial structures, railways, roads, vegetation, concrete and civilian buildings. Exclude dynamic collapse from the first version. Usable buildings should stand out from static scenery by shape.
 - In the winter yard, let the wind build and fall away. Drive the flakes, loose powder and locomotive steam in the same direction. Keep the tracks and workshop outline legible through the strongest gust. Future scenes may add rain, thunderstorms, fog, searchlights, fires, ash, wet surfaces and traces of civilian life. Show casualties and blood with restraint. Make grain, scratches, camera shake and intense light effects optional.
 
-## Navigation
+## Command bunker
 
-The [playable pilot](pilot-review.md) enters through the station arrival and dossier. Its radio decision frames the spare workshop. At dusk, lit windows or closed signs carry the reply into the scene. The departure shows the consequences on the platform. The following bunker navigation belongs to Phase 4.
+The [title](prototype/title.jpg) always appears. Selecting Campaign opens the [room](prototype/bunker.jpg), and watching the film leads through the dossier to the same desk. A player with a [checkpoint](prototype/continue.jpg) can continue directly or watch the opening without losing progress. **F2** brings the player back here from the yard and suspends the mission clock.
 
-The projector starts, the title appears and a short historical introduction leads into the bunker. Players can skip the entire sequence or resume a save directly. Show the map and briefing while the mission loads.
+The fixed elevated illustration keeps the lamp, table and eight brass markers in the same positions across graphics presets. Dust drifts through the window light. The lamp glow shifts and the [paper map](prototype/campaign.jpg) unfolds unless the player requests reduced motion. Hover or focus reveals the name of the action. Each object has a numbered shortcut and a button in the tab order.
 
-| Object | Action |
-| --- | --- |
-| Map table | Select a campaign and chapter |
-| Wall map | Review the course of the war |
-| Radio | Open intelligence and situation reports |
-| Filing cabinet | Read dossiers, archives and achievements |
-| Telephone | Review requisitions |
-| Desk lamp | Open settings |
-| Letter tray | Read field post |
-| Projector | Review past missions |
+| Key | Object | Action in Chapter VI |
+| --- | --- | --- |
+| 1 | Map table | Select Stalingrad with the pin or the printed chapter card. Read the briefing or enter the station. |
+| 2 | Wall map | Read a historical note and a separate fictional report on station condition, waves, cargo and funds. |
+| 3 | Radio | Open the live briefing, timetable, decisions and available training. |
+| 4 | Filing cabinet | Read the illustrated chapter dossier. |
+| 5 | Telephone | Request supplies through the station order sheet. An unanswered radio call takes priority. |
+| 6 | Desk lamp | Open the shared settings, including the red route switch. |
+| 7 | Letter tray | Read the station master's first letter, then the outcome letter and report after the mission. |
+| 8 | Projector | Return to the title for the film, load the checkpoint or confirm a fresh start. |
 
-Give every interactive object a focus state, German name and equivalent keyboard action. The [gameplay HUD](concepts/06-gameplay.png) leaves the center clear. The top strip shows location, money, command points and wave. The bottom strip shows the minimap, build, upgrade, request, burst and support actions and timetable. Time controls sit under the budget. The crate next to the command point counter in the concept could be mistaken for a delivery. Test a distinct command icon and show the full name on focus.
+Only the current station is selectable. The wider campaign, additional archives and persistent correspondence remain proposals. The map is a stylized chapter selection screen. Its borders and geography are illustrative.
+
+The [gameplay HUD](concepts/06-gameplay.png) leaves the center clear. The top strip shows location, money, command points and wave. The bottom strip shows the minimap, build, upgrade, request, burst and support actions and timetable. Time controls sit under the budget. The crate next to the command point counter in the concept could be mistaken for a delivery. Test a distinct command icon and show the full name on focus.
 
 ## Sound and subtitles
 

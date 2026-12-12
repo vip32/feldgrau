@@ -1,6 +1,6 @@
 # The Last Train · rail yard combat
 
-[Play the yard](https://vip32.github.io/feldgrau/#yard) · [Local setup](../README.md#run-the-demo-locally) · [Chapter and story](the-last-train.md) · [How combat works](architecture.md#rail-yard-combat)
+[Play the yard](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Chapter and story](the-last-train.md) · [How combat works](architecture.md#rail-yard-combat)
 
 **Earlier infantry build.** The [mixed-wave playtest](mixed-playtest.md) supersedes this balance, benchmark route and checkpoint format. The following notes describe version 3.
 

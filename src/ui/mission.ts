@@ -1,6 +1,7 @@
 /** @file Formats the yard's mission controls, railway timetable and briefing. */
 
 import { de, objectiveText } from '../content/de'
+import { dossierText } from '../content/dossier'
 import { openingText } from '../content/opening'
 import { story as text } from '../content/story'
 import { mission } from '../content/mission'
@@ -86,7 +87,7 @@ function briefingSheet() {
         ${orders.map(key => `<section><h3>${icon(key)}${de[key]}</h3>${priceList(key)}</section>`).join('')}
       </div>
       <footer class="trial"><div><h3>${de.condition} · <span id="remaining"></span></h3>
-        <p id="brief-state"></p></div><div class="recover">${recovery}</div></footer>
+        <p id="brief-state"></p></div><div class="recover">${recovery}<button data-enter-yard>${dossierText.enter}${icon('right')}</button></div></footer>
     </dialog>`
 }
 

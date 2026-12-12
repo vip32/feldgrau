@@ -8,7 +8,8 @@ import { adjacentSite } from '../simulation/selection'
 import type { makeYard } from '../presentation/scene'
 import { clamp, home, limit, pan, project, reveal, zoomAt, type Point, type View } from '../presentation/view'
 import { play, type openSession } from './play'
-import type { Entry } from './opening'
+import { opening } from './opening'
+import { bunker } from './bunker'
 import { showDossier } from './dossier'
 import { panel, type Action } from './panel'
 import { mapHeight, mapWidth } from './map'
@@ -32,7 +33,7 @@ type Yard = Awaited<ReturnType<typeof makeYard>>
  * attached for the lifetime of the page.
  */
 export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: Yard,
-  state: ReturnType<typeof openSession>, entry?: Entry) {
+  state: ReturnType<typeof openSession>) {
   const ui = panel(overlay)
   const game = play(overlay, requestDraw, state)
   const media = playback(overlay, requestDraw, game.openReport)
@@ -50,21 +51,21 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   let reducedMotion = motion.matches
   let paused = reducedMotion
   let seconds = 0
-  // A full screening already showed the pair. Keep replay available with G.
-  const start = entry?.watched ? -duration : reducedMotion ? -crossing : 2.8
+  const start = reducedMotion ? -crossing : 2.8
   let pass: Pass = { origin: view, start }
   const sound = engineSound()
   const battle = battleSound()
   let train: ReturnType<typeof trainSound> | undefined
-  let subtitles = entry?.subtitles ?? true
+  let subtitles = true
   let audible = false
   let reactions = true
   let focusWave = true
   let shot: { point: Point; ms: number; speed: number; obscured: boolean } | null = null
   ui.motion(reducedMotion, focusWave)
   ui.sound(false)
+  ui.toggle('captions', subtitles)
   let dusk = true
-  let phase = reducedMotion || entry?.watched ? 1 : .15
+  let phase = reducedMotion ? 1 : .15
   // The opening fades slowly. An explicit time change needs prompt visual feedback.
   let fadeDurationMs = 7000
   let previousTime: number | null = null
@@ -77,10 +78,75 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   }
   updateSky()
 
+  const room = bunker(overlay, ui, game, enterYard, title)
+
+  function suspend(screen: 'title' | 'bunker') {
+    overlay.dataset.lobby = screen
+    canvas.inert = true
+    previousTime = null
+    game.resetClock()
+    shot = null
+    sound.silence()
+    battle.silence()
+    media.stop()
+    train?.silence()
+  }
+
+  function enterYard() {
+    room.hide()
+    delete overlay.dataset.lobby
+    canvas.inert = false
+    canvas.focus({ preventScroll: true })
+    previousTime = null
+    game.resetClock()
+  }
+
+  function headquarters() {
+    ui.order.close()
+    suspend('bunker')
+    room.show()
+  }
+
+  async function title() {
+    room.hide()
+    suspend('title')
+    const { run, mode } = game.session
+    const started = mode !== 'ready' || run.posts.length || run.delivery !== 'open' || run.reserve || run.training
+    const entry = await opening(canvas, yard, {
+      elapsed: started ? Math.floor(run.tick / ticksPerSecond) : undefined,
+      arrival: run.arrivalSeconds, settings: ui.settings, order: ui.order,
+      audible: () => audible, subtitles: () => subtitles,
+      toggle: action, restart: () => game.command('restart'),
+    })
+    // A full screening already showed the pair. Keep replay available with G.
+    if (entry.watched && mode === 'ready') {
+      pass = { origin: view, start: seconds - duration }
+      phase = Number(dusk)
+      updateSky()
+    }
+    if (entry.destination === 'bunker') headquarters()
+    else enterYard()
+  }
+
+  ui.order.addEventListener('close', () => {
+    if (overlay.dataset.lobby === 'bunker' && ['reset', 'retry'].includes(ui.order.returnValue)) enterYard()
+  })
+  ui.briefing.querySelector('[data-enter-yard]')!.addEventListener('click', () => {
+    ui.briefing.close()
+    enterYard()
+  })
+
   // Camera input gets the next available frame. Weather alone runs at most
   // about 30 times per second and leaves the DOM and picking state alone.
   function draw(time: number) {
     frame = 0
+    if (overlay.dataset.lobby) {
+      if (overlay.dataset.lobby === 'bunker') {
+        room.refresh()
+        if (ui.briefing.open) game.refresh()
+      }
+      return
+    }
     const frameMs = previousTime === null ? 0 : Math.max(0, time - previousTime)
     const elapsed = Math.min(100, frameMs)
     if (!dirty && !transition && !game.running() && elapsed < 32) {
@@ -238,7 +304,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     if (!Object.hasOwn(presets, key)) return
     yard.setQuality(key as Quality, size)
     ui.settings.hidePopover()
-    canvas.focus()
+    if (!overlay.dataset.lobby) canvas.focus()
     requestDraw()
   })
   function move(next: View) {
@@ -290,7 +356,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   async function toggleSound(replayIfNeeded = true) {
     audible = !audible
     ui.sound(audible)
-    media.mute(!audible)
+    media.mute(!audible, !overlay.dataset.lobby)
     if (!audible) {
       battle.silence()
       train?.silence()
@@ -308,6 +374,11 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   function action(key: Action) {
     if (ui.settings.matches(':popover-open') && ['help','photo','flight'].includes(key)) ui.settings.hidePopover()
     switch (key) {
+      case 'bunker':
+        if (ui.settings.matches(':popover-open')) ui.settings.hidePopover()
+        headquarters()
+        break
+      case 'routes': ui.toggleRoutes(); break
       case 'reactions':
         reactions = !reactions
         ui.toggle('reactions', reactions)
@@ -326,9 +397,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       case 'zoomReset': zoom(1 / view.zoom); break
       case 'reset': move(game.session.mode === 'ready' ? { ...home } : { ...combatView }); break
       case 'flight': replay(); break
-      case 'audio': void toggleSound(game.session.mode === 'ready'); break
+      case 'audio': void toggleSound(!overlay.dataset.lobby && game.session.mode === 'ready'); break
       case 'captions':
         subtitles = !subtitles
+        ui.toggle('captions', subtitles)
         requestDraw()
         break
       case 'time':
@@ -430,6 +502,18 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   window.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || drag) return
     const key = e.key.toLowerCase()
+    if (overlay.dataset.lobby) {
+      if (ui.settings.matches(':popover-open')) {
+        if (key === ',') {
+          e.preventDefault()
+          ui.settings.hidePopover()
+        } else if (e.target !== ui.quality && (key === 'u' || key === 'm' && e.shiftKey)) {
+          e.preventDefault()
+          if (!e.repeat) action(key === 'u' ? 'captions' : 'audio')
+        }
+      } else if (overlay.dataset.lobby === 'bunker') room.keydown(e)
+      return
+    }
     if (game.aiming()) return
     // Keep sound available during radio calls and departure without changing the map behind them.
     if (key === 'm' && e.shiftKey) {
@@ -472,6 +556,11 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     }
     if (ui.dialog.open) {
       if (key === 'h' || key === '?') ui.dialog.close()
+      return
+    }
+    if (key === 'f2' && !overlay.hidden) {
+      e.preventDefault()
+      if (!e.repeat) headquarters()
       return
     }
     if (key === 'm' && !overlay.hidden) {
@@ -533,7 +622,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     else requestDraw()
   }
   window.addEventListener('resize', resize)
-  if (entry?.audible) void toggleSound(false)
   yard.onRestore(resize)
   resize()
+  void title()
 }

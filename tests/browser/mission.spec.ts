@@ -14,8 +14,16 @@ const slot = 'feldgrau.stalingrad.checkpoint'
 
 test.use({ reducedMotion: 'reduce' })
 
+async function resume(page: Page) {
+  await page.reload()
+  const button = page.locator('#opening [data-entry="continue"]')
+  await expect(button).toBeFocused()
+  await button.click()
+}
+
 async function fresh(page: Page) {
   await page.goto('./#yard')
+  await page.locator('[data-entry="direct"]').click()
   await expect(page.locator(toggle)).toHaveText(de.mode.ready)
 }
 
@@ -39,6 +47,7 @@ async function restore(page: Page, session: Session) {
     if (!localStorage.getItem(key)) localStorage.setItem(key, saved)
   }, { key: slot, saved: session.saved! })
   await page.goto('./')
+  await page.locator('[data-entry="continue"]').click()
   await expect(page.locator(toggle)).toHaveText(de.mode.paused)
   await expect(page.locator('#opening')).toBeHidden()
   await expect(page.locator('#dossier')).toBeHidden()
@@ -121,7 +130,7 @@ test('the three guide steps prepare an original site, specialization and a singl
   await advance(page, 62_000)
   await expect(page.locator('#overlay')).toHaveAttribute('data-cleared', '1')
   await page.evaluate(() => history.replaceState(null, '', './'))
-  await page.reload()
+  await resume(page)
   await expect(page.locator(toggle)).toHaveText(de.mode.paused)
   await expect(page.locator('#opening')).toBeHidden()
   await expect(page.locator('.timetable')).toHaveAttribute('data-delivery', 'booked')
@@ -174,6 +183,26 @@ test('the six marked approaches lead to a gate that records live breaches even i
   await expect(gate.locator('b')).toHaveText(String(station.initial - loss * 2))
   await expect(page.locator('#news')).toContainText(de.breach)
   await expect(page.locator('#overlay')).not.toHaveAttribute('data-finale', '')
+})
+
+test('the bunker and title hold a live clock without spending menu time on return', async ({ page }) => {
+  await fresh(page)
+  await play(page)
+  await advance(page, 4000)
+  await expect(page.locator('#elapsed')).toHaveText(clock(4))
+  await page.keyboard.press(',')
+  await page.locator('#settings [data-action="bunker"]').click()
+  await expect(page.locator('#bunker')).toBeVisible()
+  await advance(page, 100_000)
+  await page.keyboard.press('v')
+  await page.locator('[data-room="title"]').click()
+  await expect(page.locator('[data-entry="continue"] time')).toHaveText(clock(4))
+  await advance(page, 100_000)
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#bunker')).toBeHidden()
+  await expect(page.locator(toggle)).toHaveText(de.mode.playing)
+  await advance(page, 2000)
+  await expect(page.locator('#elapsed')).toHaveText(clock(6))
 })
 
 test('M toggles the map, compass and camera independently in full and compact play', async ({ page }) => {
@@ -282,7 +311,7 @@ test('the first live clear returns to the chosen lens and speed and a reload nev
   await expect(page.locator('#gate')).toBeVisible()
   await expect(page.locator('.speed')).toHaveText('3×')
   await expect(overlay).toHaveAttribute('data-cleared', '1')
-  await page.reload()
+  await resume(page)
   await expect(page.locator(toggle)).toHaveText(de.mode.paused)
   await play(page)
   await expect(overlay).not.toHaveAttribute('data-finale', '')
@@ -413,6 +442,11 @@ test.describe('decision and recovery paths', () => {
     await expect(page.locator('#overlay')).not.toHaveAttribute('data-minimal', '')
     await expect(page.locator('#outcome[data-status="stationLost"]')).toContainText(de.stationLostReason)
     await expect(page.locator('#letter')).toContainText(text.lostLetter)
+    await page.locator('#order [data-action="bunker"]').click()
+    await page.keyboard.press('7')
+    await expect(page.locator('#bunker .field-post')).toContainText(text.lostLetter)
+    await page.locator('[data-room="report"]').click()
+    await expect(page.locator('#order')).toBeVisible()
     await page.locator('#order [data-play="retry"]').press('Enter')
     await expect(page.locator(toggle)).toHaveText(de.mode.paused)
     await expect(page.locator('#health')).toHaveText(String(station.initial - station.lossPerBreach * waves[0].count))
@@ -486,7 +520,7 @@ test.describe('decision and recovery paths', () => {
     await advance(page, 18_000)
     await expect(page.locator('#overlay')).toHaveAttribute('data-cleared', '4')
     await expect(page.locator('#news')).not.toContainText(de.unsaved)
-    await page.reload()
+    await resume(page)
     await expect(page.locator('#overlay')).toHaveAttribute('data-radio', 'schedule')
     await expect(page.locator(toggle)).toHaveText(de.mode.paused)
   })
@@ -520,7 +554,7 @@ test.describe('decision and recovery paths', () => {
         await expect(delay).toHaveText('01:20')
         await expect(page.locator('#points')).toHaveText(points(budget.commandPoints))
         if (exerciseReload) {
-          await page.reload()
+          await resume(page)
           await expect(radio).toBeVisible()
           await advance(page, 0)
           await page.keyboard.press('g')
@@ -536,7 +570,7 @@ test.describe('decision and recovery paths', () => {
         await expect(delay).toHaveText(clock(arrival - story.radioSeconds))
         await expect(page.locator('#points')).toHaveText(points(balance))
         if (exerciseReload) {
-          await page.reload()
+          await resume(page)
           await expect(radio).toBeHidden()
           await expect(page.locator(toggle)).toHaveText(de.mode.paused)
           await expect(page.locator('#points')).toHaveText(points(balance))
@@ -590,7 +624,7 @@ test.describe('decision and recovery paths', () => {
         await expect(page.locator('#journal')).toContainText(text[cargo])
         await expect(page.locator('#journal')).toContainText(text[reply])
         if (reply === 'schedule' && cargo === 'archive') {
-          await page.reload()
+          await resume(page)
           await expect(page.locator(toggle)).toHaveText(de.mode.paused)
           await expect(overlay).toHaveAttribute('data-carriage', cargo)
           await page.keyboard.press('c')
@@ -643,7 +677,7 @@ test.describe('decision and recovery paths', () => {
     await page.locator('[data-play="jump"]').press('Enter')
     await expect(page.locator('#elapsed')).toHaveText(clock(story.defaultSeconds))
     await expect(page.locator('#guide')).toContainText(text.default)
-    await page.reload()
+    await resume(page)
     await expect(page.locator('#overlay')).toHaveAttribute('data-carriage', 'passengers')
     await play(page)
     await advance(page, departureSeconds * 1000)
@@ -725,7 +759,7 @@ test('mixed waves stay legible while muted at 3× and a victory unlocks optional
   await jump(34)
   await expect(page.locator('#outcome')).toHaveAttribute('data-status', 'departed')
   await expect(page.locator('#order .training')).toBeVisible()
-  await page.reload()
+  await resume(page)
   await expect(page.locator(toggle)).toHaveText(de.mode.paused)
   await page.keyboard.press('b')
   await page.locator('#briefing [data-play="restart"]').click()

@@ -4,7 +4,6 @@ import { de } from './content/de'
 import { makeYard } from './presentation/scene'
 import { controls } from './ui/controls'
 import { openSession } from './ui/play'
-import { opening } from './ui/opening'
 import './ui/style.css'
 
 const canvas = document.querySelector<HTMLCanvasElement>('#yard')!
@@ -17,10 +16,7 @@ try {
   const yard = await makeYard(canvas)
   const state = openSession()
   status.hidden = true
-  const bypass = !!state.session.saved || location.hash === '#yard'
-  const entry = bypass ? undefined : await opening(canvas, yard, state.session.run)
-  controls(canvas, document.querySelector<HTMLElement>('#overlay')!, yard, state, entry)
-  canvas.focus({ preventScroll: true })
+  controls(canvas, document.querySelector<HTMLElement>('#overlay')!, yard, state)
 } catch (error) {
   console.error('Unable to start the yard', error)
   status.hidden = false

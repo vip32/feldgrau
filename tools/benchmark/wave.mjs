@@ -180,7 +180,8 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
         const cdp = await context.newCDPSession(page)
         for (const cache of ['cold', 'warm']) {
           const base = 'http://127.0.0.1:' + server.address().port + '/feldgrau/'
-          await page.goto(base + '?cache=' + cache + '#yard')
+          await page.goto(base + '?cache=' + cache)
+          await page.locator('[data-entry="continue"]').click()
           await page.locator('#overlay[data-mode="paused"]').waitFor({ state: 'attached' })
           const load = await page.evaluate(async () => {
             await document.fonts.ready

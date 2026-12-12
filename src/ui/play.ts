@@ -22,7 +22,7 @@ const saveKey = 'feldgrau.stalingrad.checkpoint'
 const speeds = [1, 2, 3, .5] as const
 const { delivery, departureSeconds, waves, station } = mission
 
-/** Read the local slot once before choosing the entry screen. Blocked storage permits in-memory play. */
+/** Validate the local slot once before the title offers Continue. Blocked storage permits in-memory play. */
 export function openSession() {
   let stored: string | null = null
   let local = true
@@ -113,12 +113,13 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
 
   function running() {
     return session.mode === 'playing' && session.run.status === 'holding' && !document.hidden &&
-      !overlay.hidden && !overlay.querySelector('dialog[open], :popover-open')
+      !overlay.hidden && !overlay.hasAttribute('data-lobby') && !overlay.querySelector('dialog[open], :popover-open')
   }
 
   function show(title: string, content: string, kind: string) {
     previous = null
     get('#order-name').textContent = title
+    dialog.returnValue = ''
     dialog.dataset.sheet = kind
     detail.innerHTML = content
     training.sheet(kind, detail)
@@ -133,6 +134,10 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     sheet = key
     target = id
     show(de[key], orderSheet(session.preview, target, key, session.mode === 'paused'), key)
+  }
+
+  function requests() {
+    openSheet('request', session.preview.reserve?.site ?? grid[0].id)
   }
 
   function openReport() {
@@ -300,7 +305,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       if (session.retry()) {
         lastTick = -1
         briefing.close()
-        dialog.close()
+        dialog.close('retry')
         announce(de.checkpoint + ' · ' + de.wave + ' ' + session.run.cleared)
       }
     } else if (action === 'restart') {
@@ -311,7 +316,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       lastTick = -1
       notice = ''
       persist()
-      dialog.close()
+      dialog.close('reset')
     } else if (action === 'cancel') dialog.close()
     previous = null
     requestDraw()
@@ -352,14 +357,14 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       resetClock()
     } else if (play) command(play)
     else if (issue) submit(issue as Exclude<Order['kind'], 'raid' | 'volley'>)
+    else if (order === 'request') requests()
     else if (order) {
       const id = selected?.id ?? sites[0].id
       const posts = session.preview.posts
       const current = posts.find(p => p.id === id)
       const first = posts.find(p => !p.upgrade) ?? current ?? posts.find(p => !p.mastered) ?? posts[0]
       const upgradeId = current && !current.upgrade ? id : first?.id ?? id
-      openSheet(order as Sheet, order === 'upgrade' ? upgradeId :
-        order === 'request' ? session.preview.reserve?.site ?? grid[0].id : id)
+      openSheet(order as Sheet, order === 'upgrade' ? upgradeId : id)
     } else if (position) {
       openSheet(session.preview.posts.some(p => p.id === position) ? 'upgrade' : 'build', position)
     } else if (reserveSite) {
@@ -380,5 +385,9 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   for (const modal of overlay.querySelectorAll('dialog')) modal.addEventListener('close', resetClock)
   get('#settings').addEventListener('toggle', resetClock)
   document.addEventListener('visibilitychange', resetClock)
-  return { session, sync, update, display, toggleMap, watching: () => watching, clickSquad: weapons.clickSquad, aiming: weapons.aiming, running, command, resetClock, openReport, skipped: () => skipFlight }
+  return {
+    session, sync, update, refresh, requests, display, toggleMap, watching: () => watching,
+    clickSquad: weapons.clickSquad, aiming: weapons.aiming, running, command, resetClock,
+    openReport, skipped: () => skipFlight,
+  }
 }

@@ -59,6 +59,11 @@ test.describe('train opening', () => {
     // The full film lasts eight seconds. Waiting for it to finish would mask a broken skip.
     await expect(dossier).toBeVisible({ timeout: 3_000 })
     await dossier.locator('[data-entry="enter"]').press('Enter')
+    await expect(page.locator('#bunker .room')).toBeVisible()
+    await page.keyboard.press('1')
+    await expect(page.locator('#bunker .pin')).toBeFocused()
+    await page.keyboard.press('Enter')
+    await page.locator('[data-enter-yard]').click()
     await expectSetup(page)
   })
 
@@ -109,6 +114,7 @@ test.describe('static chapter entry', () => {
       [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, '0')).join(':')))
     await page.keyboard.press('v')
     await dossier.locator('[data-entry="enter"]').click()
+    await page.locator('#bunker .room [data-room="yard"]').click()
     await expectSetup(page)
 
     await page.locator('.timetable').click()

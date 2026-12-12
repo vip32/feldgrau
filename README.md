@@ -2,7 +2,7 @@
 
 # FELDGRAU · 1939–1945
 
-**[Watch the opening](https://vip32.github.io/feldgrau/)** · **[Go straight to the yard](https://vip32.github.io/feldgrau/#yard)** · Use a desktop browser with WebGL 2. Press **H** in the yard for controls.
+**[Play FELDGRAU](https://vip32.github.io/feldgrau/)** · [Command bunker](docs/art-direction.md#command-bunker) · Use a desktop browser with WebGL 2. Press **H** in the yard for controls.
 
 **A single-player, historical 3D tower defense game for desktop browsers.** The interface is in German, including speech and optional subtitles. Code and documentation are in English.
 
@@ -12,13 +12,15 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Architecture and diagrams](docs/architecture.md) · [Completed work](docs/roadmap.md#progress-log)
 
-**Phase 3 · The Last Train** · Press **Enter** to watch the locomotive arrive under two Stukas. **Esc** opens the [chapter dossier](docs/prototype/dossier.jpg). A saved game opens directly in tactical pause. To watch again without disturbing a save, use a private window.
+**Phase 4.1 · The command bunker** · The [title screen](docs/prototype/title.jpg) opens on every visit. With a valid save, **Enter** selects [Continue](docs/prototype/continue.jpg) and restores tactical pause. With a fresh start, **Enter** plays the arrival under two Stukas and **Esc** opens the [chapter dossier](docs/prototype/dossier.jpg). You can watch the film again without touching the save. Restart requires confirmation.
+
+Choose Campaign to visit the [command bunker](docs/prototype/bunker.jpg). Press **1** to unfold the [map](docs/prototype/campaign.jpg), then **Enter** on the Stalingrad pin to open the briefing. Select the station button to enter the yard. The single mission button on a fresh title skips the tour. Stalingrad remains the only playable mission. Further missions are on hold for station playtesting.
 
 **Ten waves · 10:30** · Keep the station running through the final departure. The [mixed-wave guide](docs/mixed-playtest.md) covers six approaches, three infantry roles, trucks, command cars, tanks and air raids. The [pilot guide](docs/pilot-review.md) explains the two trains, the radio call and the last carriage.
 
-[![An eight-second capture begins at the station gate in the final wave](docs/prototype/yard-capture.jpg)](https://vip32.github.io/feldgrau/#yard)
+[![An eight-second capture begins at the station gate in the final wave](docs/prototype/yard-capture.jpg)](https://vip32.github.io/feldgrau/)
 
-**Follow the red arrows.** All six approaches lead to the striped gate beside the engine. Attackers want to stop the train. Each squad or command car that gets through takes 10 points from the station’s 100. A tank has to hold the gate for eight mission seconds to take 20. Trucks drop off squads and reverse away. If the station reaches zero, the train is stranded. Keep one point or more through 10:30 to win.
+**Follow the red arrows.** Switch the red paths off or on in [settings](docs/prototype/yard-settings.jpg). The station marker stays visible. All six approaches lead to the striped gate beside the engine. Attackers want to stop the train. Each squad or command car that gets through takes 10 points from the station’s 100. A tank has to hold the gate for eight mission seconds to take 20. Trucks drop off squads and reverse away. If the station reaches zero, the train is stranded. Keep one point or more through 10:30 to win.
 
 **Try the fighting.** Press **Shift+M** for sound. Click **B+** on the snow or press **Z** and choose outpost B. Confirm construction, press **N** and confirm the early wave. Crews fire automatically. Click a squad or press **I** for an extra burst. Press **K** to pause over the yard, pick a squad with the mouse or arrows, then confirm with **Enter**. **Esc** cancels for free.
 
@@ -37,11 +39,13 @@ npm run dev
 
 Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Press **Ctrl+C** in the terminal to stop the server. Next time, `npm run dev` starts it again. If the yard fails to load, check that graphics acceleration is enabled in your browser and retry.
 
-**First camera check.** [Open the local yard](http://127.0.0.1:5173/#yard). Find the outlined workshop at the lower right. Press **E** to turn the yard, then **Esc** to clear the selection. Click the same workshop again. Repeat until you have seen all four angles. Zoom toward the platform and check whether you can still find the workshop. See the [review guide](docs/decisions.md#what-to-try) for what to look for.
+**First camera check.** [Open the local game](http://127.0.0.1:5173/) and choose the single mission on a fresh title. Find the outlined workshop at the lower right. Press **E** to turn the yard, then **Esc** to clear the selection. Click the same workshop again. Repeat until you have seen all four angles. Zoom toward the platform and check whether you can still find the workshop. See the [review guide](docs/decisions.md#what-to-try) for what to look for.
 
 | Action | Controls |
 | --- | --- |
-| Watch or skip the opening | **Enter** or **Space** starts the eight-second film. **Shift+M** enables sound and **U** toggles subtitles. **Esc** goes to the dossier. The rightmost button goes straight to setup. |
+| Watch or skip the opening | Choose the film to watch the eight-second arrival. **Shift+M** enables sound and **U** toggles subtitles. **Esc** goes to the dossier. |
+| Visit the command bunker | **F2** or the settings menu suspends the yard. Choose an object with **1–8**, or **Tab** and **Enter**. **Esc** goes back. Use the title button to revisit the menu. |
+| Show or hide attack paths | Toggle the red paths in settings on the title, at the desk lamp or with **Comma** in the yard. The browser remembers this separately from the checkpoint. |
 | Open the mission briefing | **B** or the objective at the top right. The header opens the dossier. **Esc** goes back one screen. |
 | Build and upgrade | **Z** and **X** or the first two order buttons. Use **Tab** and **Enter** to choose and confirm. The plan shows buildings 1–4, prepared grid sites A–D and coverage. **Esc** cancels a preview. |
 | Book cargo or spend a command point | **L**, the third order button or the train clock. Delivery is due at 04:55 or 05:25. A priority order doubles post activity for 12 seconds. |
@@ -77,7 +81,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 
 The [briefing](docs/prototype/pilot-journal.jpg) shows all deadlines in mission time. Opening a dialog, entering photo mode or hiding the tab suspends that clock. The [site plan](src/ui/orders.ts) previews the balance after each purchase. Focus the chevrons beside the budget for the full command point label. Local development and GitHub Pages use separate [checkpoint slots](docs/architecture.md#checkpoint-replay).
 
-With reduced motion enabled the title leads directly to the dossier or setup. The yard then opens at dusk with the aircraft paused overhead. Press **F** to resume or **G** for a fresh pass. Sound and subtitles work independently. Photo mode keeps the keyboard shortcuts for lighting, sound and motion. The demo starts on High each time. Try Low for a 720p rendering budget with full-resolution controls.
+With reduced motion enabled the film button opens the dossier immediately. The yard then opens at dusk with the aircraft paused overhead. Press **F** to resume or **G** for a fresh pass. Sound and subtitles work independently. Photo mode keeps the keyboard shortcuts for lighting, sound and motion. The demo starts on High each time. Try Low for a 720p rendering budget with full-resolution controls.
 
 ## Build and test
 

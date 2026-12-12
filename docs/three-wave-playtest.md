@@ -10,11 +10,11 @@ This fictional exercise uses the winter yard from Phase 1. Its seed, timetable a
 
 ## Enter the yard
 
-On a fresh visit, press **Enter** or **Space** on the [title screen](prototype/title.jpg) to watch the train arrive. The eight-second [opening](prototype/arrival.jpg) has optional effects (**Shift+M**) and written station announcements (**U**). Press **Esc** at the title or during playback to read the [chapter dossier](prototype/dossier.jpg). Reduced motion skips the film. The chapter file separates the historical setting from the fictional journey, shows the yard and lists the first wave, booking deadline, delivery and departure. Confirm to enter setup at 00:00. You can spend as long as you like reading it.
+On a fresh visit, press **Enter** or **Space** on the [title screen](prototype/title.jpg) to watch the train arrive. The eight-second [opening](prototype/arrival.jpg) has optional effects (**Shift+M**) and written station announcements (**U**). Press **Esc** at the title or during playback to read the [chapter dossier](prototype/dossier.jpg). Reduced motion skips the film. The chapter file separates the historical setting from the fictional journey, shows the yard and lists the first wave, booking deadline, delivery and departure. Confirm to enter the bunker and select the station to reach setup at 00:00. You can spend as long as you like reading it.
 
-The rightmost action on the title or in the film takes you [straight to the yard](https://vip32.github.io/feldgrau/#yard). Inside the mission, open **B** and select the chapter file in the header. Close it to return to the same briefing with your orders intact.
+Choose the single mission on a fresh [title](https://vip32.github.io/feldgrau/) or use the rightmost button in the film to enter the yard. Inside the mission, open **B** and select the chapter file in the header. Close it to return to the same briefing with your orders intact.
 
-A valid checkpoint takes priority on both routes. Use a private window for a fresh run while keeping your save in the original window.
+With a valid checkpoint, the title focuses Continue. Use a private window for a fresh run while keeping your save in the original window.
 
 ## First minute
 
@@ -39,7 +39,7 @@ Groups enter five seconds apart. Each takes 14 mission seconds to reach the stat
 - **V** starts, pauses or resumes. During tactical pause, orders reserve money or points in the display. The counter shows how many are waiting. Undo removes the newest order. Resume applies the remaining orders in order, before the next tick.
 - **N** or the wave countdown offers to skip preparation for 50 RM. Confirming starts the next wave. A warning appears if you would lose the carriage. Booking first, including during pause, preserves the delivery. Temporary boosts also use up the skipped time.
 - Click the speed to cycle through 1×, 2×, 3× and 0.5×. The schedule uses mission time. Briefings, orders, help, settings, photo mode and a hidden tab suspend that clock. **F** controls only weather and aircraft.
-- After wave one or two, a checkpoint records the completed wave automatically. A reload automatically restores it. You can also retry from **B** or the end report. The recovered game waits in tactical pause. The clock, posts, balance, delivery and speed match the checkpoint. Later actions and unconfirmed orders are discarded.
+- After wave one or two, a checkpoint records the completed wave automatically. Choose Continue after reloading. You can also retry from **B** or the end report. The recovered game waits in tactical pause. The clock, posts, balance, delivery and speed match the checkpoint. Later actions and unconfirmed orders are discarded.
 - Restart from **B** or the result screen. Confirm to erase this checkpoint and return to setup. The seed stays the same. A new playthrough replaces the previous save when its first checkpoint is reached.
 
 ## What each purchase does

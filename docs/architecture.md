@@ -2,9 +2,9 @@
 
 [Open the demo](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Technical design](technical-design.md) · [Roadmap](roadmap.md)
 
-**Phase 3 · 12 December 2026.** The [ten-wave pilot](pilot-review.md) with [mixed waves](mixed-playtest.md) runs entirely in the browser. GitHub Pages serves the files. A player can retry from the latest local checkpoint without an account or a game server. Campaign progression remains a proposal.
+**Phase 4.1 · 12 December 2026.** The [ten-wave pilot](pilot-review.md) with [mixed waves](mixed-playtest.md) runs entirely in the browser. GitHub Pages serves the files. A player can retry from the latest local checkpoint without an account or a game server. Campaign progression remains a proposal.
 
-**Start with the workshop.** [Open the yard directly](https://vip32.github.io/feldgrau/#yard), press **1** to select the workshop and **E** to turn the yard. The building stays in the same place in the world. The camera moves and the interface draws a new outline. Follow that action through the code below.
+**Start with the workshop.** [Open the game](https://vip32.github.io/feldgrau/), choose the single mission on a fresh title, press **1** to select the workshop and **E** to turn the yard. The building stays in the same place in the world. The camera moves and the interface draws a new outline. Follow that action through the code below.
 
 | Question | Where to start |
 | --- | --- |
@@ -28,7 +28,12 @@ Arrows show where data and commands travel. The scene and overlay share a view. 
 flowchart TD
     Sites["Yard data"] --> Rules["Selection order"]
     Sites --> Scene["Babylon.js scene"]
-    Input["Pointer and keyboard"] --> Opening["Optional opening"]
+    Input["Pointer and keyboard"] --> Opening["Title and optional film"]
+    Opening --> Bunker["Command room and chapter map"]
+    Bunker -->|Read orders and results| Session
+    Bunker -->|Open shared sheets| Panel
+    Bunker --> File
+    Panel <-->|Route preference| Storage
     Opening -->|Arrival and elevated view| Scene
     Opening -->|Film time| Flight
     Opening -->|Wheel rhythm| Sound
@@ -64,7 +69,8 @@ flowchart TD
 | Owner | Responsibility and lifetime |
 | --- | --- |
 | [Yard content](../src/content/yard.ts) | Defines the ordered `sites` array, track offsets and yard extent. Each site has an ID, X/Z position, width, depth and height. The renderer and interface refer to the same objects. |
-| [Opening](../src/ui/opening.ts) | Owns title input, the film clock, captions and the introductory sound mix. Hands media preferences and completion state to the yard. |
+| [Opening](../src/ui/opening.ts) | Owns title input, the film clock, captions and the introductory sound mix. Shares preferences with controls and returns the destination and screening state. |
+| [Command room](../src/ui/bunker.ts) | Maps eight buttons and the chapter selector to the existing dialogs, the session preview, field post and navigation. [CSS](../src/ui/bunker.css) aligns controls to the two illustrations. |
 | [Chapter file](../src/ui/dossier.ts) | Renders one native dialog from story text, the mission timetable and yard geometry. Opening it during play leaves the underlying briefing open. |
 | [Controls](../src/ui/controls.ts) | Hold the view, viewport size, selection, hover, drag and pending turn. Schedule frames and track weather time, pause state, target lighting and fade progress. Hold the pass origin, mute and caption choices. The workshop starts selected. |
 | [Selection logic](../src/simulation/selection.ts) | `adjacentSite` computes the next or previous site, wrapping at either end. It stores no state. With no selection, moving forward chooses the first site and moving back chooses the last. |
@@ -112,14 +118,14 @@ sequenceDiagram
         Yard-->>Main: Return scene operations
         Main->>Main: Open one session and validate the local slot
         Main->>Page: Hide loading status
-        opt Fresh visit without the yard shortcut
-            Main->>Page: Present title and offer direct entry
-            Page-->>Main: Return media choices after entry
-        end
         Main->>UI: Connect the same session, canvas and overlay
         UI->>Yard: Resize drawing buffer
-        UI->>Page: Request first frame
-        Main->>Page: Focus canvas
+        UI->>Page: Show title and focus Continue if available
+        opt Player visits command room
+            UI->>Page: Show room with mission clock suspended
+        end
+        Page-->>UI: Enter the yard
+        UI->>Page: Focus canvas and request first yard frame
     else Initialization fails
         Yard-->>Main: Reject startup
         Main->>Page: Show error and retry button
@@ -132,32 +138,43 @@ The renderer exposes five operations. `setQuality` replaces the snow and depth t
 
 ## Chapter entry
 
-[Startup](../src/main.ts) reads the checkpoint before mounting either interface. A valid slot goes straight to tactical pause. The [yard shortcut](https://vip32.github.io/feldgrau/#yard) skips the opening without overriding a saved run. An unreadable slot leaves setup available and shows a notice in the yard. A blocked storage read also permits a fresh start.
+[Startup](../src/main.ts) validates the checkpoint once. Every path, including legacy `#yard` links, opens the [title](prototype/title.jpg). With a valid save, [Continue](prototype/continue.jpg) has focus and shows the mission time. It returns to tactical pause or to the unanswered radio call. A broken slot leaves fresh setup available and shows a notice in the yard. Blocked storage permits in-memory play.
 
 ```mermaid
 flowchart TD
-    Start["Page load"] --> Check{"Valid checkpoint?"}
-    Check -->|Yes| Pause["Restore into tactical pause"]
-    Check -->|No| Route{"Yard shortcut?"}
-    Route -->|Yes| Setup["Setup at 00:00"]
-    Route -->|No| Title["Title"]
-    Title -->|Play| Film["Eight visible seconds"]
-    Title -->|Dossier or reduced motion| File["Chapter file"]
+    Start["Page load and checkpoint validation"] --> Title["Title"]
+    Title -->|Watch| Film["Eight visible seconds"]
+    Title -->|Escape or reduced motion| File["Chapter file"]
     Film -->|End or skip| File
     File -->|Back| Title
-    File -->|Confirm| Setup
-    Title -->|Direct| Setup
-    Film -->|Direct| Setup
-    Setup --> HUD["Mission controls"]
-    Pause --> HUD
-    HUD -->|B| Plan["Paused briefing"]
-    Plan <-->|Read and return| Copy["Same file during play"]
+    File -->|Confirm| Room["Command bunker"]
+    Title <-->|Campaign or return| Room
+    Room -->|Map table| Map["Chapter VI"]
+    Map -->|Pin or chapter card| Plan["Shared briefing"]
+    Room -->|Radio| Plan
+    Title -->|Single mission or Continue| Yard["Enter current yard"]
+    Title -->|Restart| Confirm{"Discard progress?"}
+    Confirm -->|Cancel| Title
+    Confirm -->|Confirm| Fresh["Clear checkpoint and reset"]
+    Fresh --> Yard
+    Film -->|Skip to station| Yard
+    Plan -->|Station| Yard
+    Room <-->|Station or F2| Yard
+    Yard -->|Pending call| Call["Wait for explicit reply"]
 ```
 
-- **One canvas.** The [opening controller](../src/ui/opening.ts) makes the yard inert and draws the [arrival](prototype/arrival.jpg) on its existing WebGL context. It samples visible time at up to about 30 frames per second. A frame advances at most half a second. If a render stalls longer, the shot stretches and the mixer restarts at the new film time so a single gap cannot consume an entire caption or pass. Hiding the tab stops playback and resets the time reference. Reduced motion skips the shot, including when enabled mid-film. The controller releases its listeners, frame callback and sound device before mission input starts. The run stays on tick zero.
+- **One canvas.** The [opening controller](../src/ui/opening.ts) makes the yard inert and draws the [arrival](prototype/arrival.jpg) on its existing WebGL context. It samples visible time at up to about 30 frames per second. A frame advances at most half a second. If a render stalls longer, the shot stretches and the mixer restarts at the new film time so a single gap cannot consume an entire caption or pass. Hiding the tab stops playback and resets the time reference. Reduced motion skips the shot, including when enabled mid-film. The controller releases its listeners, frame callback and sound device before mission input starts. An isolated fresh run supplies film scenery. The active mission keeps its original tick.
 - **Movement.** The [shot](../src/presentation/openingShot.ts) brings the locomotive 20 metres to its parked position under constant braking over 7.5 seconds. The elevated camera eases from 185% to 100%. The two Stukas follow the shared flight path, fixed to the framing at 4.25 seconds. Watching the complete shot starts the yard at dusk and suppresses a duplicate automatic pass. **G** remains available.
 - **Audio and captions.** Sound starts muted. The [opening mixer](../src/presentation/openingSound.ts) synthesizes paired wheel impacts spaced by distance travelled, adds steam and lowers the train volume under the two engines at the crossing. Muting or hiding the tab releases the voices. On resumption the wheel track uses the current film time. [Station announcements](../src/content/opening.ts) share their text with two [spoken cues](voices.md). Both preferences carry into the yard for this visit.
-- **Dossier.** The [static spread](prototype/dossier.jpg) separates [historical and fictional text](../src/content/dossier.ts). Its plan uses the yard's building footprints, tracks and approach routes. Costs and all four times come from the mission definition. Escape returns to the title before entry or to the paused briefing during play. The latter path preserves the session, selection and pending orders.
+- **Dossier.** The [static spread](prototype/dossier.jpg) separates [historical and fictional text](../src/content/dossier.ts). Its plan uses the yard's building footprints, tracks and approach routes. Costs and all four times come from the mission definition. Escape returns to the title, the cabinet or the briefing that opened the file. The latter path preserves the session, selection and pending orders.
+
+### Command room and route settings
+
+[Controls](../src/ui/controls.ts) mounts the panel, [play adapter](../src/ui/play.ts) and [bunker](../src/ui/bunker.ts) once. The overlay's `data-lobby` attribute identifies the title or command room. It hides the yard controls, leaves the shared dialogs and settings available, and suspends the simulation. The canvas is inert. Entering either screen stops mission sounds and clears both time references. The yard scheduler returns early, so the optional film alone can draw on the canvas. Returning starts with a fresh timestamp. A visit from a running game resumes that game, while a paused session keeps its queue.
+
+The [eight objects](art-direction.md#command-bunker) and map pin are native buttons. The [room](prototype/bunker.jpg) and [map](prototype/campaign.jpg) each use a fixed-aspect print with percentage coordinates. Tab follows the digits in the room. A native modal or settings popover takes input priority. Closing the map restores focus to the table. The telephone reuses the order sheet, including reservations while paused. The wall map reads projected balances. The tray uses the same [letter selection](../src/ui/story.ts) as the final report, with a separate opening letter while the outcome is unknown. A projector restart reaches setup only after explicit confirmation. No campaign state is written.
+
+[Panel](../src/ui/panel.ts) reads `feldgrau.settings.routes` separately from the checkpoint. Only `off` disables the red paths. A missing or unreadable value defaults to visible and a failed write preserves the current choice for this page. The viewer attribute hides the approach layer and the red lines on the minimap, dossier and order plans. The gate, warnings, units and selection markers remain. Compact mode still suppresses the yard arrows independently. No path, travel time or station rule changes.
 
 ## Building the yard
 
@@ -270,7 +287,7 @@ flowchart TD
 
 The [arrival scheduler](../src/simulation/column.ts) expands each wave into timed packs. The unsigned seed, wave and index rotate entries across six distinct roads. The [route sampler](../src/content/field.ts) measures each segment and interpolates by distance. Each squad reaches the station in the time assigned to its role regardless of the path length. The site plan, minimap, renderer and player orders share that sampler. The [combat guide](mixed-playtest.md) lists the fictional game values.
 
-[The session](../src/simulation/session.ts) multiplies positive elapsed milliseconds by speed and keeps fractional ticks across frames and speed changes. A long visible frame can run several steps. A hidden tab, photo mode, open dialog or open settings panel resets the elapsed-time reference. **F** controls weather and ambient flights independently of the clock. **V** applies a tactical pause. The rendering loop can keep drawing snow without advancing the mission.
+[The session](../src/simulation/session.ts) multiplies positive elapsed milliseconds by speed and keeps fractional ticks across frames and speed changes. A long visible frame can run several steps. The title, bunker, hidden tab, photo mode, open dialog or open settings panel resets the elapsed-time reference. **F** controls weather and ambient flights independently of the clock. **V** applies a tactical pause. The rendering loop can keep drawing snow without advancing the mission.
 
 ```mermaid
 stateDiagram-v2
@@ -467,9 +484,9 @@ sequenceDiagram
     Session->>Rules: Recreate from seed, training choice and timed orders
     Rules-->>Session: Regenerated checkpoint
     alt Exact match
-        Session-->>UI: Restore the run in tactical pause
+        Session-->>UI: Hold the restored run in tactical pause and offer Continue
     else Invalid or incompatible
-        Session-->>UI: Keep fresh setup
+        Session-->>UI: Offer fresh setup on the title
     end
 ```
 
@@ -541,7 +558,9 @@ The [controls](../src/ui/controls.ts) share a single pending `requestAnimationFr
 ```mermaid
 flowchart TD
     Event["Input, resize, restore or tab shown"] --> Queue["Request one frame"]
-    Queue --> Due{"Playing, input, turn or 32 ms elapsed?"}
+    Queue --> Location{"Title or bunker open?"}
+    Location -->|Yes| Menu["Refresh open sheets on demand and stop"]
+    Location -->|No| Due{"Playing, input, turn or 32 ms elapsed?"}
     Due -->|No| Queue
     Due -->|Yes| Step["Advance camera, weather and active mission ticks"]
     Step --> Dirty{"View, atmosphere or models changed?"}
@@ -560,7 +579,7 @@ flowchart TD
 
 ### Measuring camera movement
 
-The [benchmark runner](../tools/benchmark/run.mjs) uses Playwright to load the production files from disk at the yard shortcut and check the WebGL renderer and drawing buffer. It runs separately from GitHub Actions. It selects the named preset, waits for dusk and starts a fresh pass for each lap. The report counts frames within the pass, including approach and departure outside the visible frame. Untimed screenshots restart the pass after framing and pause near the crossing. The [camera route](../tools/benchmark/camera.mjs) sends ordinary keyboard and wheel events to the game. It checks the projected workshop outline after each draw and reads the compass to detect the end of each animated turn.
+The [benchmark runner](../tools/benchmark/run.mjs) uses Playwright to load the production files from disk, choose the single mission and check the WebGL renderer and drawing buffer. It runs separately from GitHub Actions. It selects the named preset, waits for dusk and starts a fresh pass for each lap. The report counts frames within the pass, including approach and departure outside the visible frame. Untimed screenshots restart the pass after framing and pause near the crossing. The [camera route](../tools/benchmark/camera.mjs) sends ordinary keyboard and wheel events to the game. It checks the projected workshop outline after each draw and reads the compass to detect the end of each animated turn.
 
 ```mermaid
 flowchart TD
@@ -608,6 +627,7 @@ flowchart TD
 | [Playwright](../tests/browser/yard.spec.ts) | Canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. After a live change to reduced motion, compare paused frames around the stack and over the upwind ruins before and after playback. Check mean brightness and the proportion of amber pixels on the platform with the weather frozen. | Full fade duration, particle paths, colour and silhouette quality, context restoration and other browser engines. |
 | [Wave camera](../tests/unit/waveShot.test.ts), [mixer](../tests/unit/battleSound.test.ts) and [browser checks](../tests/browser/mission.spec.ts) | Final defeats, breaches, camera return, sound spacing, live hiding, paused settings, crew recovery and exit skip. | Comfort, vocal timbre and the balance between the whistle and aircraft. |
 | [Shot](../tests/unit/openingShot.test.ts) and [audio](../tests/unit/openingSound.test.ts) | Braking and framing at the crossing, a missing audio device, gain changes and release of all three voices. | Speaker balance and perceived pacing. |
+| [Command room checks](../tests/browser/bunker.spec.ts) | Eight object shortcuts, map and card, booking, optional routes, checkpoint protection, blocked storage and reset. The [mission tests](../tests/browser/mission.spec.ts) also cover a menu visit mid-wave and the outcome letter after loss. | Object recognition and legibility across screens. |
 | [Opening paths](../tests/browser/opening.spec.ts) | Both cues across a simulated 9.1-second frame gap, skip and direct entry, media choices, reduced motion, dossier return, preserved booking, invalid slot and confirmed reset. | First-time player comprehension. |
 | [Flight tests](../tests/unit/flight.test.ts) | Replay framing, stereo direction, duration and resolution caps. | Listening quality and aircraft contrast. |
 | [Mission tests](../tests/unit/mission.test.ts) | Schedule validation, starting affordability, invalid values, defeat at the threshold and a simultaneous breach and departure. | Balance after more players try the exercise. |

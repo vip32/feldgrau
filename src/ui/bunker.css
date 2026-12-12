@@ -1,0 +1,150 @@
+/* Keep the shared mission dialogs and settings in the browser's top layer. */
+#overlay[data-lobby] > :not(dialog, #settings), #overlay[data-lobby] #settings :is(footer,[data-action=bunker]),
+#overlay:not([data-lobby=bunker]) [data-enter-yard], #overlay[data-lobby] .recover [data-action=bunker],
+#overlay[data-lobby] #briefing .recover [data-play], #bunker [hidden] { display: none }
+#overlay[data-lobby] #briefing [data-enter-yard] {
+  background: var(--gold); color: #242323; clip-path: var(--frame); gap: 18px; letter-spacing: .09em;
+}
+#overlay[data-lobby] #briefing [data-enter-yard]:is(:focus-visible,:hover) { background: #ffe7c0 }
+#overlay[data-lobby] #briefing .trial { position: sticky; bottom: 0 }
+#order .recover { flex-wrap: wrap }
+@media (max-height: 540px), (max-width: 610px) {
+  #overlay[data-lobby] #briefing .trial { grid-template-columns: 1fr auto; padding-block: 5px }
+  #overlay[data-lobby] #briefing [data-enter-yard] { gap: 2px; height: 36px }
+  #overlay[data-lobby] #brief-state { display: none }
+}
+#bunker {
+  --offset: clamp(14px, 3.2vmin, 50px);
+  --line: #d3b589ad;
+  --black: #111412ed;
+  position: absolute; inset: 0; background: #0e0e0c; overflow: hidden;
+}
+#bunker .room:not([hidden]), #bunker .chart:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center }
+#bunker .print {
+  position: absolute; width: min(105vw, 182dvh); aspect-ratio: 1672 / 941;
+  background: radial-gradient(ellipse, transparent 40%, #0c0a08a6 105%), url('./bunker.webp') center / 100% auto;
+  box-shadow: inset 0 0 4vw #0e0e0c;
+}
+#bunker .room > header, #bunker .legend {
+  position: absolute; left: var(--offset); text-shadow: 0 2px 6px black, 0 0 12px #080708;
+}
+#bunker .room > header { top: var(--offset); border-left: 4px solid #aa3729; padding-left: 1em }
+#bunker .room h2 {
+  font-size: clamp(20px, 4.3vmin, 64px); letter-spacing: .08em; line-height: 1.18; margin-top: .13em;
+}
+#bunker .legend, #bunker .room > header small, #bunker .forward small {
+  display: block; font: 500 clamp(11px, 1.7vmin, 20px) var(--mono); letter-spacing: .09em;
+  color: var(--gold); text-transform: uppercase;
+}
+#bunker .legend { bottom: var(--offset); color: var(--ivory) }
+#bunker kbd { display: inline-block; font: 500 1em var(--mono); margin: 0; color: var(--gold) }
+#bunker .legend kbd { border: 1px solid var(--line); padding: 3px 6px; background: var(--black) }
+#bunker button {
+  text-transform: uppercase; letter-spacing: .06em; font-size: clamp(14px, 2.1vmin, 23px);
+  border: 1px solid var(--line); gap: .55em;
+}
+#bunker :is(.back, .forward) {
+  position: absolute; right: var(--offset); background: var(--black);
+  box-shadow: 0 3px 12px #0008; padding-inline: 1em;
+}
+#bunker .back { top: var(--offset); height: clamp(36px, 5.2vmin, 58px) }
+#bunker .forward {
+  bottom: var(--offset); height: auto; padding-block: .6em; gap: .8em; text-align: left;
+  border-left: .25em solid #b4402b; font-size: clamp(16px, 2.65vmin, 32px);
+}
+#bunker .forward svg:first-child { width: 1.45em; height: 1.45em; color: var(--gold) }
+#bunker .forward small { font-size: .64em; margin-bottom: .14em }
+#bunker button:is(:hover, :focus-visible) { color: var(--gold); border-color: var(--gold); background-color: #30291f }
+#bunker [data-object] {
+  position: absolute; width: 10%; height: 14%; transform: translate(-50%,-50%); flex-direction: column;
+  border: 0; padding: 0; min-height: 38px; --badge: clamp(32px, 5.65vmin, 68px);
+}
+#bunker [data-object]:is(:hover, :focus-visible) { background: none; box-shadow: none; z-index: 1 }
+#bunker [data-object] span {
+  width: var(--badge); height: var(--badge); position: relative; display: grid; place-items: center;
+  background: #111311e8; border: 1px solid var(--line); border-radius: 50%; color: #ffe3b5;
+  box-shadow: 0 0 0 3px #100f0cac, 0 4px 12px #000a;
+}
+#bunker [data-object] svg { width: 53%; height: 53% }
+#bunker [data-object] kbd {
+  position: absolute; top: -12%; right: -14%; font-size: clamp(10px, 1.6vmin, 18px);
+  background: #211b15; width: 1.48em; border: 1px solid var(--line);
+}
+#bunker [data-object] strong {
+  font-weight: inherit; letter-spacing: .09em; font-size: .93em; position: absolute; padding: 3px 10px;
+  opacity: 0; top: calc(50% + var(--badge) / 2 + 5px); background: var(--black); white-space: nowrap;
+  box-shadow: 0 4px 12px #0007;
+}
+#bunker [data-object=tray] strong, #bunker [data-object=phone] strong { top: auto; bottom: calc(50% + var(--badge) / 2 + 5px) }
+#bunker [data-object=table] span { background: #86291f; border-color: #ffda96 }
+#bunker [data-object=table] strong, #bunker [data-object]:is(:hover,:focus-visible) strong { opacity: 1 }
+#bunker [data-object]:is(:hover,:focus-visible) span {
+  color: #221e1a; background: var(--gold); box-shadow: 0 0 0 3px #211a13, 0 0 0 4px #ffda96, 0 0 30px 4px #ffb64b80;
+}
+#bunker .print:has([data-object]:hover) [data-object]:not(:hover):focus-visible strong { opacity: 0 }
+#bunker .sunbeam, #bunker .glow { pointer-events: none; position: absolute }
+#bunker .glow {
+  inset: 26% 25% 35% 48%; background: radial-gradient(ellipse, #ffae4144, transparent 63%); opacity: .6;
+}
+#bunker .sunbeam { width: 14%; height: 29%; left: 29%; top: 9%; transform: skewX(30deg) }
+#bunker .sunbeam i {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #ffe9be; opacity: 0;
+  box-shadow: 0 0 4px 1px #ffdd9944;
+}
+#bunker .chart .print {
+  width: min(100vw, 177.68dvh); background: url('./campaign.webp') center / 100% auto no-repeat; box-shadow: none;
+}
+#bunker .ticket, #bunker .pin { position: absolute; background: none; border: none; padding: 0 }
+#bunker .ticket { width: 27%; height: 25%; bottom: 2.2%; left: 1.2% }
+#bunker .pin {
+  left: 85.52%; top: 40.2%; transform: translate(-50%, -50%); width: 5%; height: auto; aspect-ratio: 1;
+  border-radius: 50%; border: 1px solid #ffe6ae; box-shadow: 0 0 0 2px #4c120c95;
+}
+#bunker .pin span {
+  position: absolute; right: 115%; color: var(--ivory); background: #301f17ed; padding: .25em .9em;
+  letter-spacing: .12em; box-shadow: 0 3px 8px #0006; border-right: 3px solid #a84231;
+}
+#bunker .chart .print button:is(:focus-visible, :hover) {
+  background-color: #ffcf710c; box-shadow: 0 0 0 2px #fff3cc, 0 0 16px 3px #723027b8;
+}
+#bunker .record > h3 { text-transform: uppercase; letter-spacing: .065em; margin: 1em 0 .25em; color: var(--gold) }
+#bunker .record > p { margin-top: .4em }
+#bunker .record footer { margin: 20px 0 6px; display: flex; flex-wrap: wrap; gap: .5em; justify-content: end }
+#bunker dialog { max-height: 93dvh }
+#bunker dialog form button { border: none }
+@media (prefers-reduced-motion: no-preference) {
+  #bunker .glow { animation: lamp 6s ease infinite alternate }
+  #bunker .sunbeam i { animation: dust 14s linear infinite }
+  #bunker .chart .print { animation: unfold .48s ease-out }
+  #bunker [data-object] strong { transition: opacity .16s ease }
+}
+@keyframes lamp { 0%, 56% { opacity: .5 } 45%, 60%, 100% { opacity: .92 } }
+@keyframes dust {
+  0% { transform: translateY(-1.5vh) }
+  35% { opacity: .55; transform: translate(.6vw, 0) }
+  100% { transform: translate(-1vw, 4vh) }
+}
+@keyframes unfold {
+  from { opacity: .3; transform: perspective(140vh) rotateX(10deg) translateZ(-12vh) }
+}
+@media (max-height: 500px), (max-width: 700px) {
+  #bunker .legend { display: none }
+  #bunker .room > header { padding-left: 8px }
+  #bunker .room h2 { font-size: 17px }
+  #bunker .forward { padding: .5em .6em }
+  #bunker .forward svg { display: none }
+  #bunker .back { height: 32px }
+  #bunker [data-object] { --badge: 28px }
+}
+@media (max-aspect-ratio: 6/5) {
+  #bunker .print { width: 100vw }
+  #bunker .room > header { font-size: 12px }
+  #bunker .room h2 { font-size: 16px }
+  #bunker .room > header small { font-size: 9px }
+  #bunker .back { font-size: 12px; padding-inline: .5em }
+}
+@media (max-width: 470px) {
+  #bunker [data-object] strong { display: none }
+  #bunker [data-object]:is(:hover,:focus-visible) strong { display: block; font-size: 11px }
+  #bunker [data-object=radio] strong { left: 0 }
+}

@@ -4,11 +4,13 @@
 
 ## Current position
 
-**12 December 2026 · Phase 3 complete · Rail yard combat review**
+**12 December 2026 · Task 4.1 complete · Station review next**
 
-[Play the yard](https://vip32.github.io/feldgrau/#yard) or [run locally](../README.md#run-the-demo-locally). The [mixed-wave guide](mixed-playtest.md) covers vehicles, hostile flights, upgrades and the mobile reserve. **B** opens the wave list, **X** selects a role, **L** moves the reserve and **O** orders a blackout. Winning unlocks optional training for a replay. Version 4 starts fresh on older checkpoints.
+Every launch now opens the [title](prototype/title.jpg). With a valid save select [Continue](prototype/continue.jpg). Choose Campaign for the [command bunker](art-direction.md#command-bunker), then use **1** for the [map](prototype/campaign.jpg) and **Enter** for the station briefing. Press **F2** to revisit the room from the yard. The [settings](prototype/yard-settings.jpg) switch for the red routes persists separately from the save.
 
-**Next review** — [Follow the six approaches](mixed-playtest.md#follow-the-approaches) to the striped gate. Try an unprotected start to see the first loss at 00:45. Then defend with two upgraded roofs, enable sound with **Shift+M** and use **Tab** to command crews. Try **M** to show the map, compass and camera controls independently in both layouts. Check the [longer finish](mixed-playtest.md#watch-a-wave) at 1× and 3× and listen for the difference between a fall and a wreck. The next campaign task, **4.1**, stays on hold for this review. Keep [campaign tuning](campaign.md#lessons-from-the-train-yard) open before applying these prices and rewards to the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png).
+[Play the yard](https://vip32.github.io/feldgrau/) or [run locally](../README.md#run-the-demo-locally). The [mixed-wave guide](mixed-playtest.md) covers vehicles, hostile flights, upgrades and the mobile reserve. **B** opens the wave list, **X** selects a role, **L** moves the reserve and **O** orders a blackout. Winning unlocks optional training for a replay. Version 4 starts fresh on older checkpoints.
+
+**Next review** — [Follow the six approaches](mixed-playtest.md#follow-the-approaches) to the striped gate. Try an unprotected start to see the first loss at 00:45. Then defend with two upgraded roofs, enable sound with **Shift+M** and use **Tab** to command crews. Try **M** to show the map, compass and camera controls independently in both layouts. Check the [longer finish](mixed-playtest.md#watch-a-wave) at 1× and 3× and listen for the difference between a fall and a wreck. Compare the same wave with route guidance on and off. **Hold 4.2 onward and all work on new missions until the owner is satisfied with this station.** Keep [campaign tuning](campaign.md#lessons-from-the-train-yard) open.
 
 **Performance follow-up** — The [mixed finale](mixed-playtest.md#laptop-check) averaged 60.00 FPS on the Iris Xe laptop at 720p Low. Retest the new workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
@@ -18,7 +20,7 @@
 | [1 · Visual prototype](#phase-1) | Complete | 8 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Complete | 6 / 6 | A short tower defense game that can be won, lost, saved and replayed |
 | [3 · The Last Train](#phase-3) | Complete | 7 / 7 | One complete mission with German audio and consequences |
-| [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
+| [4 · Campaign](#phase-4) | Paused for station review | 1 / 4 | A decision that carries between missions and survives a reload |
 | [5 · Content production](#phase-5) | Planned | 0 / 5 | Tested chapters, difficulty settings and additional modes |
 | [6 · Release](#phase-6) | Planned | 0 / 6 | A reproducible browser release with offline play and save recovery |
 
@@ -74,7 +76,7 @@ The counts reflect checked tasks. Tasks vary in size, so use the review criteria
 
 Use the [pilot script and playtest criteria](the-last-train.md) as the working specification. The [pilot review](pilot-review.md) covers ten waves on Soldier difficulty.
 
-- [x] **3.1** Add the skippable [train opening](concepts/01-title.png) with the two Stukas, a German briefing, the chapter dossier and a direct route into the mission. Allow a saved game to bypass the opening.
+- [x] **3.1** Add the skippable [train opening](concepts/01-title.png) with the two Stukas, a German briefing, the chapter dossier and a direct route into the mission. Allow a saved game to skip the film. Decision 42 now keeps the title visible.
 - [x] **3.2** Teach placement, specialization and booking in waves 1–3. Make the incoming local delivery and the final departure distinct on the timetable.
 - [x] **3.3** Connect the wave 4 flyover to [Thirty seconds](the-last-train.md#thirty-seconds). Test both replies, zero available points, a skipped flyover and loading before and after the decision. Verify the [radio panel](concepts/06b-radio.png) pauses at 01:20 even at 3×.
 - [x] **3.4** In waves 5–7, show the workshop outcome at dusk and introduce the archive request. Confirm the original shed alone can still support a winning run.
@@ -105,13 +107,14 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] Keep unit orders available in compact mode. Show the common gate, incoming roads, point losses and tank capture deadline.
 - [x] Slow the final defeat, replace the bell with infantry or vehicle audio and keep fallen squads visible for about seven mission seconds.
 - [x] Give the map, compass and camera controls a single shortcut in each layout and move sound to **Shift+M**.
-- [ ] Review gate clarity, compact controls, camera comfort and listening balance with the owner before starting 4.1. Retain the open economy checks in the [playtest notes](mixed-playtest.md#what-to-tune-before-expanding-the-campaign).
+- [x] Add an independent, persistent switch for the red approaches and keep the station marker visible.
+- [ ] Review gate clarity, compact controls, camera comfort and listening balance with the owner before starting 4.2. Retain the open economy checks in the [playtest notes](mixed-playtest.md#what-to-tune-before-expanding-the-campaign).
 
 ## Phase 4
 
 ### Do decisions carry into another mission?
 
-- [ ] **4.1** Build the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png). Connect the briefing, dossiers, settings, requisitions, letters and replay controls. Make each object keyboard accessible.
+- [x] **4.1** Build the [command bunker](prototype/bunker.jpg) and [campaign map](prototype/campaign.jpg). Connect the briefing, dossiers, settings, requisitions, letters and replay controls. Make each object keyboard accessible.
 - [ ] **4.2** Add a second short scenario to test a consequence from the pilot. Carry forward one letter, a veteran group and a research unlock. Reset the mission budget.
 - [ ] **4.3** Implement Course of the War. Keep the historical chapter order intact. Mark the first alternate divergence and explain the changed follow-up on the map.
 - [ ] **4.4** Add multiple campaign saves, standalone replay, recovery after defeat and optional Ironman. Separate permanent unlocks from each campaign's state.
@@ -192,6 +195,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-12 | Train map feedback | Confirmed [live HUD hiding and crew recovery](mixed-playtest.md#watch-a-wave), a single settings menu, wave focus and the closing pass. Strict TypeScript, 96 unit tests and 31 Chromium tests passed. Rendered all 18 Mermaid diagrams. A continuous 3× Low run finished with 100 station points, 14 vocal cues across three variants, ten wave chimes and one train track. The report opened after the flyover and retry restored 09:18. Listening balance still needs a player review. |
 | 2026-12-12 | Train map clarity | Marked the [gate and approaches](mixed-playtest.md#follow-the-approaches), kept live orders in compact view and extended the final defeat with slow motion and separate sounds. Verified four crossings at 00:45, the eight-second tank deadline at 640 × 360 and a continuous 3× Chromium run with sound at 1280 × 720. Ten waves ended with infantry, twelve vehicles crashed during the waves, the train departed with 100 points and retry restored 09:18. Checked the full vehicle ending separately in unit tests. The build, 100 unit tests and 33 local browser tests passed. |
 | 2026-12-12 | Navigation shortcut | Added **M** for the [map, compass and camera buttons](mixed-playtest.md#watch-a-wave) and **Shift+M** for sound. Verified separate full and compact choices, held keys, tactical pause, the 640 × 360 layout, title audio and the departure. The production build, 100 unit tests and 35 Chromium tests passed. |
+| 2026-12-12 | 4.1 | Connected the [eight room objects](art-direction.md#command-bunker) and Chapter VI map to one station session. Restored the title for all launches and added Continue and a persistent route switch. Verified the production build, 100 unit tests and 40 Chromium tests, including [room navigation and save protection](../tests/browser/bunker.spec.ts). Inspected 640 × 360 and 1280 × 720 layouts. A separate accelerated browser playthrough reached departure at 10:30 with 100 station points and returned to setup. Further missions are on hold for owner review. |
 
 ## How to update this plan
 

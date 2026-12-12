@@ -112,8 +112,8 @@ dialog p { color: #d3c7b1; margin-top: 16px; font: 500 14px/1.5 var(--mono) }
 .funds span + span { border-left: 1px solid var(--edge); outline: none }
 .funds svg { width: 1.13em; height: 1.13em }
 .funds small { display: none; font: 500 12px var(--mono); letter-spacing: 0; color: var(--gold) }
-.funds span:last-child:is(:hover, :focus-visible) { flex-wrap: wrap; justify-content: center; width: 5.8em; gap: 1px .35em; padding: 0; font-size: .86em }
-.funds span:is(:hover,:focus-visible) small { display: block }
+.funds span:last-child:is(:hover, :focus) { flex-wrap: wrap; justify-content: center; width: 5.8em; gap: 1px .35em; padding: 0; font-size: .86em }
+.funds span:is(:hover,:focus) small { display: block }
 .wave {
   right: var(--pad); gap: .6em; padding: 0 .65em; text-align: left;
   font-size: clamp(22px, 1.9vw, 32px); white-space: nowrap;
@@ -143,7 +143,7 @@ kbd { display: none }
 #settings h2 { font-size: 23px; letter-spacing: .07em }
 #settings header button { margin-right: -6px }
 #settings > button, #settings label {
-  justify-content: start; width: 100%; padding: 0 4px; height: clamp(36px,6.6vh,52px);
+  justify-content: start; width: 100%; padding: 0 4px; height: clamp(35px,5.9vh,52px);
   font-size: 16px; border-bottom: 1px solid #aa9f893b;
 }
 #settings label, #settings footer { border-top: 1px solid var(--edge) }
@@ -167,7 +167,7 @@ kbd { display: none }
   #settings > button { gap: 6px; font-size: 14px }
   #settings b { font-size: 11px }
 }
-@media (max-height: 530px) and (min-width: 630px) {
+@media (max-height: 620px) and (min-width: 630px) {
   #settings:popover-open { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; width: min(750px,97vw) }
   #settings :is(header,footer) { grid-column: span 2 }
   #settings label { grid-column: 2; grid-row: 2; border-top: 0; height: 40px }
@@ -175,7 +175,11 @@ kbd { display: none }
   #settings b { font-size: 11px }
   #settings > [data-action=captions] { grid-column: 1; grid-row: 4 }
   #settings > [data-action=focusWave] { grid-column: 2; grid-row: 5 }
-  #settings small { grid-column: 1; grid-row: 5; align-self: center }
+  #settings small { grid-column: 2; grid-row: 6; align-self: center; font-size: 11px }
+  #settings > [data-action=routes] { grid-column: 1; grid-row: 5 }
+  #settings > [data-action=bunker] { grid-column: 1; grid-row: 6 }
+  #settings { padding-block: 6px }
+  #settings > button, #settings label { height: min(10vh,40px) }
   #settings footer button { height: 45px; flex-direction: row; gap: 6px }
   #settings footer svg { width: 18px }
 }
