@@ -37,7 +37,7 @@ export function opening(canvas: HTMLCanvasElement, yard: Awaited<ReturnType<type
       <button data-entry="direct">${text.direct}${icon('right')}</button>
     </nav>
     <div class="film-options">
-      <button data-entry="sound" aria-label="${text.sound}" title="${text.sound} (M)" aria-pressed="false">${icon('silent')}</button>
+      <button data-entry="sound" aria-label="${text.sound}" title="${text.sound} (${de.soundKey})" aria-pressed="false">${icon('silent')}</button>
       <button data-entry="captions" aria-label="${de.captions}" title="${de.captions} (U)" aria-pressed="true">${icon('captions')}</button>
     </div>
     <p class="film-error" role="status" hidden>${de.noAudio}</p>
@@ -179,7 +179,7 @@ export function opening(canvas: HTMLCanvasElement, yard: Awaited<ReturnType<type
     root.addEventListener('keydown', event => {
       if (event.altKey || event.metaKey || event.ctrlKey) return
       const key = event.key.toLowerCase()
-      if (key === 'escape' || key === 'm' || key === 'u') {
+      if (key === 'escape' || (key === 'm' && event.shiftKey) || key === 'u') {
         event.preventDefault()
         if (event.repeat) return
         if (key === 'escape') dossier()

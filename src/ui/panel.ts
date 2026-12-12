@@ -14,7 +14,7 @@ const actions = {
   help: ['help', 'H'], close: ['close', 'Esc'],
   reactions: ['reactions', ''], focusWave: ['plus', ''],
   time: ['dusk', 'T'], freeze: ['freeze', 'F'],
-  flight: ['flight', 'G'], audio: ['silent', 'M'], captions: ['captions', 'U'],
+  flight: ['flight', 'G'], audio: ['silent', de.soundKey], captions: ['captions', 'U'],
 } as const
 export type Action = keyof typeof actions | 'briefing' | 'zoomReset' | 'focus'
 
@@ -97,7 +97,7 @@ export function panel(overlay: HTMLElement) {
     </div>
     <div id="sound-error" role="status" hidden>${de.noAudio}</div>
     <div class="map-area">
-      <div class="plate overview" title="${de.overview}">${mapDrawing}</div>
+      <div class="plate overview" title="${de.overview} (M)">${mapDrawing}</div>
       <div class="compass" aria-hidden="true">
         <svg viewBox="-40 -40 80 80">
           <circle r="38" stroke-width="1" stroke="currentColor" fill="#14191be8"/>

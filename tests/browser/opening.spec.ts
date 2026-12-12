@@ -68,7 +68,7 @@ test.describe('train opening', () => {
     const watch = page.locator('[data-entry="watch"]')
     const skip = page.locator('[data-entry="skip"]')
     await expect(sound).toHaveAttribute('aria-pressed', 'false')
-    await page.keyboard.press('m')
+    await page.keyboard.press('Shift+m')
     await expect(sound).toHaveAttribute('aria-pressed', 'true')
     await watch.click()
     await expect(skip).toContainText(openingText.skip)

@@ -92,3 +92,14 @@
   #operations { top: 108px; width: min(38vw,180px) }
   #briefing .recognition { grid-template-columns: 1fr }
 }
+/* Leave the lower left free when the player opens the map on a short display. */
+@media (max-height: 480px) {
+  #overlay[data-navigation="shown"] #operations {
+    --guide-top: 108px;
+    top: var(--guide-top); max-height: calc(83dvh - var(--guide-top) - 109px);
+    overflow-y: auto; pointer-events: auto;
+  }
+}
+@media (max-height: 480px) and (min-width: 640px) {
+  #overlay[data-navigation="shown"] #operations { --guide-top: 61px }
+}

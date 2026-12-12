@@ -421,7 +421,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   const bindings: Record<string, Action> = {
     q: 'rotateLeft', e: 'rotateRight', '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut',
     r: 'reset', home: 'reset', ' ': 'focus', p: 'photo', b: 'briefing', h: 'help', '?': 'help',
-    t: 'time', f: 'freeze', g: 'flight', m: 'audio', u: 'captions',
+    t: 'time', f: 'freeze', g: 'flight', u: 'captions',
   }
   const steps: Record<string, [number, number]> = {
     arrowup: [0,-1], w: [0,-1], arrowdown: [0,1], s: [0,1],
@@ -431,17 +431,24 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     if (e.ctrlKey || e.metaKey || e.altKey || drag) return
     const key = e.key.toLowerCase()
     if (game.aiming()) return
+    // Keep sound available during radio calls and departure without changing the map behind them.
+    if (key === 'm' && e.shiftKey) {
+      if (ui.briefing.open || ui.dialog.open || e.target === ui.quality) return
+      e.preventDefault()
+      if (!e.repeat) action('audio')
+      return
+    }
     if (game.session.run.radio === 'pending' || ui.order.open) {
       // A held key must not also activate the newly focused confirmation.
       if (e.repeat && key === 'enter') {
         e.preventDefault()
         return
       }
-      if (key === 'm' || key === 'u' || key === 'g' && game.session.run.radio === 'pending') {
+      if (key === 'u' || key === 'g' && game.session.run.radio === 'pending') {
         e.preventDefault()
         if (e.repeat) return
         if (key === 'g') game.command('skip')
-        else action(key === 'm' ? 'audio' : 'captions')
+        else action('captions')
       }
       return
     }
@@ -450,7 +457,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       if (key === ',') {
         e.preventDefault()
         if (!e.repeat) ui.settings.hidePopover()
-      } else if (['m', 'u', 't', 'f', 'g', 'p', 'h', '?'].includes(key) && e.target !== ui.quality) {
+      } else if (['u', 't', 'f', 'g', 'p', 'h', '?'].includes(key) && e.target !== ui.quality) {
         e.preventDefault()
         if (!e.repeat) action(bindings[key])
       }
@@ -460,12 +467,16 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       if (key === 'escape' || key === 'v') {
         e.preventDefault()
         media.showReport()
-      } else if (key === 'm') action('audio')
-      else if (key === 'u') action('captions')
+      } else if (key === 'u') action('captions')
       return
     }
     if (ui.dialog.open) {
       if (key === 'h' || key === '?') ui.dialog.close()
+      return
+    }
+    if (key === 'm' && !overlay.hidden) {
+      e.preventDefault()
+      if (!e.repeat) game.toggleMap()
       return
     }
     if (key === 'tab' && !e.shiftKey && (game.watching() || game.running())) {

@@ -20,7 +20,7 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **Follow the red arrows.** All six approaches lead to the striped gate beside the engine. Attackers want to stop the train. Each squad or command car that gets through takes 10 points from the station’s 100. A tank has to hold the gate for eight mission seconds to take 20. Trucks drop off squads and reverse away. If the station reaches zero, the train is stranded. Keep one point or more through 10:30 to win.
 
-**Try the fighting.** Press **M** for sound. Click **B+** on the snow or press **Z** and choose outpost B. Confirm construction, press **N** and confirm the early wave. Crews fire automatically. Click a squad or press **I** for an extra burst. Press **K** to pause over the yard, pick a squad with the mouse or arrows, then confirm with **Enter**. **Esc** cancels for free.
+**Try the fighting.** Press **Shift+M** for sound. Click **B+** on the snow or press **Z** and choose outpost B. Confirm construction, press **N** and confirm the early wave. Crews fire automatically. Click a squad or press **I** for an extra burst. Press **K** to pause over the yard, pick a squad with the mouse or arrows, then confirm with **Enter**. **Esc** cancels for free.
 
 **Try the new roles.** The first truck appears at 02:40. The command car joins at 04:35. Use **X** at the water tower or a ground post to choose AA before the first hostile pass at 05:50. From dusk each role can buy a final upgrade. **L** dispatches a mobile reserve after wave three. A tank joins the infantry at 06:45. Watch for the capture ring at the station.
 
@@ -41,7 +41,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 
 | Action | Controls |
 | --- | --- |
-| Watch or skip the opening | **Enter** or **Space** starts the eight-second film. **M** enables sound and **U** toggles subtitles. **Esc** goes to the dossier. The rightmost button goes straight to setup. |
+| Watch or skip the opening | **Enter** or **Space** starts the eight-second film. **Shift+M** enables sound and **U** toggles subtitles. **Esc** goes to the dossier. The rightmost button goes straight to setup. |
 | Open the mission briefing | **B** or the objective at the top right. The header opens the dossier. **Esc** goes back one screen. |
 | Build and upgrade | **Z** and **X** or the first two order buttons. Use **Tab** and **Enter** to choose and confirm. The plan shows buildings 1–4, prepared grid sites A–D and coverage. **Esc** cancels a preview. |
 | Book cargo or spend a command point | **L**, the third order button or the train clock. Delivery is due at 04:55 or 05:25. A priority order doubles post activity for 12 seconds. |
@@ -58,6 +58,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Retry or restart | **B** or the result screen. Loading the last checkpoint pauses the game. Confirming a restart clears the slot. |
 | Pan | Drag, use the arrow keys or **W A S D**, or click the minimap |
 | Turn 90° | **Q** or **E** |
+| Show or hide the minimap, compass and camera buttons | **M** works in setup, play and tactical pause. The full and compact layouts remember separate choices until reload. |
 | Zoom | Mouse wheel or **+** and **−**. Click the percentage to return to 100%. |
 | Select a building | Click it or press **1** for the workshop, **2** for the warehouse, **3** for the freight shed or **4** for the water tower |
 | Center the selection | **Space** with the yard focused, or click the building name |
@@ -66,9 +67,9 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Switch between afternoon and dusk | **T** |
 | Pause or resume weather and ambient flights | **F** |
 | Replay the flyover from the current view | **G** |
-| Toggle speech and effects, initially muted | **M** |
+| Toggle speech and effects, initially muted | **Shift+M** |
 | Toggle German subtitles | **U** |
-| [Compact view](docs/prototype/yard-compact.jpg) | **Tab** during play clears the panels and map. Click units and posts as usual. The gate, warnings and two quick orders stay available. **Tab** or **Esc** brings the panels back. |
+| [Compact view](docs/prototype/yard-compact.jpg) | **Tab** during play clears the panels. The map starts hidden in compact view. Click units and posts as usual. The gate, warnings and two quick orders stay available. **Tab** or **Esc** brings the panels back. |
 | Photo mode | **P** hides the interface and suspends the mission. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
 | Help | **H** or **?** opens the German controls guide. **Esc** closes it. |
 

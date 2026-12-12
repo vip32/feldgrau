@@ -176,6 +176,45 @@ test('the six marked approaches lead to a gate that records live breaches even i
   await expect(page.locator('#overlay')).not.toHaveAttribute('data-finale', '')
 })
 
+test('M toggles the map, compass and camera independently in full and compact play', async ({ page }) => {
+  await fresh(page)
+  const sound = page.locator('[data-action="audio"]')
+  const navigation = async (shown: boolean) => {
+    for (const selector of ['.overview', '.compass', '.camera']) {
+      await expect(page.locator(selector)).toBeVisible({ visible: shown })
+    }
+  }
+  await navigation(true)
+  await page.keyboard.down('m')
+  await page.keyboard.down('m')
+  await page.keyboard.up('m')
+  await navigation(false)
+  await expect(page.locator('.selection')).toBeVisible()
+  await expect(sound).toHaveAttribute('aria-pressed', 'false')
+  await page.keyboard.press('Shift+m')
+  await expect(sound).toHaveAttribute('aria-pressed', 'true')
+  await navigation(false)
+  await play(page)
+  await page.keyboard.press('Tab')
+  await navigation(false)
+  await page.keyboard.press('m')
+  await navigation(true)
+  await expect(page.locator('.console')).toBeHidden()
+  await expect(page.locator('#volley')).toBeVisible()
+  await page.keyboard.press('Tab')
+  await navigation(false)
+  await expect(page.locator('.console')).toBeVisible()
+  await advance(page, 2000)
+  await expect(page.locator('#elapsed')).toHaveText(clock(2))
+  await page.keyboard.press('Tab')
+  await navigation(true)
+  await page.keyboard.press('v')
+  await navigation(false)
+  await page.keyboard.press('m')
+  await navigation(true)
+  await expect(sound).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('Tab keeps the yard live while photo mode and settings suspend the mission', async ({ page }) => {
   await fresh(page)
   const overlay = page.locator('#overlay')
@@ -317,6 +356,23 @@ test('a ground crew takes direct orders and a confirmed support pass spends one 
 
 test.describe('decision and recovery paths', () => {
   test.use({ viewport: { width: 640, height: 360 } })
+
+  test('M can reveal navigation between the guide and selection on a short screen', async ({ page }) => {
+    await fresh(page)
+    const map = page.locator('.overview')
+    await expect(map).toBeHidden()
+    await page.keyboard.press('m')
+    for (const selector of ['.overview', '.compass', '.camera']) {
+      await expect(page.locator(selector)).toBeInViewport({ ratio: 1 })
+    }
+    const guide = (await page.locator('#guide button').boundingBox())!
+    const bounds = (await map.boundingBox())!
+    expect(guide.y + guide.height).toBeLessThan(bounds.y)
+    expect(bounds.y + bounds.height).toBeLessThan((await page.locator('.selection').boundingBox())!.y)
+    await page.keyboard.press('m')
+    await expect(map).toBeHidden()
+    await expect(page.locator('.camera')).toBeHidden()
+  })
 
   test('the capture sign leaves room for the tank and shows the cost before the gate falls', async ({ page }) => {
     const session = prepared()
@@ -697,7 +753,7 @@ test('the last train and flyover share the exit and stop on skip', async ({ page
   session.advance(90_000)
   await restore(page, session)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.keyboard.press('m')
+  await page.keyboard.press('Shift+m')
   await expect(page.locator('[data-action="audio"]')).toHaveAttribute('aria-pressed', 'true')
   await play(page)
   await page.keyboard.press('Tab')

@@ -198,7 +198,7 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
           if (graphics && device.renderer !== graphics.renderer) throw new Error('Renderer changed between runs')
           graphics = device
           const readyMs = await page.evaluate(() => Math.round(performance.now()))
-          await page.keyboard.press('m')
+          await page.keyboard.press('Shift+m')
           await page.locator('[data-action="audio"][aria-pressed="true"]').waitFor({ state: 'attached' })
           const heapBefore = await cdp.send('Runtime.getHeapUsage')
           const data = await page.evaluate(sample, speed)

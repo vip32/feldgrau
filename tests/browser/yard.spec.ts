@@ -354,7 +354,7 @@ test('the muted mission HUD leaves the objective, clock and workshop clear on Lo
 test('an unavailable audio device leaves the radio text and camera usable', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(window, 'AudioContext', { value: undefined }) })
   await openYard(page)
-  await page.keyboard.press('m')
+  await page.keyboard.press('Shift+m')
   await expect(page.locator('#sound-error')).toHaveText(de.noAudio)
   await expect(page.locator('#sound-error')).toBeVisible()
   await expect(page.locator('[data-action="audio"]')).toHaveAttribute('aria-pressed', 'false')

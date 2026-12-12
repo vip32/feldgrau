@@ -8,7 +8,7 @@ The [mixed-wave update](mixed-playtest.md) changes the defense and saves. The sc
 
 ## Play a first game
 
-1. Press **Enter** to watch the arrival or **Esc** to open the dossier. **M** enables [German speech and effects](voices.md). **U** switches subtitles independently. Press **B** in the yard for the [live timetable and journal](prototype/pilot-journal.jpg).
+1. Press **Enter** to watch the arrival or **Esc** to open the dossier. **Shift+M** enables [German speech and effects](voices.md). **U** switches subtitles independently. Press **B** in the yard for the [live timetable and journal](prototype/pilot-journal.jpg).
 2. Follow the left guide. Start with **2** to select the warehouse, then **Z** to occupy it for 150 RM. **X** offers double activity for 200 RM or longer reach for 250 RM. Pick one. The choice is permanent for this run. **Tab** and **Enter** work in every order sheet.
 3. For an easier first playthrough, choose double activity. Repeat at the freight shed with **3**, **Z** and **X**. Use **L** to book the local delivery for the last 150 RM. The two posts plus the reservation cost exactly 850 RM. A booked delivery returns 350 RM on arrival. The four prepared grid sites cost 250 RM each to build.
 4. Press **V** to begin or pause. **J** cycles speeds. Each wave pays 100 RM. An ordinary breach costs ten station points from the initial hundred. A completed tank capture costs twenty. A priority order costs one command point, doubles activity for twelve seconds and can be repeated after it expires. Recover one point per minute up to three.

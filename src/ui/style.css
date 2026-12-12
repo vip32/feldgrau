@@ -229,7 +229,7 @@ kbd { display: none }
 }
 @media (max-width: 860px), (max-height: 540px) {
   :root { --pad: 8px; --bar: 47px; --side: 186px; --tool: 30px; --cut: 6px }
-  .overview, .compass, .description small, .orders svg, #emblem, .timetable > svg { display: none }
+  .description small, .orders svg, #emblem, .timetable > svg { display: none }
   h1 { font-size: 20px }
   .location { padding: 6px 38px 6px 12px }
   .location::after { width: 12px; right: 15px }
@@ -243,7 +243,9 @@ kbd { display: none }
   .actions { padding: 1px }
   .actions button { padding: 0 }
   .actions button svg { flex-basis: 18px }
-  .map-area { display: none }
+  #overlay:not([data-navigation="shown"]) .map-area { display: none }
+  .overview { width: clamp(76px, 23vh, 106px); padding: 3px }
+  .compass { width: 38px }
   .selection { bottom: calc(var(--bar) + 12px); padding: 2px 0 }
   .selection button { height: 29px }
   .description strong { font-size: 14px }
@@ -256,6 +258,7 @@ kbd { display: none }
 }
 @media (max-width: 680px) {
   .selection { left: var(--pad); right: auto; width: 181px }
+  #overlay:not([data-minimal]) .map-area { bottom: calc(var(--bar) + 52px) }
   .timetable { width: 143px }
   .dispatch { left: 50%; width: calc(100vw - 356px); margin-left: 19px }
   .orders button { font-size: 12px }
@@ -263,6 +266,12 @@ kbd { display: none }
 }
 @media (max-width: 576px) {
   .location, .camera, .orders svg { display: none }
+  #overlay[data-navigation="shown"] .camera { display: flex }
+  #overlay:not([data-minimal]) .map-area { bottom: 110px }
+  #overlay[data-navigation="shown"]:not([data-minimal]) .camera { bottom: 110px; left: auto; right: var(--pad) }
+  #overlay[data-navigation="shown"]:not([data-minimal]) :is(#spoken,#subtitle) {
+    max-width: calc(100vw - 175px); margin: 0 0 52px auto; transform: none; left: auto;
+  }
   .funds { left: var(--pad); transform: none }
   .selection { bottom: var(--pad); width: calc(100vw - 168px) }
   .selection button { height: 43px }

@@ -8,7 +8,7 @@
 
 ## Play a first game
 
-1. Open **B** for the timetable. The upcoming wave also appears on the left. Press **M** for the optional sound mix. The warning, exposed posts and countdown work when muted.
+1. Open **B** for the timetable. The upcoming wave also appears on the left. Press **Shift+M** for the optional sound mix. The warning, exposed posts and countdown work when muted.
 2. Use **Z** to occupy the warehouse and freight shed. Give each the rapid specialization with **X**. Use **L** to book the local train before 03:30. This spends the starting 850 RM. **V** starts or pauses. **J** cycles speeds. **N** offers a paid bonus for skipping a gap.
 3. At 03:35 answer the radio. Both replies deliver booked cargo before dusk. Only holding the service opens the spare workshop. The reply never changes the departure deadline.
 4. At 05:30, with five wave rewards and the freight, spend 500 RM on outpost C and its area upgrade. For air cover spend the remaining 350 RM on the water tower and AA. Choosing a role is permanent. A–D can also host AA. **O** spends one command point during a warning to shorten any uncovered interruptions.
@@ -36,9 +36,11 @@ The station starts at 100. A loss that takes it to zero stops the train immediat
 
 ## Watch a wave
 
-**Tab** switches to the [compact view](prototype/yard-compact.jpg) during play. The title, map, resource bars, clock, selection panel, route lines and order strip disappear. Click squad markers or crew flags, order the reserve, and use the two small buttons in the lower right. The gate, time-sensitive alerts, carriage decision and enabled subtitles remain. The clock keeps running. **Tab** or **Esc** restores the full display. The radio, defeat and departure restore it automatically. **P** removes everything and pauses for a photograph. Tab still navigates setup, tactical pause and dialogs.
+**Tab** switches to the [compact view](prototype/yard-compact.jpg) during play. The title, resource bars, clock, selection panel, route lines and order strip disappear. Click squad markers or crew flags, order the reserve, and use the two small buttons in the lower right. The gate, time-sensitive alerts, carriage decision and enabled subtitles remain. The clock keeps running. **Tab** or **Esc** restores the full display. The radio, defeat and departure restore it automatically. **P** removes everything and pauses for a photograph. Tab still navigates setup, tactical pause and dialogs.
 
-**Comma** or the sliders on the right opens [settings](prototype/yard-settings.jpg). Switch on sound with **M**. Try disabling combat cries or the combined zoom and slowdown. Subtitles, lighting, weather, flyover replay, graphics quality, photo mode and help are available in the same menu. Changes last for this page session.
+**M** toggles the minimap, compass and camera buttons together. Try it during setup or tactical pause, then play and press **Tab** followed by **M**. This brings back just the navigation controls in compact view. Each layout remembers its own choice until reload. You can still pan, turn and zoom with the keyboard and mouse when the controls are hidden.
+
+**Comma** or the sliders on the right opens [settings](prototype/yard-settings.jpg). Switch on sound with **Shift+M**. Try disabling combat cries or the combined zoom and slowdown. Subtitles, lighting, weather, flyover replay, graphics quality, photo mode and help are available in the same menu. Changes last for this page session.
 
 **Read a post.** Hover over a flag or open it to see pressure. The red strip fills as a crew comes under fire. A red number counts down to automatic recovery in mission seconds. Ground pressure costs two seconds. An uncovered raid costs six, or two with a blackout. The relief upgrade absorbs one ground interruption per wave. The mobile reserve stays available once parked. Scorch marks are cosmetic. The station alone can fail, from breaches and completed captures.
 

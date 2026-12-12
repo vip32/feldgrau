@@ -10,7 +10,7 @@
 
 ## Try a fight in under a minute
 
-1. Enable sound with **M**. Click **B+** in the snow or press **Z** and select B. Confirm the price. A crew appears behind a ring of sandbags.
+1. Enable sound with **Shift+M**. Click **B+** in the snow or press **Z** and select B. Confirm the price. A crew appears behind a ring of sandbags.
 2. Press **N** and confirm. Four squads enter along separate roads. The crew fires automatically. Click a nearby squad or press **I** for an extra burst from an available crew. It costs no points and recharges in five mission seconds.
 3. Press **K** while squads are active. The clock stops. Click a squad or cycle with the arrow keys. The ring marks the affected area. **Esc** restores the camera for free. **Enter** confirms the location for one command point. The impact comes two mission seconds later. The ring stays in place while squads move. A second call becomes available after 24 seconds if a point is available.
 4. Watch the red bar over a crew. The original exclamation mark has become a [recovery countdown](mixed-playtest.md#watch-a-wave). At full pressure the crew takes cover for two seconds. Four pressure marks interrupt a roof crew. A fortified ground crew can absorb seven. In the [current yard](mixed-playtest.md#follow-the-approaches), defeated squads stagger, fall and fade over about seven mission seconds. A squad reaching the gate passes through and costs ten points.

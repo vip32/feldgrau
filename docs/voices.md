@@ -14,7 +14,7 @@ We processed the three roles with FFmpeg 9.1. The station loudspeaker has a shor
 
 The [player](../src/presentation/voice.ts) starts muted. It loads a clip on demand, reuses one channel, supports a real-time offset and stops the previous line when another takes priority. Playback never advances the mission. Text and decision controls work with speech unavailable.
 
-The [combat mixer](../src/presentation/battleSound.ts) synthesizes shots and impacts on the flyover audio context. **M** controls speech and all effects. During the mandatory radio pause the combat mixer stops. Check the station announcements against late-wave sound separately. They can coincide with a support pass or a cluster of shots. The [mixer tests](../tests/unit/battleSound.test.ts) exercise scheduling and cleanup. They cannot assess intelligibility.
+The [combat mixer](../src/presentation/battleSound.ts) synthesizes shots and impacts on the flyover audio context. **Shift+M** controls speech and all effects. During the mandatory radio pause the combat mixer stops. Check the station announcements against late-wave sound separately. They can coincide with a support pass or a cluster of shots. The [mixer tests](../tests/unit/battleSound.test.ts) exercise scheduling and cleanup. They cannot assess intelligibility.
 
 The [wordless reactions](../src/presentation/reactionSound.ts) are original Web Audio synthesis. Three short vowels use changing pitch, resonances and breath noise. They last 0.43, 0.71 and 0.56 seconds. A fallen squad can trigger one call, with at least seven real seconds between ordinary calls.
 

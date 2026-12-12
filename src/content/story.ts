@@ -9,7 +9,7 @@ export const story = {
   warningFlight: 'Flak am Wasserturm oder auf A–D. Ohne Deckung hilft die Verdunkelung.',
   capture: 'Nach acht Sekunden am Bahnhof kostet der Panzer 20 Punkte.',
   book: 'Buche die Lieferung vom Nebengleis vor',
-  ready: 'Bereit · V für Start · M für Ton',
+  ready: 'Bereit · V für Start · Umschalt+M für Ton',
   train: 'Vom Nebengleis',
   outbound: 'Letzter Zug',
   fromSiding: 'Ankunft vom Nebengleis',

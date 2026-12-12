@@ -91,11 +91,21 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     hudChanged = true
   }
 
+  // Keep the full and compact layouts independent for the lifetime of the page.
+  const navigation = { play: 'auto', watch: 'hidden' }
   let watching = false
+  function toggleMap() {
+    const mode = watching ? 'watch' : 'play'
+    // At small sizes CSS can omit the map before the first keypress.
+    navigation[mode] = get('.map-area').getClientRects().length ? 'hidden' : 'shown'
+    overlay.dataset.navigation = navigation[mode]
+  }
+
   function display(mode: 'play' | 'watch' | 'photo') {
     const wasPhoto = overlay.hidden
     watching = mode === 'watch'
     overlay.toggleAttribute('data-minimal', watching)
+    if (mode !== 'photo') overlay.dataset.navigation = navigation[mode]
     overlay.hidden = mode === 'photo'
     if (wasPhoto || mode === 'photo') previous = null
     requestDraw()
@@ -370,5 +380,5 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   for (const modal of overlay.querySelectorAll('dialog')) modal.addEventListener('close', resetClock)
   get('#settings').addEventListener('toggle', resetClock)
   document.addEventListener('visibilitychange', resetClock)
-  return { session, sync, update, display, watching: () => watching, clickSquad: weapons.clickSquad, aiming: weapons.aiming, running, command, resetClock, openReport, skipped: () => skipFlight }
+  return { session, sync, update, display, toggleMap, watching: () => watching, clickSquad: weapons.clickSquad, aiming: weapons.aiming, running, command, resetClock, openReport, skipped: () => skipFlight }
 }

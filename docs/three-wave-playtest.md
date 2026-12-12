@@ -10,7 +10,7 @@ This fictional exercise uses the winter yard from Phase 1. Its seed, timetable a
 
 ## Enter the yard
 
-On a fresh visit, press **Enter** or **Space** on the [title screen](prototype/title.jpg) to watch the train arrive. The eight-second [opening](prototype/arrival.jpg) has optional effects (**M**) and written station announcements (**U**). Press **Esc** at the title or during playback to read the [chapter dossier](prototype/dossier.jpg). Reduced motion skips the film. The chapter file separates the historical setting from the fictional journey, shows the yard and lists the first wave, booking deadline, delivery and departure. Confirm to enter setup at 00:00. You can spend as long as you like reading it.
+On a fresh visit, press **Enter** or **Space** on the [title screen](prototype/title.jpg) to watch the train arrive. The eight-second [opening](prototype/arrival.jpg) has optional effects (**Shift+M**) and written station announcements (**U**). Press **Esc** at the title or during playback to read the [chapter dossier](prototype/dossier.jpg). Reduced motion skips the film. The chapter file separates the historical setting from the fictional journey, shows the yard and lists the first wave, booking deadline, delivery and departure. Confirm to enter setup at 00:00. You can spend as long as you like reading it.
 
 The rightmost action on the title or in the film takes you [straight to the yard](https://vip32.github.io/feldgrau/#yard). Inside the mission, open **B** and select the chapter file in the header. Close it to return to the same briefing with your orders intact.
 

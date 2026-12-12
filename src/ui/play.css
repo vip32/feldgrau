@@ -187,8 +187,11 @@
   .requests { grid-template-columns: 1fr }
 }
 
+/* M toggles the navigation controls without affecting the camera or unit orders. */
+#overlay[data-navigation="hidden"] > :is(.camera,.map-area) { display: none }
+
 /* Tab keeps the live unit layer and its two immediate orders. P hides the entire overlay. */
-#overlay[data-minimal] > :is(.location,.funds,.wave,.console,.tools,.camera,.selection,.map-area,.timetable),
+#overlay[data-minimal] > :is(.location,.funds,.wave,.console,.tools,.selection,.timetable),
 #overlay[data-minimal] :is(#forecast,#guide:not(:has([data-play="carriage"])),.orders [data-order]) { display: none }
 #overlay[data-minimal] .dispatch {
   left: 50%; width: min(94vw, 630px); bottom: var(--pad); margin: 0;
