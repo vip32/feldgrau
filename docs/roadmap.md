@@ -10,7 +10,7 @@
 
 **Next review** — Play the revised train map before starting the campaign. Check whether a new player sees the return fire, understands temporary suppression, can find the four ground posts and enjoys the last three waves. Listen to the German announcements with combat audio on. The next campaign task remains **4.1**, the [command bunker](concepts/02-command-bunker.png) and [campaign map](concepts/05-campaign-map.png).
 
-**Performance follow-up** — Measure the [revised wave](combat-review.md#laptop-check) on Low. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. Retest the new workload on reference desktops when available and keep the [earlier 4K issue](flyover-review.md) open.
+**Performance follow-up** — The [revised wave](combat-review.md#laptop-check) ran at 60.00 fps on the Iris Xe laptop at 720p Low. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. Retest the new workload on reference desktops when available and keep the [earlier 4K issue](flyover-review.md) open.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
@@ -91,7 +91,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] Add six routes, mixed packs, armed squads, return fire and non-graphic fall animations.
 - [x] Make A–D independent crewed defenses. Provide automatic fire, two specializations, directed bursts and player-called Stuka support.
 - [x] Add opt-in combat sounds, visible impacts and warnings. Replay decisions, undo, victory, defeat and retry on the new schedule.
-- [ ] Measure the current wave on the low-power laptop and record the result beside the [test route](combat-review.md#laptop-check).
+- [x] Measure the current wave on the low-power laptop and record the result beside the [test route](combat-review.md#laptop-check).
 
 ## Phase 4
 
@@ -171,6 +171,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-12 | 3.7 | [Measured a continuous playthrough](pilot-review.md#timed-playthrough) at 3× and added the [cold and warm wave runner](../tools/benchmark/wave.mjs). The report appeared after 222.8 seconds. |
 | 2026-12-12 | Phase 3 | Passed strict TypeScript, 59 unit and 26 Chromium tests and rendered 14 Mermaid diagrams. [Wave eight at dusk](pilot-review.md#hardware-results) in headless Chromium 159 averaged 59.75–60.00 fps on the Iris Xe laptop at 720p Low and 25.23–29.29 fps on the HD 630 desktop at 1080p Medium. A second desktop run on Low averaged 46.21–52.14 fps. Logged the missed Medium target, stalls and [remaining player questions](pilot-review.md#what-to-review-with-players). |
 | 2026-12-12 | Train map | Added [six approaches and 262 squads](combat-review.md), ground crews, direct orders, air support, return fire, falls and combat sound. Strict TypeScript, 74 unit tests and 27 production Chromium tests passed. Rendered all 15 Mermaid diagrams. Older saves require a fresh run. |
+| 2026-12-12 | Train map performance | Replayed the [updated eighth wave](combat-review.md#laptop-check) four times in Chromium 159.0.8154.58 on Iris Xe, mains power, 720p Low. All four runs met the 30 fps target at 60.00 fps. None of the 7,956 draw intervals exceeded 50 ms. The longest was 16.8 ms. |
 
 ## How to update this plan
 

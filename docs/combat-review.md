@@ -50,3 +50,14 @@ The save version is now 3. Old checkpoints cannot reproduce the new waves. The g
 ## Laptop check
 
 Use the [full-wave procedure](pilot-review.md#repeat-the-measurement) on the current production build. Route `wave-v2` restores tick 8,670, starts wave eight at tick 9,000 and verifies completion at 9,994. It exercises the roof crews, an upgraded ground post, three roles, impacts, falls, dusk and snow. Manual attacks and sound are excluded from this route. The [earlier pilot measurements](pilot-review.md#hardware-results) cover a different workload.
+
+On 12 December 2026 the laptop ran [the production revision](https://github.com/vip32/feldgrau/commit/cffc49de6b4ac6e62630f09d16dec3576e80faf7) on mains power at 1280 × 720 Low. Hardware WebGL 2 used Intel Iris Xe via ANGLE and Mesa 26.3.1 on the Core i7-1165G7, 31.1 GiB usable RAM, Linux 7.3.6-17-omarchy and headless Chromium 159.0.8154.58. The [raw report](performance/combat/iris-xe-low.json) records the renderer, build hash, cache checks and draw intervals.
+
+| Speed | Cache | Load | Peak squads | Mean fps | P95 frame | Worst frame | Over 50 ms |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1× | Cold | 644 ms | 9 | 60.00 | 16.7 ms | 16.8 ms | 0 |
+| 1× | Warm | 371 ms | 9 | 60.00 | 16.7 ms | 16.8 ms | 0 |
+| 3× | Cold | 419 ms | 9 | 60.00 | 16.7 ms | 16.8 ms | 0 |
+| 3× | Warm | 334 ms | 9 | 60.00 | 16.8 ms | 16.8 ms | 0 |
+
+All four runs met the 30 fps target at 60.00 fps. None of the 7,956 draw intervals exceeded 50 ms. The longest was 16.8 ms. Each run completed all eight views. We recomputed the summaries from the raw intervals and verified the packaged files against the recorded hash. These numbers measure browser draws for wave eight. They do not measure uncapped throughput, battery operation, the final wave or the audio mix.

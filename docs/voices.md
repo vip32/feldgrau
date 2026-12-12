@@ -14,4 +14,6 @@ We processed the three roles with FFmpeg 9.1. The station loudspeaker has a shor
 
 The [player](../src/presentation/voice.ts) starts muted. It loads a clip on demand, reuses one channel, supports a real-time offset and stops the previous line when another takes priority. Playback never advances the mission. Text and decision controls work with speech unavailable.
 
+The [combat mixer](../src/presentation/battleSound.ts) synthesizes shots and impacts on the flyover audio context. **M** controls all three sources. During the mandatory radio pause the combat mixer stops. Check the station announcements against late-wave sound separately. They can coincide with a support pass or a cluster of shots. The [mixer tests](../tests/unit/battleSound.test.ts) exercise scheduling and cleanup. They cannot assess intelligibility.
+
 Run `npm test` to check clip inventory and [player behaviour](../tests/unit/voice.test.ts). Run `npm run build` and `npm run preview` to check the packaged version. Enable sound, watch the opening, test each crew reply and compare the two assignments. Repeat muted and with captions off. Check the sounds independently of mission speed and skip the opening halfway through each line to listen for sound continuing after the cut.
