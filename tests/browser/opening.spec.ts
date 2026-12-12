@@ -24,11 +24,15 @@ async function expectSetup(page: Page) {
 }
 
 test.describe('train opening', () => {
-  // Keep the real animation clock but limit the WebGL workload on software renderers.
+  // Limit the WebGL workload on software renderers.
   test.use({ reducedMotion: 'no-preference', viewport: { width: 640, height: 360 } })
 
   test('the film reaches the dossier, and Escape can skip the replay without starting a wave', async ({ page }) => {
     await openTitle(page)
+    // Step visible film time without queuing hundreds of frames on software WebGL.
+    // Install after startup so loading and shader compilation use the real browser clock.
+    await page.clock.install({ time: 0 })
+    await page.clock.pauseAt(1000)
     const opening = page.locator('#opening')
     const dossier = page.locator('#dossier')
     await page.keyboard.press('v')
@@ -37,9 +41,15 @@ test.describe('train opening', () => {
     await expect(opening).toHaveAttribute('data-stage', 'film')
     await page.keyboard.press('b')
     await expect(page.locator('#briefing')).toBeHidden()
+    await page.clock.fastForward(50)
+    await page.clock.fastForward(9100) // Simulate a long stall after the first frame.
+    await expect(opening).toHaveAttribute('data-stage', 'film')
     await expect(opening.locator('.film-caption')).toContainText(openingText.first)
+    for (let i = 0; i < 8; i++) await page.clock.fastForward(500)
     await expect(opening.locator('.film-caption')).toContainText(openingText.last)
-    await expect(dossier).toBeVisible({ timeout: 45_000 })
+    for (let i = 0; i < 8; i++) await page.clock.fastForward(500)
+    await expect(dossier).toBeVisible()
+    await page.clock.resume()
 
     await dossier.locator('[data-entry="title"]').click()
     await expect(opening).toHaveAttribute('data-stage', 'title')

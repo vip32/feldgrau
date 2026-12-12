@@ -97,7 +97,11 @@ export function opening(canvas: HTMLCanvasElement, yard: Awaited<ReturnType<type
       const delta = previous === null ? 0 : time - previous
       if (previous === null || delta >= 32) {
         previous = time
-        elapsed += delta / 1000
+        // A slow first WebGL frame must not consume the crossing or a whole
+        // caption. Restart the wheel track at the same film time after a stall.
+        const step = Math.min(delta, 500)
+        if (step < delta) sound.silence()
+        elapsed += step / 1000
         if (elapsed >= openingDuration) {
           watched = true
           return dossier()
