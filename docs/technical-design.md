@@ -2,11 +2,11 @@
 
 [Overview](../README.md) · [Architecture and diagrams](architecture.md) · [Roadmap](roadmap.md) · [Pilot mission](the-last-train.md)
 
-The [architecture guide](architecture.md) explains the working browser demo and its benchmark through task 1.4. This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
+The [architecture guide](architecture.md) explains the working browser demo and its benchmark through task 1.5. This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
 
 ## How the yard works
 
-Start with the [runtime map](architecture.md#runtime-map), then follow [startup](architecture.md#startup), [3D scene construction](architecture.md#building-the-yard) and [a building selection](architecture.md#selecting-a-building). The viewer currently draws on demand. A running mission will need to advance time even when the camera is still.
+Start with the [runtime map](architecture.md#runtime-map), then follow [startup](architecture.md#startup), [3D scene construction](architecture.md#building-the-yard) and [a building selection](architecture.md#selecting-a-building). The [winter yard](winter-yard.md) animates snow, steam and the changing light independently of camera movement. It stops drawing when these effects are still and input stops. Future mission time will advance on a separate clock.
 
 ## Source guide
 
@@ -50,7 +50,7 @@ Save the pending or resolved reply, prior speed, arrival time and crew status. A
 
 ### Graphics and storage
 
-Export Blender models as GLB with multiple levels of detail. Evaluate KTX2 for suitable textures. Draw repeated static features such as windows and rail ties in spatial groups. With [thin instances](https://doc.babylonjs.com/features/featuresDeepDive/mesh/copies/thinInstances/) visibility applies to the whole group. Handle moving or frequently replaced objects separately.
+The prototype builds original meshes and materials in the browser. For future Blender assets, export models as GLB with multiple levels of detail. Evaluate KTX2 for suitable textures. Draw repeated static features such as windows and rail ties in spatial groups. With [thin instances](https://doc.babylonjs.com/features/featuresDeepDive/mesh/copies/thinInstances/) visibility applies to the whole group. Handle moving or frequently replaced objects separately.
 
 The concept PNGs belong to the documentation. Do not download them automatically at runtime. Check licensing and then technical suitability for every production asset. Potential sources include freely licensed models, original models, procedural components, original concept art and cleared archival images. Obtain approval before buying commercial packs. Evaluate Git LFS for large, frequently edited source files before production.
 
@@ -67,7 +67,7 @@ These are unverified test goals. Resolution refers to the 3D scene. Text and con
 
 Adjust reflections, ambient occlusion, light scattering, shadow resolution and particles first. Test dynamic resolution especially on Low and Medium. The [Scene Optimizer](https://doc.babylonjs.com/features/featuresDeepDive/scene/sceneOptimizer/) may help. Automated adjustments must preserve every gameplay object, route and rule.
 
-**Prototype baseline.** [Task 1.4](performance-baseline.md) measured the static yard at both resolutions. The Iris Xe laptop reached 60 fps at 720p. Edge on the RTX 3080 averaged 55.12 fps at 1080p. The HD 630 desktop showed repeated stalls. In task 1.8, repeat the same route with each real preset, dusk and the flyover. Compare the slowest view, long frames and selection visibility as well as mean frame rate.
+**Prototype baseline.** [Task 1.4](performance-baseline.md) measured the static yard at both resolutions. The Iris Xe laptop reached 60 fps at 720p. Edge on the RTX 3080 averaged 55.12 fps at 1080p. The HD 630 desktop showed repeated stalls. [Task 1.5](winter-yard.md#hardware-checks) adds visible browser measurements and a review of the winter yard. In task 1.8, repeat the same route with each real preset, dusk and the flyover. Compare the slowest view, long frames and selection visibility as well as mean frame rate.
 
 **Later mission benchmark.** Once waves are playable, repeat the same full wave at dusk in falling snow on a laptop and a desktop. Check four views, both zoom limits, 1× and 3×. Record hardware, operating system, browser, driver, resolution, preset and revision. Measure load time, frame rate, 95th percentile frame time, memory and visible stalls. Separate cold and warm cache runs. A 30 fps frame budget is about 33.3 ms. At 60 fps it is about 16.7 ms.
 

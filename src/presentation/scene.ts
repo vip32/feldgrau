@@ -14,14 +14,16 @@ import { bearing, pitch, quarter, scale, type Size, type View } from './view'
 import { Batch, surface } from './geometry'
 import { lamps, warehouse, waterTower } from './buildings'
 import { railway } from './railway'
-import { district } from './district'
+import { winterFigures } from './figures'
+import { weather } from './weather'
+import { brazier, district } from './district'
 import { bakeShadows, resolution } from './shadows'
 import { snowTexture } from './snow'
 import vertexSource from './yard.vert?raw'
 import fragmentSource from './yard.frag?raw'
 
 /**
- * Initialize the static yard on a WebGL 2 canvas and wait for its shader and scene.
+ * Initialize the winter yard on a WebGL 2 canvas and wait for its shaders and scene.
  * Call `resize` before the first `render` and whenever the canvas dimensions change.
  *
  * @returns Controls for drawing on demand, picking a site and handling context restoration.
@@ -43,6 +45,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   // Extend the ground past the textured yard, into fog on wide screens.
   terrain.box(0, -.05, 0, extent * 3, .1, extent * 3, 0xffffff, surface.ground)
   railway(station)
+  winterFigures(station)
   district(streets)
   const buildings = sites.map(site => {
     const b = new Batch()
@@ -58,11 +61,12 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   const fixed = new ShaderMaterial('scenery', scene, { vertexSource, fragmentSource }, {
     attributes: ['position', 'normal', 'paint'],
     defines: ['#define LAMP_COUNT ' + lamps.length],
-    uniforms: ['worldViewProjection', 'span', 'viewport', 'lamps', 'toEye'],
+    uniforms: ['worldViewProjection', 'span', 'viewport', 'lamps', 'toEye', 'dusk', 'brazier'],
     samplers: ['snow', 'shadows'],
   })
   fixed.setTexture('snow', snow).setTexture('shadows', shadows)
     .setArray3('lamps', lamps.flat()).setVector3('toEye', toEye)
+    .setVector3('brazier', new Vector3(...brazier))
     .setFloat('span', extent).setVector2('viewport', viewport)
   function scenery(name: string, group: Batch) {
     group.createMesh(name, scene, fixed).isPickable = false
@@ -73,7 +77,9 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   const selectable = sites.map((site, i) => ({
     site, mesh: buildings[i].createMesh(site.id, scene, fixed),
   }))
+  const air = weather(scene, viewport)
   let last: View | null = null
+  let lastDusk = -1, lastSeconds = -1
 
   /** Adapt the drawing buffer to the CSS viewport and invalidate the cached frame. */
   const resize = (size: Size) => {
@@ -84,20 +90,26 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     viewport.set(engine.getRenderWidth(), engine.getRenderHeight())
   }
 
-  /** Draw the supplied camera view, reusing the last frame for interface-only changes. */
-  const render = (view: View, size: Size) => {
-    if (last && last.x === view.x && last.z === view.z && last.zoom === view.zoom && last.turn === view.turn) return
-    last = view
-    const angle = bearing + view.turn * quarter
-    toEye.set(-Math.sin(angle) * Math.cos(pitch), Math.sin(pitch), -Math.cos(angle) * Math.cos(pitch))
-    const target = new Vector3(view.x, 1, view.z)
-    camera.position.copyFrom(toEye).scaleInPlace(180).addInPlace(target)
-    camera.setTarget(target)
-    const units = 1 / (2 * scale(view, size))
-    camera.orthoLeft = -size.width * units
-    camera.orthoRight = size.width * units
-    camera.orthoTop = size.height * units
-    camera.orthoBottom = -size.height * units
+  /** Draw camera or atmosphere changes, reusing the last frame for interface-only changes. */
+  const render = (view: View, size: Size, seconds: number, dusk: number) => {
+    if (!last || last.x !== view.x || last.z !== view.z || last.zoom !== view.zoom || last.turn !== view.turn) {
+      last = view
+      const angle = bearing + view.turn * quarter
+      toEye.set(-Math.sin(angle) * Math.cos(pitch), Math.sin(pitch), -Math.cos(angle) * Math.cos(pitch))
+      const target = new Vector3(view.x, 1, view.z)
+      camera.position.copyFrom(toEye).scaleInPlace(180).addInPlace(target)
+      camera.setTarget(target)
+      const units = 1 / (2 * scale(view, size))
+      camera.orthoLeft = -size.width * units
+      camera.orthoRight = size.width * units
+      camera.orthoTop = size.height * units
+      camera.orthoBottom = -size.height * units
+      air.material.setFloat('pixels', scale(view, size) * viewport.x / size.width)
+    } else if (lastDusk === dusk && lastSeconds === seconds) return
+    lastDusk = dusk
+    lastSeconds = seconds
+    fixed.setFloat('dusk', dusk)
+    air.material.setFloat('seconds', seconds).setFloat('dusk', dusk)
     scene.render()
   }
 
@@ -106,7 +118,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     const hit = scene.pick(x, y)
     return selectable.find(item => item.mesh === hit.pickedMesh)?.site ?? null
   }
-  await fixed.forceCompilationAsync(selectable[0].mesh)
+  await Promise.all([fixed.forceCompilationAsync(selectable[0].mesh), air.material.forceCompilationAsync(air.mesh)])
   await scene.whenReadyAsync()
   return {
     render, resize, pick,

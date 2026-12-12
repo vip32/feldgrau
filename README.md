@@ -12,9 +12,9 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Architecture and diagrams](docs/architecture.md) · [Completed work](docs/roadmap.md#progress-log)
 
-**Phase 1 · Interactive 3D demo** · Explore the Stalingrad freight yard and select four buildings from an elevated camera. The train and scenery are stationary. Falling snow, aircraft, sound and the mission interface come later in [Phase 1](docs/roadmap.md#phase-1). Construction, deliveries and waves begin in [Phase 2](docs/roadmap.md#phase-2).
+**Phase 1 · Interactive 3D demo** · Explore the Stalingrad freight yard and select four buildings from an elevated camera. Follow the steam from the locomotive as the light fades, or zoom in on the two people warming up between the sheds. The train and figures stay in place. Aircraft, sound and the mission interface come later in [Phase 1](docs/roadmap.md#phase-1). Construction, deliveries and waves begin in [Phase 2](docs/roadmap.md#phase-2).
 
-[![Open the Stalingrad demo with the workshop selected beside the tracks](docs/prototype/yard.png)](https://vip32.github.io/feldgrau/)
+[![Open the Stalingrad demo with the workshop selected beside the tracks](docs/prototype/winter-dusk.jpg)](https://vip32.github.io/feldgrau/)
 
 ## Run the demo locally
 
@@ -37,8 +37,12 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Select a building | Click it or press **1** for the workshop, **2** for the warehouse, **3** for the freight shed or **4** for the water tower |
 | Center the selection | **Space** with the yard focused, or click the building name |
 | Reset the camera | **R** or **Home** |
+| Switch between afternoon and dusk | **T** or the time of day at the top right |
+| Pause or resume snow and steam | **F** or the button beside the time of day |
 | Photo mode | **P** hides the interface and outlines. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
 | Help | **H** or **?** opens the German controls guide. **Esc** closes it. |
+
+Both atmosphere shortcuts work in photo mode. With reduced motion enabled, the yard opens at dusk with snow and steam paused. Switch lighting instantly with **T** or start the weather with **F**. See the [720p review](docs/winter-yard.md) for a closer look.
 
 ## Build and test
 
@@ -64,7 +68,7 @@ The [automated workflow](.github/workflows/checks.yml) installs the browser and 
 
 ## First playable mission planned
 
-The [title artwork](docs/concepts/01-title.png) and interface below are AI-generated concept studies. The [demo screenshot](docs/prototype/yard.png) shows the working 3D scene at task 1.3. See the [mission's historical sources](docs/the-last-train.md#historical-setting) for background.
+The [title artwork](docs/concepts/01-title.png) and interface below are AI-generated concept studies. Compare the [first interactive yard](docs/prototype/yard.png) with the [winter scene](docs/prototype/winter-dusk.jpg) above. See the [mission's historical sources](docs/the-last-train.md#historical-setting) for background.
 
 [![The Last Train · German gameplay interface over the rail yard](docs/concepts/06-gameplay.png)](docs/concepts/06-gameplay.png)
 
@@ -86,6 +90,7 @@ The two Stukas from the title return in wave four. A crew radios from overhead. 
 | Tailoring, materials, insignia and sources | [Costume guide](docs/costume-guide.md) |
 | How the demo starts, draws the yard, handles clicks and reaches GitHub Pages | [Architecture and diagrams](docs/architecture.md) |
 | Camera route, screenshots and measurements on real hardware | [Performance baseline](docs/performance-baseline.md) |
+| Detailed models, asset sources, 720p captures and hardware follow-up | [Winter yard review](docs/winter-yard.md) |
 | Proposed mission systems, graphics targets, saves and performance tests | [Technical design](docs/technical-design.md) |
 | Phase checklists, completion criteria and progress log | [Development plan](docs/roadmap.md) |
 | Working in this repository | [Agent guide](AGENTS.md) |

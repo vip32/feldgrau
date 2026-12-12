@@ -43,9 +43,25 @@ if (adapter) {
   }
   args.push('--use-adapter-luid=' + adapter)
 }
-const browser = await chromium.launch({ executablePath, channel, args })
+const visible = process.env.BENCHMARK_VISIBLE === '1'
+const browser = await chromium.launch({ executablePath, channel, args, headless: !visible })
+// A minimized browser may suspend the callbacks used by both sampling loops.
+const watchdog = setTimeout(() => {
+  console.error('Benchmark timed out. Keep the desktop unlocked and the test window visible.')
+  void browser.close()
+}, 120_000)
 try {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'no-preference' })
+  // Compare the browser's own callback cadence with a moving camera. Sample
+  // the empty page before loading the game so weather cannot affect the control.
+  const emptyPage = visible ? summarize(await page.evaluate(async () => {
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
+    for (let i = 0; i < 10; i++) await frame()
+    const times = []
+    for (let i = 0; i <= 120; i++) times.push(await frame())
+    return times.slice(1).map((time, i) => time - times[i])
+  })) : undefined
+  if (emptyPage) console.log('Empty page', emptyPage)
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('crash', () => errors.push('Browser page crashed'))
@@ -76,6 +92,11 @@ try {
     throw new Error('Unexpected WebGL drawing buffer size')
   }
 
+  // Start at settled dusk with weather running. Archived builds predate this control.
+  const lighting = page.locator('[data-action="time"]')
+  if (await lighting.count()) {
+    await page.locator('[data-action="time"][aria-pressed="true"][aria-busy="false"]').waitFor()
+  }
   await page.evaluate(replay, 'lap')
   const runs = []
   for (let i = 0; i < 3; i++) {
@@ -86,7 +107,7 @@ try {
   }
   const summary = summarize(runs.flatMap(run => Object.values(run.intervalsMs).flat()))
   const result = {
-    route: 'yard-v1', revision, buildSha256: hash.digest('hex'), profile,
+    route: 'yard-v1', revision, buildSha256: hash.digest('hex'), profile, visible, emptyPage,
     os: platform() + ' ' + release(), cpu: cpus()[0].model, memoryGiB: Number((totalmem() / 2 ** 30).toFixed(1)),
     browser: (channel === 'msedge' ? 'Edge ' : 'Chromium ') + browser.version(),
     args: args.map(arg => arg.startsWith('--use-adapter-luid=') ? '--use-adapter-luid=<selected>' : arg),
@@ -101,5 +122,6 @@ try {
   await writeFile(output + '/frames.json', JSON.stringify(result, null, 2) + '\n')
   console.log('All passes', summary)
 } finally {
+  clearTimeout(watchdog)
   await browser.close()
 }

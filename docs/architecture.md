@@ -2,7 +2,7 @@
 
 [Open the demo](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Technical design](technical-design.md) · [Roadmap](roadmap.md)
 
-**Phase 1 through task 1.4 · 12 December 2026.** The demo lets you explore one static freight yard and select four buildings. GitHub Pages serves the files. Everything else runs in the browser, and a reload returns you to the initial view. There is no game server, account, saved progress or mission clock.
+**Phase 1 through task 1.5 · 12 December 2026.** The demo lets you explore the [winter freight yard](winter-yard.md), select four buildings and watch the light change while snow falls and the locomotive vents steam. GitHub Pages serves the files. Everything else runs in the browser, and a reload returns you to the initial view. There is no game server, account, saved progress or mission clock.
 
 **Start with the workshop.** Open the demo, press **1** to select the workshop and **E** to turn the yard. The building stays in the same place in the world. The camera moves and the interface draws a new outline. Follow that action through the code below.
 
@@ -10,6 +10,7 @@
 | --- | --- |
 | Which code owns each part of the demo? | [Runtime map](#runtime-map) |
 | What happens between opening the page and seeing the train? | [Startup](#startup) and [Building the yard](#building-the-yard) |
+| Why can I switch to dusk while the steam is frozen? | [Snow, steam and dusk](#snow-steam-and-dusk) and [Frame scheduling](#frame-scheduling) |
 | How do clicks, camera turns and outlines stay in sync? | [Selecting a building](#selecting-a-building), [Camera coordinates](#camera-coordinates) and [Frame scheduling](#frame-scheduling) |
 | How does a change reach players? | [Build and delivery](#build-and-delivery) and [Verification](#verification) |
 | Where should I make a change? | [Change guide](#change-guide) |
@@ -27,9 +28,9 @@ flowchart TD
     Sites --> Scene["Babylon.js scene"]
     Input["Pointer and keyboard"] --> Controls["Controls and view state"]
     Rules -->|Next site| Controls
-    Controls -->|View| Scene
+    Controls -->|View, weather time and dusk| Scene
     Scene -->|Picked site| Controls
-    Controls -->|View and selection| Panel["Interface"]
+    Controls -->|View, selection and button states| Panel["Interface"]
     Text["German text"] --> Panel
     Scene --> Canvas["WebGL 2 canvas"]
     Panel --> Overlay["HTML and SVG overlay"]
@@ -40,11 +41,12 @@ flowchart TD
 | Owner | Responsibility and lifetime |
 | --- | --- |
 | [Yard content](../src/content/yard.ts) | Defines the ordered `sites` array, track offsets and yard extent. Each site has an ID, X/Z position, width, depth and height. The renderer and interface refer to the same objects. |
-| [Controls](../src/ui/controls.ts) | Hold the current view, viewport size, selected and hovered sites, drag, pending turn and frame request for the lifetime of the page. The workshop starts selected. |
+| [Controls](../src/ui/controls.ts) | Hold the view, viewport size, selection, hover, drag and pending turn. Schedule frames and track weather time, pause state, target lighting and fade progress. The workshop starts selected. |
 | [Selection logic](../src/simulation/selection.ts) | `adjacentSite` computes the next or previous site, wrapping at either end. It stores no state. With no selection, moving forward chooses the first site and moving back chooses the last. This is the entire simulation layer today. |
 | [View calculations](../src/presentation/view.ts) | Convert between world and screen coordinates. Pan, zoom and reveal return new views. These functions run without Babylon.js or a browser. |
-| [Scene](../src/presentation/scene.ts) | Owns the engine, camera, meshes, textures, material, mesh-to-site mapping and last rendered view. |
-| [Interface](../src/ui/panel.ts) | Owns the visible controls and caches the previous site to avoid rebuilding its label and icon each frame. The overlay's `hidden` flag records photo mode. The dialog's `open` flag records help mode. |
+| [Scene](../src/presentation/scene.ts) | Owns the engine, camera, meshes, textures, materials and mesh-to-site mapping. Caches the view, weather time and lighting of the last draw. |
+| [Weather](../src/presentation/weather.ts) | Builds a transparent mesh and its shader material at startup. The scene supplies elapsed seconds, lighting and scale. The GPU computes the current position of each flake and puff. |
+| [Interface](../src/ui/panel.ts) | Updates the atmosphere buttons and caches the previous site to avoid rebuilding its label and icon each frame. The overlay's `hidden` flag records photo mode. The dialog's `open` flag records help mode. |
 
 The [German resource](../src/content/de.ts) maps English keys such as `de.buildings.workshop` to player-facing text. [Icons](../src/ui/icons.ts) use the same site IDs. A translated label can change without changing a selection or test. [CSS](../src/ui/style.css) handles the layout, keyboard focus, pointer feedback and locally bundled fonts.
 
@@ -62,7 +64,7 @@ sequenceDiagram
     Main->>Page: Show loading status
     Main->>Yard: Initialize WebGL 2
     alt Scene ready
-        Yard->>Yard: Build scene and compile shader
+        Yard->>Yard: Build scene and compile both materials
         Yard-->>Main: Return scene operations
         Main->>UI: Connect canvas and overlay
         UI->>Yard: Resize drawing buffer
@@ -74,7 +76,7 @@ sequenceDiagram
     end
 ```
 
-The renderer exposes four operations. `resize` updates the drawing buffer and invalidates the last frame. `render` draws a view. `pick` translates a screen position to a site or `null`. `onRestore` registers a callback for WebGL context restoration.
+The renderer exposes four operations. `resize` updates the drawing buffer and invalidates the last frame. `render` takes the view, viewport size, weather time in seconds and a dusk value from 0 to 1. `pick` translates a screen position to a site or `null`. `onRestore` registers a callback for WebGL context restoration.
 
 **Two recovery paths.** A startup exception produces an English console diagnostic and a German retry button that reloads the page. After successful startup, a restored graphics context uses the same resize handler as a window resize. It recalculates the viewport and requests a fresh frame. The input listeners are installed once per page.
 
@@ -84,24 +86,38 @@ A **mesh** is a collection of triangles. [`Batch`](../src/presentation/geometry.
 
 ```mermaid
 flowchart TD
-    Models["Train, district and buildings"] --> Groups["Geometry batches"]
+    Models["Train, people, district and buildings"] --> Groups["Geometry batches"]
     Groups --> Bake["Bake surface heights"]
-    Groups --> Meshes["Seven scene meshes"]
+    Groups --> Meshes["Seven opaque meshes"]
     Ground["Ground plane"] --> Meshes
-    Meshes --> Vert["Vertex shader"]
-    Vert --> Frag["Fragment shader"]
+    Meshes --> Frag["Scenery shaders"]
     Bake -->|Shadow texture| Frag
     Snow["Snow, ruts and footprints"] -->|Ground texture| Frag
-    Frag --> Output["Canvas pixels"]
+    Frag -->|Colour and depth| Blend["Depth test and blend"]
+    Sources["Flakes, steam and lights"] --> Air["One transparent mesh"]
+    Air --> Weather["Weather shaders"]
+    Weather --> Blend
+    Blend --> Output["Canvas pixels"]
 ```
 
-1. **Place the models.** [Railway](../src/presentation/railway.ts) builds the tracks, locomotive and wagons. [District](../src/presentation/district.ts) places ruins, trees, poles, freight and lamps. [Buildings](../src/presentation/buildings.ts) supplies the factory shells, sheds, depot, water tower and fixtures. Seeded variation keeps the layout stable across reloads.
+1. **Place the models.** [Railway](../src/presentation/railway.ts) builds the tracks, locomotive and wagons. [Winter figures](../src/presentation/figures.ts) adds the people and luggage to the railway batch. [District](../src/presentation/district.ts) places ruins, trees, poles, freight, lamps and a brazier. [Buildings](../src/presentation/buildings.ts) supplies the factory shells, sheds, depot, water tower and fixtures. Seeded variation keeps the layout stable across reloads.
 2. **Prepare the lighting.** [Shadow baking](../src/presentation/shadows.ts) projects the model triangles into a 2048 × 2048 texture. Red stores the highest surface seen from above. Green stores the height along the light direction. Heights use twelfths of a metre, so a byte can represent up to 21.25 m. Camera turns reuse this texture.
-3. **Paint the ground.** [Snow generation](../src/presentation/snow.ts) draws a second 2048 × 2048 texture in yard coordinates. Rails and building footprints guide the wear patterns. The snow is painted on the ground. Falling snow is scheduled for [task 1.5](roadmap.md#phase-1).
-4. **Create seven meshes.** The railway, district and ground each form one fixed mesh excluded from picking. The workshop, store, depot and tower each get a separate selectable mesh. The depot's platform belongs to its mesh. All seven share one material.
-5. **Draw the scene.** The [vertex shader](../src/presentation/yard.vert) projects vertices through the camera. The [fragment shader](../src/presentation/yard.frag) colours visible surfaces using the material code, snow and shadow textures, lamp positions, fog and grain. The concept images only serve as [visual references](concepts/README.md).
+3. **Paint the ground.** [Snow generation](../src/presentation/snow.ts) draws a second 2048 × 2048 texture in yard coordinates. Rails and building footprints guide the wear patterns. This texture stays fixed as flakes fall.
+4. **Group the scenery.** The railway, district and ground each form one fixed mesh excluded from picking. The workshop, store, depot and tower each get a separate selectable mesh. The depot's platform belongs to its mesh. All seven share one material.
+5. **Draw solid surfaces.** The [vertex shader](../src/presentation/yard.vert) projects vertices through the camera. The [fragment shader](../src/presentation/yard.frag) combines the material code and baked textures with weathered plaster, wood grain, snow cover and steel reflections. It lights surfaces near the lamps, brazier and headlamp. The concept images only serve as [visual references](concepts/README.md).
+6. **Blend the atmosphere.** The eighth mesh carries snow, steam and light haze. It tests against the depth of the solid scenery so the roof can hide a flake behind it. The mesh never writes to the depth buffer or intercepts a click.
 
-**A constraint for moving models.** Meshes have frozen world matrices, the lighting bake assumes stationary geometry and the shader uses vertex positions as world coordinates. Moving the train will require separating it from the rails and revisiting these assumptions, including the headlamp position in the shader.
+**A constraint for moving models.** The scenery uses frozen world matrices, baked shadows and vertex positions in world coordinates. Moving the train will require separating it from the rails and people, updating its shadow and moving the headlamp and steam sources with it.
+
+### Snow, steam and dusk
+
+The [weather builder](../src/presentation/weather.ts) allocates four vertices and two triangles per particle. Each set of four vertices shares a source position, effect type, starting phase and two seeded variations. The GPU reuses these buffers on every frame.
+
+- **Motion.** The [weather vertex shader](../src/presentation/weather.vert) moves the particle centres in yard coordinates. Snow falls in a crosswind. Exhaust rises from the stack and smaller wisps spread from the locomotive's cylinders. Lamp haze stays at the fixtures. The shader expands each centre into a rectangle facing the camera, using the current drawing buffer scale.
+- **Appearance.** The [weather fragment shader](../src/presentation/weather.frag) softens the edges of the flakes and light pools. Three scales of noise give the steam uneven edges. The glow around each light and the illumination of nearby solid surfaces use the same dusk value.
+- **Independent controls.** **F** freezes or resumes the weather clock. **T** reverses the lighting transition from its current point, even when the weather is frozen. A full fade takes seven seconds of accumulated animation time. The opening fade starts partway towards dusk. The time button's `aria-pressed` reports the target and `aria-busy` reports whether the fade is underway.
+
+These are presentation controls. A future mission can drive lighting from simulation events without letting a player change the delivery deadline by freezing the snow.
 
 ## Selecting a building
 
@@ -146,39 +162,47 @@ The camera uses **orthographic projection**. Two equal buildings appear the same
 
 ## Frame scheduling
 
-The [controls](../src/ui/controls.ts) request frames when state changes. They combine requests that arrive before the next browser frame. A camera turn keeps requesting frames until it finishes. When the yard is idle, there is no continuous game loop.
+The [controls](../src/ui/controls.ts) share a single pending `requestAnimationFrame` callback between input, camera turns, lighting and weather. Input and camera turns get the next available frame. When only the atmosphere is changing, the callback waits for at least 32 ms between draws, about 30 draws per second on a 60 Hz display.
 
 ```mermaid
 flowchart TD
-    Event["Input, resize or restore"] --> Queue["Request one frame"]
-    Queue --> Step["Advance active turn"]
-    Step --> Dirty{"New view?"}
+    Event["Input, resize, restore or tab shown"] --> Queue["Request one frame"]
+    Queue --> Due{"Input, turn or 32 ms elapsed?"}
+    Due -->|No| Queue
+    Due -->|Yes| Step["Advance turn, light and active weather"]
+    Step --> Dirty{"View or atmosphere changed?"}
     Dirty -->|Yes| Render["Draw 3D scene"]
-    Dirty -->|No| Panel["Update visible overlay"]
+    Dirty -->|No| Panel["Refresh overlay if needed"]
     Render --> Panel
-    Panel --> More{"Turning?"}
+    Panel --> More{"Turning, fading or weather running?"}
     More -->|Yes| Queue
     More -->|No| Idle["Wait for another event"]
 ```
 
-A normal turn eases the target and bearing over 300 ms. Reduced motion jumps to the destination. A new turn builds on the pending destination. On each `requestAnimationFrame` callback, the renderer compares `x`, `z`, `turn` and `zoom` with the last view. The first frame and a resize always count as a new view. A change to hover or the selection label alone can reuse the existing 3D image.
-
-An animated object that moves under a stationary camera will need a frame request **and** a way to invalidate the cached scene. An idle view cannot establish the frame rate during play.
+- **Camera.** A turn eases the target and bearing over 300 ms. A new turn builds on the pending destination. The renderer recomputes the camera and particle scale when `x`, `z`, `turn` or `zoom` changes, on the first frame and after a resize.
+- **Redraws.** A change to weather time or lighting redraws the scene even if the camera stays still. Weather alone leaves the selection, minimap and camera controls untouched. When the view, time and lighting all match the previous draw, an interface update can reuse the existing 3D image.
+- **Pauses.** With weather frozen and no turn or fade in progress, scheduling stops until the next event. Hiding the tab cancels the pending callback and resets the time reference. The weather and fade advance by at most 100 ms per draw to avoid large jumps after a stall.
+- **Reduced motion.** The demo opens at dusk with the weather frozen. Turning and switching the light are immediate. Players can still resume snow and steam. Enabling reduced motion during a turn or fade settles it at its destination and freezes the weather.
 
 ### Measuring camera movement
 
-The [benchmark runner](../tools/benchmark/run.mjs) uses Playwright to load the production files from disk and check the WebGL renderer and drawing buffer. It runs separately from the game and GitHub Actions. The [camera route](../tools/benchmark/camera.mjs) sends ordinary keyboard and wheel events to the game. It checks the projected workshop outline after each draw and reads the compass to detect the end of each animated turn.
+The [benchmark runner](../tools/benchmark/run.mjs) uses Playwright to load the production files from disk and check the WebGL renderer and drawing buffer. It runs separately from GitHub Actions. It waits for the opening fade to finish and leaves snow and steam running. Archived builds without lighting controls skip the fade check. The [camera route](../tools/benchmark/camera.mjs) sends ordinary keyboard and wheel events to the game. It checks the projected workshop outline after each draw and reads the compass to detect the end of each animated turn.
 
 ```mermaid
-flowchart LR
-    Build["Local build"] --> Check["Check GPU and resolution"]
-    Check --> Warm["One warm-up lap"]
+flowchart TD
+    Browser{"Visible browser?"} -->|Yes| Empty["Measure empty page"]
+    Browser -->|No| Build["Load local build"]
+    Empty --> Build
+    Build --> Check["Check GPU and resolution"]
+    Check --> Warm["Wait for dusk and run one warm-up lap"]
     Warm --> Laps["Three timed laps"]
     Laps --> Stats["Pool frame intervals"]
     Stats --> Save["Local JSON and two untimed captures"]
 ```
 
-The [statistics module](../tools/benchmark/stats.mjs) summarizes intervals between browser animation callbacks. The [baseline report](performance-baseline.md) explains how to rerun the route and interpret stalls. The tool leaves the original game loop and the published site unchanged.
+Set `BENCHMARK_VISIBLE=1` to open a browser window and measure 120 empty-page frame intervals before loading the game. This gives a reference for the browser's own callback rate on that display. The default headless run skips that step. Compare like browser modes, GPUs and resolutions when reading the [original baseline](performance-baseline.md) and [winter yard review](winter-yard.md).
+
+The [statistics module](../tools/benchmark/stats.mjs) summarizes intervals between browser animation callbacks. These intervals include time spent waiting for the browser to schedule the next frame. Measuring GPU time or verifying what reached a physical display requires separate instrumentation.
 
 ## Build and delivery
 
@@ -207,11 +231,11 @@ flowchart TD
 | Check | What it establishes | What still needs review |
 | --- | --- | --- |
 | [Vitest](../tests/unit/view.test.ts) | Projection, bounded drag and zoom, cursor anchoring, site cycling and workshop visibility at 720p and 1080p. | Actual mesh hits and screen appearance. |
-| [Playwright](../tests/browser/yard.spec.ts) | Real canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. | Pixel accuracy, animated turns, context restoration and other browser engines. |
+| [Playwright](../tests/browser/yard.spec.ts) | Canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. Also checks the time and freeze controls, a live change to reduced motion and rendered pixels around the stack when changing light, pausing and resuming. | Full fade duration, particle paths, colour and silhouette quality, context restoration and other browser engines. |
 | [Statistics tests](../tests/unit/benchmark.test.mjs) | Elapsed-time FPS, percentiles, rounding, stall counts and invalid input. | Actual browser frame pacing. |
-| [Hardware review](performance-baseline.md) | The initial review checked workshop selection. The benchmark records camera motion and stalls at two resolutions. | Frame presentation on a monitor, the cause of long frames and the cost of the detailed scene. |
+| [Hardware review](winter-yard.md) | The [baseline](performance-baseline.md) and winter yard runs use the same camera route to compare frame intervals and stalls. Screenshots support visual checks. | Frame presentation on a monitor and the cost of the planned flyover, presets and full mission. |
 
-The browser suite uses headless Chromium with software rendering and reduced motion. Its default viewport is 1280 × 720. A second case uses 1024 × 640 at 125% scaling. Failure screenshots go to `test-results/`. The workflow tests a local copy of the build. After publication, open the public URL to check the live site.
+The browser suite uses headless Chromium with software rendering. Most tests use reduced motion. The animated yard test starts with normal motion. The default viewport is 1280 × 720 and the scaled laptop case uses 1024 × 640 at 125% scaling. Failure screenshots go to `test-results/`. The workflow tests a local copy of the build. After publication, open the public URL to check the live site.
 
 ## Change guide
 
@@ -221,6 +245,8 @@ The browser suite uses headless Chromium with software rendering and reduced mot
 | Add a selectable building | Extend the site data, [model dispatch](../src/presentation/scene.ts), [name](../src/content/de.ts) and [icon](../src/ui/icons.ts). | Review the four-key limit, help text, site order and projected silhouette. Test pointer and keyboard selection. |
 | Adjust camera pitch or framing | Start with [view calculations](../src/presentation/view.ts). | Compare the 3D camera, roof outline and minimap at both zoom limits. If the canvas moves inside a page, subtract its screen offset before picking. |
 | Change a surface or lamp | Follow [surface codes](../src/presentation/geometry.ts) and [lamp coordinates](../src/presentation/buildings.ts) into the [fragment shader](../src/presentation/yard.frag). | Keep material codes and the height encoding in sync with the shader. Check the lit surface and the roof above it. |
+| Change steam, snow or haze | Start with the [particle sources](../src/presentation/weather.ts) and [motion shader](../src/presentation/weather.vert). | Check depth against the train and roofs at every bearing. Repeat at both zoom limits, with weather frozen and running. |
+| Move a person | Edit the poses and locations in [winter figures](../src/presentation/figures.ts). | Check boot height against the platform and snow, clearance from freight and coat silhouettes at 720p. |
 | Change the interface | Follow [controls](../src/ui/controls.ts) into the [panel](../src/ui/panel.ts) and [styles](../src/ui/style.css). | Exercise keyboard focus, reduced motion, narrow windows and photo mode. Keep German strings in content and developer material in English. |
 
 ## Planned mission architecture

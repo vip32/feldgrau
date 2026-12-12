@@ -55,6 +55,10 @@ The interface uses [Oswald](https://github.com/googlefonts/OswaldFont) and [IBM 
 
 The [task 1.4 captures](../performance-baseline.md#screenshots) show the same original yard at 720p and 1080p. Playwright captured each view directly in Chromium or Edge after the timed runs. Compare the workshop outline, track spacing and German controls against [03](03-stalingrad.png) and [06](06-gameplay.png). The JPEGs document framing and legibility. They cannot show stutter or the cost of planned effects.
 
+## Winter yard captures · 12 December 2026
+
+The [task 1.5 review](../winter-yard.md) pairs [afternoon](../prototype/winter-afternoon.jpg) and [dusk](../prototype/winter-dusk.jpg) with the same camera. The [closer view](../prototype/winter-coats.jpg) shows two different coat lengths beside the brazier. Playwright captured these JPEGs from the running game in Chromium at 1280 × 720. The team built the models and shaders for FELDGRAU using [03](03-stalingrad.png), [06](06-gameplay.png) and [09](09-winter.png) as visual guidance. The figures are posed miniatures. The [asset record](../winter-yard.md#asset-record) covers provenance and limits on reuse.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

@@ -1,4 +1,4 @@
-/** @file Exercises the built yard in Chromium, including camera controls, selection and startup errors. */
+/** @file Exercises the built yard in Chromium, including camera, weather, selection and startup errors. */
 
 import { expect, test, type Page } from '@playwright/test'
 import { de } from '../../src/content/de'
@@ -63,6 +63,58 @@ test('drag, keyboard pan, wheel zoom, and reset change the view while retaining 
   await expect(page.locator('#object')).toHaveText(de.buildings.workshop)
 })
 
+test('reduced motion starts at dusk and lets players resume snow and steam', async ({ page }) => {
+  await openYard(page)
+  const time = page.locator('[data-action="time"]')
+  const freeze = page.locator('[data-action="freeze"]')
+  await expect(time).toHaveAttribute('aria-pressed', 'true')
+  await expect(time).toContainText(de.dusk)
+  await expect(freeze).toHaveAccessibleName(de.resume + ' (F)')
+
+  await time.click()
+  await expect(time).toHaveAttribute('aria-pressed', 'false')
+  await expect(time).toHaveAttribute('aria-busy', 'false')
+  await expect(time).toContainText(de.afternoon)
+  await expect(freeze).toHaveAccessibleName(de.resume + ' (F)')
+  await freeze.click()
+  await expect(freeze).toHaveAccessibleName(de.freeze + ' (F)')
+  await page.keyboard.press('f')
+  await expect(freeze).toHaveAccessibleName(de.resume + ' (F)')
+  await page.keyboard.press('t')
+  await expect(time).toHaveAttribute('aria-pressed', 'true')
+  await expect(time).toContainText(de.dusk)
+  await expect(page.locator('#object')).toHaveText(de.buildings.workshop)
+  await expect(page.locator('#selected')).toBeInViewport({ ratio: 1 })
+})
+
+test.describe('animated yard', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('a live motion change settles the light and stops snow and steam until resumed', async ({ page }) => {
+    await openYard(page)
+    const time = page.locator('[data-action="time"]')
+    const freeze = page.locator('[data-action="freeze"]')
+    await expect(freeze).toHaveAccessibleName(de.freeze + ' (F)')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(time).toHaveAttribute('aria-busy', 'false')
+    await expect(freeze).toHaveAccessibleName(de.resume + ' (F)')
+    // Sample the stack and platform away from the controls. Compare within
+    // this run so differences in graphics drivers do not require new fixtures.
+    const stack = () => page.screenshot({ clip: { x: 500, y: 190, width: 220, height: 160 } })
+    const dusk = await stack()
+    await page.keyboard.press('t')
+    await expect(time).toHaveAttribute('aria-busy', 'false')
+    await expect(time).toContainText(de.afternoon)
+    const still = await stack()
+    expect(still.equals(dusk)).toBe(false)
+    expect((await stack()).equals(still)).toBe(true)
+    await page.keyboard.press('f')
+    await expect.poll(async () => (await stack()).equals(still)).toBe(false)
+    await page.keyboard.press('f')
+    await expect(freeze).toHaveAccessibleName(de.resume + ' (F)')
+  })
+})
+
 test.describe('scaled laptop display', () => {
   test.use({ viewport: { width: 1024, height: 640 }, deviceScaleFactor: 1.25 })
 
@@ -92,8 +144,12 @@ test('help captures shortcuts and photo mode hides the interface while keeping c
   const dialog = page.getByRole('dialog', { name: de.help })
   await expect(dialog).toBeVisible()
   await page.keyboard.press('q')
+  await page.keyboard.press('t')
+  await page.keyboard.press('f')
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
+  await expect(page.locator('[data-action="time"]')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('[data-action="freeze"]')).toHaveAccessibleName(de.resume + ' (F)')
   await page.getByRole('button', { name: de.photo }).click()
   await expect(page.locator('#overlay')).toBeHidden()
   await expect(page.locator('#yard')).toBeVisible()

@@ -10,6 +10,7 @@ const actions = {
   previous: ['left', ''], next: ['right', ''], rotateLeft: ['turn', 'Q'], rotateRight: ['turn', 'E'],
   zoomOut: ['minus', '−'], zoomIn: ['plus', '+'], reset: ['home', 'R'], photo: ['camera', 'P'],
   help: ['help', 'H'], close: ['close', 'Esc'],
+  time: ['dusk', 'T'], freeze: ['freeze', 'F'],
 } as const
 export type Action = keyof typeof actions | 'zoomReset' | 'focus'
 
@@ -64,6 +65,7 @@ export function panel(overlay: HTMLElement) {
       <p>${de.chapter}</p>
     </header>
     <div class="tools">
+      <div class="plate actions sky">${button('time')}${button('freeze')}</div>
       <div class="plate actions">${button('photo')}${button('help')}</div>
       <div class="compass" aria-hidden="true">
         <svg viewBox="-40 -40 80 80">
@@ -101,6 +103,19 @@ export function panel(overlay: HTMLElement) {
   const needle = get('#needle'), zoom = get('[data-action="zoomReset"]')
   const counter = get('#count'), name = get('#object'), emblem = get('#emblem')
   const focus = get<HTMLButtonElement>('[data-action="focus"]')
+  const time = get<HTMLButtonElement>('[data-action="time"]')
+  const freeze = get<HTMLButtonElement>('[data-action="freeze"]')
+  function atmosphere(dusk: boolean, paused: boolean, fading: boolean) {
+    const phase = dusk ? 'dusk' : 'afternoon'
+    time.innerHTML = icon(phase) + '<span>' + de[phase] + '</span>'
+    time.setAttribute('aria-label', de[phase] + ' · ' + time.title)
+    time.setAttribute('aria-pressed', String(dusk))
+    time.setAttribute('aria-busy', String(fading))
+    const action = paused ? 'resume' : 'freeze'
+    freeze.innerHTML = icon(action)
+    freeze.title = de[action] + ' (F)'
+    freeze.setAttribute('aria-label', freeze.title)
+  }
   let previous: Site | null | undefined
 
   /**
@@ -122,5 +137,5 @@ export function panel(overlay: HTMLElement) {
     hover.setAttribute('points', hovered && hovered !== site ? silhouette(hovered, view, size) : '')
     renderMap(view, size, site)
   }
-  return { render, dialog, map }
+  return { render, dialog, map, atmosphere }
 }

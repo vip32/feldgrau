@@ -23,25 +23,63 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   let view: View = { ...home }
   let transition: { from: View; to: View; start: number } | null = null
   let frame = 0
+  let dirty = false
+  let paused = motion.matches
+  let seconds = 0
+  let dusk = true
+  let phase = motion.matches ? 1 : .15
+  let previousTime: number | null = null
+  function updateSky() {
+    ui.atmosphere(dusk, paused, phase !== Number(dusk))
+  }
+  updateSky()
 
-  // No animation loop when the static scene is idle.
-  function draw() {
+  // Camera input gets the next available frame. Weather alone runs at most
+  // about 30 times per second and leaves the DOM and picking state alone.
+  function draw(time: number) {
     frame = 0
+    const elapsed = previousTime === null ? 0 : Math.min(100, time - previousTime)
+    if (!dirty && !transition && elapsed < 32) {
+      frame = requestAnimationFrame(draw)
+      return
+    }
+    previousTime = time
+    if (!paused) seconds += elapsed / 1000
+    const fading = phase !== Number(dusk)
+    phase = motion.matches ? Number(dusk) : clamp(phase + (dusk ? 1 : -1) * elapsed / 7000, 0, 1)
     if (transition) {
       const { from, to, start } = transition
       const t = Math.min(1, (performance.now() - start) / 300)
       const ease = t * t * (3 - 2 * t)
       view = { ...to, x: from.x + (to.x - from.x) * ease, z: from.z + (to.z - from.z) * ease,
         turn: from.turn + (to.turn - from.turn) * ease }
-      if (t < 1) requestDraw()
-      else transition = null
+      if (t === 1) transition = null
+      dirty = true
     }
-    yard.render(view, size)
-    if (!overlay.hidden) ui.render(view, size, selected, hovered)
+    yard.render(view, size, seconds, phase * phase * (3 - 2 * phase))
+    if (fading && phase === Number(dusk)) updateSky()
+    if (dirty && !overlay.hidden) ui.render(view, size, selected, hovered)
+    dirty = false
+    if (transition || !paused || phase !== Number(dusk)) frame = requestAnimationFrame(draw)
+    else previousTime = null
   }
   function requestDraw() {
-    if (!frame) frame = requestAnimationFrame(draw)
+    dirty = true
+    if (!frame && !document.hidden) frame = requestAnimationFrame(draw)
   }
+  motion.addEventListener('change', () => {
+    paused = motion.matches
+    if (motion.matches) settle()
+    updateSky()
+    requestDraw()
+  })
+  document.addEventListener('visibilitychange', () => {
+    previousTime = null
+    if (document.hidden) {
+      cancelAnimationFrame(frame)
+      frame = 0
+    } else requestDraw()
+  })
   function move(next: View) {
     transition = null
     view = next
@@ -90,6 +128,13 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       case 'zoomOut': zoom(1 / 1.16); break
       case 'zoomReset': zoom(1 / view.zoom); break
       case 'reset': move({ ...home }); break
+      case 'time':
+      case 'freeze':
+        if (key === 'time') dusk = !dusk
+        else paused = !paused
+        updateSky()
+        requestDraw()
+        break
       case 'help': ui.dialog.showModal(); break
       case 'close': ui.dialog.close(); break
       case 'photo':
@@ -163,6 +208,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   const bindings: Record<string, Action> = {
     q: 'rotateLeft', e: 'rotateRight', '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut',
     r: 'reset', home: 'reset', ' ': 'focus', p: 'photo', h: 'help', '?': 'help',
+    t: 'time', f: 'freeze',
   }
   const steps: Record<string, [number, number]> = {
     arrowup: [0,-1], w: [0,-1], arrowdown: [0,1], s: [0,1],

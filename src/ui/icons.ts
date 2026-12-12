@@ -1,6 +1,10 @@
 /** @file Defines control and building icons on a shared 24-unit SVG grid. */
 
 const paths = {
+  dusk: 'M2 17H22M5 21H19M6 17A6 6 0 0 1 18 17M12 3V7M2 8L5 11M22 8L19 11',
+  afternoon: 'M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12ZM12 1V5M12 19V23M1 12H5M19 12H23M4 4L7 7M17 17L20 20M4 20L7 17M17 7L20 4',
+  freeze: 'M7 4H9V20H7ZM15 4H17V20H15Z',
+  resume: 'M7 4L20 12L7 20Z',
   left: 'M15 5L8 12L15 19',
   right: 'M9 5L16 12L9 19',
   plus: 'M4 12H20M12 4V20',

@@ -3,6 +3,21 @@
 import { Batch, randomSequence, surface as mat, type XYZ } from './geometry'
 import { addLamps, factory } from './buildings'
 
+// A small coal basket lights the two coats beside the warehouse.
+export const brazier: XYZ = [.98, .92, -22.67]
+
+function coalBasket(b: Batch) {
+  const [x, y, z] = brazier
+  for (const h of [.19, .45, .76]) b.cylinder(x, h, z, .24 + h * .12, .063, 0x383435, 'y', 12)
+  b.cylinder(x, .53, z, .22, .42, 0xa9441b, 'y', 12, .3, mat.lit)
+  for (let i = 0; i < 12; i++) {
+    const u = Math.cos(i * Math.PI / 6), v = Math.sin(i * Math.PI / 6)
+    b.beam([x + u * .22, 0, z + v * .22], [x + u * .34, .8, z + v * .34], .075, 0x302a2a)
+    b.box(x + u * .18, y - .16, z + v * .18, .16, .12, .14,
+      i % 3 ? 0x432822 : 0xffad48, i % 3 ? 0 : mat.lit, i, i * .3)
+  }
+}
+
 function telegraph(b: Batch, z: number) {
   const wood = 0x4c3b32
   for (let x = -54; x <= 54; x += 18) {
@@ -25,10 +40,15 @@ function tree(b: Batch, x: number, z: number, seed: number) {
   for (let i = 0; i < 11; i++) {
     const t = i * 2.4, y = (.32 + random() * .54) * h
     const u = Math.cos(t), v = Math.sin(t)
-    const end: XYZ = [x + u * 1.37, y + 1.6, z + v * 1.37]
-    b.beam([x, y, z], end, .074, trunk)
+    const reach = .65 + random() * .8
+    const fork: XYZ = [x + u * reach * .64, y + .81, z + v * reach * .64]
+    const end: XYZ = [x + u * reach, y + 1.2 + random() * .84, z + v * reach]
+    b.beam([x, y, z], fork, .097, trunk)
+    b.beam(fork, end, .061, trunk)
     for (const s of [-1, 1]) {
-      b.beam(end, [end[0] + u * .59 + s * .47, y + 2.12 + random(), end[2] + v * .72], .04, trunk)
+      const tip: XYZ = [end[0] + u * .53 - v * s * .45, end[1] + .42 + random(), end[2] + v * .58 + u * s * .47]
+      b.beam(s < 0 ? fork : end, tip, .042, trunk)
+      b.beam(tip, [tip[0] + random() - .5, tip[1] + random() * .62, tip[2] + random() - .5], .026, trunk)
     }
   }
 }
@@ -60,15 +80,16 @@ export function district(b: Batch) {
   telegraph(b, -6.25)
   telegraph(b, 11.6)
   addLamps(b)
+  coalBasket(b)
 
   for (const [x, z] of [[-23, 9], [-31, 16], [-5, 17], [22, -13], [14, -23], [-23, -15],
-    [-25, -19], [33, 3], [35, 18], [-3, -28], [5, 34], [18, 30], [-33, -10]]) {
+    [-25, -19], [33, 3], [35, 18], [1, -28], [5, 34], [18, 30], [-33, -10]]) {
     tree(b, x, z, Math.round(random() * 10240))
   }
   // Railway stores on the platform and in the two courtyards.
   for (const [x, z, floor] of [[-18, 3.9, .88], [-8, 4, .88], [4, 4.2, .88], [-16, 11, 0],
     [17.6, -13, 0], [3, -15, 0], [-9, -15, 0], [-23, 4.6, 0], [19, 7, 0], [-12, 18, 0],
-    [9, 11.7, 0], [-32, -6, 0], [32, -19, 0], [-2, -24, 0], [1, 16.4, 0]]) {
+    [9, 11.7, 0], [-32, -6, 0], [32, -19, 0], [-3.6, -25.5, 0], [1, 16.4, 0]]) {
     for (let i = 0; i < 4; i++) {
       const px = x + (i % 3) * .94, y = floor + Math.floor(i / 3) * .95
       const pz = z + random() * .19

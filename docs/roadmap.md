@@ -4,13 +4,11 @@
 
 ## Current position
 
-**12 December 2026 · Phase 1 · Camera performance measured**
+**12 December 2026 · Phase 1 · Winter yard under review**
 
-Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Explore the stationary train, two sheds, platform, water tower and static factory ruins. The [baseline](performance-baseline.md) records how the simple yard handles camera movement before we add weather and animation.
+Open the [Stalingrad freight yard on GitHub Pages](https://vip32.github.io/feldgrau/) or [run it locally](../README.md#run-the-demo-locally). Watch the light fade over the train, then press **T** to change the light and **F** to pause or resume snow and steam. The [720p review](winter-yard.md) shows where to find the winter figures.
 
-**Next task · 1.5** — Check the Windows frame rate and HD 630 stalls in a visible browser. Then add detailed models, materials, lighting, steam, snow, dusk and winter figures in stages. Record asset rights and compare the workshop outline and coat silhouettes at 720p.
-
-**First demonstration · 1.3** — Open the yard in a desktop browser, rotate it four times, zoom to the platform and select the same shed from each angle. Use the [review guide](decisions.md#what-to-try) to judge scale and visibility while the buildings are still simple shapes.
+**Current task · 1.5** — The models, atmosphere and controls are in place. Compare the winter build with the [original yard](performance-baseline.md) on the reference hardware before moving to the flyover.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
@@ -136,6 +134,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | Phase 1 | Applied the [TypeScript documentation rules](../AGENTS.md#typescript-documentation) to all 20 files, including tests and configuration. Verified documentation on 21 exported functions and five public [mesh methods](../src/presentation/geometry.ts). Comparing the parsed files confirmed that the executable code stayed unchanged. |
 | 2026-12-12 | Phase 1 | Added the [architecture guide](architecture.md) and a separate [proposed radio decision](technical-design.md#mission-time-and-radio-decisions). Rendered the eight Mermaid diagrams locally. Verified both points in the [camera example](architecture.md#camera-coordinates) by clicking the workshop in Chromium at 1280 × 720. Task 1.4 remains next. |
 | 2026-12-12 | 1.4 | Recorded [24 timed laps and eight screenshots](performance-baseline.md) on three machines. At 720p the Iris Xe laptop averaged 60 fps in Chromium 159. At 1080p Edge 158 averaged 55.12 fps on the RTX 3080 and 37.95 fps on the default Radeon. Chromium 159 averaged 23.59 fps on the HD 630 with 42 intervals above 50 ms. Test the actual presets in 1.8. |
+| 2026-12-12 | 1.5 | Created the [winter yard and asset record](winter-yard.md). Checked the coats beside the brazier from four sides at 720p, verified 16 workshop picks with weather running and reviewed the visible browser baselines. Updated the [rendering and scheduling diagrams](architecture.md#building-the-yard). |
 
 ## How to update this plan
 

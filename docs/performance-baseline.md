@@ -27,7 +27,7 @@ The Radeon dropped from 55.25 to 37.95 fps as resolution increased. Its slowest 
 
 **Older desktop.** At 1080p on the HD 630, 42 long intervals accounted for 18.35 of the 29.08 measured seconds. They occurred during both zooms and turns. The three laps averaged 22.92, 22.98 and 24.95 fps. The slowest section started at 214° and included the zoom and the following turn (22.75 fps). The single longest pause occurred during the turn from 124°. At 720p all seven pauses above 50 ms occurred during turns.
 
-**Follow-up for task 1.5.** Repeat the route in a visible browser before adding effects. On Windows, compare an empty animation callback with the moving yard at 1080p and investigate the 720p pauses. On the HD 630, capture a performance trace at both resolutions and compare main thread and GPU activity during a pause. The measurements alone cannot tell us whether the stalls came from the scene, browser, driver or competing desktop activity. Test each new effect separately and keep the workshop outline and controls legible at 720p.
+**Follow-up for task 1.5.** The [winter yard review](winter-yard.md#hardware-checks) compares the original yard with an empty page in visible browsers and describes the HD 630 traces. The old headless results above remain the reference for that mode.
 
 ## Devices
 
@@ -53,7 +53,7 @@ Open a capture at its native resolution to inspect the controls and the outline 
 
 ## Repeat the test
 
-Use the [local setup](../README.md#run-the-demo-locally) with Node.js 24 and a hardware-accelerated Chromium browser. From a clean checkout, run one resolution at a time.
+Use the [local setup](../README.md#run-the-demo-locally) with Node.js 24 and a hardware-accelerated Chromium browser. Run one resolution at a time. To reproduce the original scene and runner together, use [revision 4bc0e49](https://github.com/vip32/feldgrau/commit/4bc0e49c0bffd6982ca3b753801e8b10ba91259d). Running these commands on the current branch measures the latest yard.
 
 ```sh
 npm ci
@@ -62,7 +62,7 @@ npm run benchmark -- low
 npm run benchmark -- medium
 ```
 
-The [runner](../tools/benchmark/run.mjs) uses the system Chromium on Linux and Microsoft Edge on Windows. Set `CHROMIUM_PATH` to an installed Chromium executable to override the default. It runs headless with GPU acceleration and normal animations. It rejects common software renderers, missing renderer information and incorrect buffer sizes. Check the printed GPU name before accepting a result.
+The [runner](../tools/benchmark/run.mjs) uses the system Chromium on Linux and Microsoft Edge on Windows. Set `CHROMIUM_PATH` to an installed Chromium executable to override the default. By default it runs headless with GPU acceleration and normal animations. The updated runner also supports [visible windows](winter-yard.md#hardware-checks). It rejects common software renderers, missing renderer information and incorrect buffer sizes. Check the printed GPU name before accepting a result.
 
 **Multiple GPUs.** For a specific GPU, set `BENCHMARK_RENDERER` to part of its name. The runner stops if the WebGL renderer does not match. On Windows you can also set `BENCHMARK_ADAPTER_LUID` to the adapter's current [high and low decimal values](https://chromium.googlesource.com/chromium/src/+/master/content/browser/gpu/gpu_data_manager_impl_private.cc) separated by a comma. This supplies a [browser launch option](https://chromium.googlesource.com/chromium/src/+/main/ui/gl/gl_switches.cc) for this run only. The report records the selected renderer and omits the local identifier.
 
