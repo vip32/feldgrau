@@ -4,6 +4,8 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { battleSound } from '../../src/presentation/battleSound'
 import { home } from '../../src/presentation/view'
 import { createRun, rules, ticksPerSecond, type BattleEvent, type Group } from '../../src/simulation/run'
+import { Session } from '../../src/simulation/session'
+import { finalDefeat } from '../../src/presentation/waveShot'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -19,10 +21,10 @@ function device() {
   const clips: Float32Array[] = []
   const context = {
     currentTime: 0, state: 'running',
-    createBuffer(_channels: number, length: number) {
+    createBuffer(_channels: number, length: number, rate: number) {
       const samples = new Float32Array(length)
       clips.push(samples)
-      return { getChannelData: () => samples }
+      return { duration: length / rate, getChannelData: () => samples }
     },
     createWaveShaper() { return { connect } },
     createBufferSource() {
@@ -156,6 +158,68 @@ test('slow frames drop old hits, a crowd shares a bounded channel and the raid c
   expect(pans.at(-1)!.value).toBeLessThan(0)
 })
 
+test('the first Soldier wave opens with a cry and keeps a distinct ending at normal and triple speed', async () => {
+  for (const speed of [1, 3] as const) {
+    const { context, voices } = device()
+    const sound = battleSound()
+    await sound.enable(context)
+    const game = new Session()
+    for (const id of ['store', 'depot']) {
+      game.order({ kind: 'occupy', id })
+      game.order({ kind: 'capacity', id })
+    }
+    game.speed = speed
+    game.toggle()
+    const { run } = game
+    const calls: number[] = []
+    let firstFall = 0
+    sound.update(run, home)
+    while (!run.cleared && run.tick < 65 * ticksPerSecond) {
+      game.advance(1000 / ticksPerSecond / speed)
+      if (!firstFall && run.fallen.length) firstFall = run.tick
+      Object.assign(context, { currentTime: run.tick / ticksPerSecond / speed })
+      const start = voices.length
+      sound.update(run, home, true, finalDefeat(run, 0))
+      for (const source of voices.slice(start)) {
+        if ([.71, .43, .56].includes(source.buffer!.duration)) calls.push(run.tick)
+        source.onended()
+      }
+    }
+    expect(calls[0]).toBe(firstFall)
+    expect(calls).toHaveLength(speed === 1 ? 2 : 1)
+    expect(voices.filter(v => v.buffer!.duration === 2.45)).toHaveLength(1)
+  }
+})
+
+function fallen(id: number, fellAt: number, lane = 0) {
+  return {
+    id, fellAt, lane, progress: .05, variant: 'line' as const, health: 0, maxHealth: 4, facing: 0,
+    lastShot: -100, lastHit: 0, entered: 0, travelTicks: 210,
+  }
+}
+
+test('only the latest fresh fall can sound and a pause never replays it', async () => {
+  const { context, voices, pans } = device()
+  const sound = battleSound()
+  await sound.enable(context)
+  const run = createRun()
+  sound.update(run, home)
+  run.fallen.push(fallen(1, 1))
+  run.tick = 7
+  sound.update(run, home)
+  expect(voices).toHaveLength(0)
+  run.fallen.push(fallen(2, 8), fallen(3, 9, 1))
+  run.tick = 10
+  sound.update(run, home)
+  expect(voices).toHaveLength(1)
+  expect(pans[0].value).toBeGreaterThan(0)
+  sound.silence()
+  Object.assign(context, { currentTime: 9 })
+  run.tick++
+  sound.update(run, home)
+  expect(voices).toHaveLength(1)
+})
+
 test('infantry calls rotate, respect seven real seconds and give way to a single wave cue', async () => {
   const { context, voices } = device()
   const sound = battleSound()
@@ -164,25 +228,22 @@ test('infantry calls rotate, respect seven real seconds and give way to a single
   sound.update(run, home)
   function fall(id: number, time: number, calls = true, clear = false) {
     Object.assign(context, { currentTime: time })
-    run.fallen.push({
-      id, fellAt: ++run.tick, lane: 0, progress: .7, variant: 'line', health: 0, maxHealth: 4, facing: 0,
-      lastShot: -100, lastHit: 0, entered: 0, travelTicks: 210,
-    })
+    run.fallen.push(fallen(id, ++run.tick))
     sound.update(run, home, calls, clear ? { ...home, kind: 'infantry' } : undefined)
   }
-  fall(1, 0)
-  expect(voices).toHaveLength(0)
-  fall(3, 1)
-  voices[0].onended()
-  fall(14, 7.9)
+  fall(1, 1)
   expect(voices).toHaveLength(1)
-  fall(25, 8)
+  expect(voices[0].buffer!.duration).toBe(.71)
+  voices[0].onended()
+  fall(2, 7.9)
+  expect(voices).toHaveLength(1)
+  fall(4, 8)
   voices[1].onended()
-  fall(36, 15, false)
+  fall(5, 15, false)
   expect(voices).toHaveLength(2)
-  fall(47, 16)
+  fall(6, 16)
   expect(new Set(voices.map(v => v.buffer)).size).toBe(3)
-  fall(58, 16.3, true, true)
+  fall(7, 16.3, true, true)
   sound.update(run, home, true, { ...home, kind: 'infantry' })
   expect(voices[2].stop).toHaveBeenCalledOnce()
   expect(voices).toHaveLength(4)

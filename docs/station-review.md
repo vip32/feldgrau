@@ -16,6 +16,7 @@ Try **Soldier, 1942**, with training off. Give the warehouse and freight shed th
 | --- | --- |
 | 00:23 | The first occupied approaches brighten seven seconds before arrival. Switch route guidance off and the gate stays visible. |
 | 00:25–00:30 | At 1× let the clock run. Listen for footsteps and watch five figures per squad appear through blowing snow. Hover over a squad as it enters play to reveal its health. Starting early skips ahead. |
+| 00:30–00:51 | With the opening orders above at 1×, listen for a short cry on the first infantry fall, a gasp around 00:38 and the longer ending at 00:50. Switch off combat cries in settings and repeat. The other station sounds should continue. |
 | 01:05–02:06 | The next group is already moving while the previous group crosses the yard. Check the [spacing](balance.md#spacing-within-waves) against the closing burst. |
 | 02:35–02:40 | Look through the east factory for the first truck. Its lights and engine emerge before its full outline. |
 | 02:40–04:34 | The first truck leaves tracks. Answer the radio at 03:35. Hold for the crew to see the spare workshop open at dusk. Watch for the first escort at 04:34. |

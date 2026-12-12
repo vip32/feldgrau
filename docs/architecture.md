@@ -477,8 +477,9 @@ The [frame controller](../src/ui/controls.ts) compares the number of cleared wav
 ```mermaid
 flowchart TD
     Step["Advance the live session"] --> Clear{"Fresh wave-ending defeat?"}
-    Clear -->|No| Fall{"Eligible recent infantry fall?"}
-    Fall -->|Yes| Call["Optional wordless call after cooldown"]
+    Clear -->|No| Fall{"Fresh infantry fall and cries enabled?"}
+    Fall -->|Yes| Ready{"Seven audio seconds since the last cry?"}
+    Ready -->|Yes or first fall| Call["One short call from the latest fall"]
     Clear -->|Yes| Kind{"Final group?"}
     Kind -->|Infantry| Cry["Optional long cry and landing"]
     Kind -->|Vehicle| Crash["Full metal crash"]
@@ -503,7 +504,7 @@ flowchart TD
 
 - **Temporary framing.** A single scene pick at the projected group position checks for a blocking building. A 1.35-second push tightens the view up to 2.1 times its starting magnification, capped at 185%. Only an obstruction increases pitch from 36° to 72°. After a 1.1-second hold, a 1.4-second pullback returns to the unchanged base camera. Camera input, a speed change, another wave, pause, hidden page or reduced motion cancels it.
 - **Time.** The shot uses visible frame time. [Play](../src/ui/play.ts) scales the elapsed input to [Session](../src/simulation/session.ts) so that even at 3× the mission advances at 0.22× until the pullback. The multiplier eases back to one while the selected speed stays intact. Only the renderer reads a fractional tick during the shot for smooth motion between 50 ms steps. The rule engine, orders and checkpoints keep their integer ticks. Disabling the camera also disables the time change.
-- **Sound.** The [mixer](../src/presentation/battleSound.ts) caches [three short calls, two extended cries and a mechanical crash](../src/presentation/reactionSound.ts). One in eleven group IDs is eligible for a call on an infantry fall within five ticks. A seven-second audio clock limit applies at every mission speed. The final defeat silences any short call and selects its sound by group type, independent of the camera setting. Ordinary wrecks reuse the crash at reduced gain and increased speed. Turning off cries leaves mechanical sounds intact. Muting, pausing and replay discard old events.
+- **Sound.** The [mixer](../src/presentation/battleSound.ts) caches [three short calls, two extended cries and a mechanical crash](../src/presentation/reactionSound.ts). It takes the newest infantry fall since the previous update, up to five ticks old, regardless of squad ID. The first call is a cry, followed in rotation by a gasp and a groan. Each starts 95 ms after the impact. A seven-second interval on the audio clock limits short calls at every mission speed. The final defeat silences any short call and selects its sound by group type, independent of the camera setting. Ordinary wrecks reuse the crash at reduced gain and increased speed. Turning off cries leaves mechanical sounds intact. Muting, pausing and replay discard old events.
 - **Train.** The [playback controller](../src/ui/playback.ts) supplies visible departure seconds to both the flight and [rail mixer](../src/presentation/trainSound.ts). The latter samples distance from the same acceleration curve as the scene. The pass crosses at 4.25 seconds, even with ambient weather frozen. Hiding the page stops the sources. Returning resumes the train at the picture offset. The report stops the pass and rail track together.
 
 ## Station refinement

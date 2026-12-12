@@ -10,7 +10,8 @@ import { hostilePose } from './airRaid'
 import { bearing, clamp, quarter, type Point, type View } from './view'
 
 type Engine = Vehicle | 'air'
-const reactions = ['gasp', 'cry', 'groan'] as const
+const reactions = ['cry', 'gasp', 'groan'] as const
+const reactionInterval = 7 // Audio seconds, independent of mission speed.
 type Cue = BattleEvent['kind'] | 'incoming' | 'siren' | 'engine' | 'wail' | 'rasp' | 'crash' | typeof reactions[number]
 const rate = 24000
 const tau = Math.PI * 2
@@ -107,7 +108,7 @@ function engine(context: AudioContext) {
 }
 
 const levels = { gun: .22, burst: .19, return: .145, shell: .27, breach: .24, bomb: .44, incoming: .14,
-  siren: .16, engine: .125, gasp: .19, cry: .17, groan: .19, wail: .38, rasp: .4, crash: .52 }
+  siren: .16, engine: .125, gasp: .23, cry: .26, groan: .22, wail: .38, rasp: .4, crash: .52 }
 const channels = { gun: 0, burst: 0, return: 1, shell: 2, breach: 3, bomb: 4, incoming: 5, siren: 6, engine: 7, gasp: 8, cry: 8, groan: 8,
   wail: 9, rasp: 9, crash: 9 }
 const limits = [4, 3, 2, 1, 1, 1, 1, 4, 1, 1]
@@ -222,7 +223,6 @@ function mix(context: AudioContext) {
       if (site) play('burst', site, view, .78)
     }
   }
-  // One candidate per eleven squad IDs, with a real-time floor even at triple speed.
   // The final defeat replaces any ordinary reaction still playing.
   let nextCall = 0, variant = 0, ending = 0
   function react(run: Run, view: View, after: number, enabled: boolean, finish?: Defeat) {
@@ -231,15 +231,18 @@ function mix(context: AudioContext) {
       if (finish.kind === 'vehicle') play('crash', finish, view, Math.sin(run.cleared))
       else if (enabled) {
         play(ending++ % 2 ? 'rasp' : 'wail', finish, view, Math.sin(run.cleared))
-        nextCall = context.currentTime + 7
+        nextCall = context.currentTime + reactionInterval
       }
       return
     }
     if (!enabled || context.currentTime < nextCall) return
-    const group = run.fallen.find(g => g.fellAt > after && run.tick - g.fellAt <= 5 && g.id % 11 === 3)
-    if (!group) return
-    play(reactions[variant++ % reactions.length], groupPosition(group), view, Math.sin(group.id))
-    nextCall = context.currentTime + 7
+    // Falls are chronological. Use only the newest one, never a backlog after a pause.
+    const group = run.fallen.at(-1)
+    if (!group || group.fellAt <= after || run.tick - group.fellAt > 5) return
+    if (play(reactions[variant % reactions.length], groupPosition(group), view, Math.sin(group.id))) {
+      variant++
+      nextCall = context.currentTime + reactionInterval
+    }
   }
   function stop() {
     warning = undefined
