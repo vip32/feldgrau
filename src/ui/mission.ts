@@ -1,6 +1,7 @@
 /** @file Formats the yard's mission controls, railway timetable and briefing. */
 
 import { de, objectiveText } from '../content/de'
+import { openingText } from '../content/opening'
 import { mission } from '../content/mission'
 import { positions } from '../content/field'
 import { icon } from './icons'
@@ -45,6 +46,7 @@ function briefingSheet() {
         <div><small>${de.city} · ${de.chapter}</small>
           <h2 id="briefing-title">${de.briefing} <span>${waves.length} ${de.waves}</span></h2>
         </div>
+        <button data-entry="dossier" aria-haspopup="dialog" aria-controls="dossier">${openingText.dossier}${icon('right')}</button>
         ${closeButton}
       </header>
       <section class="instructions">
@@ -94,7 +96,6 @@ export function missionDisplay() {
         <button class="speed" data-play="speed" title="${de.speed}"></button>
       </div>
       <button class="phase" data-play="early"></button>
-      <button class="resume-save" data-play="retry" hidden>${icon('resume')}${de.load}</button>
       <button data-play="undo" title="${de.undo}" hidden></button>
       <div id="news" role="status" hidden></div>
     </section>

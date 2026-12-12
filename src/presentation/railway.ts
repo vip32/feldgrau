@@ -1,4 +1,4 @@
-/** @file Builds snowbound rails and an original stationary freight train in one scenery batch. */
+/** @file Builds snowbound rails and the arriving freight train in separate batches. */
 
 import { tracks } from '../content/yard'
 import { Batch, randomSequence, surface as mat, type XYZ } from './geometry'
@@ -81,6 +81,8 @@ function wagon(b: Batch, x: number, z: number, color: number) {
   }
 }
 
+// Yard vertices use negative material codes for moving parts. A driving
+// wheel stores its axle's local X minus ten, a coupling rod uses minus one.
 function wheelset(b: Batch, x: number, radius: number, driving = false) {
   const y = railTop + radius
   b.cylinder(x, y, 0, .13, 1.75, black, 'z', 8)
@@ -91,9 +93,9 @@ function wheelset(b: Batch, x: number, radius: number, driving = false) {
       for (let spoke = 0; spoke < 5; spoke++) {
         const t = spoke * Math.PI / 5
         const u = radius * .85 * Math.cos(t), v = radius * .85 * Math.sin(t)
-        b.beam([x - u, y - v, s], [x + u, y + v, s], .082, rust)
+        b.beam([x - u, y - v, s], [x + u, y + v, s], .082, rust, .082, x - 10)
       }
-      b.cylinder(x, y - .18, s * 1.21, .105, .31, steel, 'z', 8)
+      b.cylinder(x, y - .18, s * 1.21, .105, .31, steel, 'z', 8, .105, x - 10)
     }
     b.cylinder(x, y, s * 1.04, .148, .14, driving ? rust : iron, 'z', 8)
   }
@@ -137,7 +139,7 @@ function engine(b: Batch) {
   for (const s of [-1, 1]) {
     b.box(-.45, 1.58, s * 1.25, 9.42, .12, .29, 0x544e48)
     b.box(-.55, 1.51, s * 1.39, 9.15, .085, .075, rust)
-    b.box(-.51, .78, s * 1.2, 4.52, .13, .11, 0xc39c7c)
+    b.box(-.51, .78, s * 1.2, 4.52, .13, .11, 0xc39c7c, -1)
     b.cylinder(-3.92, .97, s * 1.12, .31, 1.16, iron, 'x', 10)
     b.beam([-3.8, .99, s * 1.29], [.21, .78, s * 1.29], .12, steel)
     b.box(-1.56, 2.77, s * 1.14, 6.69, .069, .074, 0x9b9383)
@@ -184,15 +186,15 @@ function tender(b: Batch) {
 }
 
 /**
- * Add the tracks and stationary rolling stock to the batch. The rails run
+ * Separate the arriving consist from the stationary track and siding. The rails run
  * along X, with the locomotive facing negative X on the track at Z = 0.
  */
-export function railway(b: Batch) {
+export function railway(b: Batch, train: Batch) {
   trackBed(b)
-  engine(b)
-  tender(b)
-  wagon(b, 13.18, 0, 0x844c3c)
-  wagon(b, 21.76, 0, 0x6a483d)
+  engine(train)
+  tender(train)
+  wagon(train, 13.18, 0, 0x844c3c)
+  wagon(train, 21.76, 0, 0x6a483d)
   wagon(b, -39, -3.6, 0x716054)
   wagon(b, -47.6, -3.6, 0x694939)
 }

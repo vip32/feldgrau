@@ -49,7 +49,8 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   const terrain = new Batch()
   // Extend the ground past the textured yard, into fog on wide screens.
   terrain.box(0, -.05, 0, extent * 3, .1, extent * 3, 0xffffff, surface.ground)
-  railway(station)
+  const train = new Batch()
+  railway(station, train)
   winterFigures(station)
   district(streets)
   const buildings = sites.map(site => {
@@ -64,7 +65,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   const fixed = new ShaderMaterial('scenery', scene, { vertexSource, fragmentSource }, {
     attributes: ['position', 'normal', 'paint'],
     defines: ['#define LAMP_COUNT ' + lamps.length],
-    uniforms: ['worldViewProjection', 'span', 'viewport', 'lamps', 'toEye', 'dusk', 'lampPower', 'brazier',
+    uniforms: ['worldViewProjection', 'world', 'trainOffset', 'span', 'viewport', 'lamps', 'toEye', 'dusk', 'lampPower', 'brazier',
       'samples', 'flightAxis', 'lead', 'wing'],
     samplers: ['snow', 'shadows'],
   })
@@ -74,6 +75,9 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   function scenery(name: string, group: Batch) {
     group.createMesh(name, scene, fixed).isPickable = false
   }
+  const rolling = train.createMesh('arriving-train', scene, fixed)
+  rolling.isPickable = false
+  rolling.unfreezeWorldMatrix()
   scenery('railway', station)
   scenery('district', streets)
   scenery('ground', terrain)
@@ -85,7 +89,7 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   const field = defenses(scene, fixed)
   function textures(key: Quality) {
     const { texture, density, shadows } = presets[key]
-    const bytes = bakeShadows([station, streets, ...buildings], texture)
+    const bytes = bakeShadows([station, streets, ...buildings], train, texture)
     const depth = RawTexture.CreateRGBATexture(bytes, texture, texture, scene, false, false,
       Texture.BILINEAR_SAMPLINGMODE)
     const snow = snowTexture(scene, texture)
@@ -118,8 +122,10 @@ export async function makeYard(canvas: HTMLCanvasElement) {
     resize(size)
   }
 
-  /** Draw camera, atmosphere or mission movement and reuse the last frame for interface-only changes. */
-  const render = (view: View, size: Size, seconds: number, dusk: number, planes: Plane[], run: Run) => {
+  /** Draw the yard. Only the opening supplies an arrival offset (metres) and speed (metres per second). */
+  const render = (view: View, size: Size, seconds: number, dusk: number, planes: Plane[], run: Run,
+    arrival?: { offset: number; speed: number }) => {
+    const offset = arrival?.offset ?? 0
     const fieldChanged = field.update(run, dusk)
     if (!last || last.x !== view.x || last.z !== view.z || last.zoom !== view.zoom || last.turn !== view.turn) {
       last = view
@@ -134,7 +140,10 @@ export async function makeYard(canvas: HTMLCanvasElement) {
       camera.orthoTop = size.height * units
       camera.orthoBottom = -size.height * units
       air.material.setFloat('pixels', scale(view, size) * viewport.x / size.width)
-    } else if (!fieldChanged && lastDusk === dusk && lastSeconds === seconds && lastFlight === !!planes.length) return
+    } else if (!fieldChanged && rolling.position.x === offset && lastDusk === dusk && lastSeconds === seconds && lastFlight === !!planes.length) return
+    rolling.position.x = offset
+    fixed.setFloat('trainOffset', offset)
+    air.material.setFloat('trainOffset', offset).setFloat('trainSpeed', arrival?.speed ?? 0)
     lastDusk = dusk
     lastSeconds = seconds
     lastFlight = !!planes.length

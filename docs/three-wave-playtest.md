@@ -6,6 +6,14 @@
 
 This fictional exercise uses the winter yard from Phase 1. Its seed, timetable and prices are game values for balancing. The [ten-wave story mission](the-last-train.md) has its own timetable and decisions.
 
+## Enter the yard
+
+On a fresh visit, press **Enter** or **Space** on the [title screen](prototype/title.jpg) to watch the train arrive. The eight-second [opening](prototype/arrival.jpg) has optional effects (**M**) and written station announcements (**U**). Press **Esc** at the title or during playback to read the [chapter dossier](prototype/dossier.jpg). Reduced motion skips the film. The chapter file separates the historical setting from the fictional journey, shows the yard and lists the first wave, booking deadline, delivery and departure. Confirm to enter setup at 00:00. You can spend as long as you like reading it.
+
+The rightmost action on the title or in the film takes you [straight to the yard](https://vip32.github.io/feldgrau/#yard). Inside the mission, open **B** and select the chapter file in the header. Close it to return to the same briefing with your orders intact.
+
+A valid checkpoint takes priority on both routes. Use a private window for a fresh run while keeping your save in the original window.
+
 ## First minute
 
 1. **Look across the top.** The center shows 850 RM and three command points. The objective at the right shows station points and time left. Open it with **B** for the briefing, prices and timetable. Use **Esc** to return.
@@ -29,7 +37,7 @@ Groups enter five seconds apart. Each takes 14 mission seconds to reach the stat
 - **V** starts, pauses or resumes. During tactical pause, orders reserve money or points in the display. The counter shows how many are waiting. Undo removes the newest order. Resume applies the remaining orders in order, before the next tick.
 - **N** or the wave countdown offers to skip preparation for 50 RM. Confirming starts the next wave. A warning appears if you would lose the carriage. Booking first, including during pause, preserves the delivery. Temporary boosts also use up the skipped time.
 - Click the speed to cycle through 1×, 2×, 3× and 0.5×. The schedule uses mission time. Briefings, orders, help, settings, photo mode and a hidden tab suspend that clock. **F** controls only weather and aircraft.
-- After wave one or two, a checkpoint records the completed wave automatically. Reload the page and use the load button below the clock, or load from **B** or the end report. The recovered game waits in tactical pause. The clock, posts, balance, delivery and speed match the checkpoint. Later actions and unconfirmed orders are discarded.
+- After wave one or two, a checkpoint records the completed wave automatically. A reload automatically restores it. You can also retry from **B** or the end report. The recovered game waits in tactical pause. The clock, posts, balance, delivery and speed match the checkpoint. Later actions and unconfirmed orders are discarded.
 - Restart from **B** or the result screen. Confirm to erase this checkpoint and return to setup. The seed stays the same. A new playthrough replaces the previous save when its first checkpoint is reached.
 
 ## What each purchase does
@@ -51,7 +59,7 @@ Groups enter five seconds apart. Each takes 14 mission seconds to reach the stat
 
 **Defeat.** Start without defenses. The tenth breach shuts down the station at 02:09. From the report, reload the first checkpoint. It gives you 60 station points at 00:59, with one second left to reserve the carriage. Queue a booking before resuming, or undo it and inspect the warning when you start wave two early.
 
-**Reload.** Repeat the winning setup. Reload after wave one and before the delivery. Restore the checkpoint and verify the booking is already confirmed. Resume through 01:20. The balance rises from 100 to 450 RM. Retry from the second checkpoint and finish again. The delivery and the first two wave rewards should already be included.
+**Reload.** Repeat the winning setup. Reload after wave one and before the delivery. Check that you land in tactical pause with the booking already confirmed. Resume through 01:20. The balance rises from 100 to 450 RM. Retry from the second checkpoint and finish again. The delivery and the first two wave rewards should already be included.
 
 The browser stores one versioned checkpoint for this site and browser profile. A local development build and the public site have separate storage. If browser storage is blocked, the current page can still retry in memory. Closing it loses that checkpoint. The train model stays on the track. The clock and report represent departure.
 

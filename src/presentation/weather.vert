@@ -6,6 +6,8 @@ uniform mat4 worldViewProjection;
 uniform vec2 viewport;
 uniform float pixels;
 uniform float seconds;
+uniform float trainOffset;
+uniform float trainSpeed;
 uniform float dusk;
 uniform float lampPower;
 varying vec2 local;
@@ -81,6 +83,7 @@ void main() {
     bool stack = kind > 1.5;
     float life = stack ? 4.6 : 2.65;
     float age = fract(seed.y + seconds / life);
+    p.x += trainOffset + trainSpeed * age * life;
     float flow = age * age;
     float sway = sin(seconds * 1.6 - age * 8. + a);
     // Each puff carries the wind it has encountered since leaving the train.
@@ -98,7 +101,7 @@ void main() {
   } else {
     bool lamp = kind < 3.5;
     float t = seed.y;
-    if (!lamp) p += vec3(-6.9,-2.16,0.) * t;
+    if (!lamp) p += vec3(trainOffset - 6.9*t,-2.16*t,0.);
     // Keep the fixed halos under the platform canopy when viewed from above.
     if (lamp) p.y -= .14;
     radius = pixels * (lamp ? vec2(1.8, .83) : vec2(.58 + 1.38 * t));

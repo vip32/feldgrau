@@ -23,7 +23,9 @@ Test text against its actual background. Pair color changes with an outline, ico
 
 ## The Stuka flyover
 
-Let the train wheels set the rhythm of the opening. Two Stukas break through a gap in the snow clouds above the title. Their engines briefly drown out the wheels. As they recede, bring the rhythm of the rails back under the cut to the bunker. Keep the date, headlamp and key prompt clear throughout. A skipped intro goes straight to the menu.
+**Playable Chapter VI.** The [title](prototype/title.jpg) uses the original study with live controls in place of its printed prompt. The [3D arrival](prototype/arrival.jpg) follows the headlamp toward the platform. Two aircraft cross above it as the elevated camera eases back to its normal framing. An illustrated personnel file and a printed yard plan share the [dossier](prototype/dossier.jpg). The historical note and fictional order have separate headings. A direct route to the yard remains visible during the shot.
+
+**Campaign proposal.** Let the train wheels set the rhythm of the opening. Two Stukas break through a gap in the snow clouds above the title. Their engines briefly drown out the wheels. As they recede, bring the rhythm of the rails back under the cut to the bunker. Keep the date, headlamp and key prompt clear throughout. A skipped intro goes straight to the menu.
 
 Carry the pair into outdoor chapter art. In the [French valley](concepts/12-river-valley.png) their silhouettes cross the silver water. In the [Stalingrad yard](concepts/03-stalingrad.png) they pass between the camera and the roofs. Reserve open ground behind the nearer aircraft. Use the same restrained finish and fictional markings policy throughout. Review each location and date before treating a scene as historical.
 

@@ -1,4 +1,4 @@
-/** @file Bakes static yard heights once so camera turns can reuse the same shadow texture. */
+/** @file Bakes separate yard and train heights once so camera turns can reuse the same shadow texture. */
 
 import { extent } from '../content/yard'
 import type { Batch } from './geometry'
@@ -6,14 +6,17 @@ import type { Batch } from './geometry'
 /**
  * Rasterize the supplied geometry into a square RGBA texture for the yard shader.
  * Red stores the highest surface seen from above and green stores the highest
- * surface along the light direction. Each channel stores height in twelfths of a metre.
+ * surface along the light direction. Blue and alpha repeat the pair for the train
+ * in local space. Each channel stores height in twelfths of a metre.
  *
  * @returns Row-major pixel bytes ready to upload at `resolution` × `resolution`.
  */
-export function bakeShadows(groups: Batch[], resolution: number) {
+export function bakeShadows(groups: Batch[], train: Batch, resolution: number) {
   const unit = resolution / extent, center = resolution / 2
   const pixels = new Uint8Array(resolution * resolution * 4)
-  for (const { positions: p, indices } of groups) {
+  for (const group of [...groups, train]) {
+    const { positions: p, indices } = group
+    const base = group === train ? 2 : 0
     for (const channel of [0, 1]) {
       const sx = channel ? 0.85 : 0, sz = channel ? -0.5 : 0
       for (let i = 0; i < indices.length; i += 3) {
@@ -31,7 +34,7 @@ export function bakeShadows(groups: Batch[], resolution: number) {
         const maxZ = Math.min(resolution, Math.ceil(z + Math.max(dz, ez)))
         for (let row = minZ; row < maxZ; row++) {
           const v = row + 0.5 - z
-          let offset = 4 * (row * resolution + minX) + channel
+          let offset = 4 * (row * resolution + minX) + base + channel
           for (let col = minX; col < maxX; col++, offset += 4) {
             const u = col + 0.5 - x
             const s = (u * ez - v * ex) / det, t = (v * dx - u * dz) / det

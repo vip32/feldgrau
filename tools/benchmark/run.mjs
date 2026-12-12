@@ -75,7 +75,7 @@ try {
     const path = assets.get(route.request().url())
     return path ? route.fulfill({ path }) : route.abort()
   })
-  await page.goto(origin)
+  await page.goto(origin + '#yard')
   await page.locator('#selected').waitFor({ state: 'visible' })
   // Apply the real preset through the settings control, even with its panel closed.
   // Wait for dusk and any preset resize before checking the drawing buffer.

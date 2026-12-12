@@ -1,0 +1,115 @@
+/* One static folder spread with a photographic study and a typeset scenario sheet. */
+#dossier {
+  --ink: #2f2c23;
+  --oxide: #822c22;
+  --rule: #675a4666;
+  --margin: clamp(20px, 2.8vw, 36px);
+  width: min(94vw, 960px);
+  max-height: calc(100dvh - 28px);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: #232524;
+  border: 1px solid #a49171;
+  box-shadow: 0 15px 64px #010507b8;
+}
+#dossier::backdrop { background: #050709bb }
+#dossier .chapter-file { display: grid; grid-template-columns: 34% 66% }
+#dossier p { font: 500 14px/1.53 var(--mono); color: inherit; margin: 6px 0 0 }
+#dossier h2, #dossier h3 { margin: 0; font-weight: inherit }
+#dossier small { display: block; font: 500 13px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .095em }
+#dossier .personnel {
+  color: var(--ivory);
+  background: radial-gradient(ellipse at 0 20%, #5f4329, #262520 72%, #181a19);
+}
+#dossier figure {
+  position: relative; margin: 0; aspect-ratio: 670/625;
+  background: linear-gradient(transparent 87%, #261d1499), url('./personnel.webp') top left / 249.55% auto no-repeat;
+}
+#dossier figcaption {
+  position: absolute; left: 0; bottom: 6%; color: #f5e3bf; background: #201b17e8;
+  font: 500 10px var(--mono); text-transform: uppercase; padding: 5px 10px; letter-spacing: .05em;
+}
+#dossier .personnel div { padding: 20px 24px }
+#dossier .personnel small { color: #efc582; font-size: 12px }
+#dossier .personnel h3 { margin: 5px 0 10px; font-size: 26px; letter-spacing: .04em; text-transform: uppercase }
+#dossier .personnel p { color: #e0d3bd; font-size: 13px }
+#dossier .dispatch-sheet {
+  padding: 24px var(--margin); border-left: 1px solid #503c2f;
+  background:
+    linear-gradient(90deg, #66462852, transparent 2.5%, #fffbdb44 3.2%, transparent 6%),
+    repeating-linear-gradient(124deg, #49321308 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at 46% 28%, #eee6d0, #e1d6b9 74%, #cbb796);
+}
+#dossier header { border-bottom: 4px double currentColor; padding-bottom: 16px; margin-bottom: 16px }
+#dossier h2 { font-size: clamp(35px, 4.2vw, 54px); line-height: 1.12; letter-spacing: .035em; margin-top: 5px }
+#dossier header span {
+  color: var(--oxide); text-transform: uppercase; white-space: nowrap;
+  font-size: clamp(18px, 2vw, 24px); letter-spacing: .08em; transform: rotate(-6deg);
+  padding: 4px 11px; margin-right: 4px; border: 2px solid; outline: 1px solid; outline-offset: -5px;
+}
+#dossier .dispatch-sheet > small { color: var(--oxide); letter-spacing: .12em }
+#dossier .dispatch-sheet h3 { font-size: clamp(18px, 1.8vw, 22px); color: var(--oxide); margin: 9px 0 14px }
+#dossier .rail-record {
+  display: grid; grid-template-columns: 46% 1fr; gap: 20px; align-items: center;
+  border-top: 1px solid var(--rule); padding: 12px 0;
+}
+#dossier .rail-record svg { display: block; width: 100%; color: #494635; border: 1px solid var(--rule); background: #73684b0f }
+#dossier ol { list-style: none; padding: 0; margin: 0; font: 500 14px/1.4 var(--mono) }
+#dossier li { display: flex; padding: 7px 0; gap: 1.4em }
+#dossier li + li { border-top: 1px dashed var(--rule) }
+#dossier li:last-child { color: var(--oxide) }
+#dossier time { color: var(--oxide) }
+#dossier .rail-fees {
+  display: flex; gap: 6px 16px; flex-wrap: wrap; justify-content: space-between;
+  padding: 8px 0; margin-bottom: 10px; border-block: 1px solid var(--rule); font: 500 13px var(--mono);
+}
+#dossier .rail-fees b { color: var(--oxide); white-space: nowrap; font-weight: inherit }
+#dossier footer {
+  position: sticky; bottom: 0;
+  display: flex; justify-content: space-between; align-items: center; padding: 12px var(--margin);
+  border-top: 3px double #b8a683; background: #1b2022; color: var(--ivory);
+}
+#dossier button { text-transform: uppercase; letter-spacing: .05em; gap: 8px }
+#dossier [data-entry="enter"] { margin-left: auto; padding: 0 20px; color: #241d14; background: var(--gold); clip-path: var(--frame) }
+#dossier [data-entry="enter"]:is(:hover,:focus-visible) { background: #ffe6bf; box-shadow: inset 0 0 0 3px #714f2a }
+@media (max-height: 700px), (max-width: 930px) {
+  #dossier p { font-size: 13px }
+  #dossier .dispatch-sheet { padding-block: 17px }
+  #dossier header { padding-bottom: 10px; margin-bottom: 12px }
+  #dossier .personnel div { padding: 14px 19px }
+  #dossier .personnel h3 { font-size: 23px; margin-block: 3px 6px }
+  #dossier .rail-record { padding: 8px 0; gap: 12px }
+  #dossier li { padding: 5px 0; font-size: 13px; gap: .9em }
+  #dossier footer { padding-block: 8px }
+}
+@media (max-width: 790px) {
+  #dossier .chapter-file { display: block }
+  #dossier .personnel { display: flex; align-items: center }
+  #dossier figure { width: min(31%, 200px); flex-shrink: 0 }
+  #dossier .dispatch-sheet { border: 0 }
+}
+@media (max-width: 560px) {
+  #dossier { --margin: 15px }
+  #dossier .personnel { display: block }
+  #dossier figure { width: 134px; float: left; margin: 0 14px 4px 0 }
+  #dossier .personnel div { padding: 14px 15px }
+  #dossier .personnel small { font-size: 10px }
+  #dossier .personnel h3 { font-size: 19px }
+  #dossier small { font-size: 11px }
+  #dossier header { display: block }
+  #dossier h2 { font-size: 31px }
+  #dossier header span { display: inline-block; font-size: 13px; transform: none; margin-top: 8px }
+  #dossier .rail-record { grid-template-columns: 1fr }
+  #dossier .rail-record svg { max-width: 280px; margin: auto }
+  #dossier li { gap: 20px }
+  #dossier button { padding: 0; font-size: 14px; gap: 2px }
+  #dossier [data-entry="enter"] { padding-inline: 8px }
+  #dossier footer { gap: 6px }
+}
+@media (max-width: 350px) {
+  #dossier footer { padding-inline: 8px }
+  #dossier footer button { font-size: 12px }
+  #dossier footer svg { width: 14px }
+}

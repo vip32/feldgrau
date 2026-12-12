@@ -12,7 +12,7 @@ const toggle = '[data-play="toggle"]'
 test.use({ reducedMotion: 'reduce' })
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./#yard')
   await expect(page.locator(toggle)).toHaveText(de.mode.ready)
 })
 
@@ -60,9 +60,12 @@ test('a booking survives a reload before delivery and pays once through victory 
   await advance(page, 62_000)
   await expect(funds).toHaveText(money(balance + rules.waveReward))
 
+  // Reload the public entry point without the explicit yard shortcut.
+  await page.evaluate(() => history.replaceState(null, '', './'))
   await page.reload()
-  await page.locator('.resume-save').click()
   await expect(page.locator(toggle)).toHaveText(de.mode.paused)
+  await expect(page.locator('#opening')).toBeHidden()
+  await expect(page.locator('#dossier')).toBeHidden()
   await expect(train).toHaveAttribute('data-delivery', 'booked')
   await expect(funds).toHaveText(money(balance + rules.waveReward))
   await play(page)
@@ -121,7 +124,9 @@ test('pause allows reservations, an early start warns of a missed delivery and a
   await expect(page.locator(toggle)).toHaveText(de.mode.ready)
   await expect(funds).toHaveText(money(budget.rm))
   await expect(page.locator('#health')).toHaveText(String(station.initial))
-  await expect(page.locator('.resume-save')).toBeHidden()
+  await page.keyboard.press('b')
+  await expect(page.locator('#briefing [data-play="retry"]')).toBeDisabled()
+  expect(await page.evaluate(() => localStorage.getItem('feldgrau.stalingrad.checkpoint'))).toBeNull()
 })
 
 test('a queued grid post can specialize in range and cannot buy a second upgrade', async ({ page }) => {

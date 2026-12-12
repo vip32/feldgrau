@@ -4,11 +4,11 @@
 
 ## Current position
 
-**12 December 2026 · Phase 2 complete · Three-wave defense ready to play**
+**12 December 2026 · Phase 3 in progress · Chapter VI opening complete**
 
-[Play on GitHub Pages](https://vip32.github.io/feldgrau/) or [run locally](../README.md#run-the-demo-locally). The [playtest guide](three-wave-playtest.md) walks through preparation, both endings and recovery. Press **B** for the briefing, select a plus over a building, confirm the order and press **V** to start. Try the booking before 01:00 and keep the station operating until 03:30. Prices and balance remain provisional.
+[Watch the opening](https://vip32.github.io/feldgrau/), [go straight to the yard](https://vip32.github.io/feldgrau/#yard) or [run locally](../README.md#run-the-demo-locally). Press **Enter** to watch the train arrive, **M** for sound or **Esc** for the [dossier](prototype/dossier.jpg). A saved run opens in tactical pause. Use a private window to see the title without disturbing the save. The [three-wave playtest](three-wave-playtest.md) remains the playable mission while the longer story is in development.
 
-**Next task · 3.1** — Add the skippable railway opening, two Stukas and chapter dossier for [The Last Train](the-last-train.md). Keep a direct path to the mission and let a loaded save bypass the opening. The next review should include a first-time human player. Check how quickly they locate both deadlines and a free site.
+**Next task · 3.2** — Teach placement, specialization and booking in waves 1–3. Make the local delivery and the final departure easy to distinguish on the timetable. Invite a first-time player to find a free site and both deadlines within one minute. Prices and balance remain provisional.
 
 **Performance follow-up** — Review the [frame times and captures](flyover-review.md). Before expanding the scene, test Medium on a Windows setup that delivers 60 fps on an empty page and investigate the laptop's 4K stalls.
 
@@ -17,7 +17,7 @@
 | [0 · Preproduction](#phase-0) | Complete | 7 / 7 | Design record, concept art and a decision on the prototype |
 | [1 · Visual prototype](#phase-1) | Complete | 8 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Complete | 6 / 6 | A short tower defense game that can be won, lost, saved and replayed |
-| [3 · The Last Train](#phase-3) | Planned | 0 / 7 | One complete mission with German audio and consequences |
+| [3 · The Last Train](#phase-3) | In progress | 1 / 7 | One complete mission with German audio and consequences |
 | [4 · Campaign](#phase-4) | Planned | 0 / 4 | A decision that carries between missions and survives a reload |
 | [5 · Content production](#phase-5) | Planned | 0 / 5 | Tested chapters, difficulty settings and additional modes |
 | [6 · Release](#phase-6) | Planned | 0 / 6 | A reproducible browser release with offline play and save recovery |
@@ -74,7 +74,7 @@ The counts reflect checked tasks. Tasks vary in size, so use the review criteria
 
 Use the [pilot script and playtest criteria](the-last-train.md) as the working specification. The following sequence assumes the proposed ten waves on Soldier difficulty.
 
-- [ ] **3.1** Add the skippable [train opening](concepts/01-title.png) with the two Stukas, a German briefing, the chapter dossier and a direct route into the mission. Allow a saved game to bypass the opening.
+- [x] **3.1** Add the skippable [train opening](concepts/01-title.png) with the two Stukas, a German briefing, the chapter dossier and a direct route into the mission. Allow a saved game to bypass the opening.
 - [ ] **3.2** Teach placement, specialization and booking in waves 1–3. Make the incoming local delivery and the final departure distinct on the timetable.
 - [ ] **3.3** Connect the wave 4 flyover to [Thirty seconds](the-last-train.md#thirty-seconds). Test both replies, zero available points, a skipped flyover and loading before and after the decision. Verify the [radio panel](concepts/06b-radio.png) pauses at 01:20 even at 3×.
 - [ ] **3.4** In waves 5–7, show the workshop outcome at dusk and introduce the archive request. Confirm the original shed alone can still support a winning run.
@@ -154,6 +154,7 @@ Use the [pilot script and playtest criteria](the-last-train.md) as the working s
 | 2026-12-12 | 2.4–2.5 | Connected the [HUD](prototype/setup.jpg), three wave schedules, command points, one carriage, four speeds, pause, undo and early start warnings. [Browser tests](../tests/browser/mission.spec.ts) confirmed the booking deadline, delivery, missed booking and projected costs. The setup buttons were reachable at nine tested window sizes. Short windows scroll the order sheets. |
 | 2026-12-12 | 2.6 | Added [versioned checkpoint replay](architecture.md#checkpoint-replay), retry and restart. In Chromium, tested a victory, deliberate defeat, reload before delivery and retry after arrival. Headless Chromium on Iris Xe at Low 1280 × 720 also ran the full mission with weather at 3× in 70.3 seconds of wall time. The [report](prototype/departure.jpg) showed 60 station points and 650 RM. Reload restored 02:06, 550 RM and 3×. This checks timing and state, without measuring frame rates. |
 | 2026-12-12 | Phase 2 | All 42 unit tests, 14 Chromium tests, strict TypeScript and the production build passed locally. Rendered all 12 Mermaid diagrams. A fresh agent located the objective, resources, sites and delivery in nine seconds across two screenshots. The review prompted clearer site labels and booking countdown. This is a proxy for the one-minute check. A human usability trial remains open. Next is [task 3.1](#phase-3). |
+| 2026-12-12 | 3.1 | Added the [title](prototype/title.jpg), [eight-second arrival with two Stukas](prototype/arrival.jpg), optional synthesized sound and German [dossier](prototype/dossier.jpg). Verified direct entry, reduced motion, automatic checkpoint restore and confirmed reset of a corrupt slot. All 46 unit tests, 18 [Chromium tests](../tests/browser/opening.spec.ts), strict TypeScript and the production build passed locally. Rendered all 13 Mermaid diagrams. Checked the dossier at 1024 × 640 with 125% scaling and held an active mission clock while reading it. German voice recording remains in 3.6. |
 
 ## How to update this plan
 

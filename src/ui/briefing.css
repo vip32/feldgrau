@@ -92,3 +92,16 @@
   #briefing li { font-size: 13px }
   #briefing dl div, #briefing dd { font-size: 13px }
 }
+
+#briefing [data-entry="dossier"] {
+  margin-right: 32px; border: 1px solid var(--hairline); background: #121719df;
+  text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
+}
+@media (max-width: 510px) {
+  #briefing [data-entry="dossier"] { font-size: 13px; padding: 0 6px; margin-right: 30px }
+  #briefing [data-entry="dossier"] svg { display: none }
+  #briefing header { gap: 6px }
+}
+@media (max-width: 360px) {
+  #briefing h2 { font-size: 21px }
+}

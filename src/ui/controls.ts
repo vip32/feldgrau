@@ -4,10 +4,12 @@ import { sites, type Site } from '../content/yard'
 import { adjacentSite } from '../simulation/selection'
 import type { makeYard } from '../presentation/scene'
 import { clamp, home, limit, pan, reveal, zoomAt, type View } from '../presentation/view'
-import { play } from './play'
+import { play, type openSession } from './play'
+import type { Entry } from './opening'
+import { showDossier } from './dossier'
 import { panel, type Action } from './panel'
 import { mapHeight, mapWidth } from './map'
-import { crossing, engineSources, formation, type Pass } from '../presentation/flight'
+import { crossing, duration, engineSources, formation, type Pass } from '../presentation/flight'
 import { engineSound } from '../presentation/engineSound'
 import { presets, type Quality } from '../presentation/quality'
 
@@ -18,9 +20,11 @@ type Yard = Awaited<ReturnType<typeof makeYard>>
  * Call once per page. The input, resize and graphics recovery listeners stay
  * attached for the lifetime of the page.
  */
-export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: Yard) {
+export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: Yard,
+  state: ReturnType<typeof openSession>, entry?: Entry) {
   const ui = panel(overlay)
-  const game = play(overlay, requestDraw)
+  const game = play(overlay, requestDraw, state)
+  ui.briefing.querySelector('[data-entry="dossier"]')!.addEventListener('click', () => showDossier())
   const size = { width: canvas.clientWidth, height: canvas.clientHeight }
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let selected: Site | null = sites[0]
@@ -33,13 +37,15 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   let reducedMotion = motion.matches
   let paused = reducedMotion
   let seconds = 0
-  let pass: Pass = { origin: view, start: reducedMotion ? -crossing : 2.8 }
+  // A full screening already showed the pair. Keep replay available with G.
+  const start = entry?.watched ? -duration : reducedMotion ? -crossing : 2.8
+  let pass: Pass = { origin: view, start }
   const sound = engineSound()
+  let subtitles = entry?.subtitles ?? true
   let audible = false
-  let subtitles = true
   ui.sound(false)
   let dusk = true
-  let phase = reducedMotion ? 1 : .15
+  let phase = reducedMotion || entry?.watched ? 1 : .15
   // The opening fades slowly. An explicit time change needs prompt visual feedback.
   let fadeDurationMs = 7000
   let previousTime: number | null = null
@@ -156,7 +162,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     updateSky()
     requestDraw()
   }
-  async function toggleSound() {
+  async function toggleSound(replayIfNeeded = true) {
     audible = !audible
     ui.sound(audible)
     if (!audible) return sound.silence()
@@ -165,7 +171,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     if (!ready) {
       audible = false
       ui.sound(false, true)
-    } else if (!paused && seconds - pass.start > crossing + 1) replay()
+    } else if (replayIfNeeded && !paused && seconds - pass.start > crossing + 1) replay()
   }
   function action(key: Action) {
     switch (key) {
@@ -317,6 +323,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     else requestDraw()
   }
   window.addEventListener('resize', resize)
+  if (entry?.audible) void toggleSound(false)
   yard.onRestore(resize)
   resize()
 }

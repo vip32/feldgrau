@@ -120,8 +120,6 @@ test('reloading either side of the delivery recreates the same run and pays exac
   const first = game.saved
   expect(first).toBeTruthy()
   const resumed = new Session(first)
-  expect(resumed.mode).toBe('ready')
-  expect(resumed.retry()).toBe(true)
   expect(resumed.mode).toBe('paused')
   expect(resumed.speed).toBe(3)
   expect(resumed.run.seed).toBe(game.run.seed)
@@ -141,7 +139,7 @@ test('reloading either side of the delivery recreates the same run and pays exac
   expect(resumed.run).toEqual(game.run)
   expect(resumed.saved).toBe(game.saved)
   const after = new Session(resumed.saved)
-  expect(after.retry()).toBe(true)
+  expect(after.mode).toBe('paused')
   expect(after.run.delivery).toBe('arrived')
   expect(after.run.rm).toBe(before + rules.deliveryReward + rules.earlyReward + rules.waveReward)
   after.toggle()

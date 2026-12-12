@@ -19,6 +19,12 @@ The production captions are in English. German lettering appears where the playe
 | ![Fictional dossier with a draft stamp](04-personnel-file.png) | ![Paper map with one red pin for chapter VI](05-campaign-map.png) |
 | AI illustration of Friedrich Paulus. Do not treat it as an archival photograph. | Study of selection state and materials. Verify geography and borders separately. |
 
+## Opening assets
+
+For task 3.1 on 12 December 2026, we encoded two of the project's original generated illustrations as 1672 × 941 WebP files. The [title print](../../src/ui/title.webp) comes from [01](01-title.png). A CSS mask hides its printed prompt under the interactive controls. The [personnel study](../../src/ui/personnel.webp) comes from [04](04-personnel-file.png). The folder displays a static crop with an illustration label. The portrait, uniforms and markings are illustrative and unsuitable as historical evidence.
+
+These 1280 × 720 Chromium captures show the running game. The [title](../prototype/title.jpg) keeps the dates and both aircraft visible. The [moving train and flyover](../prototype/arrival.jpg) use original Babylon.js geometry, lighting and weather. The [dossier](../prototype/dossier.jpg) pairs the portrait with a schematic generated from game positions. It depicts a fictional yard and uses playtest times. The source studies above remain the references for later art review.
+
 ## Over the yard and the river
 
 | [06b · Radio message](06b-radio.png) | [12 · Western Campaign](12-river-valley.png) |

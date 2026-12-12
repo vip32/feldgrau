@@ -8,6 +8,10 @@ A fictional pilot mission for the browser. The journey, the people on the platfo
 
 **Scope.** The [Phase 2 playtest](three-wave-playtest.md) uses this yard for three waves. Its station points, 03:30 departure and single delivery are provisional. The ten-wave pilot below retains its own open balance questions, radio decision and carriage choice.
 
+## Playable opening
+
+The [title screen](prototype/title.jpg) leads into an [eight-second arrival](prototype/arrival.jpg) in the 3D yard. The locomotive rolls to a stop while two Stukas cross overhead. The train, the platform announcement and the journey are fictional. The [chapter dossier](prototype/dossier.jpg) gives historical context beside a sketch, the objective and times taken from the current three-wave exercise. Read the [entry controls](three-wave-playtest.md#enter-the-yard) to play, skip or revisit it. The opening consumes no mission time. The later radio choice and carriage decision remain proposals.
+
 ## What the player should see immediately
 
 The water tower stands at the upper left. A railway cuts diagonally through the center. Warm platform lights lead the eye to the train. One shed is selectable. Only the outer walls of the factory remain. Side roads stay visible even in falling snow.
@@ -18,7 +22,7 @@ The water tower stands at the upper left. A railway cuts diagonally through the 
 
 ## Historical setting
 
-The German Sixth Army was encircled in December 1942. The station is fictional. The train moves to a second gathering point within the scene. The story must avoid implying that scheduled supplies could arrive from outside or that this journey offered a historical escape from the encirclement. The [German Historical Museum's account of Stalingrad](https://www.dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/schlacht-um-stalingrad-194243) provides context for the debrief.
+In December 1942 the German Sixth Army under [Friedrich Paulus](https://www.dhm.de/lemo/biografie/friedrich-paulus) was already encircled at Stalingrad. The station is fictional. The train moves to a second gathering point within the scene. The story must avoid implying that scheduled supplies could arrive from outside or that this journey offered a historical escape from the encirclement. The [German Historical Museum's account of Stalingrad](https://www.dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/schlacht-um-stalingrad-194243) provides context for the debrief.
 
 ## Proposed sequence on Soldier difficulty
 

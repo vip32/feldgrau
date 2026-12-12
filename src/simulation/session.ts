@@ -21,9 +21,10 @@ export class Session {
   private commands: Command[] = []
   private carryMs = 0
 
-  /** Begin in setup mode and offer a prior checkpoint only if its commands replay successfully. */
+  /** Restore a valid checkpoint into tactical pause. Missing or invalid data leaves a fresh setup. */
   constructor(saved?: string | null) {
-    this.saved = saved && replay(saved) ? saved : null
+    this.saved = saved || null
+    if (this.saved && !this.retry()) this.saved = null
   }
 
   /** Read the projected balances and placements after all queued orders, without committing them. */

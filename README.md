@@ -2,7 +2,7 @@
 
 # FELDGRAU · 1939–1945
 
-**[Play the three-wave mission](https://vip32.github.io/feldgrau/)** · Use a desktop browser with WebGL 2. Press **H** for controls.
+**[Watch the opening](https://vip32.github.io/feldgrau/)** · **[Go straight to the yard](https://vip32.github.io/feldgrau/#yard)** · Use a desktop browser with WebGL 2. Press **H** in the yard for controls.
 
 **A single-player, historical 3D tower defense game for desktop browsers.** The interface is in German, as planned for dialogue and optional subtitles. Code and documentation are in English.
 
@@ -12,7 +12,9 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Architecture and diagrams](docs/architecture.md) · [Completed work](docs/roadmap.md#progress-log)
 
-**Phase 2 · Playable defense** · Keep the station operating until 03:30. Open the [three-wave playtest guide](docs/three-wave-playtest.md) for a first run, both endings and a checkpoint exercise. The ten-wave story and campaign are still in design.
+**Phase 3 · The Last Train** · Press **Enter** to watch the locomotive arrive under two Stukas. **Esc** opens the [chapter dossier](docs/prototype/dossier.jpg). A saved game opens directly in tactical pause. To watch again without disturbing a save, use a private window.
+
+**Three-wave defense** · Keep the station operating until 03:30. Open the [three-wave playtest guide](docs/three-wave-playtest.md) for a first run, both endings and a checkpoint exercise. The ten-wave story and campaign are still in design.
 
 [![Prepare the station with four free buildings and both train deadlines in view](docs/prototype/setup.jpg)](https://vip32.github.io/feldgrau/)
 
@@ -29,11 +31,12 @@ npm run dev
 
 Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Press **Ctrl+C** in the terminal to stop the server. Next time, `npm run dev` starts it again. If the yard fails to load, check that graphics acceleration is enabled in your browser and retry.
 
-**First camera check.** Find the outlined workshop at the lower right. Press **E** to turn the yard, then **Esc** to clear the selection. Click the same workshop again. Repeat until you have seen all four angles. Zoom toward the platform and check whether you can still find the workshop. See the [review guide](docs/decisions.md#what-to-try) for what to look for.
+**First camera check.** [Open the local yard](http://127.0.0.1:5173/#yard). Find the outlined workshop at the lower right. Press **E** to turn the yard, then **Esc** to clear the selection. Click the same workshop again. Repeat until you have seen all four angles. Zoom toward the platform and check whether you can still find the workshop. See the [review guide](docs/decisions.md#what-to-try) for what to look for.
 
 | Action | Controls |
 | --- | --- |
-| Open the mission briefing | **B** or the objective at the top right. **Esc** returns to the yard. |
+| Watch or skip the opening | **Enter** or **Space** starts the eight-second film. **M** enables sound and **U** toggles subtitles. **Esc** goes to the dossier. The rightmost button goes straight to setup. |
+| Open the mission briefing | **B** or the objective at the top right. The header opens the dossier. **Esc** goes back one screen. |
 | Build and upgrade | First two order buttons. The plan shows buildings 1–4, prepared grid sites A–D and coverage. **Esc** cancels a preview. |
 | Book cargo or spend a command point | Third order button or train clock. Delivery is due at 01:20. A priority order doubles post activity for 12 seconds. |
 | Start, pause and resume | **V** or the main button under the budget. Paused orders reserve resources until you resume. Undo cancels the last reservation. |
@@ -57,7 +60,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 
 The [briefing](docs/prototype/mission.jpg) shows all deadlines in mission time. Opening a dialog, entering photo mode or hiding the tab suspends that clock. The [site plan](docs/prototype/sites.jpg) previews the balance after each purchase. Focus the chevrons beside the budget for the full command point label. Local development and GitHub Pages use separate [checkpoint slots](docs/architecture.md#checkpoint-replay).
 
-With reduced motion enabled the yard opens at dusk with the aircraft paused overhead. Press **F** to resume or **G** for a fresh pass. Sound and subtitles work independently. Photo mode keeps the keyboard shortcuts for lighting, sound and motion. The demo starts on High each time. Try Low for a 720p rendering budget with full-resolution controls.
+With reduced motion enabled the title leads directly to the dossier or setup. The yard then opens at dusk with the aircraft paused overhead. Press **F** to resume or **G** for a fresh pass. Sound and subtitles work independently. Photo mode keeps the keyboard shortcuts for lighting, sound and motion. The demo starts on High each time. Try Low for a 720p rendering budget with full-resolution controls.
 
 ## Build and test
 
@@ -75,7 +78,7 @@ For individual steps, run these from the same folder.
 | `npm test` | Test mission rules, 30 and 60 fps replay, saves, camera, selection, flyover, graphics and frame statistics. |
 | `npm run build` | Check strict TypeScript and create the static site in `dist/`. |
 | `npm run preview` | Serve the built site at [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Stop it with **Ctrl+C**. |
-| `npm run test:browser` | Play through victory, defeat and checkpoint recovery in Chromium and check the yard controls. Build first and leave port 4173 free for the test server. |
+| `npm run test:browser` | Exercise the opening and dossier, then play through victory, defeat and checkpoint recovery in Chromium and check the yard controls. Build first and leave port 4173 free for the test server. |
 | `npm run check` | Run the unit tests, build and browser tests in order. |
 | `npm run benchmark -- low` | After a build, replay the camera route on Low at 1280 × 720 on a real GPU. Use `medium`, `high` and `ultra` for 1080p, 1440p and 2160p. See the [setup and results](docs/flyover-review.md#repeat-the-test). |
 

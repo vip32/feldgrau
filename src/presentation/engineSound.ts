@@ -68,13 +68,16 @@ function voice(context: AudioContext, loop: AudioBuffer, index: number) {
  * respectively). Distance is in yard metres, falling silent at 85 metres.
  * Call `silence` on pause, mute or tab hide. It releases both sources after
  * a short fade and retains the generated loop for the next flyover.
+ * Pass an existing audio context to mix with other sounds on one device.
+ * The owner of a supplied context is responsible for closing it.
  */
-export function engineSound() {
-  let context: AudioContext | undefined
+export function engineSound(sharedContext?: AudioContext) {
+  let context = sharedContext
   let loop: AudioBuffer | undefined
   const voices: ReturnType<typeof voice>[] = []
   async function enable() {
     try {
+      if (sharedContext?.state === 'closed') return false
       if (!context || context.state === 'closed') {
         voices.length = 0
         context = new AudioContext()

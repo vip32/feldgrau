@@ -5,6 +5,8 @@ varying vec4 surface;
 uniform sampler2D shadows;
 uniform sampler2D snow;
 uniform float span;
+uniform float trainOffset;
+varying float localX;
 uniform vec2 viewport;
 uniform vec3 lamps[LAMP_COUNT];
 uniform vec3 brazier;
@@ -38,8 +40,18 @@ vec2 lighting(vec3 n) {
     float a = float(i)*2.39996;
     vec2 d = vec2(cos(a),sin(a));
     float radius = .16 + float(i)*.85/(samples-1.);
-    float h = texture2D(shadows,(p+d*radius)/span+.5).r*21.25;
-    float shade = texture2D(shadows,(light+d*radius*.32)/span+.5).g*21.25;
+    vec2 above = (p+d*radius)/span+.5;
+    vec2 sun = (light+d*radius*.32)/span+.5;
+    vec4 vertical = texture2D(shadows,above);
+    vec4 angled = texture2D(shadows,sun);
+    // The moving train occupies blue and alpha. At rest both lookups are shared.
+    vec2 train = vec2(vertical.b, angled.a);
+    if (trainOffset > 0. && abs(pos.z) < 7.) {
+      vec2 shift = vec2(trainOffset / span, 0.);
+      train = vec2(texture2D(shadows,above-shift).b,texture2D(shadows,sun-shift).a);
+    }
+    float h = max(vertical.r, train.x)*21.25;
+    float shade = max(angled.g, train.y)*21.25;
     occ.x += smoothstep(.08,.35+radius,h-pos.y);
     occ.y += smoothstep(.15,.55,shade-pos.y);
   }
@@ -74,7 +86,7 @@ void main() {
     return;
   }
   vec3 n = normalize(norm);
-  vec2 uv = abs(n.y)>.62 ? pos.xz : vec2(abs(n.z)>.65 ? pos.x : pos.z,pos.y);
+  vec2 uv = abs(n.y)>.62 ? vec2(localX,pos.z) : vec2(abs(n.z)>.65 ? localX : pos.z,pos.y);
   float kind = surface.w;
   vec3 color = surface.rgb;
   float grain = hash(gl_FragCoord.xy)-.5;
@@ -125,7 +137,7 @@ void main() {
     for (int i = 0; i < LAMP_COUNT; i++) glow += lamp(pos-lamps[i],n);
     glow *= 1.65 * lampPower;
   }
-  vec3 head = pos - vec3(-5.4,2.47,0.);
+  vec3 head = pos - vec3(trainOffset-5.4,2.47,0.);
   float beam = length(vec2(head.z,head.y-.31*head.x));
   glow += (1.-smoothstep(.1, .41+.28*abs(head.x), beam))
     * smoothstep(0.,1.,-head.x) * (1.-smoothstep(4.,11.,-head.x)) * mix(.12,1.,dusk);

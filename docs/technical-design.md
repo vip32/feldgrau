@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Architecture and diagrams](architecture.md) · [Roadmap](roadmap.md) · [Pilot mission](the-last-train.md)
 
-The [architecture guide](architecture.md) explains the working browser demo through Phase 2, including [mission time and orders](architecture.md#playing-a-mission) and [checkpoint replay](architecture.md#checkpoint-replay). This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
+The [architecture guide](architecture.md) explains the working browser demo through task 3.1, including [chapter entry](architecture.md#chapter-entry), [mission time and orders](architecture.md#playing-a-mission) and [checkpoint replay](architecture.md#checkpoint-replay). This document describes the proposed mission systems, graphics targets and tests for later phases. The [decision log](decisions.md) records which choices the owner has approved.
 
 ## How the yard works
 
@@ -18,7 +18,7 @@ The [test instructions](../README.md#build-and-test) explain how to run the suit
 
 ## GitHub Pages
 
-[Open the yard](https://vip32.github.io/feldgrau/) or follow the [build and delivery diagram](architecture.md#build-and-delivery) from a commit through testing to publication. Pull requests run checks. Only successful pushes to `main` publish the tested build.
+[Open the yard](https://vip32.github.io/feldgrau/#yard) or follow the [build and delivery diagram](architecture.md#build-and-delivery) from a commit through testing to publication. Pull requests run checks. Only successful pushes to `main` publish the tested build.
 
 ## Proposed mission architecture
 
@@ -52,7 +52,7 @@ Save the pending or resolved reply, prior speed, arrival time and crew status. A
 
 The prototype builds original meshes and materials in the browser. For future Blender assets, export models as GLB with multiple levels of detail. Evaluate KTX2 for suitable textures. Draw repeated static features such as windows and rail ties in spatial groups. With [thin instances](https://doc.babylonjs.com/features/featuresDeepDive/mesh/copies/thinInstances/) visibility applies to the whole group. Handle moving or frequently replaced objects separately.
 
-The concept PNGs belong to the documentation. Do not download them automatically at runtime. Check licensing and then technical suitability for every production asset. Potential sources include freely licensed models, original models, procedural components, original concept art and cleared archival images. Obtain approval before buying commercial packs. Evaluate Git LFS for large, frequently edited source files before production.
+The concept PNGs belong to the documentation. The title and personnel study have [separate WebP copies](concepts/README.md#opening-assets) for the interface. The full PNGs stay out of the browser build. Check licensing and then technical suitability for every production asset. Potential sources include freely licensed models, original models, procedural components, original concept art and cleared archival images. Obtain approval before buying commercial packs. Evaluate Git LFS for large, frequently edited source files before production.
 
 ## Performance targets
 

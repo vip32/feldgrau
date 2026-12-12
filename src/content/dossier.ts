@@ -1,0 +1,21 @@
+/** @file German chapter text separating historical context from the fictional freight yard. */
+
+export const dossierText = {
+  chapter: 'Kapitel VI',
+  date: 'Dezember 1942',
+  history: 'Historischer Hintergrund',
+  commander: 'Friedrich Paulus',
+  context: 'Im Dezember 1942 befehligte Paulus die deutsche 6. Armee. Sowjetische Truppen hatten sie bei Stalingrad eingeschlossen.',
+  portrait: 'KI-Illustration',
+  fiction: 'Fiktiver Einsatz',
+  scene: 'Auf dem Bahnsteig warten die Menschen im Schnee. Nur Gleis 2 ist noch frei. Von hier fährt der letzte Zug zu einem Sammelpunkt innerhalb des Kessels.',
+  goal: 'Halte den Bahnhof bis zur Abfahrt in Betrieb.',
+  book: 'Waggon buchen',
+  map: 'Skizze des Güterbahnhofs mit vier Gebäuden und zwei Zugängen südlich der Gleise.',
+  firstWave: 'Erste Welle',
+  prepare: 'Wähle das Plus über einem Gebäude und bestätige den Preis.',
+  start: 'Mit V startest du den Einsatz.',
+  enter: 'Zum Bahnhof',
+  back: 'Zum Titelbild',
+  returnToMission: 'Zurück zum Einsatz',
+} as const

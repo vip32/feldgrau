@@ -2,15 +2,15 @@
 
 [Open the demo](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Technical design](technical-design.md) · [Roadmap](roadmap.md)
 
-**Phase 2 · 12 December 2026.** The [three-wave mission](three-wave-playtest.md) runs entirely in the browser. The campaign and [story mission](the-last-train.md) remain proposals. GitHub Pages serves the files. A player can retry from the latest local checkpoint without an account or a game server.
+**Task 3.1 · 12 December 2026.** The [three-wave mission](three-wave-playtest.md) runs entirely in the browser. The campaign and [story mission](the-last-train.md) remain proposals. GitHub Pages serves the files. A player can retry from the latest local checkpoint without an account or a game server.
 
-**Start with the workshop.** Open the demo, press **1** to select the workshop and **E** to turn the yard. The building stays in the same place in the world. The camera moves and the interface draws a new outline. Follow that action through the code below.
+**Start with the workshop.** [Open the yard directly](https://vip32.github.io/feldgrau/#yard), press **1** to select the workshop and **E** to turn the yard. The building stays in the same place in the world. The camera moves and the interface draws a new outline. Follow that action through the code below.
 
 | Question | Where to start |
 | --- | --- |
 | Which code owns each part of the demo? | [Runtime map](#runtime-map) |
 | What sets the timetable, costs and reasons for defeat? | [Mission briefing](#mission-briefing) |
-| What happens between opening the page and seeing the train? | [Startup](#startup) and [Building the yard](#building-the-yard) |
+| What happens between opening the page and seeing the train? | [Startup](#startup), [Chapter entry](#chapter-entry) and [Building the yard](#building-the-yard) |
 | Why can I switch to dusk while the steam is frozen? | [Snow, steam and dusk](#snow-steam-and-dusk) and [Frame scheduling](#frame-scheduling) |
 | How do clicks, camera turns and outlines stay in sync? | [Selecting a building](#selecting-a-building), [Camera coordinates](#camera-coordinates) and [Frame scheduling](#frame-scheduling) |
 | How does a change reach players? | [Build and delivery](#build-and-delivery) and [Verification](#verification) |
@@ -27,7 +27,13 @@ Arrows show where data and commands travel. The scene and overlay share a view. 
 flowchart TD
     Sites["Yard data"] --> Rules["Selection order"]
     Sites --> Scene["Babylon.js scene"]
-    Input["Pointer and keyboard"] --> Controls["Controls and view state"]
+    Input["Pointer and keyboard"] --> Opening["Optional opening"]
+    Opening -->|Arrival and elevated view| Scene
+    Opening -->|Film time| Flight
+    Opening -->|Wheel rhythm| Sound
+    Opening --> File["Chapter dossier"]
+    Input --> Controls["Controls and view state"]
+    Controls -->|Briefing| File
     Rules -->|Next site| Controls
     Controls -->|View, weather time, preset and dusk| Scene
     Controls --> Flight["Flight poses"]
@@ -53,6 +59,8 @@ flowchart TD
 | Owner | Responsibility and lifetime |
 | --- | --- |
 | [Yard content](../src/content/yard.ts) | Defines the ordered `sites` array, track offsets and yard extent. Each site has an ID, X/Z position, width, depth and height. The renderer and interface refer to the same objects. |
+| [Opening](../src/ui/opening.ts) | Owns title input, the film clock, captions and the introductory sound mix. Hands media preferences and completion state to the yard. |
+| [Chapter file](../src/ui/dossier.ts) | Renders one native dialog from story text, the mission timetable and yard geometry. Opening it during play leaves the underlying briefing open. |
 | [Controls](../src/ui/controls.ts) | Hold the view, viewport size, selection, hover, drag and pending turn. Schedule frames and track weather time, pause state, target lighting and fade progress. Hold the pass origin, mute and caption choices. The workshop starts selected. |
 | [Selection logic](../src/simulation/selection.ts) | `adjacentSite` computes the next or previous site, wrapping at either end. It stores no state. With no selection, moving forward chooses the first site and moving back chooses the last. |
 | [Mission content](../src/content/mission.ts) | Defines the station points, cost per breach, departure deadline, wave timings, delivery, starting balances and prices. The module checks the definition once at load time. |
@@ -71,7 +79,7 @@ The [German resource](../src/content/de.ts) maps English keys such as `de.buildi
 
 ## Startup
 
-[The page](../index.html) provides a full-window canvas, an empty overlay and a loading status. [The entry point](../src/main.ts) sets the title and accessible canvas label, then waits for `makeYard`.
+[The page](../index.html) provides a full-window canvas, an empty overlay, a chapter dialog and a loading status. [The entry point](../src/main.ts) sets the title and accessible canvas label, then waits for `makeYard`.
 
 ```mermaid
 sequenceDiagram
@@ -86,20 +94,54 @@ sequenceDiagram
     alt Scene ready
         Yard->>Yard: Build the yard and compile its materials
         Yard-->>Main: Return scene operations
-        Main->>UI: Connect canvas and overlay
-        UI->>UI: Start in setup and validate any stored checkpoint
+        Main->>Main: Open one session and validate the local slot
+        Main->>Page: Hide loading status
+        opt Fresh visit without the yard shortcut
+            Main->>Page: Present title and offer direct entry
+            Page-->>Main: Return media choices after entry
+        end
+        Main->>UI: Connect the same session, canvas and overlay
         UI->>Yard: Resize drawing buffer
         UI->>Page: Request first frame
-        Main->>Page: Hide status and focus canvas
+        Main->>Page: Focus canvas
     else Initialization fails
         Yard-->>Main: Reject startup
         Main->>Page: Show error and retry button
     end
 ```
 
-The renderer exposes five operations. `setQuality` replaces the snow and depth textures and updates the particle budget. `resize` updates the drawing buffer and invalidates the last frame. `render` takes the view, viewport size, weather time in seconds, a dusk value from 0 to 1 and the current aircraft poses. `pick` translates a screen position to a site or `null`. `onRestore` registers a callback for WebGL context restoration.
+The renderer exposes five operations. `setQuality` replaces the snow and depth textures and updates the particle budget. `resize` updates the drawing buffer and invalidates the last frame. `render` takes the view, viewport size, weather time in seconds, a dusk value from 0 to 1 the current aircraft poses, the run and an optional train offset and speed. `pick` translates a screen position to a site or `null`. `onRestore` registers a callback for WebGL context restoration.
 
 **Two recovery paths.** A startup exception produces an English console diagnostic and a German retry button that reloads the page. After successful startup, a restored graphics context uses the same resize handler as a window resize. It recalculates the viewport and requests a fresh frame. The input listeners are installed once per page.
+
+## Chapter entry
+
+[Startup](../src/main.ts) reads the checkpoint before mounting either interface. A valid slot goes straight to tactical pause. The [yard shortcut](https://vip32.github.io/feldgrau/#yard) skips the opening without overriding a saved run. An unreadable slot leaves setup available and shows a notice in the yard. A blocked storage read also permits a fresh start.
+
+```mermaid
+flowchart TD
+    Start["Page load"] --> Check{"Valid checkpoint?"}
+    Check -->|Yes| Pause["Restore into tactical pause"]
+    Check -->|No| Route{"Yard shortcut?"}
+    Route -->|Yes| Setup["Setup at 00:00"]
+    Route -->|No| Title["Title"]
+    Title -->|Play| Film["Eight visible seconds"]
+    Title -->|Dossier or reduced motion| File["Chapter file"]
+    Film -->|End or skip| File
+    File -->|Back| Title
+    File -->|Confirm| Setup
+    Title -->|Direct| Setup
+    Film -->|Direct| Setup
+    Setup --> HUD["Mission controls"]
+    Pause --> HUD
+    HUD -->|B| Plan["Paused briefing"]
+    Plan <-->|Read and return| Copy["Same file during play"]
+```
+
+- **One canvas.** The [opening controller](../src/ui/opening.ts) makes the yard inert and draws the [arrival](prototype/arrival.jpg) on its existing WebGL context. It samples visible time at up to about 30 frames per second. Hiding the tab stops playback and resets the time reference. Reduced motion skips the shot, including when enabled mid-film. The controller releases its listeners, frame callback and sound device before mission input starts. The run stays on tick zero.
+- **Movement.** The [shot](../src/presentation/openingShot.ts) brings the locomotive 20 metres to its parked position under constant braking over 7.5 seconds. The elevated camera eases from 185% to 100%. The two Stukas follow the shared flight path, fixed to the framing at 4.25 seconds. Watching the complete shot starts the yard at dusk and suppresses a duplicate automatic pass. **G** remains available.
+- **Audio and captions.** Sound starts muted. The [opening mixer](../src/presentation/openingSound.ts) synthesizes paired wheel impacts spaced by distance travelled, adds steam and lowers the train volume under the two engines at the crossing. Muting or hiding the tab releases the voices. On resumption the wheel track uses the current film time. [Station announcements](../src/content/opening.ts) are written cues. Both preferences carry into the yard for this visit.
+- **Dossier.** The [static spread](prototype/dossier.jpg) separates [historical and fictional text](../src/content/dossier.ts). Its plan uses the yard's building footprints, tracks and approach routes. Costs and all four times come from the mission definition. Escape returns to the title before entry or to the paused briefing during play. The latter path preserves the session, selection and pending orders.
 
 ## Building the yard
 
@@ -109,7 +151,10 @@ A **mesh** is a collection of triangles. [`Batch`](../src/presentation/geometry.
 flowchart TD
     Models["Train, people, district and buildings"] --> Groups["Geometry batches"]
     Groups --> Bake["Bake surface heights"]
-    Groups --> Meshes["Seven opaque meshes"]
+    Groups --> Meshes["Eight opaque scenery meshes"]
+    Arrival["Opening offset and speed"] -->|Train transform| Meshes
+    Arrival -->|Train shadow and headlamp| Frag
+    Arrival -->|Steam and halo| Weather
     Ground["Ground plane"] --> Meshes
     Meshes --> Frag["Scenery shaders"]
     Bake -->|Shadow texture| Frag
@@ -123,24 +168,24 @@ flowchart TD
     Lighting --> Weather
     Aircraft["Two bodies and two propellers"] -->|Pose and depth| Blend
     Aircraft -->|Shadow positions| Frag
-    Run["Mission tick and positions"] --> Models["Walking pairs, posts and cases"]
-    Models --> Blend
+    Run["Mission tick and positions"] --> Actors["Walking pairs, posts and cases"]
+    Actors --> Blend
     Weather --> Blend
     Blend --> Output["Canvas pixels"]
 ```
 
 1. **Place the models.** [Railway](../src/presentation/railway.ts) builds the tracks, locomotive and wagons. [Winter figures](../src/presentation/figures.ts) adds the people and luggage to the railway batch. [District](../src/presentation/district.ts) places ruins, trees, poles, freight, lamps and a brazier. [Buildings](../src/presentation/buildings.ts) supplies the factory shells, sheds, depot, water tower and fixtures. Seeded variation keeps the layout stable across reloads.
-2. **Prepare the lighting.** [Shadow baking](../src/presentation/shadows.ts) projects the model triangles into a square texture (2048 × 2048 on High). Red stores the highest surface seen from above. Green stores the height along the light direction. Heights use twelfths of a metre, so a byte can represent up to 21.25 m. Camera turns reuse this texture.
+2. **Prepare the lighting.** [Shadow baking](../src/presentation/shadows.ts) projects the model triangles into a square texture (2048 × 2048 on High). Red stores the highest surface seen from above. Green stores the height along the light direction. Blue and alpha store the same pair for the moving train in its own coordinates. Heights use twelfths of a metre, so a byte can represent up to 21.25 m. Camera turns reuse this texture.
 3. **Paint the ground.** [Snow generation](../src/presentation/snow.ts) draws a second texture at the same resolution in yard coordinates. Rails and building footprints guide the wear patterns. This texture stays fixed as flakes fall.
-4. **Group the scenery.** The railway, district and ground each form one fixed mesh excluded from picking. The workshop, store, depot and tower each get a separate selectable mesh. The depot's platform belongs to its mesh. All seven share one material.
-5. **Draw solid surfaces.** The [vertex shader](../src/presentation/yard.vert) projects vertices through the camera. The [fragment shader](../src/presentation/yard.frag) combines the material code and baked textures with weathered plaster, wood grain, snow cover and steel reflections. It lights surfaces near the lamps, brazier and headlamp. The concept images only serve as [visual references](concepts/README.md).
+4. **Group the scenery.** The railway, district and ground each form one fixed mesh excluded from picking. The workshop, store, depot and tower each get a separate selectable mesh. The depot's platform belongs to its mesh. The moving locomotive, tender and two wagons share an eighth mesh excluded from picking. All eight use one material.
+5. **Draw solid surfaces.** The [vertex shader](../src/presentation/yard.vert) projects vertices through the camera. The [fragment shader](../src/presentation/yard.frag) combines the material code and baked textures with weathered plaster, wood grain, snow cover and steel reflections. It lights surfaces near the lamps, brazier and headlamp. The 3D scenery is procedural. The title and dossier use [optimized illustrations](concepts/README.md#opening-assets).
 6. **Blend the atmosphere.** A transparent mesh carries snow, steam and light haze. It tests against the depth of the solid scenery so the roof can hide a flake behind it. The mesh never writes to the depth buffer or intercepts a click.
 
 **Mission models.** The [defense renderer](../src/presentation/defenses.ts) prepares each post variant once. Grid sites include a timber shelter. A single lamp marks a basic post, twin lamps show capacity and a lattice frame raises the lamp for range. Each action lights its lens for a quarter of a mission second. The renderer shows five cases on the platform after a booked arrival. Dynamic models stay out of picking and the static shadow bake.
 
 Three pairs of walkers cover the maximum number of groups on the current schedule. They share geometry. Each pair follows a lane segment and the [walking shader](../src/presentation/approach.vert) animates the arms and legs. The HUD projects a bar above each pair using the same lane function. Changing the schedule to overlap waves requires revisiting this pool and the wave completion rules.
 
-**A constraint for moving models.** The scenery uses frozen world matrices, baked shadows and vertex positions in world coordinates. Moving the train will require separating it from the rails and people, updating its shadow and moving the headlamp and steam sources with it.
+**Train motion.** The train alone has a movable scenery transform. Negative material codes identify the driving spokes and pins by axle and distinguish the coupling rods. The vertex shader rotates the wheels by distance divided by radius. The shader keeps texture grain in local coordinates and computes lighting in world coordinates. Along the track the fragment shader shifts the train shadow lookup and takes the greater of the train and yard heights. At rest both use the same texture samples. The light cone, glow and steam follow the locomotive. Speed approximates the trailing displacement of older puffs. The wheel silhouettes in the baked shadow stay fixed relative to the train.
 
 ### Snow, steam and dusk
 
@@ -151,13 +196,13 @@ The [weather builder](../src/presentation/weather.ts) allocates four vertices an
 - **Blowing powder.** Gusts lift up to 160 shallow patches of loose snow. Their corners sit at different depths so a wagon can hide part of a patch as it crosses the tracks. The [fragment shader](../src/presentation/weather.frag) breaks up the edges with two scales of noise. The ground texture and footprints stay fixed.
 - **Steam and lights.** The stack plume and smaller wisps from the cylinders bend in the same wind. Three scales of noise give the steam uneven edges. The steam picks up the colour of the sky. Lamp haze stays at the fixtures. Both use rectangles facing the camera.
 - **Lighting.** The scenery shader fades the directional sunlight and its cast shadows into blue skylight. The renderer raises lamp power smoothly between dusk values of 0.35 and 0.8. Both shaders receive that value so the station lamps, windows, pools of light and halos brighten together. The headlamp and brazier stay lit throughout. Changing the light reuses the baked shadows and existing meshes.
-- **Independent controls.** **F** freezes or resumes the weather clock. **T** reverses the lighting transition from its current point, even when the weather is frozen. The opening starts 15% into a seven-second fade. Choosing a time with the button or keyboard switches to a 1.2-second full fade. A reversal covers only the remaining distance. The time button's `aria-pressed` reports the target and `aria-busy` reports whether the fade is underway.
+- **Independent controls.** **F** freezes or resumes the weather clock. **T** reverses the lighting transition from its current point, even when the weather is frozen. Direct entry with normal motion starts 15% into a seven-second fade. Choosing a time with the button or keyboard switches to a 1.2-second full fade. A reversal covers only the remaining distance. The time button's `aria-pressed` reports the target and `aria-busy` reports whether the fade is underway.
 
 These are presentation controls. A future mission can drive lighting from simulation events without letting a player change the delivery deadline by freezing the snow.
 
 ## The flyover and mission preview
 
-The opening pass starts after 2.8 seconds of weather time. **G** restarts it from the current view and resumes the weather. The [route](../src/presentation/flight.ts) takes 9.5 seconds, with a crossing at 4.25 seconds. Each pass stores its initial view. Panning or rotating during the pass changes the player's view and the stereo image while the pair continues along its course. **F** also holds the radio cue. With reduced motion enabled at startup the pair is already paused overhead.
+When the film is skipped, a yard pass starts after 2.8 seconds of weather time. **G** restarts it from the current view and resumes the weather. The [route](../src/presentation/flight.ts) takes 9.5 seconds, with a crossing at 4.25 seconds. Each pass stores its initial view. Panning or rotating during the pass changes the player's view and the stereo image while the pair continues along its course. **F** also holds the radio cue. With reduced motion enabled at startup the pair is already paused overhead.
 
 ```mermaid
 flowchart LR
@@ -214,7 +259,7 @@ stateDiagram-v2
     Running --> Report: Departure or loss
     Report --> Paused: Retry from checkpoint
     Report --> Setup: Confirm restart
-    Setup --> Paused: Load checkpoint
+    [*] --> Paused: Restore verified checkpoint
     Running --> Setup: Confirm restart
     Paused --> Setup: Confirm restart
 ```
@@ -226,7 +271,7 @@ stateDiagram-v2
 
 ## Checkpoint replay
 
-The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves on the exact step completing wave one or two, after adding 100 RM. A later wave can replace it. The saved fields are the format version, seed, completed wave, tick, speed and ordered commands with their issue ticks. An early start is a command. Reloading opens setup with a load option. Retry returns in tactical pause.
+The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves on the exact step completing wave one or two, after adding 100 RM. A later wave can replace it. The saved fields are the format version, seed, completed wave, tick, speed and ordered commands with their issue ticks. An early start is a command. Reloading a valid save and retrying from the briefing or report both restore tactical pause. Replay happens once on startup.
 
 ```mermaid
 sequenceDiagram
@@ -243,7 +288,7 @@ sequenceDiagram
     Session->>Rules: Recreate from seed and timed orders
     Rules-->>Session: Regenerated checkpoint
     alt Exact match
-        Session-->>UI: Offer retry in tactical pause
+        Session-->>UI: Restore the run in tactical pause
     else Invalid or incompatible
         Session-->>UI: Keep fresh setup
     end
@@ -329,11 +374,11 @@ flowchart TD
 - **Camera.** A turn eases the target and bearing over 300 ms. A new turn builds on the pending destination. The renderer recomputes the camera and particle scale when `x`, `z`, `turn` or `zoom` changes, on the first frame and after a resize.
 - **Redraws.** A change to weather time or lighting redraws the scene even if the camera stays still. Weather alone leaves the selection, minimap and camera controls untouched. When camera, atmosphere and mission models match the previous draw, an interface update can reuse the existing 3D image.
 - **Pauses.** With mission and weather stopped and no turn or fade in progress, scheduling stops until the next event. Hiding the tab cancels the pending callback and resets the time reference. The weather and fade advance by at most 100 ms per draw to avoid large jumps after a stall.
-- **Reduced motion.** The demo opens at dusk with the weather frozen. Turning and switching the light are immediate. Players can still resume snow and steam. A single media query change handler updates the preference for all three effects together. Enabling reduced motion during a turn or fade settles it at its destination and freezes the weather.
+- **Reduced motion.** The yard opens at dusk with the weather frozen. Turning and switching the light are immediate. Players can still resume snow and steam. A single media query change handler updates the preference for all three effects together. Enabling reduced motion during a turn or fade settles it at its destination and freezes the weather.
 
 ### Measuring camera movement
 
-The [benchmark runner](../tools/benchmark/run.mjs) uses Playwright to load the production files from disk and check the WebGL renderer and drawing buffer. It runs separately from GitHub Actions. It selects the named preset, waits for dusk and starts a fresh pass for each lap. The report counts frames within the pass, including approach and departure outside the visible frame. Untimed screenshots restart the pass after framing and pause near the crossing. The [camera route](../tools/benchmark/camera.mjs) sends ordinary keyboard and wheel events to the game. It checks the projected workshop outline after each draw and reads the compass to detect the end of each animated turn.
+The [benchmark runner](../tools/benchmark/run.mjs) uses Playwright to load the production files from disk at the yard shortcut and check the WebGL renderer and drawing buffer. It runs separately from GitHub Actions. It selects the named preset, waits for dusk and starts a fresh pass for each lap. The report counts frames within the pass, including approach and departure outside the visible frame. Untimed screenshots restart the pass after framing and pause near the crossing. The [camera route](../tools/benchmark/camera.mjs) sends ordinary keyboard and wheel events to the game. It checks the projected workshop outline after each draw and reads the compass to detect the end of each animated turn.
 
 ```mermaid
 flowchart TD
@@ -369,7 +414,7 @@ flowchart TD
 ```
 
 - **Development.** [The npm scripts](../package.json) run Vite at `127.0.0.1:5173`. The [lockfile](../package-lock.json) pins the dependency tree. [TypeScript](../tsconfig.json) checks the source, tests and tool configurations in strict mode with ES2022 as the target.
-- **Production.** `npm run build` runs `tsc --noEmit`, then [Vite](../vite.config.ts) writes `dist/`. It separates Babylon.js into a cacheable chunk, imports the shader source as text and packages the favicon, styles and fonts. The dependency report and both font licenses go under `dist/licenses/`.
+- **Production.** `npm run build` runs `tsc --noEmit`, then [Vite](../vite.config.ts) writes `dist/`. It separates Babylon.js into a cacheable chunk, imports the shader source as text and packages the favicon, two WebP illustrations, styles and fonts. The dependency report and both font licenses go under `dist/licenses/`.
 - **Paths.** A relative asset base of `./` supports both the local root and [the Pages project path](https://vip32.github.io/feldgrau/). The [Playwright configuration](../playwright.config.ts) starts a separate preview at `127.0.0.1:4173/feldgrau/`. Leave port 4173 free while testing.
 - **Publication.** The [GitHub Actions workflow](../.github/workflows/checks.yml) runs `npm run check` on pushes and pull requests. A failed check stops publication. Only pushes to `main` upload the tested directory. The dependent deploy job gets Pages and identity-token write permissions in the `github-pages` environment. It publishes the artifact without rebuilding it.
 
@@ -379,6 +424,8 @@ flowchart TD
 | --- | --- | --- |
 | [Vitest](../tests/unit/view.test.ts) | Projection, bounded drag and zoom, cursor anchoring, site cycling and workshop visibility at 720p and 1080p. | Actual mesh hits and screen appearance. |
 | [Playwright](../tests/browser/yard.spec.ts) | Canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. After a live change to reduced motion, compare paused frames around the stack and over the upwind ruins before and after playback. Check mean brightness and the proportion of amber pixels on the platform with the weather frozen. | Full fade duration, particle paths, colour and silhouette quality, context restoration and other browser engines. |
+| [Shot](../tests/unit/openingShot.test.ts) and [audio](../tests/unit/openingSound.test.ts) | Braking and framing at the crossing, a missing audio device, gain changes and release of all three voices. | Speaker balance and perceived pacing. |
+| [Opening paths](../tests/browser/opening.spec.ts) | Playback, skip and direct entry, media choices, reduced motion, dossier return, preserved booking, invalid slot and confirmed reset. | First-time player comprehension. |
 | [Flight tests](../tests/unit/flight.test.ts) | Replay framing, stereo direction, duration and resolution caps. | Listening quality and aircraft contrast. |
 | [Mission tests](../tests/unit/mission.test.ts) | Schedule validation, starting affordability, invalid values, defeat at the threshold and a simultaneous breach and departure. | Balance after more players try the exercise. |
 | [Mission display tests](../tests/browser/yard.spec.ts) | Starting balances, wave and train times, prices, unchanged selection, two lines of muted text, command point label, unavailable audio and Low clearance at maximum zoom. | Voiced dialogue and independent usability testing. |

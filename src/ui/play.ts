@@ -15,8 +15,17 @@ const saveKey = 'feldgrau.stalingrad.checkpoint'
 const speeds = [1, 2, 3, .5] as const
 const { delivery, departureSeconds, waves, station } = mission
 
-/** Mount one game session. The yard scheduler calls update before drawing each visible frame. */
-export function play(overlay: HTMLElement, requestDraw: () => void) {
+/** Read the local slot once before choosing the entry screen. Blocked storage permits in-memory play. */
+export function openSession() {
+  let stored: string | null = null
+  let local = true
+  try { stored = localStorage.getItem(saveKey) } catch { local = false }
+  const session = new Session(stored)
+  return { session, local, invalid: stored !== null && !session.saved }
+}
+
+/** Mount the loaded session. The yard scheduler calls update before drawing each visible frame. */
+export function play(overlay: HTMLElement, requestDraw: () => void, state: ReturnType<typeof openSession>) {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => overlay.querySelector<T>(selector)!
   const dialog = get<HTMLDialogElement>('#order')
   const briefing = get<HTMLDialogElement>('#briefing')
@@ -31,13 +40,13 @@ export function play(overlay: HTMLElement, requestDraw: () => void) {
   let selected: Site | null = sites[0]
   let target: string = sites[0].id
   let sheet: Sheet = 'build'
-  let stored: string | null = null
-  let local = true
-  try { stored = localStorage.getItem(saveKey) } catch { local = false }
-  const session = new Session(stored)
-  let lastSave = session.saved
-  let notice = stored && !session.saved ? de.expired : ''
-  let noticeUntil = 0
+  const { session } = state
+  let local = state.local
+  // An invalid slot still needs removal on a confirmed restart.
+  let lastSave = state.invalid ? undefined : session.saved
+  let notice = state.invalid ? de.expired : ''
+  if (session.saved) notice = de.checkpoint + ' · ' + de.wave + ' ' + session.run.cleared
+  let noticeUntil = session.run.tick + ticksPerSecond * 6
   let lastTick = -1
   let lastSecond = -1
   let hudChanged = true
@@ -132,7 +141,6 @@ export function play(overlay: HTMLElement, requestDraw: () => void) {
     early.innerHTML = waiting ? label + ' ' + de.inTime + ' ' + clock(start - seconds) + icon('right')
       : run.cleared === waves.length ? de.departure + ' · ' + clock(departureSeconds - seconds)
       : label + ' · ' + de.groups + ' ' + entered + '/' + waves[wave - 1].count
-    get('.resume-save').hidden = !session.saved || mode !== 'ready'
     undo.hidden = !queue.length
     if (queue.length) undo.innerHTML = de.pending + ' · ' + queue.length + icon('close')
     const arriving = seconds < delivery.arrivalSeconds

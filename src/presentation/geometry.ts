@@ -74,13 +74,13 @@ export class Batch {
   }
 
   /** Join two distinct endpoints with a rectangular beam. Omit depth for a square cross section. */
-  beam(from: XYZ, to: XYZ, width: number, color: number, depth = width) {
+  beam(from: XYZ, to: XYZ, width: number, color: number, depth = width, kind = 0) {
     const p = new Vector3(...from), q = new Vector3(...to)
     const v = q.subtract(p)
     const length = v.length()
     v.normalize()
     const u = Vector3.Cross(v, Math.abs(v.y) > 0.99 ? Vector3.Forward() : Vector3.Up()).normalize()
-    this.cuboid(p.add(q).scale(0.5), [u, v, Vector3.Cross(u, v)], [width, length, depth], color, 0)
+    this.cuboid(p.add(q).scale(0.5), [u, v, Vector3.Cross(u, v)], [width, length, depth], color, kind)
   }
 
   /**

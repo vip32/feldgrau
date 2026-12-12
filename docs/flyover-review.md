@@ -1,6 +1,6 @@
 # The Stalingrad flyover
 
-[Play the demo](https://vip32.github.io/feldgrau/) · [Phase 1 checklist](roadmap.md#phase-1) · [Graphics settings](architecture.md#graphics-presets) · [Frame data](#frame-times)
+[Open the yard directly](https://vip32.github.io/feldgrau/#yard) · [Phase 1 checklist](roadmap.md#phase-1) · [Graphics settings](architecture.md#graphics-presets) · [Frame data](#frame-times)
 
 **12 December 2026 · Tasks 1.6–1.8.** The two aircraft cross the lit platform while the player can still select a building. The timetable, wave counter and orders show how a mission could look. The balances stay fixed. The proposed [radio decision](the-last-train.md#thirty-seconds) comes later.
 
