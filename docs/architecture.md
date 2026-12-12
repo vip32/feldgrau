@@ -59,8 +59,12 @@ flowchart TD
     Run -->|Confirmed support pass| Flight
     Run -->|Projected orders and balances| Panel
     Session <-->|Validated checkpoint| Storage["Browser storage"]
-    Text["German text and shortcut topics"] --> Panel
-    Panel --> Help["Modal help with one topic open at a time"]
+    Text["German labels and topics"] --> Panel
+    Panel --> Help["Help dialog with six topics"]
+    Panel --> Settings["Shared settings with four topics"]
+    Help --> Topics["One open topic per menu"]
+    Settings --> Topics
+    Settings -->|In the yard| Actions["Bunker, flyover, photo and help"]
     Scene --> Canvas["WebGL 2 canvas"]
     Panel --> Overlay["HTML and SVG overlay"]
 ```
@@ -100,7 +104,9 @@ flowchart TD
 
 The [German resource](../src/content/de.ts) maps English keys such as `de.buildings.workshop` to player-facing text. [Icons](../src/ui/icons.ts) use the same site IDs. A translated label can change without changing a selection or test. [CSS](../src/ui/style.css) handles the layout, keyboard focus, pointer feedback and locally bundled fonts.
 
-The [panel](../src/ui/panel.ts) builds the help dialog from `de.directions`. Native `details` elements share a name so opening one topic collapses the previous one. Only the topic list scrolls. A toggle brings the selected section into view, and closing help resets it to the six headings. The [yard tests](../tests/browser/yard.spec.ts) check keyboard and pointer use at 640 × 360.
+The [panel](../src/ui/panel.ts) builds help from `de.directions` and [settings](prototype/yard-settings.jpg) from `de.settingsGroups`. Each menu groups native `details` elements under its own name. Opening a topic closes the previous one and scrolls the active section into view. Closing the menu collapses the topic. The controls stay mounted, so switching topics preserves current values.
+
+The title, desk lamp and yard share the same four settings headings. The first takes focus when the menu opens. Only the topic list scrolls. In the yard, four shortcuts stay visible below it or in a right column on short landscape screens. The [yard tests](../tests/browser/yard.spec.ts) check keyboard and pointer access at 640 × 360.
 
 ## Startup
 
@@ -593,7 +599,7 @@ The [training adapter](../src/ui/research.ts) writes a separate versioned award 
 
 ## Graphics presets
 
-The settings menu on the right selects a [preset](../src/presentation/quality.ts) for this page session. High preserves the winter yard's original texture sizes and particle counts. Changing graphics quality rebuilds the two maps from the same geometry and seed, releases the old textures and changes the weather mesh indices. Steam, lamp haze, both aircraft, selectable meshes and the DOM stay in place.
+The graphics and display group in settings selects a [preset](../src/presentation/quality.ts) for this page session. High preserves the winter yard's original texture sizes and particle counts. Changing graphics quality rebuilds the two maps from the same geometry and seed, releases the old textures and changes the weather mesh indices. Steam, lamp haze, both aircraft, selectable meshes and the DOM stay in place.
 
 | Preset | Maximum 3D buffer | Map side in pixels | Shadow samples | Flakes and powder patches |
 | --- | --- | ---: | ---: | ---: |
@@ -721,7 +727,7 @@ flowchart TD
 | Check | What it establishes | What still needs review |
 | --- | --- | --- |
 | [Vitest](../tests/unit/view.test.ts) | Projection, bounded drag and zoom, cursor anchoring, site cycling and workshop visibility at 720p and 1080p. | Actual mesh hits and screen appearance. |
-| [Playwright](../tests/browser/yard.spec.ts) | Canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, help, photo mode and a missing graphics context. After a live change to reduced motion, compare paused frames around the stack and over the upwind ruins before and after playback. Check mean brightness and the proportion of amber pixels on the platform with the weather frozen. | Full fade duration, particle paths, colour and silhouette quality, context restoration and other browser engines. |
+| [Playwright](../tests/browser/yard.spec.ts) | Canvas picks after four turns, drag and zoom, reset, keyboard selection, centring, collapsible help and settings, photo mode and a missing graphics context. After a live change to reduced motion, compare paused frames around the stack and over the upwind ruins before and after playback. Check mean brightness and the proportion of amber pixels on the platform with the weather frozen. | Full fade duration, particle paths, colour and silhouette quality, context restoration and other browser engines. |
 | [Wave camera](../tests/unit/waveShot.test.ts), [mixer](../tests/unit/battleSound.test.ts) and [browser checks](../tests/browser/mission.spec.ts) | Final defeats, breaches, camera return, sound spacing, live hiding, paused settings, crew recovery and exit skip. | Comfort, vocal timbre and the balance between the whistle and aircraft. |
 | [Shot](../tests/unit/openingShot.test.ts) and [audio](../tests/unit/openingSound.test.ts) | Braking and framing at the crossing, a missing audio device, gain changes and release of all three voices. | Speaker balance and perceived pacing. |
 | [Command room checks](../tests/browser/bunker.spec.ts) | Eight object shortcuts, map and card, booking, optional routes, checkpoint protection, blocked storage and reset. The [mission tests](../tests/browser/mission.spec.ts) also cover a menu visit mid-wave and the outcome letter after loss. | Object recognition and legibility across screens. |

@@ -51,7 +51,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | --- | --- |
 | Watch or skip the opening | Choose the film to watch the eight-second arrival. **Shift+M** enables sound and **U** toggles subtitles. **Esc** goes to the dossier. |
 | Visit the command bunker | **F2** or the settings menu suspends the yard. Choose an object with **1–8**, or **Tab** and **Enter**. **Esc** goes back. Use the title button to revisit the menu. |
-| Show or hide attack paths | Toggle the red paths in settings on the title, at the desk lamp or with **Comma** in the yard. The browser remembers this separately from the checkpoint. |
+| Show or hide attack paths | Open the graphics and display group on the title, at the desk lamp or with **Comma** in the yard. Toggle the red paths there. The browser remembers this separately from the checkpoint. |
 | Open the mission briefing | **B** or the objective at the top right. The header opens the dossier. **Esc** goes back one screen. |
 | Build and upgrade | **Z** and **X** or the first two order buttons. Use **Tab** and **Enter** to choose and confirm. The plan shows buildings 1–4, prepared grid sites A–D and coverage. **Esc** cancels a preview. |
 | Book cargo or spend a command point | **L**, the third order button or the train clock. Delivery is due at 04:55 or 05:25. A priority order doubles post activity for 12 seconds. |
@@ -73,7 +73,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Select a building | Click it or press **1** for the workshop, **2** for the warehouse, **3** for the freight shed or **4** for the water tower |
 | Center the selection | **Space** with the yard focused, or click the building name |
 | Reset the camera | **R** or **Home** |
-| Open [settings](docs/prototype/yard-settings.jpg) | **Comma** or the sliders on the right. The clock stops while the menu is open. Choose graphics quality here or disable combat cries and the automatic zoom with slow motion separately. |
+| Open [settings](docs/prototype/yard-settings.jpg) | **Comma** or the sliders on the right. The clock stops while the menu is open. Click a heading or use **Tab** and **Enter** to expand one group at a time. Find combat cries under sound and the wave zoom under camera. |
 | Switch between afternoon and dusk | **T** |
 | Pause or resume weather and ambient flights | **F** |
 | Replay the flyover from the current view | **G** |

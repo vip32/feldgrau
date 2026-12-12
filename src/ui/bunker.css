@@ -1,5 +1,5 @@
 /* Keep the shared mission dialogs and settings in the browser's top layer. */
-#overlay[data-lobby] > :not(dialog, #settings), #overlay[data-lobby] #settings :is(footer,[data-action=bunker]),
+#overlay[data-lobby] > :not(dialog, #settings), #overlay[data-lobby] #settings footer,
 #overlay:not([data-lobby=bunker]) [data-enter-yard], #overlay[data-lobby] .recover [data-action=bunker],
 #overlay[data-lobby] #briefing .recover [data-play], #bunker [hidden] { display: none }
 #overlay[data-lobby] #briefing [data-enter-yard] {

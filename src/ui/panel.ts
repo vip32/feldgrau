@@ -33,6 +33,13 @@ function option(action: keyof typeof actions, toggle = false) {
     <b></b></button>`
 }
 
+function settingsGroup(key: keyof typeof de.settingsGroups, image: Parameters<typeof icon>[0], content: string) {
+  return `<details name="yard-settings">
+    <summary${key === 'sound' ? ' autofocus' : ''}>${icon(image)}${de.settingsGroups[key]}${icon('right')}</summary>
+    <div class="options">${content}</div>
+  </details>`
+}
+
 // Project the outer roof and foundation corners to build an outline that stays
 // visible even when another mesh lies between the camera and the selection.
 function silhouette(site: Site, view: View, size: Size) {
@@ -87,19 +94,24 @@ export function panel(overlay: HTMLElement) {
       <header><h2 id="settings-title">${de.settings}</h2>
         <button popovertarget="settings" popovertargetaction="hide" aria-label="${de.close}">${icon('close')}</button>
       </header>
-      ${option('audio')}${option('reactions', true)}${option('captions')}
-      <label for="quality">${icon('quality')}${de.quality}
-        <select id="quality">${(Object.keys(presets) as (keyof typeof presets)[]).map(key =>
-          `<option value="${key}" ${key === initialQuality ? 'selected' : ''}>${de.qualities[key]}</option>`).join('')}</select>
-      </label>
-      <label for="hud-scale">${icon('plus')}${de.scale}
-        <select id="hud-scale">${[80,90,100,110].map(n => `<option value="${n}">${n} %</option>`).join('')}</select>
-      </label>
-      ${option('music', true)}${option('cinema', true)}
-      ${option('time')}${option('freeze')}${option('focusWave', true)}
-      ${option('routes', true)}${option('bunker')}
-      <small hidden>${de.motionOff}</small>
-      <footer>${option('flight')}${option('photo')}${option('help')}</footer>
+      <div class="topics">
+        ${settingsGroup('sound', 'audio', `
+          ${option('audio')}${option('music', true)}${option('reactions', true)}${option('captions')}`)}
+        ${settingsGroup('display', 'quality', `
+          <label for="quality">${icon('quality')}${de.quality}
+            <select id="quality">${(Object.keys(presets) as (keyof typeof presets)[]).map(key =>
+              `<option value="${key}" ${key === initialQuality ? 'selected' : ''}>${de.qualities[key]}</option>`).join('')}</select>
+          </label>
+          <label for="hud-scale">${icon('plus')}${de.scale}
+            <select id="hud-scale">${[80,90,100,110].map(n => `<option value="${n}">${n} %</option>`).join('')}</select>
+          </label>
+          ${option('routes', true)}`)}
+        ${settingsGroup('weather', 'dusk', option('time') + option('freeze'))}
+        ${settingsGroup('camera', 'camera', `
+          ${option('focusWave', true)}${option('cinema', true)}
+          <small hidden>${de.motionOff}</small>`)}
+      </div>
+      <footer>${option('bunker')}${option('flight')}${option('photo')}${option('help')}</footer>
     </div>
     <div id="sound-error" role="status" hidden>${de.noAudio}</div>
     <div class="map-area">
@@ -128,7 +140,7 @@ export function panel(overlay: HTMLElement) {
     </aside>
     <dialog id="help" aria-labelledby="help-title">
       <header><h2 id="help-title">${de.help}</h2>${button('close')}</header>
-      <div class="shortcuts">
+      <div class="topics">
         ${de.directions.map(section => `
           <details name="yard-controls">
             <summary>${icon(section.icon)}${section.title}${icon('right')}</summary>
@@ -140,17 +152,21 @@ export function panel(overlay: HTMLElement) {
   `
   const get = <T extends Element = HTMLElement>(selector: string) => overlay.querySelector<T>(selector)!
   const dialog = get<HTMLDialogElement>('#help')
-  // Keep the selected heading and its keys together on short displays.
-  for (const section of dialog.querySelectorAll('details')) {
-    section.ontoggle = () => {
-      if (section.open && dialog.open) section.scrollIntoView({ block: 'nearest' })
+  const settings = get('#settings')
+  // Keep the selected topic in view on short displays. Reopen at the compact list.
+  for (const menu of [dialog, settings]) {
+    for (const section of menu.querySelectorAll('details')) {
+      section.ontoggle = () => {
+        if (section.open) section.scrollIntoView({ block: 'nearest' })
+      }
     }
+    menu.addEventListener('beforetoggle', event => {
+      if (event.newState === 'closed') menu.querySelector('details[open]')?.removeAttribute('open')
+    })
   }
-  dialog.addEventListener('close', () => dialog.querySelector('details[open]')?.removeAttribute('open'))
   const order = get<HTMLDialogElement>('#order')
   const briefing = get<HTMLDialogElement>('#briefing')
   const quality = get<HTMLSelectElement>('#quality')
-  const settings = get('#settings')
   const map = get('.overview')
   const renderMap = mapRenderer(map)
   const selection = get('#selected'), hover = get('#hover')

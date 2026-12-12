@@ -42,11 +42,11 @@ The station starts at 100. A loss that takes it to zero stops the train immediat
 
 **M** toggles the minimap, compass and camera buttons together. Try it during setup or tactical pause, then play and press **Tab** followed by **M**. This brings back just the navigation controls in compact view. Each layout remembers its own choice until reload. You can still pan, turn and zoom with the keyboard and mouse when the controls are hidden.
 
-**Comma** or the sliders on the right open [settings](prototype/yard-settings.jpg). The red route switch affects the yard, minimap, dossier and order plans. Try turning it off and reloading. The gate and breach warnings should still be clear. Switching to compact view suppresses the yard arrows without changing this preference.
+**Comma** or the sliders on the right open [settings](prototype/yard-settings.jpg). Expand graphics and display. The red route switch affects the yard, minimap, dossier and order plans. Try turning it off and reloading. The gate and breach warnings should still be clear. Switching to compact view suppresses the yard arrows without changing this preference.
 
 **F2** suspends the yard in the [bunker](art-direction.md#command-bunker). Review the station through the wall map or the radio, then press **Esc** from the room to return to the same clock, crew selection and camera.
 
-**Sound and camera.** Switch on sound with **Shift+M**. Try disabling combat cries or the combined zoom and slowdown. Subtitles, lighting, weather, flyover replay, graphics quality, photo mode and help are available in the same menu. Changes last for this page session.
+**Sound and camera.** Switch on sound with **Shift+M**. In settings, expand sound and subtitles to disable combat cries. Switch to camera and scenes to disable the wave zoom and slowdown. Check that the first group closes. Try the time and weather controls, then replay the flyover from the shortcuts beside or below the groups.
 
 **Read a post.** Hover for the action and price. Open the post to see pressure. The red strip fills as a crew comes under fire. A red number counts down to automatic recovery in mission seconds. Ground pressure costs two seconds. An uncovered raid costs six, or two with a blackout. The relief upgrade absorbs one ground interruption per wave. The mobile reserve stays available once parked. Scorch marks are cosmetic. [Five interruptions in one wave](balance.md#crew-rules) can cause lasting damage or a later crew loss. Only breaches and completed captures reduce station points.
 

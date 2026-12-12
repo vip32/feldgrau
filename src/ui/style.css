@@ -98,20 +98,20 @@ dialog header { padding-bottom: 12px; border-bottom: 3px solid #842c23; letter-s
 dl div { padding: clamp(5px, 1.3vh, 12px) 0; border-bottom: 1px solid #ffffff20; font-size: 16px }
 dd { font: 500 13px var(--mono); text-align: right; color: var(--gold) }
 dialog p { color: #d3c7b1; margin-top: 16px; font: 500 14px/1.5 var(--mono) }
-#help[open] { display: flex; flex-direction: column; max-height: 94dvh; overflow: hidden }
-#help header { flex: none }
-#help .shortcuts { overflow-y: auto; overscroll-behavior: contain }
-#help details { border-bottom: 1px solid #aa9f8945 }
-#help summary {
+#help[open], #settings:popover-open { display: flex; flex-direction: column; max-height: 94dvh; overflow: hidden }
+#help header, #settings header, #settings footer { flex: none }
+.topics { overflow-y: auto; overscroll-behavior: contain }
+.topics details { border-bottom: 1px solid #aa9f8945 }
+.topics summary {
   display: flex; gap: 14px; align-items: center; padding: 0 12px; min-height: clamp(40px, 7vh, 58px);
   font-size: 18px; letter-spacing: .025em; cursor: pointer; list-style: none;
 }
-#help summary::-webkit-details-marker { display: none }
-#help summary svg { width: 21px; height: 21px; color: var(--gold); flex: none }
-#help summary svg:last-child { margin-left: auto; width: 18px }
-#help details[open] summary svg:last-child { transform: rotate(90deg) }
-#help details[open] summary, #help summary:is(:hover, :focus-visible) { color: var(--gold); background: #e6d6ad14 }
-#help summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px }
+.topics summary::-webkit-details-marker { display: none }
+.topics summary svg { width: 21px; height: 21px; color: var(--gold); flex: none }
+.topics summary svg:last-child { margin-left: auto; width: 18px }
+.topics details[open] summary svg:last-child { transform: rotate(90deg) }
+.topics details[open] summary, .topics summary:is(:hover, :focus-visible) { color: var(--gold); background: #e6d6ad14 }
+.topics summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px }
 #help dl { padding: 4px 12px 4px 47px; background: #10151566 }
 #help dl div { padding: clamp(3px, .75vh, 8px) 0; gap: 10px }
 #help dl div:last-child { border: 0 }
@@ -120,7 +120,7 @@ dialog p { color: #d3c7b1; margin-top: 16px; font: 500 14px/1.5 var(--mono) }
 @media (max-height: 500px), (max-width: 520px) {
   #help { padding: 6px 12px }
   #help header { padding-bottom: 4px }
-  #help summary { gap: 10px; padding-inline: 8px; font-size: 16px }
+  .topics summary { gap: 10px; padding-inline: 8px; font-size: 16px }
   #help dl, #help p { padding-inline: 8px }
   #help dl div { font-size: 14px }
   #help dd { font-size: 12px }
@@ -162,52 +162,56 @@ kbd { display: none }
   background: linear-gradient(155deg,#292e2d,#161b1dfc 70%); box-shadow: 0 16px 40px #0008;
 }
 #sound-error { width: fit-content; height: fit-content; max-width: 90vw; top: 39%; bottom: auto }
-#settings { width: min(394px,95vw); max-height: 94dvh; overflow-y: auto }
+#settings { width: min(436px, 95vw) }
 #settings::backdrop { background: #070e1466 }
 #settings header, #settings label, #settings button { display: flex; align-items: center; gap: 12px }
 #settings header { border-bottom: 3px solid #a43523; justify-content: space-between; padding-bottom: 6px }
 #settings h2 { font-size: 23px; letter-spacing: .07em }
 #settings header button { margin-right: -6px }
-#settings > button, #settings label {
-  justify-content: start; width: 100%; padding: 0 4px; height: clamp(35px,5.9vh,52px);
-  font-size: 16px; border-bottom: 1px solid #aa9f893b;
+#settings .options { background: #10151566; padding-inline: 12px }
+#settings .options :is(button, label) {
+  justify-content: start; width: 100%; padding: 3px 0; min-height: clamp(40px,6vh,52px);
+  height: auto; font-size: 16px; text-align: left;
 }
-#settings label, #settings footer { border-top: 1px solid var(--edge) }
-#settings label { height: 54px }
-#settings svg { width: 20px; height: 20px; color: var(--gold); flex-shrink: 0 }
+#settings .options > :is(button, label):not(:first-child) { border-top: 1px solid #aa9f893b }
+#settings button svg, #settings label svg { width: 19px; height: 19px; color: var(--gold); flex-shrink: 0 }
 #settings kbd { display: block; font-size: 11px; margin: 0; color: var(--edge) }
 #settings b { margin-left: auto; font: 500 13px var(--mono); color: #cec6b6 }
 #settings :is([aria-pressed=true],[data-action=time]) b { color: var(--gold) }
 #settings [aria-pressed] b::before { content: '○ '; font-size: 14px }
 #settings [aria-pressed=true] b::before { content: '● ' }
 #settings :is([data-action=time],[data-action=freeze]) b::before { content: none }
-#settings small { color: var(--gold); font: 500 12px var(--mono) }
+#settings small:not([hidden]) { display: block; color: var(--gold); font: 500 12px var(--mono); padding: 0 0 10px 31px }
 #settings button:disabled { opacity: .6 }
-#settings footer { display: grid; grid-template-columns: repeat(3,1fr); margin-top: 6px; padding-top: 8px }
-#settings footer button { height: 70px; flex-direction: column; gap: 3px; font-size: 13px; padding: 0 }
-#settings footer svg { width: 100% }
+#settings footer { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--edge); padding-top: 6px }
+#settings footer button { justify-content: start; text-align: left; gap: 8px; font-size: 14px; padding: 0 10px }
+#settings footer kbd { margin-left: auto }
 #settings footer b { display: none }
-#quality { margin-left: auto; font: 500 14px var(--mono); color: var(--gold); padding: 5px 8px; background: #101515 }
-@media (max-width: 390px) {
-  #settings { padding-inline: 10px }
-  #settings > button { gap: 6px; font-size: 14px }
+#settings select { margin-left: auto; font: 500 14px var(--mono); color: var(--gold); padding: 5px 8px; background: #101515 }
+@media (max-width: 430px), (max-height: 500px) {
+  #settings { padding: 6px 10px }
+  #settings header { padding-bottom: 2px }
+  #settings .options { padding-inline: 8px }
+  #settings .options :is(button, label) { min-height: 36px; font-size: 14px; gap: 6px }
   #settings b { font-size: 11px }
+  #settings footer { padding-top: 0 }
+  #settings footer button { padding: 0 5px; font-size: 13px; gap: 5px; height: 36px }
+  #settings select { padding: 3px 6px }
 }
-@media (max-height: 620px) and (min-width: 630px) {
-  #settings:popover-open { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; width: min(750px,97vw) }
-  #settings :is(header,footer) { grid-column: span 2 }
-  #settings label { grid-column: 2; grid-row: 2; border-top: 0; height: 40px }
-  #settings > button { height: 40px; font-size: 14px; gap: 6px }
-  #settings b { font-size: 11px }
-  #settings > [data-action=captions] { grid-column: 1; grid-row: 4 }
-  #settings > [data-action=focusWave] { grid-column: 2; grid-row: 5 }
-  #settings small { grid-column: 2; grid-row: 6; align-self: center; font-size: 11px }
-  #settings > [data-action=routes] { grid-column: 1; grid-row: 5 }
-  #settings > [data-action=bunker] { grid-column: 1; grid-row: 6 }
-  #settings { padding-block: 6px }
-  #settings > button, #settings label { height: min(10vh,40px) }
-  #settings footer button { height: 45px; flex-direction: row; gap: 6px }
-  #settings footer svg { width: 18px }
+@media (min-width: 600px) and (max-height: 480px) {
+  #settings header button { height: 36px }
+  #settings summary { min-height: 34px }
+  #settings .options :is(button, label) { min-height: 35px }
+  #overlay:not([data-lobby]) #settings:popover-open {
+    display: grid; width: min(590px, 95vw); grid-template-columns: minmax(0, 1fr) 182px;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #settings header { grid-column: 1 / -1 }
+  #settings footer {
+    grid-template-columns: 1fr; border-top: 0; border-left: 1px solid var(--hairline);
+    padding-left: 6px; align-content: start;
+  }
+  #settings footer button { height: 35px }
 }
 .map-area { position: absolute; left: var(--pad); bottom: calc(var(--pad) + 49px) }
 .overview { position: relative; width: clamp(155px, 13vw, 232px); padding: 6px; cursor: crosshair }

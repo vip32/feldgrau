@@ -36,6 +36,12 @@ export const de = {
   noAudio: 'Ton ist in diesem Browser nicht verfügbar.',
   captions: 'Untertitel',
   settings: 'Einstellungen',
+  settingsGroups: {
+    sound: 'Ton und Untertitel',
+    display: 'Grafik und Anzeige',
+    weather: 'Tageszeit und Wetter',
+    camera: 'Kamera und Szenen',
+  },
   music: 'Musik',
   cinema: 'Schlussszenen',
   scale: 'Anzeigegröße',

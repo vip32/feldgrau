@@ -271,6 +271,7 @@ test('yard dialogs keep the station audible while the mission clock and weather 
   const audible = () => page.evaluate(() => Reflect.get(window, 'stationAudible'))
   await fresh(page)
   await page.keyboard.press(',')
+  await page.getByText(de.settingsGroups.sound, { exact: true }).click()
   await page.locator('[data-action="music"]').click()
   await page.locator('[data-action="audio"]').click()
   await expect.poll(audible).toBe(true)
@@ -329,6 +330,7 @@ test('Tab keeps the yard live while photo mode and settings suspend the mission'
   await expect(menu.locator('[data-action="time"]')).toContainText(de.dusk)
   await page.keyboard.press('Tab')
   await expect(menu).toBeVisible()
+  await page.getByText(de.settingsGroups.sound, { exact: true }).click()
   for (const action of ['reactions', 'captions']) {
     const button = menu.locator('[data-action="' + action + '"]')
     await button.click()

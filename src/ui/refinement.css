@@ -54,18 +54,12 @@
   #approaches [data-incoming] polyline { animation: flow .9s linear infinite }
   @keyframes flow { to { stroke-dashoffset: -20 } }
 }
-#settings #hud-scale {
-  margin-left: auto; font: 500 14px var(--mono); color: var(--gold); padding: 5px 8px; background: #101515;
-}
 /* Only edge controls scale. Projected UI must keep the canvas in CSS pixels. */
 #overlay > :is(.camera,.map-area,.selection,.tools,.funds,.timetable,.location,.wave,.console,#operations),
 #overlay:not([data-minimal]) > .dispatch { zoom: var(--hud, 1) }
 @media (max-width: 1120px), (max-height: 590px) {
   #overlay > :is(.camera,.map-area,.selection,.tools,.funds,.timetable,.location,.wave,.console,#operations),
   #overlay:not([data-minimal]) > .dispatch { zoom: min(1,var(--hud,1)) }
-}
-@media (max-height: 640px) and (min-width: 600px) {
-  #settings label[for="hud-scale"] { grid-row: 3; grid-column: 2 }
 }
 #overlay[data-status="stationLost"] > :not(#finish,dialog,.vignette) { display: none }
 #overlay[data-stranded] .vignette { animation: fade-station 4.2s ease-out both; background: #070d18 }

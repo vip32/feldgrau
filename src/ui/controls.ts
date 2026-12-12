@@ -608,7 +608,6 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     if (key === ',' && !overlay.hidden && game.session.run.status === 'holding') {
       e.preventDefault()
       ui.settings.showPopover()
-      ui.settings.querySelector<HTMLButtonElement>('[data-action="audio"]')!.focus()
       return
     }
     if (key === ' ' && e.target instanceof HTMLButtonElement) return
