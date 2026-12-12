@@ -81,8 +81,10 @@ export function playback(overlay: HTMLElement, requestDraw: () => void, openRepo
     else if (run.status === 'holding') {
       if (run.radio === 'pending' && radio !== 'pending') speak('radio')
       else if (radio === 'pending' && (run.radio === 'hold' || run.radio === 'schedule')) speak(run.radio)
-      else if (run.carriage !== cargo) speak(run.carriage === 'archive' ? 'files' : 'passengers')
-      else if (crossed(choiceSeconds)) speak('choice')
+      else if (run.carriage !== cargo) {
+        // The default assignment and the one-minute countdown share a tick.
+        speak(run.defaulted ? 'boarding' : run.carriage === 'archive' ? 'files' : 'passengers')
+      } else if (crossed(choiceSeconds)) speak('choice')
       else if (crossed(archiveSeconds)) speak('archive')
       else if (crossed(duskSeconds)) speak(workshopOpen(run) ? 'crew' : 'closed')
       else if (crossed(mission.departureSeconds - 30)) speak('signal')

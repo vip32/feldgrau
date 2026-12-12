@@ -1,6 +1,6 @@
 # German chapter voices
 
-The [transcript](../src/content/voice.ts) contains twenty-two original lines for the fictional crew and station staff. Each English cue key matches a [local MP3](../src/voices/). The first two share the [opening text](../src/content/opening.ts). All speech is synthetic. No line represents a quotation, historical recording or performance by a historical figure.
+The [transcript](../src/content/voice.ts) contains twenty-three original lines for the fictional crew and station staff. Each English cue key matches a [local MP3](../src/voices/). The first two share the [opening text](../src/content/opening.ts). All speech is synthetic. No line represents a quotation, historical recording or performance by a historical figure.
 
 ## Source and production
 
@@ -8,7 +8,7 @@ On 12 December 2026 we synthesized the lines locally with Piper TTS 1.9.1 using 
 
 For replacement takes, use the same model and configuration at 22,050 Hz. Its ONNX SHA-256 is `fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f`. Expand the opening track number to a spoken numeral. Start at a length scale of 0.98 with 80 ms between sentences. Leave room inside each four-second opening cue. Regeneration can vary by take.
 
-We processed the four roles with FFmpeg 9.1. The station loudspeaker has a short reflection. The flight crew has a narrow radio band, soft clipping and faint synthetic static. The stationmaster uses a lower register and slightly slower delivery. Ground crews speak slightly faster through a separate filtered channel. The nine added cues cover staffing, damage, repair, losses, relief, two station warnings and two final announcements. All use one source voice. Final media are mono 64 kbps MP3 at 22,050 Hz. These are pilot performances. Review the delivery, speaker distinction and balance against the engine sounds with a German listener before production.
+We processed the four roles with FFmpeg 9.1. The station loudspeaker has a short reflection. The flight crew has a narrow radio band, soft clipping and faint synthetic static. The stationmaster uses a lower register and slightly slower delivery. Ground crews speak slightly faster through a separate filtered channel. The ten added cues cover staffing, damage, repair, losses, relief, two station warnings and three final announcements. When the automatic passenger choice coincides with the minute warning, one combined line covers both. All use one source voice. Final media are mono 64 kbps MP3 at 22,050 Hz. These are pilot performances. Review the delivery, speaker distinction and balance against the engine sounds with a German listener before production.
 
 ## Playback and checks
 

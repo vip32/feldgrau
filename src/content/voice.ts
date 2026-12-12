@@ -27,6 +27,7 @@ export const lines = {
   abandoned: { source: post, text: 'Keine Antwort mehr. Der Posten ist verwaist.' },
   danger: { source: master, text: 'Die Lampen fallen aus. Haltet das Tor frei!' },
   critical: { source: master, text: 'Notbeleuchtung! Zum Zug, schnell!' },
+  boarding: { source: station, text: 'Noch eine Minute! Alle einsteigen. Die Akten bleiben hier.' },
   lastMinute: { source: station, text: 'Noch eine Minute bis zur Abfahrt. Den Bahnsteig räumen!' },
   signal: { source: master, text: 'Ausfahrt frei! Türen schließen!' },
   departed: { source: station, text: 'Gleis zwei ist frei. Der letzte Zug ist fort.' },

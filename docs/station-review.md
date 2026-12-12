@@ -41,6 +41,18 @@ Scroll below the letter for the best-performing post and open the chronology. It
 
 Build with `npm run build`, then run `npm run benchmark -- low` and `npm run benchmark -- low wave` separately. The second benchmark restores version 5 at tick 11,188, runs the tenth wave at 1× and 3× with sound and exercises four bearings at two zoom levels. Capture frame intervals, stalls and hardware identity before comparing results across machines.
 
+**Measured 12 December 2026.** [Camera frames](performance/station/camera.json) and [wave frames](performance/station/wave.json) came from [92f676d](https://github.com/vip32/feldgrau/commit/92f676d26728b54150759a239461f24e024a877a) on the same laptop and production build. Headless Chromium 159.0.8154.58 used hardware WebGL 2 on Intel Iris Xe, Core i7-1165G7, 31.1 GiB memory and Linux. Resolution was 1280 × 720, Low. The subsequent score refresh and combined automatic boarding line leave the benchmark orders unchanged. The benchmark chooses passengers explicitly.
+
+| Route | Frame intervals | Mean FPS | P95 ms | Worst ms | Over 50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Camera, three laps | 803 | 60.00 | 16.8 | 16.8 | 0 |
+| Wave, 1× cold | 3320 | 60.00 | 16.7 | 16.8 | 0 |
+| Wave, 1× warm | 3320 | 60.00 | 16.8 | 16.8 | 0 |
+| Wave, 3× cold | 1108 | 60.00 | 16.7 | 16.8 | 0 |
+| Wave, 3× warm | 1108 | 60.00 | 16.8 | 16.8 | 0 |
+
+All four wave runs peaked at 17 simultaneous groups and cleared at 10:25 with 40 station points. The runner measured 8,856 draw intervals from the early start of wave ten until it cleared. It includes the storm, combat, a requested support pass and a hostile raid. The runner checks actual WebGL draws, all eight camera positions, all three vehicle classes, an exposed crew, sound enabled and positive remaining station points. These intervals describe browser frame scheduling. They cannot establish spare GPU capacity or the quality of the mix on physical speakers.
+
 ## What still needs a player
 
 - Compare **Recruit** and **Soldier**. Is the first damaged crew obvious without opening the guide? Does the next purchase feel worth delaying?

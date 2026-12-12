@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { de } from '../../src/content/de'
 import { mission } from '../../src/content/mission'
+import { lines } from '../../src/content/voice'
 import { story as text } from '../../src/content/story'
 import { rules, ticksPerSecond } from '../../src/simulation/run'
 import { Session } from '../../src/simulation/session'
@@ -677,6 +678,7 @@ test.describe('decision and recovery paths', () => {
     await page.locator('[data-play="jump"]').press('Enter')
     await expect(page.locator('#elapsed')).toHaveText(clock(story.defaultSeconds))
     await expect(page.locator('#guide')).toContainText(text.default)
+    await expect(page.locator('#spoken')).toContainText(lines.boarding.text)
     await resume(page)
     await expect(page.locator('#overlay')).toHaveAttribute('data-carriage', 'passengers')
     await play(page)

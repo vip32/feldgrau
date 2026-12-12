@@ -81,20 +81,29 @@ export function recordAttempt(run: Run): Score | null {
   const recorded = records.get(run)
   if (recorded) return recorded
   const key = scoreKey + run.difficulty + (run.training ? '.trained' : '')
-  let old = temporaryRecords.get(key)
+  const pending = temporaryRecords.get(key)
+  let previous = pending?.last ?? null
+  let best = pending?.best ?? 0
   let temporary = false
   const valid = (value: number) => Number.isInteger(value) && value >= 0 && value <= 100
-  if (!old) {
-    try {
-      const row = JSON.parse(localStorage.getItem(key) ?? 'null')
-      if (row && valid(row.last) && valid(row.best) && row.best >= row.last) old = row
-    } catch { /* Ignore damaged optional history. */ }
-  }
+  // Another tab may have improved the record since this page last wrote it.
+  try {
+    const row = JSON.parse(localStorage.getItem(key) ?? 'null')
+    if (row && valid(row.last) && valid(row.best) && row.best >= row.last) {
+      previous ??= row.last
+      best = Math.max(best, row.best)
+    }
+  } catch { /* Ignore damaged optional history. */ }
   const last = run.status === 'departed' ? run.station : 0
-  const best = Math.max(last, old?.best ?? 0)
-  temporaryRecords.set(key, { last, best })
-  try { localStorage.setItem(key, JSON.stringify({ last, best })) } catch { temporary = true }
-  const result = { previous: old?.last ?? null, best, temporary }
+  best = Math.max(last, best)
+  try {
+    localStorage.setItem(key, JSON.stringify({ last, best }))
+    temporaryRecords.delete(key)
+  } catch {
+    temporary = true
+    temporaryRecords.set(key, { last, best })
+  }
+  const result = { previous, best, temporary }
   records.set(run, result)
   return result
 }

@@ -62,7 +62,11 @@ test('ambient sources stop once and a late music fetch cannot play while paused'
 })
 
 test('each result is stored once and training has a separate personal best', () => {
-  const storage = { getItem: vi.fn(() => '{"last":10,"best":40}'), setItem: vi.fn() }
+  const rows = new Map<string, string>()
+  const storage = {
+    getItem: (key: string) => rows.get(key) ?? '{"last":10,"best":40}',
+    setItem: vi.fn((key: string, value: string) => rows.set(key, value)),
+  }
   vi.stubGlobal('localStorage', storage)
   const run = createRun()
   expect(recordAttempt(run)).toBeNull()
@@ -75,6 +79,13 @@ test('each result is stored once and training has a separate personal best', () 
   const next = createRun()
   next.status = 'stationLost'
   expect(recordAttempt(next)).toMatchObject({ previous: 70, best: 70 })
+  const key = storage.setItem.mock.calls[0][0]
+  rows.set(key, '{"last":80,"best":90}')
+  const third = createRun()
+  third.status = 'departed'
+  third.station = 50
+  expect(recordAttempt(third)).toMatchObject({ previous: 80, best: 90 })
+  expect(JSON.parse(rows.get(key)!)).toEqual({ last: 50, best: 90 })
   const other = createRun(1942, true)
   other.status = 'departed'
   other.station = 20

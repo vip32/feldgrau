@@ -35,6 +35,8 @@ The early chapters explicitly show German aggression and occupation. Defensive p
 
 **12 December 2026 · Direction for Phase 4.** Keep the [mixed-wave progression and playtest results](mixed-playtest.md#what-to-tune-before-expanding-the-campaign) as a reference. Introduce a new role among familiar groups and let the next encounter vary the combination. Leave space around dialogue and give players advance warning of the first new decision. Vary roads and prices per chapter. The pilot's clock and damage values are provisional.
 
+Use the [station comparison](balance.md) as a baseline for later tuning. On the same seed, check the price of repairing a crew against the benefit of an extra position. Keep the warning interval long enough for a player using a small display. The selected freight wave is a local challenge. Keep its points separate from the consequences of boarding and avoid using an optional reward to gate the next chapter.
+
 The yard can already remember training and one veteran for a replay. In task 4.2, give a returning crew a campaign identity independent of its roof or outpost. Carry the letter and research choice into a second mission while resetting money and temporary orders. Compare first-time, trained and returning crews against the same waves. Keep a viable opening for a player who lost the previous mission or skipped the bonus. Test both a ground-only plan and an AA plan, the value of moving the reserve, and the result of silence at each decision. Keep standalone progress separate from the campaign timeline.
 
 ## A recurring flight

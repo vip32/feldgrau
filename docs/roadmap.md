@@ -4,7 +4,7 @@
 
 ## Current position
 
-**12 December 2026 · Station refinement · B.1–B.9 complete · B.10 verification**
+**12 December 2026 · Station refinement complete · Player review next**
 
 Every launch now opens the [title](prototype/title.jpg). With a valid save select [Continue](prototype/continue.jpg). Choose Campaign for the [command bunker](art-direction.md#command-bunker), then use **1** for the [map](prototype/campaign.jpg) and **Enter** for the station briefing. Press **F2** to revisit the room from the yard. The [settings](prototype/yard-settings.jpg) switch for the red routes persists separately from the save.
 
@@ -12,7 +12,7 @@ Every launch now opens the [title](prototype/title.jpg). With a valid save selec
 
 **Next review** — [Play the station](station-review.md) with seed 1942. Compare the damaged warehouse on Soldier with the same wave on Recruit and Veteran. Listen to the final announcement, compare the two boarding scenes and inspect the service record below the letter. **Hold 4.2 onward and all work on new missions until the owner is satisfied with this station.** Keep [campaign tuning](campaign.md#lessons-from-the-train-yard) open.
 
-**Performance follow-up** — The [mixed finale](mixed-playtest.md#laptop-check) averaged 60.00 FPS on the Iris Xe laptop at 720p Low. Retest the new workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
+**Performance follow-up** — The [station benchmark](station-review.md#laptop-check) met the 720p Low target on the Iris Xe laptop. Retest the workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
@@ -20,7 +20,7 @@ Every launch now opens the [title](prototype/title.jpg). With a valid save selec
 | [1 · Visual prototype](#phase-1) | Complete | 8 / 8 | An interactive freight yard with measured laptop performance |
 | [2 · Playable prototype](#phase-2) | Complete | 6 / 6 | A short tower defense game that can be won, lost, saved and replayed |
 | [3 · The Last Train](#phase-3) | Complete | 7 / 7 | One complete mission with German audio and consequences |
-| [Station refinement](#station-refinement) | Laptop verification | 9 / 10 | Difficulty, repair, the final minute and a repeatable comparison |
+| [Station refinement](#station-refinement) | Implemented | 10 / 10 | Difficulty, repair, the final minute and a repeatable comparison |
 | [4 · Campaign](#phase-4) | Paused for station review | 1 / 4 | A decision that carries between missions and survives a reload |
 | [5 · Content production](#phase-5) | Planned | 0 / 5 | Tested chapters, difficulty settings and additional modes |
 | [6 · Release](#phase-6) | Planned | 0 / 6 | A reproducible browser release with offline play and save recovery |
@@ -124,7 +124,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] **B.7** Add spatial ambience, role-specific speech processing and original music. Keep captions, master sound, music and reactions independently controllable.
 - [x] **B.8** Add contextual actions, a seven-second route warning, quieter condition markers, cost feedback and scalable edge controls. Check the short landscape layout and map switch.
 - [x] **B.9** Add three difficulty levels, repeatable seeds, optional bonus freight and records per difficulty and training state. Keep the chronology and station score separate from the letter.
-- [ ] **B.10** Run the full automated suite, replay both choices, check the screens and measure the final wave and camera on the laptop. Record evidence in the [review](station-review.md#laptop-check).
+- [x] **B.10** Run the full automated suite, replay both choices, check the screens and measure the final wave and camera on the laptop. Record evidence in the [review](station-review.md#laptop-check).
 
 **Owner review still open.** Check whether repairs, the air-cover trade-off, spoken lines and closing shots feel right. Keep all later missions on hold.
 
@@ -215,6 +215,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-12 | Navigation shortcut | Added **M** for the [map, compass and camera buttons](mixed-playtest.md#watch-a-wave) and **Shift+M** for sound. Verified separate full and compact choices, held keys, tactical pause, the 640 × 360 layout, title audio and the departure. The production build, 100 unit tests and 35 Chromium tests passed. |
 | 2026-12-12 | 4.1 | Connected the [eight room objects](art-direction.md#command-bunker) and Chapter VI map to one station session. Restored the title for all launches and added Continue and a persistent route switch. Verified the production build, 100 unit tests and 40 Chromium tests, including [room navigation and save protection](../tests/browser/bunker.spec.ts). Inspected 640 × 360 and 1280 × 720 layouts. A separate accelerated browser playthrough reached departure at 10:30 with 100 station points and returned to setup. Further missions are on hold for owner review. |
 | 2026-12-12 | B.1–B.9 | Completed the [station refinements](station-review.md). All 125 unit tests and 45 Chromium tests passed against the local production build and simulation. The [24 balance runs](balance.md) completed with 30–100 points. Replayed both carriage decisions, verified damage and loss from checkpoints and corrected a map overlap at 640 × 360. |
+| 2026-12-12 | B.10 | Verified [camera and wave timings](station-review.md#laptop-check) from raw frames on the Iris Xe laptop, 720p Low. Rechecked the automatic boarding call and score updates across tabs. The owner review remains open. |
 
 ## How to update this plan
 
