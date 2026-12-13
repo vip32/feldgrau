@@ -783,7 +783,7 @@ The browser suite uses headless Chromium with software rendering. Most tests use
 
 ## Unit archive proposal
 
-The [station design](superpowers/specs/2026-12-13-unit-archive-design.md) is under review. The live bunker still has eight objects. The proposal adds one viewer with three entry points. The active caller owns the return path. On entry, suspend the yard and its input. On exit, release the archive scene, stop narration, reset the frame clock and restore focus.
+The [station design](superpowers/specs/2026-12-13-unit-archive-design.md) was approved on 13 December 2026. The [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) is ready for review. The live bunker still has eight objects. The proposal adds one viewer with three entry points. The active caller owns the return path. On entry, suspend the yard and its input. On exit, release the archive scene, stop narration, reset the frame clock and restore focus.
 
 ```mermaid
 flowchart TD
@@ -800,7 +800,7 @@ flowchart TD
     Inspector -->|Read and viewed flags| Collection
 ```
 
-Keep previews, undone reservations and failed restores out of the collection. During replay, buffer candidate discoveries until validation succeeds. Collection writes never enter the command log. The optional [Enhanced gameplay proposal](superpowers/specs/2026-12-13-unit-archive-design.md#optional-enhanced-gameplay) would share visual assets only. Measure its cost separately from the [existing presets](#graphics-presets) against the [technical targets](technical-design.md#performance-targets).
+Keep previews, undone reservations and failed restores out of the collection. During replay, buffer candidate discoveries until validation succeeds. Collection writes never enter the command log. The optional [Enhanced gameplay proposal](superpowers/plans/2026-12-13-enhanced-gameplay.md) would share visual assets only. Measure its cost separately from the [existing presets](#graphics-presets) against the [technical targets](technical-design.md#performance-targets).
 
 ## Planned mission architecture
 

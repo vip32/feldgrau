@@ -1,6 +1,6 @@
 # Unit archive for the station
 
-**13 December 2026 · Design for owner review · No runtime changes**
+**13 December 2026 · Design approved · [Implementation plan](../plans/2026-12-13-unit-archive.md) ready for review · No runtime changes**
 
 [Development plan](../../roadmap.md#current-position) · [Command bunker](../../art-direction.md#command-bunker) · [The Last Train](../../the-last-train.md) · [Architecture](../../architecture.md#command-room-and-route-settings)
 
@@ -8,7 +8,7 @@
 
 Give the player a reason to return to the operations room after meeting someone new at the station. A white hood in the snow should lead to a file where the player can turn the scout around, see the other four members of the squad and understand why that group overtook the others. German crews deserve the same attention as the vehicles and aircraft.
 
-The owner chose the combined presentation, enhanced archive figures, discovery through play and all three entry points below. The exact roster, controls, timing, storage and rendering rules are design proposals. The interactive studies tested the look with a sample of models and silent captions. They are disposable references. A working archive, voiced films and Enhanced gameplay still require implementation and verification.
+The owner approved the twelve files, discovery through play, all three entry points and the connected desk, films and manual. The interactive studies tested the look with a sample of models and silent captions. They are disposable references. The working archive and voiced films still require implementation and verification. [Enhanced gameplay](../plans/2026-12-13-enhanced-gameplay.md) remains a separate proposal.
 
 ## Approaches
 
@@ -43,7 +43,7 @@ Switching files stops the previous sound, captions and animation. Leaving film o
 
 ## Station collection and discovery
 
-Proposed first release covers **12 files**. A file represents a role. Repeated appearances, route changes, duplicate aircraft, uniform variations and upgrades belong to that file. Keep the train, platform civilians, buildings, future armies and future chapters outside this first roster.
+The approved first release covers **12 files**. A file represents a role. Repeated appearances, route changes, duplicate aircraft, uniform variations and upgrades belong to that file. Keep the train, platform civilians, buildings, future armies and future chapters outside this first roster.
 
 | Side | File | First qualifying encounter |
 | --- | --- | --- |
@@ -89,4 +89,4 @@ The owner expressed interest in reusing the richer models on powerful PCs. Treat
 - Inspect all twelve subjects at both zoom limits. Check human faces, hands and silhouettes in their individual and group views. Review the German recordings with a listener. Confirm that examples still make sense with sound off.
 - Measure a current full mixed wave and the viewer separately. Compare the laptop at 720p Low with its baseline. Target 30 fps. For Enhanced, compare off and on with a verified RTX 3080 at a genuine 3840 × 2160 drawing buffer, not a scaled 1440p window. Record empty-page cadence, frame intervals, stalls, memory and cold and warm loads using the [performance targets](../../technical-design.md#performance-targets). Treat 60 fps at 4K as a stretch target until measured.
 
-The builder may choose module names, the exact stand position after checking the artwork, camera limits within the elevated view, model budgets, transition thresholds and shot timings. The next step is owner review of this design. Implementation planning follows approval. The existing station review and the hold on task 4.2 and later missions remain in effect.
+The builder may choose module names, the exact stand position after checking the artwork, camera limits within the elevated view, model budgets, transition thresholds and shot timings. The next step is review of the [implementation plan](../plans/2026-12-13-unit-archive.md). The existing station review and the hold on task 4.2 and later missions remain in effect.

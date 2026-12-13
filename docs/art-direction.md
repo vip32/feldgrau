@@ -69,7 +69,7 @@ The fixed elevated illustration keeps the lamp, table and eight brass markers in
 
 Only the current station is selectable. The wider campaign, additional archives and persistent correspondence remain proposals. The map is a stylized chapter selection screen. Its borders and geography are illustrative.
 
-**Unit archive proposal.** A ninth object would place a miniature stand at the free end of the desk. Use the same warm lamp light on the turntable and paper file. Cool the palette for the short projection, then use measured drawings on a gridded field manual page for closer study. The [design under review](superpowers/specs/2026-12-13-unit-archive-design.md) keeps the existing map, cabinet and projector accessible.
+**Unit archive proposal.** A ninth object would place a miniature stand at the free end of the desk. Use the same warm lamp light on the turntable and paper file. Cool the palette for the short projection, then use measured drawings on a gridded field manual page for closer study. The [approved design](superpowers/specs/2026-12-13-unit-archive-design.md) keeps the existing map, cabinet and projector accessible.
 
 The [gameplay HUD](concepts/06-gameplay.png) leaves the center clear. The top strip shows location, money, command points and wave. The bottom strip shows the minimap, build, upgrade, request, burst and support actions and timetable. Time controls sit under the budget. The crate next to the command point counter in the concept could be mistaken for a delivery. Test a distinct command icon and show the full name on focus.
 
