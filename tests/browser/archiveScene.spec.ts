@@ -213,3 +213,38 @@ test('context restoration repaints a still model without losing its pose', async
   await page.keyboard.press('Escape')
   await expect(page.locator('#viewer > #yard + #overlay')).toHaveCount(1)
 })
+
+test('a failed archive shader can be compiled again without losing the yard', async ({ page }) => {
+  await visit(page, 'direct')
+  await expect(page.locator('#selected')).toBeInViewport()
+  const yard = await image(page)
+  await page.keyboard.press('b')
+  await page.locator('#yard').evaluate(node => {
+    // Let the browser compile one invalid fragment, keeping the real Babylon cache and error path.
+    const gl = (node as HTMLCanvasElement).getContext('webgl2')!
+    const submit = gl.shaderSource
+    gl.shaderSource = (shader, source) => {
+      if (node.closest('#archive') && gl.getShaderParameter(shader, gl.SHADER_TYPE) === gl.FRAGMENT_SHADER) {
+        gl.shaderSource = submit
+        source += '\n#error Simulated archive compilation failure\n'
+      }
+      submit.call(gl, shader, source)
+    }
+  })
+  const link = page.locator('#briefing [data-archive="truck"]')
+  await link.click()
+  await expect(page.locator(stage)).toHaveAttribute('data-state', 'error')
+  await expect(page.locator('#viewer > #yard + #overlay')).toHaveCount(1)
+  await expect(page.locator('#archive .sheet')).toContainText(archiveNotes.truck[2])
+  await page.getByRole('button', { name: de.retry }).click()
+  await expect(page.locator(stage)).toHaveAttribute('data-state', 'ready')
+  await expect(page.locator('#archive [data-index]')).toBeFocused()
+  const before = await image(page)
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(async () => difference(before, await image(page))).toBeGreaterThan(.03)
+  await page.keyboard.press('Escape')
+  await expect(link).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect.poll(async () => difference(yard, await image(page))).toBeLessThan(.01)
+  expect(await page.evaluate(() => Reflect.get(window, 'contexts').size)).toBe(1)
+})

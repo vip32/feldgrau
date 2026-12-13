@@ -14,7 +14,8 @@ const initial: Orbit = { yaw: 34, elevation: 30, zoom: 1 }
 
 /**
  * Own a dedicated scene on the yard engine. Show replaces its subject and refits the view.
- * Draw accepts elapsed milliseconds, zero for stills. Disposal also cancels pending requests.
+ * Draw accepts elapsed milliseconds, zero for stills, and throws on terminal shader errors.
+ * Disposal also cancels pending requests.
  */
 export function archiveScene(scene: Scene, host: HTMLElement) {
   scene.clearColor = new Color4(0, 0, 0, 0)
@@ -116,6 +117,18 @@ export function archiveScene(scene: Scene, host: HTMLElement) {
       subject.sample(seconds)
       scene.render()
       dirty = !scene.isReady()
+      if (dirty) {
+        // Babylon keeps reporting a failed effect as pending. Evict only the failed
+        // archive shader so a retry recompiles it and leaves the yard cache intact.
+        for (const mesh of scene.meshes) {
+          for (const { effect } of mesh.subMeshes) {
+            if (!effect?.getCompilationError() || !effect.allFallbacksProcessed()) continue
+            const error = effect.getCompilationError()
+            effect.dispose(true)
+            throw new Error(error)
+          }
+        }
+      }
     },
     dispose() {
       if (ended) return

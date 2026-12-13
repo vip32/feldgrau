@@ -28,7 +28,7 @@ const commands: Record<string, Turn> = {
 const symbols = { left: 'turn', right: 'turn', up: 'right', down: 'right', out: 'minus', home: 'home', in: 'plus' } as const
 
 // Borrow the inert canvas only after the inspection module arrives. The index needs neither.
-function turntable(stage: HTMLElement, yard: Surface) {
+function turntable(stage: HTMLElement, yard: Surface, back: HTMLElement) {
   const { canvas, requestDraw } = yard
   let view: ReturnType<typeof archiveScene> | undefined
   let restore: (() => void) | undefined
@@ -127,7 +127,10 @@ function turntable(stage: HTMLElement, yard: Surface) {
     stage.dataset.subject = choice.id
     stage.dataset.state = 'error'
     stage.innerHTML = `<div role="alert">${text.loadError}<button data-retry>${de.retry}</button></div>`
-    stage.querySelector('button')!.onclick = () => void show(choice)
+    stage.querySelector('button')!.onclick = () => {
+      back.focus({ preventScroll: true })
+      void show(choice)
+    }
   }
 
   async function show(selection: Selection) {
@@ -230,10 +233,10 @@ export function archive(collection: Collection, session: Session, suspend: (acti
 
   const get = (selector: string) => dialog.querySelector<HTMLElement>(selector)!
   const stage = get('.stage')
-  const table = turntable(stage, yard)
   const sheet = get('.sheet')
   const roster = get('.roster')
   const back = get('[data-index]')
+  const table = turntable(stage, yard, back)
   const warning = get('[role="status"]')
   const chips = [...dialog.querySelectorAll<HTMLButtonElement>('[data-file]')]
   let selected: ArchiveId
