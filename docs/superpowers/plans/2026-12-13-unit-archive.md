@@ -17,7 +17,7 @@
 - Stay at the station. Preserve versions 5–9, all mission rules, training, scores, command logs and checkpoint bytes. Keep 4.2 and new missions on hold.
 - Keep every live camera elevated. Follow the [costume guide](../../costume-guide.md) and [art direction](../../art-direction.md#command-bunker). Use original or cleared assets and fictional emblems. Separate fiction, historical context and game values.
 - The archive uses detailed figures on every preset. Only the twelve roles listed in task 7 qualify. Exclude buildings, the train, civilians, future armies and chapters. Keep ordinary yard rendering lightweight. Target 30 fps at 720p Low. Enhanced gameplay has its own review.
-- Keep a task open until its checks pass. Update this checklist, [roadmap](../../roadmap.md#how-to-update-this-plan) and affected [architecture diagrams](../../architecture.md#unit-archive-proposal) in each change. Record new art and provenance in the [gallery](../../concepts/README.md).
+- Keep a task open until its checks pass. Update this checklist, [roadmap](../../roadmap.md#how-to-update-this-plan) and affected [architecture diagrams](../../architecture.md#unit-archive) in each change. Record new art and provenance in the [gallery](../../concepts/README.md).
 - Each commit below covers only the named task files and its records. Stage reviewed hunks, inspect `git diff --cached` and run `git diff --cached --check` before committing. Keep unrelated work out.
 
 ## Review Focus
@@ -63,7 +63,7 @@ For the baseline, record `git rev-parse HEAD`, run `npm test && npm run build` a
 
 **Interfaces** · Export `archiveIds` as the tuple below, `ArchiveId = typeof archiveIds[number]`, `archiveText` with UI strings including `endurance`, and `openCollection(storage: () => Storage): Collection`. Expose ordered `discovered`, `read` and `viewed` arrays, `persistent: boolean`, `merge(ids: readonly ArchiveId[]): ArchiveId[]`, `highlight(): ArchiveId | null`, `open(id: ArchiveId): boolean` and `markViewed(id: ArchiveId): void`. Opening returns whether access is allowed.
 
-- [ ] Test discovery order, duplicates and deliberate opening with a fresh in-memory Storage fixture named `storage`. Also load malformed JSON, unknown versions and IDs, orphan flags, blocked getters and a failed write.
+- [x] Test discovery order, duplicates and deliberate opening with a fresh in-memory Storage fixture named `storage`. Also load malformed JSON, unknown versions and IDs, orphan flags, blocked getters and a failed write.
 
 ```ts
 test('an unread file survives highlighting and reopening the collection', () => {
@@ -79,10 +79,10 @@ test('an unread file survives highlighting and reopening the collection', () => 
 })
 ```
 
-- [ ] Run `npx vitest run tests/unit/collection.test.ts`. Expect missing collection exports.
-- [ ] Define `archiveIds` and `archiveText` in `src/content/archive.ts`. Group five German and seven Soviet files by personnel, vehicles and aircraft. Write `feldgrau.stalingrad.units` as `{version:1, discovered, read, viewed}` only on change. Deduplicate in first-seen order and restrict flags to valid discoveries. Keep last inspection in memory. Prefer newest unread, last inspected, first discovered, then no selection. Keep this record local to the browser and site across retries, new seeds and difficulty changes. In-memory fallback keeps working and signals the viewer.
-- [ ] Re-run the focused command. Expect all cases green, including recovery after a failed write.
-- [ ] Commit `git commit -m "Keep station discoveries separate from mission saves"`.
+- [x] Run `npx vitest run tests/unit/collection.test.ts`. Expect missing collection exports.
+- [x] Define `archiveIds` and `archiveText` in `src/content/archive.ts`. Group five German and seven Soviet files by personnel, vehicles and aircraft. Write `feldgrau.stalingrad.units` as `{version:1, discovered, read, viewed}` only on change. Deduplicate in first-seen order and restrict flags to valid discoveries. Keep last inspection in memory. Prefer newest unread, last inspected, first discovered, then no selection. Keep this record local to the browser and site across retries, new seeds and difficulty changes. In-memory fallback keeps working and signals the viewer.
+- [x] Re-run the focused command. Expect all cases green, including recovery after a failed write.
+- [x] Commit `git commit -m "Keep station discoveries separate from mission saves"`.
 
 ### Task 2 — Record what really entered play
 
@@ -90,7 +90,7 @@ test('an unread file survives highlighting and reopening the collection', () => 
 
 **Interfaces** · Use `Variant`, `Vehicle` and the live `Order`. Define `Encounter = {tick: number, role: Variant | Vehicle | 'roof' | 'outpost' | 'tower' | 'reserve' | 'flight'}` and `EncounterSink = (event: Encounter) => void`. Add `Session.drainEncounters(): Encounter[]` and `Session.takeRestored(): Encounter[]`. Each consumes its own buffer once.
 
-- [ ] Test committed setup, all three roofs, tower, four posts, reserve dispatch, refusals and queue undo. Adapt the timed cases from `tests/unit/escalation.test.ts` for vehicle precedence, dismount, same-tick removal, early start and 1× versus 3×. Compare the ordered first events. After settling a synthetic same-tick loss, assert `expect(s.drainEncounters().map(e => e.role)).toEqual(['line'])` even when the new group is gone.
+- [x] Test committed setup, all three roofs, tower, four posts, reserve dispatch, refusals and queue undo. Adapt the timed cases from `tests/unit/escalation.test.ts` for vehicle precedence, dismount, same-tick removal, early start and 1× versus 3×. Compare the ordered first events. After settling a synthetic same-tick loss, assert `expect(s.drainEncounters().map(e => e.role)).toEqual(['line'])` even when the new group is gone.
 
 ```ts
 test('only the committed placement reaches the collection', () => {
@@ -108,12 +108,12 @@ test('only the committed placement reaches the collection', () => {
 })
 ```
 
-- [ ] Run `npx vitest run tests/unit/encounters.test.ts`. Expect missing drains.
-- [ ] Record successful live `Session.order` calls only. Map `occupy` to `tower` for the tower and `roof` for the other sites, `build` to `outpost` and the first accepted dispatch to `reserve`. Add a trailing `sink?: EncounterSink` to `tick`, `earlyStart`, `enter`, `fight`, `settle` and `dismount`. Report `group.vehicle ?? group.variant` at admission and use the actual dismount tick. Leave forecasts and preview copies pure. Deduplicate first occurrences per attempt outside `Run`.
-- [ ] Share `rules.passLeadSeconds = 4` with `hostilePose`. After `airStep`, count the first assigned pass at `impactTick - 4 * ticksPerSecond`, including an intercepted pass. With the 350-second fixture assert `expect(firstFlight.tick).toBe(346 * ticksPerSecond)`. Empty targets and advance warnings award nothing.
-- [ ] Transfer replay candidates from the temporary session only after exact validation in `retry()`. Clear unused candidates on restart. Test the version 7 fixture from `tests/unit/refinement.test.ts`, the version 8 tower case and current saves. Assert `expect(new Session(corrupt).takeRestored()).toEqual([])` after changing the saved wave. Valid replay returns evidence once and no live alerts.
-- [ ] Run `npx vitest run tests/unit/{encounters,session,approach,escalation,refinement,tower,airRaid}.test.ts`. Expect green and identical saved strings for drained and untouched sessions.
-- [ ] Commit `git commit -m "Collect committed station encounters without changing replay"`.
+- [x] Run `npx vitest run tests/unit/encounters.test.ts`. Expect missing drains.
+- [x] Record successful live `Session.order` calls only. Map `occupy` to `tower` for the tower and `roof` for the other sites, `build` to `outpost` and the first accepted dispatch to `reserve`. Add a trailing `sink?: EncounterSink` to `tick`, `earlyStart`, `enter`, `fight`, `settle` and `dismount`. Report `group.vehicle ?? group.variant` at admission and use the actual dismount tick. Leave forecasts and preview copies pure. Deduplicate first occurrences per attempt outside `Run`.
+- [x] Share `rules.passLeadSeconds = 4` with `hostilePose`. After `airStep`, count the first assigned pass at `impactTick - 4 * ticksPerSecond`, including an intercepted pass. With the 350-second fixture assert `expect(firstFlight.tick).toBe(346 * ticksPerSecond)`. Empty targets and advance warnings award nothing.
+- [x] Transfer replay candidates from the temporary session only after exact validation in `retry()`. Clear unused candidates on restart. Test the version 7 fixture from `tests/unit/refinement.test.ts`, the version 8 tower case and current saves. Assert `expect(new Session(corrupt).takeRestored()).toEqual([])` after changing the saved wave. Valid replay returns evidence once and no live alerts.
+- [x] Run `npx vitest run tests/unit/{encounters,session,approach,escalation,refinement,tower,airRaid}.test.ts`. Expect green and identical saved strings for drained and untouched sessions.
+- [x] Commit `git commit -m "Collect committed station encounters without changing replay"`.
 
 ### Task 3 — Award files and show quiet notices
 
@@ -121,7 +121,7 @@ test('only the committed placement reaches the collection', () => {
 
 **Interfaces** · Connect tasks 1–2 in `discovery(overlay: HTMLElement, session: Session, collection: Collection)` returning `enter(): void`, `restored(): void` and `flush(quiet: boolean): void`. One collection lives for the page.
 
-- [ ] Test direct entry after a skipped title, title replay, bunker-only visits, retry from both callers, defeat and fresh start. Use `page.goto('./#yard')` in a clean profile. Add a case for multiple roles discovered on the same tick with `expect(await page.locator('[data-discovery]').count()).toBe(1)` and a localized count.
+- [x] Test direct entry after a skipped title, title replay, bunker-only visits, retry from both callers, defeat and fresh start. Use `page.goto('./#yard')` in a clean profile. Add a case for multiple roles discovered on the same tick with `expect(await page.locator('[data-discovery]').count()).toBe(1)` and a localized count.
 
 ```ts
 test('visiting only the bunker cannot award the pair', async ({page}) => {
@@ -134,11 +134,11 @@ test('visiting only the bunker cannot award the pair', async ({page}) => {
 })
 ```
 
-- [ ] Run `npm run build && npm run test:browser -- tests/browser/discovery.spec.ts`. Expect missing discoveries.
-- [ ] Call `enter` in `enterYard`. Merge the pair first, then validated history silently on continuation. Call `restored` on in-yard retry. Drain live facts before `play.sync` can return for an unchanged tick and after committed lobby actions. Separate replay candidates from lobby actions. Do not recover from scores, carriage choices or wave numbers.
-- [ ] Group new IDs by tick. Render one brief non-focusable portrait and name or a grouped count clear of captions. In minimal HUD, photo, decisions, lobby and closing shots keep only unread flags. Discard old notice timers on transitions. Include a lost-storage scenario.
-- [ ] Re-run the browser command. Expect no duplicate announcements, no focus movement and persistent unlocks across defeat and reset.
-- [ ] Commit `git commit -m "Award files on station entry and first encounters"`.
+- [x] Run `npm run build && npm run test:browser -- tests/browser/discovery.spec.ts`. Expect missing discoveries.
+- [x] Call `enter` in `enterYard`. Merge the pair first, then validated history silently on continuation. Call `restored` on in-yard retry. Drain live facts before `play.sync` can return for an unchanged tick and after committed lobby actions. Separate replay candidates from lobby actions. Do not recover from scores, carriage choices or wave numbers.
+- [x] Group new IDs by tick. Render one brief non-focusable portrait and name or a grouped count clear of captions. In minimal HUD, photo, decisions, lobby and closing shots keep only unread flags. Discard old notice timers on transitions. Include a lost-storage scenario.
+- [x] Re-run the browser command. Expect no duplicate announcements, no focus movement and persistent unlocks across defeat and reset.
+- [x] Commit `git commit -m "Award files on station entry and first encounters"`.
 
 ### Task 4 — One index and three safe ways back
 

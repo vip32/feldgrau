@@ -115,6 +115,10 @@ The [vehicle geometry](../../src/presentation/vehicleModels.ts), [aircraft](../.
 
 On 12 December 2026 we captured the [briefing](../prototype/station-brief.jpg), [repair order](../prototype/station-repair.jpg), [last snowstorm](../prototype/station-last.jpg), [passenger departure](../prototype/station-fly.jpg) and [chronology](../prototype/station-record.jpg) directly from a scripted 1280 × 720 Chromium playthrough. These images show the original browser scene and German interface with Soldier seed 1942. The test advanced mission time between frames. The screenshots document composition and legibility. They cannot establish smoothness or speech timing. The references were the [yard](03-stalingrad.png), [interface](06-gameplay.png) and the [mission](../the-last-train.md). People, signs and damage are fictional.
 
+## Station archive · 13 December 2026
+
+[Cut-paper silhouettes](../../src/ui/archiveStamp.ts) identify twelve station roles in the discovery cards, on the miniature stand and in the index. They are original SVG paths drawn for this game from the roster and its existing visual cues. They use plain profiles of winter coats, cars and aircraft to keep locked files anonymous. They are illustrations for play, with no attempt at historical dimensions or insignia.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

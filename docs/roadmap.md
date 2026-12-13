@@ -4,7 +4,7 @@
 
 ## Current position
 
-**13 December 2026 · Station playtest and unit archive implementation planning**
+**13 December 2026 · Station playtest and unit archive**
 
 Every launch now opens the [title](prototype/title.jpg). With a valid save select [Continue](prototype/continue.jpg). Choose Campaign for the [command bunker](art-direction.md#command-bunker), then use **1** for the [map](prototype/campaign.jpg) and **Enter** for the station briefing. Press **F2** to revisit the room from the yard. In [settings](prototype/yard-settings.jpg), expand graphics and display to toggle red routes. The browser remembers the choice separately from the save.
 
@@ -12,7 +12,7 @@ Every launch now opens the [title](prototype/title.jpg). With a valid save selec
 
 **Next review** — [Play the station](station-review.md) on Soldier, seed 1942, training off. Compare D and the tower with D and a second ground post. Check the relief timer during wave nine and see whether the [alternative layouts](balance.md#check-unfamiliar-seeds) feel equally useful. Check that the scattered equipment leaves the approaches legible. Listen to the score, whistle and 10:21 announcement, then use the route sketches below the letter to explain any lost points. Secondary objectives and medals are deferred. **Hold 4.2 onward and all work on new missions until the owner is satisfied with this station.** Keep [campaign tuning](campaign.md#lessons-from-the-train-yard) open.
 
-**Unit archive** — The owner approved [twelve files for both sides](superpowers/specs/2026-12-13-unit-archive-design.md#station-collection-and-discovery). Review the [ten implementation tasks](superpowers/plans/2026-12-13-unit-archive.md) before coding. The first playable check follows a discovery from the yard back to the operations room. [Enhanced gameplay and 4K testing](superpowers/plans/2026-12-13-enhanced-gameplay.md) remain a separate proposal. No phase counts change.
+**Unit archive** — The owner approved [twelve files for both sides](superpowers/specs/2026-12-13-unit-archive-design.md#station-collection-and-discovery). The [ten implementation tasks](superpowers/plans/2026-12-13-unit-archive.md) were approved on 13 December 2026. The first playable check follows a discovery from the yard back to the operations room. [Enhanced gameplay and 4K testing](superpowers/plans/2026-12-13-enhanced-gameplay.md) remain a separate proposal. No phase counts change.
 
 **Performance follow-up** — The [station benchmark](station-review.md#laptop-check) met the 720p Low target on the Iris Xe laptop. Retest the workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
@@ -142,8 +142,8 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 
 ### Station collection
 
-- [x] The owner approved the [unit archive design](superpowers/specs/2026-12-13-unit-archive-design.md) on 13 December 2026. The [architecture proposal](architecture.md#unit-archive-proposal) shows where discovery and inspection would live.
-- [ ] Review the [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) with the owner. Track detailed progress in that plan.
+- [x] The owner approved the [unit archive design](superpowers/specs/2026-12-13-unit-archive-design.md) on 13 December 2026. The [architecture guide](architecture.md#unit-archive) shows how discovery and inspection work.
+- [x] Review the [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) with the owner. Track detailed progress in that plan.
 - [ ] Tasks 1–4. Meet a unit and find its file from the stand, cabinet and briefing without disturbing a saved or paused mission.
 - [ ] Tasks 5–6. Inspect all twelve miniatures, including individual personnel, squads and compatible crew configurations.
 - [ ] Tasks 7–8. Verify the manual, silent examples, three-beat films and German audio.
@@ -250,6 +250,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-13 | Station collection | Compared the desk, projection and manual in disposable interactive studies. Checked the individual and group controls for six personnel entries in Chromium at 728 and 375 pixels. Recorded [decision 59](decisions.md#agreed-direction) and the [design for review](superpowers/specs/2026-12-13-unit-archive-design.md). The studies used silent captions. No runtime change or new performance measurement. Next, review the proposal with the owner. |
 | 2026-12-13 | Station collection planning | The owner approved [decision 59](decisions.md#agreed-direction). Prepared the [archive implementation plan](superpowers/plans/2026-12-13-unit-archive.md) and a separate [Enhanced proposal](superpowers/plans/2026-12-13-enhanced-gameplay.md). All 159 existing unit tests passed. Checked two current-rules simulation scripts on Soldier, seed 1942 with training off. The collection route reached departure and the benchmark route cleared wave ten at 1× and 3×. No archive code, browser timings or new missions. Next, review the plan with the owner. |
 | 2026-12-13 | Development tooling | Installed all 15 [Superpowers skills](../.agents/README.md) from upstream commit `522986dabe61efd8bee711a6ffe30df679cf6195`, with supporting files, executable permissions and MIT license. Verified skill frontmatter, complete upstream file coverage, relative link targets outside documentation examples and syntax for 12 shell and JavaScript helpers. Added repository discovery guidance and ignored generated session state. Game tests were not rerun for this tooling-only change. Next: confirm skill discovery on the next agent turn; the station player review remains open. |
+| 2026-12-13 | Station archive 1–3 | Implemented the [collection](../src/ui/collection.ts) and first-sighting notices. Passed 192 unit tests and nine [discovery browser cases](../tests/browser/discovery.spec.ts), including triple speed, retry, blocked storage and silent replay. Checked the notice at 640×360 and 1280×720. The existing laptop build completed both mixed-wave routes before comparison. |
 
 ## How to update this plan
 

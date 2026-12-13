@@ -781,9 +781,9 @@ The browser suite uses headless Chromium with software rendering. Most tests use
 | Adjust the pilot | Edit the [schedule](../src/content/mission.ts), [mixed formations](../src/content/escalation.ts), [lanes](../src/content/field.ts) or [rules](../src/simulation/run.ts), review the [save version](../src/simulation/session.ts) and update the [playtest notes](combat-review.md). | Run the mission tests and inspect **B**, both results, all three order sheets and the two different train times. |
 | Change the interface | Follow [controls](../src/ui/controls.ts) into the [panel](../src/ui/panel.ts) and [styles](../src/ui/style.css). | Exercise keyboard focus, reduced motion, narrow windows and photo mode. Keep German strings in content and developer material in English. |
 
-## Unit archive proposal
+## Unit archive
 
-The [station design](superpowers/specs/2026-12-13-unit-archive-design.md) was approved on 13 December 2026. The [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) is ready for review. The live bunker still has eight objects. The proposal adds one viewer with three entry points. The active caller owns the return path. On entry, suspend the yard and its input. On exit, release the archive scene, stop narration, reset the frame clock and restore focus.
+The owner approved the [station design](superpowers/specs/2026-12-13-unit-archive-design.md) and its [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) on 13 December 2026. A separate [local collection](../src/ui/collection.ts) stores three ordered sets of [file IDs](../src/content/archive.ts) in `feldgrau.stalingrad.units`. Discovery unlocks an entry. Opening it clears its unread tab. Finishing or skipping its film controls later autoplay. A highlight alone changes none of these. Inaccessible storage keeps the collection in the current page. The archive reports persistence trouble independently of mission saving.
 
 ```mermaid
 flowchart TD
@@ -800,7 +800,13 @@ flowchart TD
     Inspector -->|Read and viewed flags| Collection
 ```
 
-Keep previews, undone reservations and failed restores out of the collection. During replay, buffer candidate discoveries until validation succeeds. Collection writes never enter the command log. The optional [Enhanced gameplay proposal](superpowers/plans/2026-12-13-enhanced-gameplay.md) would share visual assets only. Measure its cost separately from the [existing presets](#graphics-presets) against the [technical targets](technical-design.md#performance-targets).
+[Session](../src/simulation/session.ts) collects each role once per attempt through the [encounter buffer](../src/simulation/encounters.ts). Committed placements and dispatches go through the same acceptance path as queued orders. Arrival and dismount report inside the simulation tick, before any removal. The flight cue uses the shared four-second lead and requires an assigned site. Preview formations, forecasts and an empty warning have no effect.
+
+A temporary replay can gather the same evidence, but only a successful byte-for-byte reconstruction exposes it through `takeRestored()`. Current events go through `drainEncounters()`. Each drain consumes its own list once. Collection writes never enter the command log.
+
+[Discovery](../src/ui/discovery.ts) adds the friendly pair on station entry, then silently merges validated history. Live events are grouped by tick for a brief notice. The browser remembers new entries even when the reduced HUD, story decision, lobby or closing sequence suppresses the overlay. Replaying a title scene has no effect on the collection.
+
+The optional [Enhanced gameplay proposal](superpowers/plans/2026-12-13-enhanced-gameplay.md) would share visual assets only. Measure its cost separately from the [existing presets](#graphics-presets) against the [technical targets](technical-design.md#performance-targets).
 
 ## Planned mission architecture
 
