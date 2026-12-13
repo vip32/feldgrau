@@ -221,7 +221,9 @@ test('the relief member holds both mittens clear of the snow-covered wall', () =
     group.sample(0)
     group.root.getHierarchyBoundingVectors()
     const operator = scene.getTransformNodeByName('figure-2')!
-    for (const arm of operator.getChildMeshes().filter(mesh => mesh.name.endsWith('Arm'))) {
+    const arms = operator.getChildMeshes().filter(mesh => mesh.name.endsWith('Arm'))
+    expect(arms).toHaveLength(2)
+    for (const arm of arms) {
       expect(arm.getBoundingInfo().boundingBox.minimumWorld.y).toBeGreaterThan(.97)
     }
     group.dispose()
