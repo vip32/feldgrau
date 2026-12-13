@@ -1,6 +1,6 @@
 # Unit archive for the station
 
-**13 December 2026 · Design approved · [Implementation plan](../plans/2026-12-13-unit-archive.md) ready for review · No runtime changes**
+**13 December 2026 · Design approved · [Implementation plan](../plans/2026-12-13-unit-archive.md) approved · [Verification record](../../station-review.md#explore-the-collection)**
 
 [Development plan](../../roadmap.md#current-position) · [Command bunker](../../art-direction.md#command-bunker) · [The Last Train](../../the-last-train.md) · [Architecture](../../architecture.md#command-room-and-route-settings)
 
@@ -8,7 +8,7 @@
 
 Give the player a reason to return to the operations room after meeting someone new at the station. A white hood in the snow should lead to a file where the player can turn the scout around, see the other four members of the squad and understand why that group overtook the others. German crews deserve the same attention as the vehicles and aircraft.
 
-The owner approved the twelve files, discovery through play, all three entry points and the connected desk, films and manual. The interactive studies tested the look with a sample of models and silent captions. They are disposable references. The working archive and voiced films still require implementation and verification. [Enhanced gameplay](../plans/2026-12-13-enhanced-gameplay.md) remains a separate proposal.
+The owner approved the twelve files, discovery through play, all three entry points and the connected desk, films and manual. The interactive studies tested the look with a sample of models and silent captions. They are disposable references. The [implementation](../../architecture.md#unit-archive) uses the station models and local audio. The [listening review](../../voices.md#unit-introductions) is still open. [Enhanced gameplay](../plans/2026-12-13-enhanced-gameplay.md) remains a separate proposal.
 
 ## Approaches
 
@@ -70,7 +70,7 @@ Open personnel in context. Show the Soviet five-person formation or a staffed Ge
 
 Add modelled seams, scarves, mittens, boots, subtle facial features, snow on fabric and small variations in wear. Favour an occasional shift of weight or adjustment of clothing over synchronous loops. Breath belongs in cold outdoor scenes. Preserve the miniature style at maximum zoom. Use the [costume guide](../../costume-guide.md) for role, weather and fictional emblems. Separate historical context from the fictional encounter and label gameplay attributes as game values. No invented quotations from historical people.
 
-## Runtime proposal
+## Runtime design
 
 Use the existing TypeScript, Babylon.js and WebGL 2 stack. Keep one archive controller and one selected file across all callers. Give the archive its own lazily loaded scene on the existing engine so the yard does not render behind it. Share model builders and materials where appropriate. Instantiate only the selected subject and its optional group. Use lightweight silhouettes for the index. Dispose of scene resources, input handlers and audio on close. Cancel stale loads when switching entries. If a clip or model fails, leave the file, transcript, retry and exit usable.
 
@@ -89,4 +89,4 @@ The owner expressed interest in reusing the richer models on powerful PCs. Treat
 - Inspect all twelve subjects at both zoom limits. Check human faces, hands and silhouettes in their individual and group views. Review the German recordings with a listener. Confirm that examples still make sense with sound off.
 - Measure a current full mixed wave and the viewer separately. Compare the laptop at 720p Low with its baseline. Target 30 fps. For Enhanced, compare off and on with a verified RTX 3080 at a genuine 3840 × 2160 drawing buffer, not a scaled 1440p window. Record empty-page cadence, frame intervals, stalls, memory and cold and warm loads using the [performance targets](../../technical-design.md#performance-targets). Treat 60 fps at 4K as a stretch target until measured.
 
-The builder may choose module names, the exact stand position after checking the artwork, camera limits within the elevated view, model budgets, transition thresholds and shot timings. The next step is review of the [implementation plan](../plans/2026-12-13-unit-archive.md). The existing station review and the hold on task 4.2 and later missions remain in effect.
+The builder may choose module names, the exact stand position after checking the artwork, camera limits within the elevated view, model budgets, transition thresholds and shot timings. The [implementation plan](../plans/2026-12-13-unit-archive.md) records completion and the deferred listening pass. See the [actual laptop measurements](../../performance/unit-archive.md). The existing station review and the hold on task 4.2 and later missions remain in effect.

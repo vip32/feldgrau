@@ -313,7 +313,7 @@ test('repeated inspections preserve the complete station run', async ({browser})
 
 **Interfaces** · Export `currentWave(speed: 1 | 3): string` as a serialized checkpoint from `currentWave.mjs`. Test its exact reconstruction with `Session`. Extend `benchmarkWave(browser, assets, viewport, configure, checkpoint = ninthWave)` and add `benchmarkArchive(browser, assets, viewport, configure)` with the same metadata and separate output directories.
 
-- [ ] Verify the current fixture at both speeds in Vitest. Keep the existing `wave` route at version 7, tick 11204. Reject mixed revisions, software renderers, wrong drawing buffers and mislabelled cold or warm runs.
+- [x] Verify the current fixture at both speeds in Vitest. Keep the existing `wave` route at version 7, tick 11204. Reject mixed revisions, software renderers, wrong drawing buffers and mislabelled cold or warm runs.
 
 ```ts
 test.each([1,3] as const)('current mixed-wave fixture replays exactly at %ix', speed => {
@@ -325,10 +325,10 @@ test.each([1,3] as const)('current mixed-wave fixture replays exactly at %ix', s
 })
 ```
 
-- [ ] Run `npx vitest run tests/unit/archiveBenchmark.test.ts`. Expect missing fixture.
-- [ ] Rebuild the fixture with `Session` using the recipe below. Save the exact serialized value for the standalone runner. Replace the sample's hardcoded final tick check with validation against its supplied checkpoint. Preserve every legacy assertion. Allow `BENCHMARK_DIST` to select an archived production directory with explicit `BENCHMARK_REVISION`, defaulting to `dist` for local builds. Add `current-wave` and `archive` to the CLI and reuse hardware, cache and timing checks.
-- [ ] Measure active orbit, file switch, plates, film and idle separately. Seed only a disposable benchmark browser profile with all twelve discoveries. Open via key 9 and verify the active subject before timing. Use the largest group and widest aircraft. Capture first visible frame, load times, frame intervals, p95, worst frame, stalls over 50 ms, memory before and after repeated visits, empty-page cadence, build hash, renderer and buffer. Report idle draws separately from active fps.
-- [ ] Run `npm run check` and the following new routes after building. Compare before and after on the same laptop with identical runner and current fixture. Use the retained unmodified baseline build for the two wave routes, then the candidate for all three. Keep reports separate.
+- [x] Run `npx vitest run tests/unit/archiveBenchmark.test.ts`. Expect missing fixture.
+- [x] Rebuild the fixture with `Session` using the recipe below. Save the exact serialized value for the standalone runner. Replace the sample's hardcoded final tick check with validation against its supplied checkpoint. Preserve every legacy assertion. Allow `BENCHMARK_DIST` to select an archived production directory with explicit `BENCHMARK_REVISION`, defaulting to `dist` for local builds. Add `current-wave` and `archive` to the CLI and reuse hardware, cache and timing checks.
+- [x] Measure active orbit, file switch, plates, film and idle separately. Seed only a disposable benchmark browser profile with all twelve discoveries. Open via key 9 and verify the active subject before timing. Use the largest group and widest aircraft. Capture first visible frame, load times, frame intervals, p95, worst frame, stalls over 50 ms, memory before and after repeated visits, empty-page cadence, build hash, renderer and buffer. Report idle draws separately from active fps.
+- [x] Run `npm run check` and the following new routes after building. Compare before and after on the same laptop with identical runner and current fixture. Use the retained unmodified baseline build for the two wave routes, then the candidate for all three. Keep reports separate.
 
 ```bash
 BENCHMARK_VISIBLE=1 npm run benchmark -- low wave
@@ -336,8 +336,8 @@ BENCHMARK_VISIBLE=1 npm run benchmark -- low current-wave
 BENCHMARK_VISIBLE=1 npm run benchmark -- low archive
 ```
 
-- [ ] Expect a full wave at 1× and 3× with cold and warm caches. Check active viewer and yard separately against 30 fps at 1280×720 Low. Investigate stalls and regressions before release. Document actual results, unresolved art or audio feedback, checked links and the next review in the roadmap. Leave measurements open on unsupported hardware.
-- [ ] Commit `git commit -m "Measure archive visits and the current station wave on laptop hardware"`.
+- [x] Expect a full wave at 1× and 3× with cold and warm caches. Check active viewer and yard separately against 30 fps at 1280×720 Low. Investigate stalls and regressions before release. Document actual results, unresolved art or audio feedback, checked links and the next review in the roadmap. Leave measurements open on unsupported hardware.
+- [x] Commit `git commit -m "Measure archive visits and the current station wave on laptop hardware"`.
 
 #### Reproducible current-wave fixture
 
@@ -355,4 +355,4 @@ Use a fresh Soldier game, seed 1942, training off, at the requested speed. Times
 | 528 | Priority. |
 | 569 | Read the last saved string. Reload, start wave ten early and use the benchmark's existing first-group action at second 588. |
 
-**Planning evidence, 13 December 2026.** Replaying the original benchmark commands in a fresh version 9 session ended during wave nine. The revised sequence above produced tick 11188 and an exact reload at both speeds. The deterministic simulation cleared wave ten at tick 12537 with 80 station points in both runs. Browser timing can vary. These checks cover the simulation only. Hardware measurements and the separate [Enhanced proposal](2026-12-13-enhanced-gameplay.md) remain open.
+**Planning evidence, 13 December 2026.** Replaying the original benchmark commands in a fresh version 9 session ended during wave nine. The revised sequence above produced tick 11188 and an exact reload at both speeds. The deterministic simulation cleared wave ten at tick 12537 with 80 station points in both runs. Browser timing can vary. These checks cover the simulation only. See the [laptop measurements](../../performance/unit-archive.md) for the production browser runs. The separate [Enhanced proposal](2026-12-13-enhanced-gameplay.md) remains open.

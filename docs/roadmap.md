@@ -14,7 +14,7 @@ Every launch now opens the [title](prototype/title.jpg). With a valid save selec
 
 **Unit archive** — The owner approved [twelve files for both sides](superpowers/specs/2026-12-13-unit-archive-design.md#station-collection-and-discovery). The [ten implementation tasks](superpowers/plans/2026-12-13-unit-archive.md) were approved on 13 December 2026. Enter the station, then press **F2** and **9** to [inspect the first miniature](station-review.md#explore-the-collection). Visit the same collection from the cabinet or briefing. Review the [twelve spoken introductions](voices.md#unit-introductions) when convenient. [Enhanced gameplay and 4K testing](superpowers/plans/2026-12-13-enhanced-gameplay.md) remain a separate proposal. No phase counts change.
 
-**Performance follow-up** — The [station benchmark](station-review.md#laptop-check) met the 720p Low target on the Iris Xe laptop. Retest the workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
+**Performance follow-up** — Both station finales and the [archive benchmark](performance/unit-archive.md) exceeded the 720p Low target on the Iris Xe laptop. Keep the first-frame pause on the cold 1× run under review. Retest the workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
 **Development tooling** — Repository-local [Superpowers skills](../.agents/README.md) are installed and verified. The next game review remains the station playtest above.
 
@@ -148,7 +148,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] Tasks 5–6. Inspect all twelve miniatures, including individual personnel, squads and compatible crew configurations.
 - [x] Tasks 7–8. Verify the manual, silent examples, three-beat films and playback of all twelve local recordings.
 - [x] Task 9. Compare two full Soldier missions and check repeated visits and compact screens.
-- [ ] Task 10. Measure the collection and both station rule sets on laptop hardware.
+- [x] Task 10. Measure the collection and both station rule sets on laptop hardware.
 - [ ] Listen to German pronunciation and the music mix. The owner deferred this [listening pass](station-review.md#explore-the-collection) on 13 December.
 
 Review [optional Enhanced gameplay](superpowers/plans/2026-12-13-enhanced-gameplay.md) independently.
@@ -261,6 +261,7 @@ Review [optional Enhanced gameplay](superpowers/plans/2026-12-13-enhanced-gamepl
 | 2026-12-13 | Station archive 7 | Checked all twelve [illustrated examples](../src/presentation/archiveDemo.ts) with sound off and verified that all three [drawings](architecture.md#paper-manual) change when a different person is selected. Tested a restored version 8 tower and the current station against their own rule values. |
 | 2026-12-13 | Station archive 8 | Added twelve [local introductions](voices.md#unit-introductions), a synthesized score, transcripts and stills. Checked the three caption beats against playback on each file and tested interruption, replay and silent recovery. [Human listening](station-review.md#explore-the-collection) remains open. |
 | 2026-12-13 | Station archive 9 | Two [complete Soldier missions](station-review.md#repeat-the-archive-checks) finished with 100 station points, identical saves and twelve discoveries in the same order. Checked 20 returns with audio, four screen sizes and silent recovery on versions 5–9. The owner deferred the listening pass. |
+| 2026-12-13 | Station archive 10 | The [Iris Xe laptop review](performance/unit-archive.md) measured both station fixtures at 59.97–60.03 fps and the viewer at 60.02–60.03 fps. A single cold first-frame stall occurred on version 9 in both builds. A static truck issued zero idle draws. Verified 281 unit tests, production build and 98 Chromium checks. German listener feedback remains open. |
 
 ## How to update this plan
 

@@ -118,7 +118,9 @@ For individual steps, run these from the same folder.
 | `npm run check` | Run the unit tests, build and browser tests in order. |
 | `FELDGRAU_TEST_CHROMIUM=/usr/bin/chromium npm run check` | On a Linux laptop with working OpenGL, use the system Chromium for quicker local checks. The default configuration uses Playwright Chromium with software WebGL. Use the separate visible hardware routes for performance. |
 | `npm run benchmark -- low` | After a build, replay the camera route on Low at 1280 × 720 on a real GPU. Use `medium`, `high` and `ultra` for 1080p, 1440p and 2160p. See the [setup and results](docs/flyover-review.md#repeat-the-test). |
-| `npm run benchmark -- low wave` | Measure the mixed finale with sound at 1× and 3× with cold and warm caches. Use `medium wave` for the desktop. See the [procedure](docs/pilot-review.md#repeat-the-measurement). |
+| `npm run benchmark -- low wave` | Measure the version 7 mixed finale with sound at 1× and 3× with cold and warm caches. Use `medium wave` for the desktop. See the [procedure](docs/pilot-review.md#repeat-the-measurement). |
+| `npm run benchmark -- low current-wave` | Measure the version 9 station finale on the same camera route. Preserve the earlier fixture for comparisons between releases. |
+| `npm run benchmark -- low archive` | Measure the two largest subjects, switches, plates, film, idle draws and 20 return visits on hardware WebGL 2. See the [laptop measurements](docs/performance/unit-archive.md). |
 
 The [automated workflow](.github/workflows/checks.yml) runs the unit tests and builds once. Four runners split the browser checks against that same build. After all four pass on a push to `main`, the workflow publishes the tested build to [GitHub Pages](docs/architecture.md#build-and-delivery). Pull requests run the checks without publishing.
 

@@ -92,6 +92,8 @@ The separate resource check opened the archive 20 times and switched from the tr
 
 ## Laptop check
 
+For the [13 December comparison](performance/unit-archive.md), run the archive and current wave routes in addition to the original wave. The archive uses the actual drawing area of the model on the desk. A static truck should consume no new frames. Compare both station runs at a fixed 1280 × 720, with the same renderer and cache conditions. These workloads have different orders and final scores. Use the same workload on both sides of a comparison.
+
 Build with `npm run build`, then run `npm run benchmark -- low` and `npm run benchmark -- low wave` separately. The second benchmark deliberately retains the original version 7 balance for hardware comparisons. It restores tick 11,204, runs the tenth wave at 1× and 3× with sound and exercises four bearings at two zoom levels. Capture frame intervals, stalls and hardware identity before comparing results across machines.
 
 **Five-person squads, 12 December 2026.** A complete run of `wave-v6` on the local production build (`74e97fe3ff1f`, SHA-256 prefix) used hardware WebGL 2 on Intel Iris Xe, Core i7-1165G7, Linux and headless Chromium 159.0.8154.58. All four 1280 × 720 Low passes averaged 60.00 FPS. Cold and warm 1× each recorded 3,314 intervals, cold and warm 3× each recorded 1,106. The highest p95 and worst interval were both 16.8 ms. No interval exceeded 50 ms. All passes reached 10:25 with 40 station points and peaked at 16 live groups. The measurements include approaching models and sound. An interrupted attempt was discarded and all four passes were repeated together. Browser cadence cannot establish spare GPU capacity.

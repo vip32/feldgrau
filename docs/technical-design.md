@@ -77,8 +77,11 @@ Adjust reflections, ambient occlusion, light scattering, shadow resolution and p
 
 **[Full-wave measurement](pilot-review.md#repeat-the-measurement).** For task 3.7, repeat the same full wave at dusk in falling snow on a laptop and a desktop. Check four views, both zoom limits, 1× and 3×. Record hardware, operating system, browser, driver, resolution, preset and revision. Measure load time, frame rate, 95th percentile frame time, memory and visible stalls. Separate cold and warm cache runs. A 30 fps frame budget is about 33.3 ms. At 60 fps it is about 16.7 ms.
 
+**[Station archive](performance/unit-archive.md).** Use the same browser and hardware for the current and preserved finales. Count rendered frames during orbit and projection. Measure time to the first model and to three finished plates separately. A static subject with no animation should stop drawing. Check scene and listener disposal as well as heap size after repeated visits. The shared canvas occupies a smaller part of the 720p page while the desk is open.
+
 ## Saves, distribution and verification
 
+- The [local collection](architecture.md#unit-archive) belongs to this browser profile. Clearing the checkpoint or replaying an older attempt leaves discoveries intact.
 - The pilot stores [one versioned checkpoint](architecture.md#checkpoint-replay) in local storage. For the campaign, evaluate IndexedDB for multiple saves. Autosave between waves and validate file imports and exports. Preserve the last readable save after a corrupt import. Test Ironman and recovery after browser interruption separately.
 - Use [Vite](https://vite.dev/guide/build) to build a static site. Offer an optional Docker container for self-hosting and later an installable progressive web app. Only fully cached chapters should be available offline. No sign-in or mandatory backend.
 - Use Vitest for simulation, economy, time controls and save formats. Use Playwright for German UI behavior, keyboard input, selection, subtitles, saving and resuming. Measure real hardware performance separately.
