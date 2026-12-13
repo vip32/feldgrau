@@ -3,14 +3,14 @@ varying vec3 eyeNormal;
 varying vec4 albedo;
 varying vec2 felt;
 uniform float finish;
-uniform float projection;
+uniform float archiveLight;
 
 void main() {
   // A fixed photographic key at the top left and a pale highlight opposite.
   vec3 n = normalize(eyeNormal);
   vec3 key = normalize(vec3(-.72, .94, -.61));
   vec3 rim = normalize(vec3(.63, .76, .64));
-  vec3 light = mix(vec3(1.,.836,.64),vec3(.76,.87,1.),projection);
+  vec3 light = mix(vec3(1.,.836,.64),vec3(.76,.87,1.),archiveLight);
   vec3 shade = mix(vec3(.34,.32,.305),vec3(.60,.645,.71),n.y*.5+.5);
   vec3 diffuse = shade + light * (.92 * max(0.,dot(n,key)));
   vec3 color = albedo.rgb * diffuse + vec3(.24,.26,.27)*pow(max(0.,dot(n,rim)),3.);

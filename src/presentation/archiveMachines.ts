@@ -10,13 +10,13 @@ import { vehicleModels } from './vehicleModels'
 import vertexSource from './archive.vert?raw'
 import fragmentSource from './archive.frag?raw'
 
-/** Make a disposable material for one subject. The film can cool the light with the projection uniform. */
+/** Make a disposable material for one subject. The film can cool the light with the archiveLight uniform. */
 export function archivePaint(scene: Scene, vehicle = false) {
   const material = new ShaderMaterial('archivePaint', scene, { vertexSource, fragmentSource }, {
     attributes: ['position', 'normal', 'paint'],
-    uniforms: ['worldViewProjection', 'world', 'view', 'finish', 'projection'],
+    uniforms: ['worldViewProjection', 'world', 'view', 'finish', 'archiveLight'],
   })
-  return material.setFloat('finish', vehicle ? 0 : 1).setFloat('projection', 0)
+  return material.setFloat('finish', vehicle ? 0 : 1).setFloat('archiveLight', 0)
 }
 
 /** Rebuild a stationary vehicle or both original aircraft in formation. All noses face local +X. */
