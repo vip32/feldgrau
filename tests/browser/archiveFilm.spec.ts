@@ -17,10 +17,9 @@ async function room(page: Page, id: ArchiveId, sound = false) {
   }, { key, id })
   await page.goto('./#yard')
   if (sound) {
-    await expect(page.locator('[data-entry="bunker"]')).toBeEnabled()
-    await page.keyboard.press('Shift+m')
+    await page.locator('[data-entry="sound"]').click()
     await expect(page.locator('[data-entry="sound"]')).toHaveAttribute('aria-pressed', 'true')
-    await page.keyboard.press('u')
+    await page.locator('[data-entry="captions"]').click()
     await expect(page.locator('[data-entry="captions"]')).toHaveAttribute('aria-pressed', 'false')
   }
   await page.locator('[data-entry="bunker"]').click()
@@ -198,8 +197,8 @@ test('switching files cancels the narrator and closing releases the room', async
     localStorage.setItem(key, JSON.stringify({ version: 1, discovered: ['line', 'truck'], read: [], viewed: ['line'] }))
   }, key)
   await page.goto('./#yard')
-  await expect(page.locator('[data-entry="bunker"]')).toBeEnabled()
-  await page.keyboard.press('Shift+m')
+  await page.locator('[data-entry="sound"]').click()
+  await expect(page.locator('[data-entry="sound"]')).toHaveAttribute('aria-pressed', 'true')
   await page.locator('[data-entry="bunker"]').click()
   const mix = await observeMix(page)
   await page.keyboard.press('9')
@@ -256,7 +255,13 @@ test('a late recording cannot start after closing during download', async ({ pag
   await page.keyboard.press('Enter')
   try {
     await requested
-    await page.locator('#archive [data-close]').click()
+    // Close in the same browser task as the check so the startup timeout cannot win between them.
+    const pending = await page.evaluate(() => {
+      const waiting = document.querySelector<HTMLElement>('#archive [data-film-error]')!.hidden
+      document.querySelector<HTMLButtonElement>('#archive [data-close]')!.click()
+      return waiting
+    })
+    expect(pending).toBe(true)
   } finally { release() }
   await finished
   await expect(page.locator('#archive')).toBeHidden()
