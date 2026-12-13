@@ -2,6 +2,7 @@
 
 import { expect, test, type Page } from '@playwright/test'
 import { archiveRoles, archiveText } from '../../src/content/archive'
+import { ticksPerSecond } from '../../src/simulation/run'
 import { Session } from '../../src/simulation/session'
 
 const slot = 'feldgrau.stalingrad.checkpoint'
@@ -155,6 +156,27 @@ for (const corrupt of [true, false]) {
     expect(await ids(page)).toEqual(['stuka'])
   })
 }
+
+test('a wave finale clears notices but keeps the discovery made on its first frame', async ({ page }) => {
+  const reference = new Session()
+  reference.order({ kind: 'occupy', id: 'store' })
+  reference.toggle()
+  reference.advance(65_000)
+  const clearTick = new Session(reference.saved).run.tick
+
+  await start(page)
+  await page.keyboard.press('z')
+  await page.locator('[data-site-choice="store"]').click()
+  await page.locator('[data-issue="occupy"]').click()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await advance(page, 0)
+  await page.keyboard.press('v')
+  await advance(page, clearTick * 1000 / ticksPerSecond)
+  await expect(page.locator('#overlay')).toHaveAttribute('data-finale', '')
+  // Sample immediately. Waiting for the notice to time out would hide the regression.
+  expect(await page.locator(notice).count()).toBe(0)
+  expect(await ids(page)).toEqual(['stuka', 'roof', 'line'])
+})
 
 test('triple-speed discoveries survive compact play, defeat, yard retry, restart and reload', async ({ page }) => {
   await start(page)

@@ -269,6 +269,8 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       if (shot.ms > 0 && camera === view) shot = null
       dirty = true
     }
+    // The wave ending is known only after sync has published this frame's discoveries.
+    if (shot) discoveries.flush(true)
     if (dirty) overlay.toggleAttribute('data-finale', !!shot)
     game.update(camera, size, selected, dirty)
     // Sample falls, smoke and impacts between the fixed 20 Hz simulation steps.
