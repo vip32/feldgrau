@@ -207,3 +207,25 @@
 #archive .stage[data-state=ready] [role=status] { display: none }
 #archive .stage [role=alert] { text-align: center }
 #archive [data-retry] { margin: 1em auto }
+
+/* Change the duty roster on the file, leaving the entire model surface free. */
+#archive .personnel {
+  display: grid; gap: .45em; margin-top: .65em; padding-block: .6em;
+  border-block: 1px solid #6d4e35a6; font-size: clamp(13px, 1.94vmin, 20px);
+}
+#archive .personnel:empty { display: none }
+#archive .personnel :is(label, div) {
+  display: flex; align-items: center; gap: .24em; min-width: 0;
+  letter-spacing: .04em; text-transform: uppercase;
+}
+#archive .personnel span { margin-inline: .5em .15em }
+#archive .personnel select, #archive .personnel button {
+  min-width: 0; height: clamp(32px, 4.65vmin, 48px);
+  color: var(--ink); background: #fae9c755; border: 1px solid #7d5c42; font: inherit;
+}
+#archive .personnel select { margin-left: .5em; padding-inline: .5em; flex: 1; cursor: pointer; color-scheme: light }
+#archive .personnel select:focus-visible { outline: 2px solid #78261d }
+#archive .personnel button { flex: 0 1 clamp(32px, 4.65vmin, 48px); padding: 0 }
+#archive .personnel button[data-member=group] { flex: none; padding-inline: .7em }
+#archive .personnel button[aria-pressed=true] { color: #fff1cd; background: #802c22; border-color: #58251c }
+#archive .personnel button:is(:hover, :focus-visible) { color: #fff1cd; background: #58251c }

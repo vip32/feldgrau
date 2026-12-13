@@ -30,9 +30,11 @@ export function signalHeight(site: Site, upgrade: Post['upgrade']) {
   return postOrigin(site, upgrade).y + (upgrade === 'aa' ? 1.76 : .91)
 }
 
-// The same snow-capped ring surrounds the field version and the roof decks.
-// Vary the sacks' fabric, skew and the amount of snow retained on the upper row.
-function foundation(site: Site) {
+/**
+ * Build the snow-capped ring in site coordinates. Vary fabric, skew
+ * and the amount of snow retained on the upper row.
+ */
+export function foundation(site: Site) {
   const b = new Batch()
   const { x, z, height } = site
   const y = deckHeight(site)
@@ -74,11 +76,27 @@ function foundation(site: Site) {
   return b
 }
 
+const firstCoat = { cloth: 0x4e5e55, trim: 0xaaa18a, cap: 0x313939 }
+const secondCoat = { cloth: 0x69766c, trim: 0x8c7661, cap: 0x313939 }
+
+/** Return the operator's field-grey coat, scarf and cap band colours. */
+export function crewOutfit(second: boolean) {
+  return second ? secondCoat : firstCoat
+}
+
+/** List operator positions in local deck metres, including the extra relief member. */
+export function crewStations(upgrade: Post['upgrade'], mastered = false) {
+  if (upgrade === 'aa') return [{ x: -.73, z: -.43, second: false }, { x: -.73, z: .43, second: true }]
+  if (upgrade !== 'capacity') return [{ x: -.778, z: 0, second: false }]
+  const stations = [{ x: -.778, z: -.43, second: false }, { x: -.778, z: .43, second: true }]
+  if (mastered) stations.push({ x: .14, z: -1.06, second: true })
+  return stations
+}
+
 // The two scarf and coat combinations belong to the same field-grey crew.
 // A tilted torso and bent arms keep heads and shoulders separate above the wall.
 function operator(b: Batch, x: number, z: number, second: boolean) {
-  const coat = second ? 0x69766c : 0x4e5e55
-  const dark = 0x313939
+  const { cloth: coat, trim, cap: dark } = crewOutfit(second)
   for (const sign of [-1, 1]) {
     b.box(x, .342, z + .139 * sign, .199, .667, .19, dark)
     b.beam([x + .072, 1.354, z + sign * .245], [x + .359, 1.092, z + sign * .242], .196, coat)
@@ -87,14 +105,15 @@ function operator(b: Batch, x: number, z: number, second: boolean) {
   b.cylinder(x, .719, z, .356, .652, coat, 'y', 8, .238)
   b.cylinder(x + .044, 1.205, z, .243, .494, coat, 'y', 8, .29)
   b.cylinder(x + .024, 1.008, z, .272, .085, 0x473527, 'y', 8)
-  b.cylinder(x + .131, 1.492, z, .227, .151, second ? 0x8c7661 : 0xaaa18a, 'y', 8)
+  b.cylinder(x + .131, 1.492, z, .227, .151, trim, 'y', 8)
   b.cylinder(x + .164, 1.621, z, .148, .206, 0xb88461, 'y', 8)
   b.cylinder(x + .142, 1.696, z, .237, .068, dark, 'y', 8)
   b.cylinder(x + .141, 1.788, z, .223, .166, coat, 'y', 8, .151)
   b.cylinder(x + .146, 1.876, z, .123, .028, snow, 'y', 8)
 }
 
-function gallery() {
+/** Build the water tower gallery relative to the deck. */
+export function gallery() {
   const b = new Batch()
   b.cylinder(0, -.26, 0, 2.64, .22, iron, 'y', 16)
   for (let i = 0; i < 16; i++) {
@@ -107,10 +126,7 @@ function gallery() {
   return b
 }
 
-function lookout(mastered: boolean) {
-  const b = new Batch()
-  operator(b, -.73, -.43, false)
-  operator(b, -.73, .43, true)
+function lookout(b: Batch, mastered: boolean) {
   b.cylinder(0, .74, 0, .49, 1.46, 0x4c5755, 'y', 10, .33, surface.steel)
   for (const sign of [-1, 1]) {
     const z = sign * .24
@@ -124,16 +140,22 @@ function lookout(mastered: boolean) {
   return b
 }
 
-function crew(upgrade: Post['upgrade'], mastered = false) {
-  if (upgrade === 'aa') return lookout(mastered)
+/** Build a post at the deck origin. Omit operators for a separately posed archive crew. */
+export function crew(upgrade: Post['upgrade'], mastered = false, staffed = true) {
   const b = new Batch()
+  const stations = crewStations(upgrade, mastered)
+  if (upgrade === 'aa') {
+    if (staffed) {
+      for (const { x, z, second } of stations) operator(b, x, z, second)
+    }
+    return lookout(b, mastered)
+  }
   const elevated = upgrade === 'range'
   const y = firingHeight(upgrade)
   // Exaggerated silhouettes distinguish the game roles from overhead.
   b.cylinder(0, .56, 0, .39, 1.12, iron, 'y', 8, .294, surface.steel)
-  for (const side of upgrade === 'capacity' ? [-1, 1] : [0]) {
-    const z = side * .43
-    operator(b, -.778, z, side > 0)
+  for (const { x, z, second } of stations.slice(0, 2)) {
+    if (staffed) operator(b, x, z, second)
     b.box(.013, y - .135, z, .74, .55, .412, 0x46534a, surface.steel)
     b.box(.117, y + .155, z, .628, .088, .433, iron)
     b.box(.293, y - .043, z, .131, .591, .718, 0x596359, surface.steel)
@@ -149,9 +171,9 @@ function crew(upgrade: Post['upgrade'], mastered = false) {
   if (mastered && elevated) {
     b.cylinder(1.09, y, 0, .234, .19, 0xe9ba64, 'x', 8)
     for (const side of [-.61, .61]) b.box(.02, 1.4, side, .86, .86, .15, 0xb57836, surface.steel)
-  } else if (mastered) {
-    operator(b, .14, -1.06, true)
   }
+  const relief = stations[2]
+  if (staffed && relief) operator(b, relief.x, relief.z, relief.second)
   return b
 }
 

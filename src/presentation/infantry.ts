@@ -11,7 +11,7 @@ import { vehicles } from './vehicles'
 import modelSource from './approach.vert?raw'
 import mist from './mist.glsl?raw'
 
-const outfits = {
+export const outfits = {
   line:   { cloth: 0xb48b51, trim: 0x684d39, cap: 0x59483b, size: 1.04, lean: .079 },
   runner: { cloth: 0xd7d3c4, trim: 0x797267, cap: 0xd1cab6, size: 1, lean: .209 },
   guard:  { cloth: 0x816347, trim: 0x473b32, cap: 0x34362f, size: 1.12, lean: .042 },

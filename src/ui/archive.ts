@@ -27,14 +27,52 @@ const commands: Record<string, Turn> = {
 }
 const symbols = { left: 'turn', right: 'turn', up: 'right', down: 'right', out: 'minus', home: 'home', in: 'plus' } as const
 
+function variant({ upgrade, mastered }: Selection) {
+  return (upgrade ?? 'base') + (mastered ? '-mastered' : '')
+}
+
+function option(choice: Selection) {
+  const { upgrade, mastered } = choice
+  const name = upgrade ? de[upgrade] + (mastered ? ' · ' + de.mastery[upgrade] : '') : text.base
+  return `<option value="${variant(choice)}">${name}</option>`
+}
+
 // Borrow the inert canvas only after the inspection module arrives. The index needs neither.
-function turntable(stage: HTMLElement, yard: Surface, back: HTMLElement) {
+function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: HTMLElement) {
   const { canvas, requestDraw } = yard
   let view: ReturnType<typeof archiveScene> | undefined
   let restore: (() => void) | undefined
   let generation = 0
   let choice: Selection
   let changed = false
+
+  // Keep the select and pressed member button in place while the model changes.
+  function personnel(host: HTMLElement, { configurations, members }: typeof import('../presentation/archiveScene')) {
+    const choices = configurations(choice.id)
+    if (!host.firstChild) {
+      host.innerHTML = (choices.length > 1 ?
+        `<label>${de.upgrade}<select data-configuration>${choices.map(option).join('')}</select></label>` : '') +
+        `<div role="group" aria-label="${text.figures}"></div>`
+      const menu = host.querySelector('select')
+      if (menu) menu.onchange = () => {
+        const next = choices[menu.selectedIndex]
+        const member = choice.member !== null && choice.member < members(next) ? choice.member : null
+        void show({ ...next, member })
+      }
+    }
+    const group = host.querySelector('div')!
+    const count = members(choice)
+    if (group.querySelectorAll('button').length !== count + 1) {
+      group.innerHTML = `<button data-member="group">${text.group}</button><span>${text.figure}</span>` +
+        Array.from({ length: count }, (_, i) =>
+          `<button data-member="${i}" aria-label="${text.figure} ${i+1}">${i+1}</button>`).join('')
+    }
+    for (const button of group.querySelectorAll('button')) {
+      const member = button.dataset.member === 'group' ? null : Number(button.dataset.member)
+      button.setAttribute('aria-pressed', String(member === choice.member))
+      button.onclick = () => { if (member !== choice.member) void show({ ...choice, member }) }
+    }
+  }
 
   function turn(command: Turn) {
     if (!view) return
@@ -118,7 +156,7 @@ function turntable(stage: HTMLElement, yard: Surface, back: HTMLElement) {
       restore?.()
       restore = undefined
       stage.replaceChildren()
-      for (const key of ['subject', 'state', 'yaw', 'elevation', 'zoom']) delete stage.dataset[key]
+      for (const key of ['subject', 'state', 'yaw', 'elevation', 'zoom', 'variant', 'portrait']) delete stage.dataset[key]
     }
   }
 
@@ -139,14 +177,14 @@ function turntable(stage: HTMLElement, yard: Surface, back: HTMLElement) {
     stage.dataset.subject = selection.id
     stage.dataset.state = 'loading'
     try {
+      if (!view) stage.innerHTML = `<span role="status">${text.loading}</span>`
+      const inspection = await import('../presentation/archiveScene')
+      if (token !== generation) return
       if (!view) {
-        stage.innerHTML = `<span role="status">${text.loading}</span>`
-        const { archiveScene } = await import('../presentation/archiveScene')
-        if (token !== generation) return
         const host = mount()
         const scene = yard.createScene()
         try {
-          view = archiveScene(scene, host)
+          view = inspection.archiveScene(scene, host)
         } catch (error) {
           scene.dispose()
           throw error
@@ -154,6 +192,8 @@ function turntable(stage: HTMLElement, yard: Surface, back: HTMLElement) {
       }
       await view.show(selection)
       if (token !== generation) return
+      const controls = sheet.querySelector<HTMLElement>('.personnel')
+      if (controls) personnel(controls, inspection)
       changed = true
       requestDraw()
     } catch {
@@ -168,10 +208,12 @@ function turntable(stage: HTMLElement, yard: Surface, back: HTMLElement) {
       if (!view.ready) return true
       if (changed) {
         const { yaw, elevation, zoom } = view.orbit
-        Object.assign(stage.dataset, { state: 'ready', yaw, elevation, zoom })
+        Object.assign(stage.dataset, {
+          state: 'ready', yaw, elevation, zoom, variant: variant(choice), portrait: choice.member ?? 'group',
+        })
         changed = false
       }
-      return !still && archiveRoles[choice.id].category === 'aircraft'
+      return !still && archiveRoles[choice.id].category !== 'vehicles'
     } catch {
       fail()
       return false
@@ -179,7 +221,7 @@ function turntable(stage: HTMLElement, yard: Surface, back: HTMLElement) {
   }
 
   function keydown(event: KeyboardEvent) {
-    if (!view || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return
+    if (!view || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || event.target instanceof HTMLSelectElement) return
     if (!Object.hasOwn(commands, event.key)) return
     event.preventDefault()
     turn(commands[event.key])
@@ -236,7 +278,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
   const sheet = get('.sheet')
   const roster = get('.roster')
   const back = get('[data-index]')
-  const table = turntable(stage, yard, back)
+  const table = turntable(stage, sheet, yard, back)
   const warning = get('[role="status"]')
   const chips = [...dialog.querySelectorAll<HTMLButtonElement>('[data-file]')]
   let selected: ArchiveId
@@ -273,7 +315,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     back.hidden = !desk
     if (desk) updateTabs()
     for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.file === id))
-    if (desk && category !== 'personnel') {
+    if (desk) {
       void table.show({ id, member: null, upgrade: null, mastered: false })
     } else {
       table.dispose()
@@ -283,6 +325,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
       <small>${file} · ${text.categories[category]}</small>
       <h2>${locked ? text.locked : name}</h2>
       <strong>${text.sides[side]}${desk ? ' · ' + role : ''}</strong>
+      ${desk && category === 'personnel' ? '<div class="personnel"></div>' : ''}
       ${locked ? `<p>${text.empty}</p>` : desk ? `<p>${cue}</p><strong>${text.behavior}</strong><p>${behavior}</p>` :
         `<p class="stamp">${collection.read.includes(id) ? text.seen : text.unread}</p>
           <button data-open-file>${text.open}${icon('right')}</button>`}`

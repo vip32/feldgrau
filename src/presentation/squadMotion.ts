@@ -6,7 +6,7 @@ import { clamp } from './view'
 
 // Spacing in metres relative to the squad marker, with enough slack for a
 // trailing traveller to favour a leg. Mirror the whole pattern by squad.
-const patterns = {
+export const patterns = {
   line:   [[1.07, 0], [.05, -1.04], [.25, 1.07], [-1.12, -.46], [-.86, .71]],
   guard:  [[.91, -.61], [-.15, -.88], [-.08, .93], [.81, .55], [-1.08, .06]],
   runner: [[1.32, -.18], [-.17, -.8], [-.41, .47], [.66, .72], [-1.29, -.36]],
