@@ -1,0 +1,23 @@
+/* A temporary file slip below the station gauge, away from the bottom captions. */
+[data-discovery] {
+  position: absolute; top: calc(var(--pad) + var(--bar) + 8px); right: var(--pad);
+  display: flex; align-items: center; gap: 10px; padding: 7px 12px;
+  pointer-events: none; background: var(--paper); border-right: 3px solid var(--gold);
+  color: var(--ivory); font-size: clamp(16px,1.3vw,20px); line-height: 1.24;
+}
+[data-discovery] svg { width: 58px; color: var(--gold) }
+[data-discovery] small {
+  display: block; font: 500 11px/1.35 var(--mono); letter-spacing: .06em;
+  color: var(--gold); text-transform: uppercase;
+}
+@media (max-width: 930px), (max-height: 540px) {
+  [data-discovery] {
+    top: calc(var(--pad) + var(--bar) + 49px); right: 13%;
+    max-width: 58vw; font-size: 13px; padding: 4px 8px; gap: 6px;
+  }
+  [data-discovery] small { font-size: 10px }
+  [data-discovery] svg { width: 40px }
+}
+@media (max-height: 540px) and (min-width: 577px) {
+  [data-discovery] { right: max(var(--pad), calc(50% - 165px)) }
+}

@@ -8,6 +8,7 @@ import { sites, type Site } from '../content/yard'
 import type { Size, View } from '../presentation/view'
 import { balance, nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
 import { Session } from '../simulation/session'
+import type { discovery } from './discovery'
 import { missionOptions, recordAttempt } from './refinement'
 import { refinement as extra } from '../content/refinement'
 import { research } from './research'
@@ -34,7 +35,8 @@ export function openSession() {
 }
 
 /** Mount the loaded session. The yard scheduler calls update before drawing each visible frame. */
-export function play(overlay: HTMLElement, requestDraw: () => void, state: ReturnType<typeof openSession>) {
+export function play(overlay: HTMLElement, requestDraw: () => void, state: ReturnType<typeof openSession>,
+  discoveries: ReturnType<typeof discovery>) {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => overlay.querySelector<T>(selector)!
   const dialog = get<HTMLDialogElement>('#order')
   const radio = get<HTMLDialogElement>('#transmission')
@@ -111,6 +113,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   }
 
   function display(mode: 'play' | 'watch' | 'photo') {
+    if (mode !== 'play') discoveries.flush(true)
     const wasPhoto = overlay.hidden
     watching = mode === 'watch'
     overlay.toggleAttribute('data-minimal', watching)
@@ -167,6 +170,8 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       if (previous !== null) session.advance((now - previous) * timeScale)
       previous = now
     } else previous = null
+    // Setup orders commit without advancing the clock. Keep quiet on the first frame of a decision or ending.
+    discoveries.flush(watching || !!overlay.hidden || run.radio === 'pending' || run.status !== 'holding')
     if (watching && (run.radio === 'pending' || run.status !== 'holding')) display('play')
     if (run.radio === 'pending' && !radio.open) {
       previous = null
@@ -332,6 +337,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
       notice = ''
     } else if (action === 'retry') {
       if (session.retry()) {
+        if (!overlay.dataset.lobby) discoveries.restored()
         lastTick = -1
         briefing.close()
         dialog.close('retry')
@@ -356,6 +362,8 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     const order: Order = kind === 'delivery' || kind === 'priority' || kind === 'blackout' ? { kind } : { kind, id: target }
     const before = session.preview.rm
     if (!session.order(order)) return
+    // In the bunker no yard frame will run sync. Leave replay candidates untouched until entry.
+    if (overlay.dataset.lobby) discoveries.flush(true)
     const delta = session.preview.rm - before
     if (delta && !overlay.dataset.lobby) {
       const node = document.createElement('span')
@@ -427,7 +435,10 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   for (const modal of overlay.querySelectorAll('dialog')) {
     // Setup and tactical pause can be completely idle with reduced motion.
     modal.addEventListener('beforetoggle', event => {
-      if (event.newState === 'open') requestDraw()
+      if (event.newState === 'open') {
+        discoveries.flush(true)
+        requestDraw()
+      }
     })
     modal.addEventListener('close', resetClock)
   }

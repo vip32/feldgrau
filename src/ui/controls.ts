@@ -10,6 +10,8 @@ import { adjacentSite } from '../simulation/selection'
 import type { makeYard } from '../presentation/scene'
 import { clamp, home, limit, pan, project, reveal, zoomAt, type Point, type View } from '../presentation/view'
 import { play, type openSession } from './play'
+import { openCollection } from './collection'
+import { discovery } from './discovery'
 import { opening } from './opening'
 import { bunker } from './bunker'
 import { showDossier } from './dossier'
@@ -37,7 +39,9 @@ type Yard = Awaited<ReturnType<typeof makeYard>>
 export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: Yard,
   state: ReturnType<typeof openSession>) {
   const ui = panel(overlay)
-  const game = play(overlay, requestDraw, state)
+  const collection = openCollection(() => localStorage)
+  const discoveries = discovery(overlay, state.session, collection)
+  const game = play(overlay, requestDraw, state, discoveries)
   const media = playback(overlay, requestDraw, game.openReport)
   ui.briefing.querySelector('[data-entry="dossier"]')!.addEventListener('click', () => showDossier(undefined, game.session.run.arrivalSeconds))
   const size = { width: canvas.clientWidth, height: canvas.clientHeight }
@@ -86,6 +90,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   const room = bunker(overlay, ui, game, enterYard, title)
 
   function suspend(screen: 'title' | 'bunker') {
+    discoveries.flush(true)
     overlay.dataset.lobby = screen
     canvas.inert = true
     previousTime = null
@@ -101,6 +106,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   function enterYard() {
     room.hide()
     delete overlay.dataset.lobby
+    discoveries.enter()
     canvas.inert = false
     canvas.focus({ preventScroll: true })
     previousTime = null
@@ -308,6 +314,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   document.addEventListener('visibilitychange', () => {
     previousTime = null
     if (document.hidden) {
+      discoveries.flush(true)
       shot = null
       sound.silence()
       battle.silence()
