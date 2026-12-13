@@ -1,0 +1,180 @@
+/* A lamp on the left of the desk catches the rim of the plinth. */
+#archive {
+  --ink: #271f17; --rule: #dec79a66;
+  --gutter: clamp(10px, 2.4vmin, 42px);
+  inset: 0; padding: 0; border: 1px solid #aa875e; overflow: hidden;
+  color: #f8e9c9; background: #191714; isolation: isolate;
+  width: min(96vw, 1880px); height: min(94dvh, 1180px); max-width: none; max-height: none;
+  box-shadow: 0 25px 80px #000b, 0 0 0 4px #181613;
+}
+#archive::backdrop { background: #0c0b09d9 }
+#archive::before, #archive::after { content: ''; position: absolute; inset: -4px; pointer-events: none; z-index: -1 }
+#archive::before { background: url('./bunker.webp') center 62%/cover; filter: blur(2.5px) sepia(.24) brightness(.53) }
+#archive::after {
+  background:
+    linear-gradient(#0b0c0bf0, #18120947 28%, #23120433 55%, #090908fa 90%),
+    radial-gradient(ellipse at 33% 42%, #edb35560, #241a12a3 51%, #120f0cf0);
+}
+#archive [hidden] { display: none }
+#archive button { color: inherit; border: 1px solid var(--rule) }
+#archive button:is(:hover, :focus-visible) { color: #ffdf97; background: #453b2b }
+#archive button:focus-visible { outline: 2px solid #ffdc97; outline-offset: -3px }
+#archive .sheet {
+  background:
+    radial-gradient(ellipse at top, #ffedc83d, transparent 70%),
+    repeating-linear-gradient(1deg, #ffffff06 1px, #60380907 2px, transparent 3px 4px),
+    linear-gradient(102deg,#c1a273 0%, #e5cda0 6%, #eddcb6 50%, #c8a667);
+  color: var(--ink); position: relative; padding: var(--gutter); min-width: 0;
+  box-shadow: 0 2px #866638, 0 4px #d8c193, 0 5px #443526, 0 9px 22px #08050199;
+}
+#archive .sheet::before {
+  content: ''; position: absolute; width: .65em; height: 1.8em; top: -.35em; right: 13%;
+  border: 2px solid #74644b; border-top-color: #b7ad9a; border-radius: 6px;
+  box-shadow: 1px 2px 2px #46382466; transform: rotate(4deg); pointer-events: none;
+}
+#archive .sheet p { color: inherit; font: 500 clamp(13px,1.94vmin,20px)/1.5 var(--mono); margin: .75em 0 }
+#archive .sheet button { background: #802c22; color: #fff3d4; text-transform: uppercase; letter-spacing: .06em }
+#archive .sheet button:is(:hover,:focus-visible) { background: #58251c }
+@media (max-width: 600px), (max-height: 500px) {
+  #archive { width: 100vw; height: 100dvh; border: none }
+}
+
+#archive[open] {
+  display: flex; flex-direction: column; padding: 0 var(--gutter) var(--gutter);
+}
+#archive header {
+  flex: none; gap: .75em; padding: calc(var(--gutter) * .68) 0;
+  border-bottom: 1px solid var(--rule); text-transform: uppercase;
+}
+#archive header h2 {
+  display: flex; align-items: center; gap: .4em; line-height: 1.15;
+  font-size: clamp(20px, 3.8vmin, 46px); letter-spacing: .07em; margin-right: auto;
+}
+#archive header h2 svg { color: var(--gold); width: 1em; height: 1em }
+#archive header small, #archive .sheet small, #archive .roster small {
+  color: var(--gold); font: 500 clamp(11px, 1.6vmin, 18px) var(--mono);
+  letter-spacing: .07em; text-transform: uppercase;
+}
+#archive header button { gap: .35em; height: clamp(36px, 5.2vmin, 55px) }
+#archive [role="status"] {
+  flex: none; margin: 0 0 .4em; color: #ffcd8b;
+  font: 500 clamp(11px, 1.65vmin, 16px)/1.4 var(--mono);
+}
+#archive .spread {
+  display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr);
+  grid-template-rows: 100%; gap: var(--gutter); align-items: center;
+  margin: var(--gutter) var(--gutter) calc(var(--gutter) * 1.3) 0;
+}
+#archive .sheet {
+  justify-self: center; width: min(100%, 55vmin); max-height: 100%; overflow: auto;
+  border-left: .4em double #aa845d; scrollbar-color: #8d7447 #0001; scrollbar-width: thin;
+}
+#archive .sheet small {
+  display: block; color: inherit; padding: 0 1.8em .65em 0; border-bottom: 1px solid currentColor;
+}
+#archive .sheet h2 { line-height: 1.12; letter-spacing: .01em; font-size: clamp(23px, 4.65vmin, 62px); margin-block: .35em .2em }
+#archive .sheet strong {
+  color: #78261d; text-transform: uppercase; letter-spacing: .075em;
+  font-size: clamp(13px, 2vmin, 24px); font-weight: inherit;
+}
+#archive .sheet .stamp {
+  color: #78261d; width: fit-content; padding: .3em .65em; margin: 1.25em 0;
+  border: 2px solid; outline: 1px solid; outline-offset: -5px; transform: rotate(-4deg);
+  text-transform: uppercase; letter-spacing: .15em; font-size: clamp(13px, 2.25vmin, 26px);
+}
+#archive .sheet [data-open-file] { width: 100%; gap: 1em; clip-path: var(--frame) }
+
+/* A stamped brass medallion stands in for a model on each file cover. */
+#archive .stage { position: relative; display: grid; height: 100%; place-items: center; min-width: 0 }
+#archive .profile {
+  position: absolute; height: min(91%, 43vw); aspect-ratio: 1; display: grid; place-items: center;
+  border-radius: 50%; color: #f2cf89; isolation: isolate;
+  filter: drop-shadow(0 10px 0 #302417) drop-shadow(0 17px 18px #090603c4);
+  background: linear-gradient(115deg, #56422e, #f8dca1 16%, #624322 47%, #c49959 70%, #251911);
+  border: 1px solid #e8c97680; box-shadow: inset 0 0 0 3px #241909b0;
+}
+#archive .profile::before, #archive .profile::after {
+  content: ''; position: absolute; inset: 3%; border-radius: 50%; z-index: -1;
+}
+#archive .profile::before {
+  background: repeating-conic-gradient(#cab179 0deg .45deg, transparent .45deg 3deg), #30261b;
+  border: 3px solid #322716; box-shadow: 0 0 0 1px #e6ca8b;
+}
+#archive .profile::after {
+  inset: 6%; border: 2px solid #7d613d; outline: 1px solid #d5b87e; outline-offset: .33vmin;
+  background: repeating-radial-gradient(#ffe69d05 0 1px, #100c080c 1px 3px),
+    radial-gradient(ellipse at 33% 15%, #756345, #312b22 54%, #120f0c 96%);
+  box-shadow: inset 0 0 13px #191103;
+}
+#archive .profile svg { width: 74%; filter: drop-shadow(0 2px 0 #855123) drop-shadow(1px 4px 4px #0e0a07) }
+#archive:has([data-locked][aria-pressed=true]) .profile svg { color: #201d19; filter: drop-shadow(0 1px 0 #c6a575) }
+
+#archive .roster {
+  --gap: clamp(4px, .75vmin, 12px);
+  display: flex; flex: none; gap: var(--gutter); overflow-x: auto; overscroll-behavior: contain;
+  scrollbar-color: #9c8057 #171310; scrollbar-width: thin; padding-bottom: 4px;
+}
+#archive .roster section, #archive .roster [role="group"] {
+  display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: var(--gap);
+}
+#archive .roster section { flex: var(--count) 0 0; min-width: calc(var(--count) * clamp(96px, 13vmin, 150px)) }
+#archive .roster [role="group"] { grid-column: span var(--count) }
+#archive .roster :is(h3, small) span { position: sticky; left: 0; background: #100e0b; padding-right: .55em }
+#archive .roster h3 {
+  grid-column: 1/-1; margin: 0; display: flex; align-items: center;
+  color: var(--gold); text-transform: uppercase; letter-spacing: .12em;
+  font-size: clamp(13px, 2vmin, 22px); font-weight: inherit;
+}
+#archive .roster h3::after { content: ''; flex: 1; height: 1px; background: var(--rule) }
+#archive .roster small {
+  grid-column: 1/-1; font-size: clamp(10px, 1.5vmin, 15px); color: #e6d6b7;
+}
+#archive [data-file] {
+  display: flex; flex-direction: column; flex: 1 1 0; position: relative;
+  height: clamp(78px, 12vmin, 142px); padding: 4px 2px; gap: 3px;
+  font-size: clamp(12px, 1.6vmin, 18px); line-height: 1.16; letter-spacing: .025em;
+  background: linear-gradient(#37312899, #1a1713cc); text-transform: uppercase;
+}
+#archive [data-file] svg { width: 86%; height: 54%; flex-shrink: 0 }
+#archive [data-file][data-locked] { color: #baa98b; border-color: #73664e8f }
+#archive [data-file][aria-pressed=true] {
+  background: #503c21; color: #ffdc96; border-color: currentColor;
+}
+#archive [data-file][aria-pressed=true]::before {
+  content: ''; position: absolute; top: 0; left: 0; border-top: 10px solid; border-right: 10px solid transparent;
+}
+#archive [data-file] i {
+  position: absolute; top: -2px; right: 3px; transform: rotate(4deg);
+  background: #f4d392; color: var(--ink); padding: 2px 4px; font: 500 11px var(--mono); box-shadow: 0 2px 4px #241404aa;
+}
+@media (max-width: 760px) {
+  #archive header small { display: none }
+  #archive .sheet { width: 100% }
+}
+@media (max-height: 520px) {
+  #archive { --gutter: 9px }
+  #archive header { font-size: 13px; padding-block: 4px }
+  #archive header button { height: 32px }
+  #archive .spread { grid-template-columns: minmax(0, 1fr) minmax(310px, 42%) }
+  #archive .sheet { width: 100%; padding-block: 6px }
+  #archive .sheet small { padding-bottom: .35em }
+  #archive .sheet h2 { font-size: 19px; margin-block: .2em }
+  #archive .sheet strong { display: block; line-height: 1.2 }
+  #archive .sheet p { font-size: 12px; margin-block: .3em; line-height: 1.34 }
+  #archive .sheet .stamp { margin-block: .55em }
+  #archive .sheet [data-open-file] { height: 32px; font-size: 14px }
+  #archive [data-file] { height: 56px; gap: 1px; font-size: 11px }
+  #archive [data-file] svg { height: 47% }
+  #archive .profile { height: min(84%, 36vw) }
+}
+@media (max-width: 575px) {
+  #archive header { gap: 5px }
+  #archive header h2 { font-size: 17px; letter-spacing: .03em }
+  #archive header h2 svg, #archive [data-index] svg { display: none }
+  #archive header button { font-size: 13px; padding-inline: 5px; min-width: 34px }
+  #archive .spread { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; margin-right: 0 }
+  #archive .profile { height: min(85%, 54vw) }
+  #archive .sheet { max-height: 35dvh }
+  #archive .sheet h2 { font-size: 22px }
+  #archive .sheet .stamp { margin-block: .6em }
+}

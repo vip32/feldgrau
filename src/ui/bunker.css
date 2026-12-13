@@ -148,3 +148,24 @@
   #bunker [data-object]:is(:hover,:focus-visible) strong { display: block; font-size: 11px }
   #bunker [data-object=radio] strong { left: 0 }
 }
+
+/* The miniature sits on the clear end of the map table, beside its numbered target. */
+#bunker .stand {
+  display: grid; place-items: center; position: absolute; right: 74%; top: 33%;
+  width: 94%; height: 84%; color: #ffcf77;
+  background: radial-gradient(ellipse, #ffe2a844, transparent 70%);
+}
+#bunker .stand::before {
+  content: ''; position: absolute; bottom: 12%; width: 93%; height: 37%; border-radius: 50%;
+  border: 1px solid #eed691; box-shadow: 0 2px #584125, 0 3px #dca453, 1px 6px 6px #160c02;
+  background: radial-gradient(ellipse at 35% 20%, #8d754f, #241a0e 75%);
+}
+#bunker .stand svg {
+  width: 83%; height: 68%; position: relative;
+  filter: drop-shadow(0 1px 1px #211a10) drop-shadow(0 0 6px #ffbd52);
+}
+#bunker .stand:empty::after {
+  content: ''; position: relative; width: 65%; height: 49%;
+  background: linear-gradient(110deg,#3b3124, #a18a62 43%, #6f5b43 53%, #554532 80%);
+  clip-path: polygon(0 86%, 14% 12%, 55% 0, 84% 7%, 100% 89%, 65% 100%, 27% 96%);
+}

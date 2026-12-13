@@ -1,6 +1,8 @@
 /** @file Renders the illustrated chapter file and a briefing for the current yard mission. */
 
 import { story } from '../content/story'
+import { archiveText } from '../content/archive'
+import type { OpenArchive } from './archive'
 import { de } from '../content/de'
 import { dossierText as text } from '../content/dossier'
 import { routes } from '../content/field'
@@ -36,8 +38,8 @@ function yardSketch() {
   </svg>`
 }
 
-/** Return a static chapter spread. During play, the only exit returns to the current mission. */
-export function dossierContent(inMission: boolean, arrival: number = mission.delivery.arrivalSeconds): string {
+/** Return the chapter spread, optionally including the archive link for in-game callers. */
+export function dossierContent(inMission: boolean, arrival: number = mission.delivery.arrivalSeconds, withArchive = false): string {
   const { waves, costs, delivery, departureSeconds } = mission
   const times = [
     [clock(waves[0].startSeconds), text.firstWave],
@@ -75,6 +77,7 @@ export function dossierContent(inMission: boolean, arrival: number = mission.del
     </section>
   </div>
   <footer>
+    ${withArchive ? `<button data-archive aria-haspopup="dialog" aria-controls="archive">${icon('folder')}${archiveText.title}</button>` : ''}
     ${inMission ? '' : `<button data-entry="title">${icon('left')}${text.back}</button>`}
     <button data-entry="enter">${inMission ? de.close : de.bunker}${icon('right')}</button>
   </footer>`
@@ -84,13 +87,14 @@ export function dossierContent(inMission: boolean, arrival: number = mission.del
  * Open the chapter file above the title or the paused briefing. Only the
  * pre-mission confirmation enters the bunker. Escape returns to the caller.
  */
-export function showDossier(enterMission?: () => void, arrival?: number) {
+export function showDossier(enterMission?: () => void, arrival?: number, openArchive?: OpenArchive) {
   const dialog = document.querySelector<HTMLDialogElement>('#dossier')!
-  dialog.innerHTML = dossierContent(!enterMission, arrival)
+  dialog.innerHTML = dossierContent(!enterMission, arrival, !!openArchive)
   dialog.returnValue = ''
   dialog.onclick = event => {
-    const button = (event.target as Element).closest<HTMLButtonElement>('[data-entry]')
-    if (button) dialog.close(button.dataset.entry)
+    const button = (event.target as Element).closest<HTMLButtonElement>('button')
+    if (button?.hasAttribute('data-archive')) openArchive?.(button)
+    else if (button?.dataset.entry) dialog.close(button.dataset.entry)
   }
   dialog.onclose = () => {
     if (dialog.returnValue === 'enter') enterMission?.()

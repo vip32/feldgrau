@@ -12,6 +12,7 @@ import { clamp, home, limit, pan, project, reveal, zoomAt, type Point, type View
 import { play, type openSession } from './play'
 import { openCollection } from './collection'
 import { discovery } from './discovery'
+import { archive } from './archive'
 import { opening } from './opening'
 import { bunker } from './bunker'
 import { showDossier } from './dossier'
@@ -41,9 +42,11 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   const ui = panel(overlay)
   const collection = openCollection(() => localStorage)
   const discoveries = discovery(overlay, state.session, collection)
-  const game = play(overlay, requestDraw, state, discoveries)
+  const viewer = archive(collection, state.session, suspendArchive)
+  const game = play(overlay, requestDraw, state, discoveries, viewer)
   const media = playback(overlay, requestDraw, game.openReport)
-  ui.briefing.querySelector('[data-entry="dossier"]')!.addEventListener('click', () => showDossier(undefined, game.session.run.arrivalSeconds))
+  ui.briefing.querySelector('[data-entry="dossier"]')!.addEventListener('click', () =>
+    showDossier(undefined, game.session.run.arrivalSeconds, viewer.open))
   const size = { width: canvas.clientWidth, height: canvas.clientHeight }
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let selected: Site | null = sites[0]
@@ -87,20 +90,42 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   }
   updateSky()
 
-  const room = bunker(overlay, ui, game, enterYard, title)
+  const room = bunker(overlay, ui, game, enterYard, title, viewer.open, collection)
+  let archiveStart = 0
 
-  function suspend(screen: 'title' | 'bunker') {
+  function silenceYard() {
     discoveries.flush(true)
-    overlay.dataset.lobby = screen
-    canvas.inert = true
-    previousTime = null
-    game.resetClock()
-    shot = null
     sound.silence()
     battle.silence()
     bed?.silence()
     media.stop()
     train?.silence()
+  }
+
+  // The dialog leaves its caller mounted. Neither wall clock may include time at the desk.
+  function suspendArchive(active: boolean) {
+    previousTime = null
+    game.resetClock()
+    if (active) {
+      archiveStart = performance.now()
+      if (drag) {
+        canvas.releasePointerCapture(drag.id)
+        drag = null
+      }
+      silenceYard()
+    } else {
+      if (transition) transition.start += performance.now() - archiveStart
+      if (size.width !== canvas.clientWidth || size.height !== canvas.clientHeight) resize()
+    }
+  }
+
+  function suspend(screen: 'title' | 'bunker') {
+    overlay.dataset.lobby = screen
+    canvas.inert = true
+    previousTime = null
+    game.resetClock()
+    shot = null
+    silenceYard()
   }
 
   function enterYard() {
@@ -152,6 +177,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   // about 30 times per second and leaves the DOM and picking state alone.
   function draw(time: number) {
     frame = 0
+    if (viewer.active()) return
     if (overlay.dataset.lobby) {
       if (overlay.dataset.lobby === 'bunker') {
         room.refresh()
@@ -465,6 +491,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   }
 
   overlay.addEventListener('click', event => {
+    if (viewer.active()) return
     const target = (event.target as Element).closest<HTMLButtonElement>('[data-action]')
     if (target) {
       action(target.dataset.action as Action)
@@ -472,6 +499,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     }
   })
   ui.map.addEventListener('pointerdown', event => {
+    if (viewer.active()) return
     const rect = ui.map.querySelector('svg')!.getBoundingClientRect()
     const x = ((event.clientX - rect.x) / rect.width - .5) * mapWidth
     const z = (.5 - (event.clientY - rect.y) / rect.height) * mapHeight
@@ -486,12 +514,13 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
 
   let drag: { id: number; x: number; y: number; start: View; moved: boolean } | null = null
   canvas.addEventListener('pointerdown', e => {
-    if (drag || (e.button !== 0 && e.button !== 1)) return
+    if (viewer.active() || drag || (e.button !== 0 && e.button !== 1)) return
     canvas.focus()
     canvas.setPointerCapture(e.pointerId)
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: settle(), moved: false }
   })
   canvas.addEventListener('pointermove', e => {
+    if (viewer.active()) return
     if (!drag) {
       if (!transition && !shot && !overlay.hidden) highlight(yard.pick(e.clientX, e.clientY))
       return
@@ -504,7 +533,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     move(pan(drag.start, size, dx, dy))
   })
   canvas.addEventListener('pointerup', e => {
-    if (e.pointerId !== drag?.id) return
+    if (viewer.active() || e.pointerId !== drag?.id) return
     if (!drag.moved && e.button === 0) {
       if (overlay.hidden) action('photo')
       else if (!game.clickSquad(e.clientX, e.clientY)) showSite(yard.pick(e.clientX, e.clientY))
@@ -515,8 +544,9 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     drag = null
     canvas.classList.remove('dragging')
   })
-  canvas.addEventListener('pointerleave', () => highlight(null))
+  canvas.addEventListener('pointerleave', () => { if (!viewer.active()) highlight(null) })
   canvas.addEventListener('wheel', event => {
+    if (viewer.active()) return
     event.preventDefault()
     const d = event.deltaY * (event.deltaMode ? 30 : 1)
     const next = zoomAt(settle(), size, Math.exp(-clamp(d, -200, 200) * .0014),
@@ -537,6 +567,13 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     arrowleft: [-1,0], a: [-1,0], arrowright: [1,0], d: [1,0],
   }
   window.addEventListener('keydown', e => {
+    // Holding Enter or Escape must not activate a newly focused file or its caller.
+    if (e.repeat && ['Enter', ' ', 'Escape'].includes(e.key) &&
+      (viewer.active() || ui.briefing.open || overlay.dataset.lobby === 'bunker')) {
+      e.preventDefault()
+      return
+    }
+    if (viewer.active()) return
     if (e.ctrlKey || e.metaKey || e.altKey || drag) return
     const key = e.key.toLowerCase()
     if (overlay.dataset.lobby) {
@@ -651,6 +688,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   })
 
   function resize() {
+    if (viewer.active()) return
     size.width = canvas.clientWidth
     size.height = canvas.clientHeight
     yard.resize(size)

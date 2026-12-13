@@ -5,6 +5,7 @@ export const bunkerText = {
   wall: 'Lagebericht',
   cabinet: 'Aktenschrank',
   lamp: 'Schreibtischlampe',
+  stand: 'Modelltisch',
   radio: 'Funkgerät',
   phone: 'Feldtelefon',
   requests: 'Nachschub',

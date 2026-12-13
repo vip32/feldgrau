@@ -253,6 +253,7 @@ export const de = {
         ['N', 'Nächste Welle vorziehen'],
         ['C', 'Letzten Waggon zuteilen'],
         ['F2', 'Kommandobunker öffnen'],
+        ['1 – 9', 'Objekt im Kommandobunker wählen · 9 öffnet das Einheitenarchiv'],
       ],
       hint: 'Der Einsatzplan zeigt den letzten Speicherpunkt.',
     },

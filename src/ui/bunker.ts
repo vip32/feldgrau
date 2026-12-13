@@ -1,6 +1,7 @@
 /** @file Connects the illustrated command room and chapter map to the active station session. */
 
 import { bunkerText as text } from '../content/bunker'
+import { archiveRoles, archiveText } from '../content/archive'
 import { de } from '../content/de'
 import { dossierText as file } from '../content/dossier'
 import { openingText } from '../content/opening'
@@ -9,6 +10,9 @@ import { mission } from '../content/mission'
 import { ticksPerSecond } from '../simulation/run'
 import type { play } from './play'
 import type { panel } from './panel'
+import type { OpenArchive } from './archive'
+import type { Collection } from './collection'
+import { archiveStamp } from './archiveStamp'
 import { showDossier } from './dossier'
 import { icon } from './icons'
 import { clock, money, points } from './mission'
@@ -25,11 +29,12 @@ const objects = [
   ['lamp', 'settings', de.settings, text.lamp, 61, 43],
   ['tray', 'mail', story.letter, text.tray, 46, 89],
   ['projector', 'film', text.replay, text.projector, 50, 20],
+  ['archive', 'folder', archiveText.title, text.stand, 73, 54],
 ] as const
 
-/** Mount the eight keyboard targets once. Read live orders and results whenever a record opens. */
+/** Mount the nine keyboard targets once. Read live orders and results whenever a record opens. */
 export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game: ReturnType<typeof play>,
-  enter: () => void, title: () => void) {
+  enter: () => void, title: () => void, openArchive: OpenArchive, collection: Collection) {
   const { session } = game
   const root = document.createElement('section')
   root.id = 'bunker'
@@ -44,12 +49,13 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
         ${objects.map(([id, image, label, name, x, y], i) => `
           <button data-object="${id}" aria-keyshortcuts="${i + 1}" aria-label="${name} · ${label}"
             style="left:${x}%;top:${y}%" ${id === 'lamp' ? 'popovertarget="settings"' : ''}>
+            ${id === 'archive' ? '<i class="stand" aria-hidden="true"></i>' : ''}
             <span>${icon(image)}<kbd>${i + 1}</kbd></span><strong>${label}</strong>
           </button>`).join('')}
       </div>
       <header><small>${de.city} · ${file.date}</small><h2>${de.bunker}</h2></header>
       <button class="back" data-room="title">${icon('left')}${openingText.titleScreen}</button>
-      <div class="legend"><kbd>1–8</kbd> ${text.selectObject}</div>
+      <div class="legend"><kbd>1–9</kbd> ${text.selectObject}</div>
       <button class="forward" data-room="yard">${icon('train')}
         <span><small></small>${file.enter}</span>${icon('right')}</button>
     </section>
@@ -72,12 +78,19 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
   const map = get('.chart')
   const record = get<HTMLDialogElement>('dialog')
   const table = get('[data-object="table"]')
+  const stand = get('[data-object="archive"]')
+  const display = get('.stand')
 
   function refresh() {
     const run = session.preview
     const status = run.status !== 'holding' ? de[run.status] : session.mode === 'ready' ? text.prepared :
       text.pause + ' · ' + clock(Math.floor(run.tick / ticksPerSecond))
     for (const label of root.querySelectorAll('.forward small')) label.textContent = status
+    const newest = collection.highlight()
+    const unread = newest && !collection.read.includes(newest) ? newest : null
+    display.innerHTML = unread ? archiveStamp(unread) : ''
+    stand.setAttribute('aria-description', run.radio === 'pending' ? text.waiting :
+      unread ? archiveText.unread + ' · ' + archiveRoles[unread].name : '')
   }
 
   function chart(visible: boolean) {
@@ -118,7 +131,8 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
         ui.briefing.showModal()
         ui.briefing.scrollTop = 0
         break
-      case 'cabinet': showDossier(undefined, run.arrivalSeconds); break
+      case 'cabinet': showDossier(undefined, run.arrivalSeconds, openArchive); break
+      case 'archive': openArchive(stand); break
       case 'phone':
         if (run.radio === 'pending') {
           sheet(text.phone, `<p>${text.waiting}</p><footer><button data-room="yard">${file.enter}</button></footer>`)
@@ -163,7 +177,7 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
       if (event.repeat) return
       if (room.hidden && key === 'Escape') chart(false)
       else enter()
-    } else if (!room.hidden && /^[1-8]$/.test(key)) {
+    } else if (!room.hidden && /^[1-9]$/.test(key)) {
       event.preventDefault()
       if (event.repeat) return
       const button = get(`[data-object="${objects[Number(key) - 1][0]}"]`)

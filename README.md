@@ -18,6 +18,8 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 Choose Campaign to visit the [command bunker](docs/prototype/bunker.jpg). Press **1** to unfold the [map](docs/prototype/campaign.jpg), then **Enter** on the Stalingrad pin to open the briefing. Select the station button to enter the yard. The single mission button on a fresh title skips the tour. Stalingrad remains the only playable mission. Further missions are on hold for station playtesting.
 
+**Unit archive · Local preview** · Press **9** in the bunker to see twelve silhouettes. Enter the station, then press **F2** and **9** to find the arriving pair. The stand shows your newest unread discovery. Each first encounter adds a file to this browser profile, separately from the mission checkpoint. Browsing keeps the paper tabs in place until you open a file.
+
 **Ten waves · 10:30** · Keep the station running through the final departure. The [mixed-wave guide](docs/mixed-playtest.md) covers six approaches, three infantry roles, trucks, command cars, tanks and air raids. The [pilot guide](docs/pilot-review.md) explains the two trains, the radio call and the last carriage.
 
 [![An eight-second capture begins at the station gate in the final wave](docs/prototype/yard-capture.jpg)](https://vip32.github.io/feldgrau/)
@@ -52,7 +54,8 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Action | Controls |
 | --- | --- |
 | Watch or skip the opening | Choose the film to watch the eight-second arrival. **Shift+M** enables sound and **U** toggles subtitles. **Esc** goes to the dossier. |
-| Visit the command bunker | **F2** or the settings menu suspends the yard. Choose an object with **1–8**, or **Tab** and **Enter**. **Esc** goes back. Use the title button to revisit the menu. |
+| Visit the command bunker | **F2** or the settings menu suspends the yard. Choose an object with **1–9**, or **Tab** and **Enter**. **Esc** goes back. Use the title button to revisit the menu. |
+| Inspect a unit | Use **9** at the model stand, **4** for the cabinet or **B** in the yard for the briefing. Choose the archive or follow a named unit link in the briefing. Browse the strip with **←** and **→** or scroll over it. Click a file or press **Enter** to read it. **Esc** returns to the previous screen. |
 | Show or hide attack paths | Open the graphics and display group on the title, at the desk lamp or with **Comma** in the yard. Toggle the red paths there. The browser remembers this separately from the checkpoint. |
 | Open the mission briefing | **B** or the objective at the top right. The header opens the dossier. **Esc** goes back one screen. |
 | Build and upgrade | **Z** and **X** or the first two order buttons. Use **Tab** and **Enter** to choose and confirm. The plan shows buildings 1–4, prepared grid sites A–D and coverage. **Esc** cancels a preview. |

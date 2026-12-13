@@ -9,6 +9,8 @@ import type { Size, View } from '../presentation/view'
 import { balance, nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
 import { Session } from '../simulation/session'
 import type { discovery } from './discovery'
+import type { ArchiveId } from '../content/archive'
+import type { archive } from './archive'
 import { missionOptions, recordAttempt } from './refinement'
 import { refinement as extra } from '../content/refinement'
 import { research } from './research'
@@ -36,7 +38,7 @@ export function openSession() {
 
 /** Mount the loaded session. The yard scheduler calls update before drawing each visible frame. */
 export function play(overlay: HTMLElement, requestDraw: () => void, state: ReturnType<typeof openSession>,
-  discoveries: ReturnType<typeof discovery>) {
+  discoveries: ReturnType<typeof discovery>, viewer: ReturnType<typeof archive>) {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => overlay.querySelector<T>(selector)!
   const dialog = get<HTMLDialogElement>('#order')
   const radio = get<HTMLDialogElement>('#transmission')
@@ -124,7 +126,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   }
 
   function dialogOpen() {
-    return !!overlay.querySelector('dialog[open], :popover-open')
+    return viewer.active() || !!overlay.querySelector('dialog[open], :popover-open')
   }
 
   function running() {
@@ -381,7 +383,11 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
 
   overlay.addEventListener('click', event => {
     const button = (event.target as Element).closest('button')
-    if (!button) return
+    if (!button || viewer.active()) return
+    if (button.hasAttribute('data-archive')) {
+      if (briefing.open) viewer.open(button, button.dataset.archive as ArchiveId || undefined)
+      return
+    }
     const { play, order, issue, siteChoice, reserveSite, position, sheet: change, reply, cargo, confirm } = button.dataset
     const task = button.dataset.instruct
     if (task === 'briefing') briefing.showModal()

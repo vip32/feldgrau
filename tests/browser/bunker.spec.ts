@@ -27,11 +27,11 @@ async function openRoom(page: Page) {
   await expect(page.locator('#bunker .chart')).toBeHidden()
 }
 
-test('the eight room objects share the briefing, field post, settings and live booking', async ({ page }) => {
+test('the nine room objects share the briefing, field post, settings and live booking', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 })
   await openRoom(page)
   const buttons = page.locator('[data-object]')
-  await expect(buttons).toHaveCount(8)
+  await expect(buttons).toHaveCount(9)
   for (const button of await buttons.all()) {
     await expect(button).toBeInViewport({ ratio: 1 })
     await button.click({ trial: true })
@@ -72,6 +72,10 @@ test('the eight room objects share the briefing, field post, settings and live b
   await expect(page.locator('#bunker dialog')).toContainText(bunkerText.dispatch)
   await expect(page.locator('#bunker dialog')).not.toContainText(story.lostLetter)
   await close()
+  await key('9')
+  await expect(page.locator('#archive')).toBeVisible()
+  await close()
+  await expect(page.locator('[data-object="archive"]')).toBeFocused()
   await key('8')
   await page.locator('[data-room="restart"]').click()
   await expect(page.locator('#order')).toContainText(de.resetWarning)

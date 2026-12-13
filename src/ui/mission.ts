@@ -1,6 +1,7 @@
 /** @file Formats the yard's mission controls, railway timetable and briefing. */
 
 import { de, objectiveText } from '../content/de'
+import { archiveText, type ArchiveId } from '../content/archive'
 import { dossierText } from '../content/dossier'
 import { openingText } from '../content/opening'
 import { story as text } from '../content/story'
@@ -50,6 +51,11 @@ export function schedule(arrival: number) {
 const closeButton = `<form method="dialog"><button aria-label="${de.close}">${icon('close')}</button></form>`
 export const recovery = `<button data-play="retry">${de.load}</button><button data-play="restart">${de.restart}</button>`
 
+function archiveLink(id: ArchiveId, label: string) {
+  return `<button data-archive="${id}" aria-haspopup="dialog" aria-controls="archive"
+    aria-label="${archiveText.title} · ${label}">${label}</button>`
+}
+
 function briefingSheet() {
   return `
     <dialog id="briefing" aria-labelledby="briefing-title" aria-describedby="objective">
@@ -57,7 +63,10 @@ function briefingSheet() {
         <div><small>${de.city} · ${de.chapter}</small>
           <h2 id="briefing-title">${de.briefing} <span>${waves.length} ${de.waves}</span></h2>
         </div>
-        <button data-entry="dossier" aria-haspopup="dialog" aria-controls="dossier">${openingText.dossier}${icon('right')}</button>
+        <div class="files">
+          <button data-entry="dossier" aria-haspopup="dialog" aria-controls="dossier">${openingText.dossier}${icon('right')}</button>
+          <button data-archive aria-haspopup="dialog" aria-controls="archive">${archiveText.title}${icon('folder')}</button>
+        </div>
         ${closeButton}
       </header>
       <section class="instructions">
@@ -81,7 +90,8 @@ function briefingSheet() {
       </div>
       <section class="recognition">
         <h3>${de.threats}</h3>
-        ${threats.map(key => `<p>${silhouette(key)}<strong>${de[key]}</strong> ${de[`${key}Role`]}</p>`).join('')}
+        <div class="roles">${(['line', 'runner', 'guard', 'reserve'] as const).map(key => archiveLink(key, de[key])).join('')}</div>
+        ${threats.map(key => `<p>${silhouette(key)}${archiveLink(key === 'flights' ? 'flight' : key, de[key])} ${de[`${key}Role`]}</p>`).join('')}
       </section>
       <div class="costs">
         ${orders.map(key => `<section><h3>${icon(key)}${de[key]}</h3>${priceList(key)}</section>`).join('')}

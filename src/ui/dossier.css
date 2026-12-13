@@ -113,3 +113,4 @@
   #dossier footer button { font-size: 12px }
   #dossier footer svg { width: 14px }
 }
+#dossier [data-archive] { border: 1px solid var(--hairline) }

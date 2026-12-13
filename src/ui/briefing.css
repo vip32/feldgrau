@@ -93,13 +93,24 @@
   #briefing dl div, #briefing dd { font-size: 13px }
 }
 
-#briefing [data-entry="dossier"] {
-  margin-right: 32px; border: 1px solid var(--hairline); background: #121719df;
+#briefing .files { display: flex; gap: .4em; margin-right: 32px }
+#briefing .files button {
+  border: 1px solid var(--hairline); background: #121719df; gap: .4em;
   text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
 }
-@media (max-width: 510px) {
-  #briefing [data-entry="dossier"] { font-size: 13px; padding: 0 6px; margin-right: 30px }
-  #briefing [data-entry="dossier"] svg { display: none }
+#briefing .recognition .roles { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: .3em 1em }
+#briefing .recognition button {
+  display: inline-block; height: auto; min-width: 0; padding: 1px 0;
+  font: 600 14px 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--red);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+#briefing .recognition button:is(:hover, :focus-visible) {
+  background: var(--red); color: var(--ivory); box-shadow: 0 0 0 2px var(--red);
+}
+@media (max-width: 730px) {
+  #briefing .files { flex-direction: column; gap: 2px }
+  #briefing .files button { font-size: 13px; height: 30px; padding: 0 6px }
+  #briefing .files svg { display: none }
   #briefing header { gap: 6px }
 }
 @media (max-width: 360px) {
