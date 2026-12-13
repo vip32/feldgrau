@@ -146,7 +146,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] Review the [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) with the owner. Track detailed progress in that plan.
 - [x] Tasks 1–4. Meet a unit and find its file from the stand, cabinet and briefing without disturbing a saved or paused mission.
 - [x] Tasks 5–6. Inspect all twelve miniatures, including individual personnel, squads and compatible crew configurations.
-- [ ] Tasks 7–8. Verify the manual, silent examples, three-beat films and German audio.
+- [x] Tasks 7–8. Verify the manual, silent examples, three-beat films and German audio.
 - [ ] Tasks 9–10. Compare full playthroughs and verify laptop performance before release. Review [optional Enhanced gameplay](superpowers/plans/2026-12-13-enhanced-gameplay.md) independently.
 
 ## Phase 4
@@ -255,6 +255,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-13 | Station archive 5 | Added four vehicles and two aircraft pairs on a [shared 3D turntable](architecture.md#inspection-surface). All 204 unit tests and 14 focused browser checks passed. Verified 1× and 3× framing, including a fix for zooming into the space between aircraft. Twenty visits on both Intel and software rendering returned to a single scene and context with the original 196 listeners. Verified that switching back to a stale tab preserves earlier discoveries and viewed flags. |
 | 2026-12-13 | Station archive 6 | Added [individual figures and groups](../src/presentation/archivePeople.ts) to all six personnel files. Reviewed both zoom limits and the three-member crews. Checked switching between groups and individuals in accelerated and software Chromium. The [failed shader test](../tests/browser/archiveScene.spec.ts) now also covers synchronous recovery on the software renderer. |
 | 2026-12-13 | Station archive 7 | Checked all twelve [illustrated examples](../src/presentation/archiveDemo.ts) with sound off and verified that all three [drawings](architecture.md#paper-manual) change when a different person is selected. Tested a restored version 8 tower and the current station against their own rule values. |
+| 2026-12-13 | Station archive 8 | Added twelve [local introductions](voices.md#unit-introductions), a synthesized score, transcripts and stills. Checked the three caption beats against playback on each file and tested interruption, replay and silent recovery. [Human listening](station-review.md#explore-the-collection) remains open. |
 
 ## How to update this plan
 

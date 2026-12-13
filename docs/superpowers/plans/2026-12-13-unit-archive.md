@@ -265,7 +265,7 @@ test('an eastern post example follows the selected rules', () => {
 
 **Interfaces** · Export `films: Record<ArchiveId, {beats: readonly [string,string,string]}>` and `beatAt(ms: number): 0 | 1 | 2 | null`. `archiveSound()` exposes `settings(audible: boolean, music: boolean): void`, `play(id: ArchiveId): Promise<void>` and `stop(): void`. Use the collection's separate read and viewed flags.
 
-- [ ] Check the three beats, twelve matching local clips and one shared narration channel. Cover skip, replay, rejection, muted audio, hidden tab, interrupted downloads and reduced motion. Resolve an earlier clip after close and assert `expect(play).not.toHaveBeenCalled()` using the mock in `tests/unit/voice.test.ts`. In a scrolled briefing press Escape once during film and assert `await expect(page.locator('#archive')).toHaveAttribute('data-view','desk')`. A second Escape must restore the trigger and scroll.
+- [x] Check the three beats, twelve matching local clips and one shared narration channel. Cover skip, replay, rejection, muted audio, hidden tab, interrupted downloads and reduced motion. Resolve an earlier clip after close and assert `expect(play).not.toHaveBeenCalled()` using the mock in `tests/unit/voice.test.ts`. In a scrolled briefing press Escape once during film and assert `await expect(page.locator('#archive')).toHaveAttribute('data-view','desk')`. A second Escape must restore the trigger and scroll.
 
 ```ts
 test('every file has a nine-second introduction with three beats', () => {
@@ -275,12 +275,12 @@ test('every file has a nine-second introduction with three beats', () => {
 })
 ```
 
-- [ ] Run `npx vitest run tests/unit/archiveFilm.test.ts`. Expect missing film content.
-- [ ] Write original German narration for the task 7 subjects, using recognition, movement and role as the beats. Create one local clip per file following the [voice guide](../../voices.md#source-and-production). Record source, processing, durations and credits. Leave the existing chapter cue `src/voices/archive.mp3` untouched.
-- [ ] Animate an elevated, cool-lit in-engine sequence for each role. Add quiet room tone, an original short musical cue and narration ducking. Mirror master, music and subtitle preferences. Load media only on demand. Cancel stale sound, callbacks and captions when leaving, changing file or hiding the page.
-- [ ] Play automatically on first deliberate opening only. Mark viewed on finish or skip. Later openings go to the desk with replay. Reduced motion opens the desk with transcript and ordered stills. Keep transcripts, retry, skip and close usable on failure. Restore the exact previous configuration and view on exit.
-- [ ] Run `npx vitest run tests/unit/{archiveFilm,voice}.test.ts` and `npm run build && npm run test:browser -- tests/browser/{archiveFilm,opening}.spec.ts`. Expect no autoplay from selection, discovery or index return, no overlapping audio and a readable silent visit.
-- [ ] Commit `git commit -m "Introduce the twelve station files with voiced miniature films"`.
+- [x] Run `npx vitest run tests/unit/archiveFilm.test.ts`. Expect missing film content.
+- [x] Write original German narration for the task 7 subjects, using recognition, movement and role as the beats. Create one local clip per file following the [voice guide](../../voices.md#source-and-production). Record source, processing, durations and credits. Leave the existing chapter cue `src/voices/archive.mp3` untouched.
+- [x] Animate an elevated, cool-lit in-engine sequence for each role. Add quiet room tone, an original short musical cue and narration ducking. Mirror master, music and subtitle preferences. Load media only on demand. Cancel stale sound, callbacks and captions when leaving, changing file or hiding the page.
+- [x] Play automatically on first deliberate opening only. Mark viewed on finish or skip. Later openings go to the desk with replay. Reduced motion opens the desk with transcript and ordered stills. Keep transcripts, retry, skip and close usable on failure. Restore the exact previous configuration and view on exit.
+- [x] Run `npx vitest run tests/unit/{archiveFilm,voice}.test.ts` and `npm run build && npm run test:browser -- tests/browser/{archiveFilm,opening}.spec.ts`. Expect no autoplay from selection, discovery or index return, no overlapping audio and a readable silent visit.
+- [x] Commit `git commit -m "Introduce the twelve station files with voiced miniature films"`.
 
 ### Task 9 — Play a complete station mission both ways
 

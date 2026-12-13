@@ -59,6 +59,22 @@ The railway changes at 75, 50, 25 and zero station points. Watch the roof, light
 
 Scroll below the letter for the best-performing post and open the chronology. Check the time, wave number, named approach, highlighted path and actual loss for each breach and completed capture. Damage, repairs, crew loss, replacement and the freight result have separate entries. A departure scores the remaining station points. Failure scores zero. Last and best scores stay in this browser, separated by rules, difficulty and training. They never reward one carriage choice over the other.
 
+## Explore the collection
+
+| Five-person group | Aircraft introduction | Water tower crew |
+| --- | --- | --- |
+| [![Five winter figures on the model stand](prototype/station-archive.jpg)](prototype/station-archive.jpg) | [![Second still of the aircraft pair](prototype/station-projection.jpg)](prototype/station-projection.jpg) | [![Three drawings of the selected crew](prototype/station-manual.jpg)](prototype/station-manual.jpg) |
+
+**First visit.** From a new profile, enter the bunker and press **9**. The silhouettes have numbers until their first encounter. Back out, enter the station, then open the bunker with **F2** and press **9** again. The friendly aircraft pair is available even if you skipped the opening. The roster scrolls under the mouse wheel. An arrow key moves between files when a file button has focus. Opening a file clears its unread tab.
+
+**Return paths.** Try the same unit through the chapter cabinet and the mission briefing. In a paused yard, queue a placement and undo it. Its file should stay locked until you actually commit that order. Select a building, rotate the yard and choose a different speed. Visit the archive, then close back to the same selection, clock, order queue and caller. A radio question has priority.
+
+**Models.** Tilt, rotate and zoom the pair. Press **Home** to fit both aircraft. Inspect each scout, then change a post through its available crews. A mastered capacity crew has a third operator. Compare that person's coat and face with the group. On a smaller display the paper scrolls independently of the model.
+
+**Field manual.** Open a drawing sheet, switch a crew member, then run its labelled example. All three outlines should change while the surrounding notes still describe the role. The example runs on its own clock. Return to the same pose. For a meaningful rules comparison use the same site, difficulty and crew. Older station saves keep their original balance.
+
+**Listening pass.** Enable sound before entering the archive, turn subtitles on and deliberately open an unread file. Listen through all three shots, then revisit the file and use replay. Skip with **Esc**. A second **Esc** returns to the caller. Try a silent visit and the reduced-motion stills. The transcript should be usable even with no sound device. Test the twelve introductions against [their transcripts](../src/content/archiveFilms.ts) at a normal listening level. Record missing syllables, unnatural pauses or distracting music alongside the file and shot number.
+
 ## Laptop check
 
 Build with `npm run build`, then run `npm run benchmark -- low` and `npm run benchmark -- low wave` separately. The second benchmark deliberately retains the original version 7 balance for hardware comparisons. It restores tick 11,204, runs the tenth wave at 1× and 3× with sound and exercises four bearings at two zoom levels. Capture frame intervals, stalls and hardware identity before comparing results across machines.

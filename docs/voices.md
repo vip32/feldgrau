@@ -37,3 +37,13 @@ A final infantry defeat cuts off any overlapping call and alternates between two
 The [rail track](../src/presentation/trainSound.ts) synthesizes wheel knocks against distance for both the arrival and departure. The exit adds a whistle, a steam release and accelerating exhaust. The track dips under the aircraft, fades as the wagons leave and stops at the report. All of these sounds are generated locally, with no added samples or voice model.
 
 Run `npm test` to check clip inventory and [player behaviour](../tests/unit/voice.test.ts). Run `npm run build` and `npm run preview` to check the packaged version. Enable sound, watch the opening, test each crew reply and compare the two assignments. Repeat muted and with captions off. Check the sounds independently of mission speed and skip the opening halfway through each line to listen for sound continuing after the cut.
+
+## Unit introductions
+
+The [twelve original scripts](../src/content/archiveFilms.ts) have one German sentence per shot. They describe the fictional miniatures and station roles. The lines also supply optional captions and the permanent transcript. Each [nine-second take](../src/voices/units/) is a single local mono MP3. The encoded length including padding is approximately 9.024 seconds. Playback and captions share the film clock. Revisiting a file leaves the player at the desk until they deliberately replay the introduction.
+
+We made the recordings on 13 December 2026 using the same pinned model and configuration as the station voices above. Synthesize each line separately with a length scale of 0.98. Mix at 125, 3,125 and 6,125 ms at the native sample rate. Filter to 135–5,400 Hz, compress at a 0.11 threshold and a 2.2 ratio, add a faint 47 ms reflection and limit peaks at 0.88. Pad or trim to nine seconds and encode at 64 kbps. Check the decoded audio for long gaps, clipping and any line crossing its cut.
+
+The [projector soundtrack](../src/presentation/archiveSound.ts) combines a four-second loop of filtered air, a low motor and a 24 Hz shutter. The original nine-second musical cue layers a sustained low D, a second line from A to B-flat and back, and five felt piano notes. Web Audio generates both layers locally. No recorded music or external sample library is required.
+
+All twelve takes decoded locally, with a signal in all 36 speech windows and quiet space at each cut. A German listener still needs to check pronunciation, delivery and the balance with the music during playback. See the [listening pass](station-review.md#explore-the-collection).

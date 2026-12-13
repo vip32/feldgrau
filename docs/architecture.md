@@ -854,6 +854,29 @@ flowchart LR
     Timeline --> Sketch[Moving silhouettes or stills]
 ```
 
+### Three-shot introductions
+
+The [collection](../src/ui/collection.ts) tracks discovery, reading and viewing separately. Finishing or deliberately skipping a film marks it viewed. Hiding the page or switching files interrupts it without changing that flag. The stand highlights unread discoveries. Moving the highlight never reads a file. Deliberate inspection opens the dossier, and the first visit can play its introduction. Reduced motion starts with the transcript. The three stills use the same poses and captions as the timed film.
+
+The [shot list](../src/presentation/archiveFilm.ts) supplies one sample of an elevated camera at a time. A cold light replaces the desk lamp for the projection. Every three seconds it cuts to the next angle. The [localized script](../src/content/archiveFilms.ts) supplies the transcript and captions. The [sound player](../src/presentation/archiveSound.ts) owns the room, music and one reusable narrator per visit. A blocked or interrupted clip leaves the player able to read, retry and leave.
+
+```mermaid
+flowchart TD
+    Open[Deliberate opening] --> Mode{New file and motion allowed?}
+    Mode -->|Yes| Film[Three shots in nine seconds]
+    Mode -->|No| Desk[Inspect and read]
+    Desk -->|Replay| Motion{Reduced motion?}
+    Motion -->|Yes| Still[Step between stills]
+    Motion -->|No| Film
+    Film --> Stop[Finish or skip]
+    Still --> Stop
+    Stop --> Restore[Restore selection and orbit]
+    Restore --> Desk
+    Desk -->|Close| Exit[Release visit resources]
+```
+
+[Voice production](voices.md#unit-introductions) describes synthesis, rights and mix checks. A visibility change cancels pending speech and cuts the score. Closing the archive releases its sound resources. The chapter radio and the projection use separate lifetimes.
+
 ## Planned mission architecture
 
 The [technical design](technical-design.md#proposed-mission-architecture) covers graphics budgets, proposed IndexedDB campaign saves and offline play. The [next phase](roadmap.md#phase-4) introduces a second mission and persistent campaign state.
