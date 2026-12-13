@@ -30,6 +30,7 @@ export const lines = {
   boarding: { source: station, text: 'Noch eine Minute! Alle einsteigen. Die Akten bleiben hier.' },
   lastMinute: { source: station, text: 'Noch eine Minute bis zur Abfahrt. Den Bahnsteig räumen!' },
   signal: { source: master, text: 'Ausfahrt frei! Türen schließen!' },
+  standBack: { source: station, text: 'Zurück vom Gleis!' },
   departed: { source: station, text: 'Gleis zwei ist frei. Der letzte Zug ist fort.' },
   lost: { source: master, text: 'Der Bahnhof steht still. Der Zug kann nicht mehr abfahren.' },
 } as const

@@ -355,7 +355,7 @@ test('invalid, incompatible or impossible checkpoint histories are discarded saf
   })
   for (const value of [
     '', '{', 'null', '[]', 'x'.repeat(32769), change({ version: 1 }), change({ version: 2 }), change({ version: 3 }),
-    change({ version: 4 }), change({ version: 9 }), change({ packedWaves: 1 }), change({ legacyThrough: valid.tick }),
+    change({ version: 4 }), change({ version: 10 }), change({ packedWaves: 1 }), change({ legacyThrough: valid.tick }),
     change({ difficulty: 'invalid' }), change({ difficulty: ['recruit'] }), change({ difficulty: '__proto__' }),
     change({ training: 'yes' }), change({ seed: -1 }),
     change({ tick: valid.tick + 1 }), change({ tick: 1e15 }), change({ wave: 4 }), change({ speed: 0 }),

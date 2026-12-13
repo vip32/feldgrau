@@ -4,6 +4,8 @@ import { mission } from '../content/mission'
 import { travelSeconds } from './mission'
 import type { Post, Run } from './run'
 
+// A replay keeps the rule set it started with, including future checkpoints.
+export const stationVersion = 9
 export const ticksPerSecond = 20
 export const startingFunds = { recruit: 1000, soldier: mission.budget.rm, veteran: 750 } as const
 export const rules = {
@@ -13,6 +15,7 @@ export const rules = {
   baseRadius: 16, extendedRadius: 24, holdPoints: 1,
   volleyCooldown: 5, bombRadius: 9, raidPoints: 1, raidDelay: 2, raidCooldown: 24, rallySeconds: 2,
   airWarningSeconds: 18, airDisableSeconds: 6, blackoutSeconds: 2, blackoutPoints: 1,
+  towerReliefSeconds: 3, eastEndurance: 10, postEndurance: 7,
   veteranFlights: 2, veteranExperience: 12, trainingExperience: 4,
   reserveSeconds: 4, reserveActionSeconds: 1.75, captureSeconds: 8, truckStop: .43, slowSeconds: 3,
   eventTicks: 46, fallenTicks: 144,
@@ -22,8 +25,8 @@ const current = { earlyReward: 20, areaDamage: 2, reinforced: true } as const
 const original = { earlyReward: 50, areaDamage: 3, reinforced: false } as const
 
 /** Return station values for this attempt. Recruit and continued older games keep the initial curve. */
-export function balance(run: Pick<Run, 'difficulty' | 'originalBalance'>) {
-  return run.originalBalance || run.difficulty === 'recruit' ? original : current
+export function balance(run: Pick<Run, 'difficulty' | 'ruleVersion'>) {
+  return run.ruleVersion < 8 || run.difficulty === 'recruit' ? original : current
 }
 
 // Offset the extra distance from the back row, the far eastern spur and across the tracks.

@@ -1,9 +1,9 @@
-/** @file Mixes station weather, footsteps, distant echoes, locomotive sounds and the two-part score. */
+/** @file Mixes station weather, footsteps, distant echoes, locomotive sounds and the three-part score. */
 
 import { emergence, forecastColumn, roadPoint } from './roadMotion'
 import { mission } from '../content/mission'
 import { ticksPerSecond, type Run } from '../simulation/run'
-import { snowFront } from './stationCues'
+import { countdown, snowFront } from './stationCues'
 import { steamHorn } from './trainSound'
 import { bearing, clamp, quarter, type Point, type View } from './view'
 
@@ -54,21 +54,31 @@ function texture(context: AudioContext, name: Effect) {
 /** Resolve crossed train cues in mission seconds. Ignore skipped gaps and checkpoint loads. */
 export function platformCue(before: number, now: number): Effect | null {
   if (now - before > 3) return null
-  const end = mission.departureSeconds
-  if (before < end - 30 && now >= end - 30) return 'signal'
-  if (before < end - 15 && now >= end - 15) return 'whistle'
-  if ([45, 5].some(remaining => before < end - remaining && now >= end - remaining)) return 'steam'
+  const crossed = (remaining: number) =>
+    before < mission.departureSeconds - remaining && now >= mission.departureSeconds - remaining
+  if (crossed(countdown.signal)) return 'signal'
+  if (crossed(countdown.whistle)) return 'whistle'
+  if (crossed(countdown.firstVent) || crossed(countdown.secondVent) || crossed(countdown.release)) return 'steam'
   return null
 }
 
 /** Compute real-time score levels from committed mission time, with headroom under dialogue. */
 export function scoreLevel(run: Run, speaking: boolean, departing: boolean) {
   const t = run.tick / ticksPerSecond
+  const remaining = mission.departureSeconds - t
+  const voice = speaking ? .28 : 1
+  if (departing) return .42 * voice
+  if (remaining <= countdown.boarding) {
+    // Let the pulse bridge gaps between groups. Leave a breath of silence
+    // under the last rush of steam before the departure theme enters.
+    const build = 1 - remaining / countdown.boarding
+    const fade = clamp((remaining - 1) / (countdown.release - 1), 0, 1)
+    return (.14 + .18 * build) * fade * voice
+  }
   const tension = clamp((t - mission.story.duskSeconds) / 210, 0, 1)
   const playing = run.groups.length > 0
   const pressure = Math.max(tension, (100 - run.station) * .008)
-  const gain = departing ? .42 : playing ? .025 + pressure * .17 : .018 * pressure
-  return gain * (speaking ? .28 : 1)
+  return (playing ? .025 + pressure * .17 : .018 * pressure) * voice
 }
 
 /**
@@ -79,10 +89,15 @@ export function yardSound(context: AudioContext) {
   const sounds = new Map<Effect, AudioBuffer>()
   type Track = { audio: AudioBufferSourceNode; gain: GainNode; pan: StereoPannerNode }
   const voices: Partial<Record<Effect, Track>> = {}
-  const themes = [new URL('../music/siding.mp3', import.meta.url), new URL('../music/platform.mp3', import.meta.url)]
-  const decoded = new Map<number, AudioBuffer | null>()
+  const themes = {
+    siding: new URL('../music/siding.mp3', import.meta.url),
+    countdown: new URL('../music/countdown.mp3', import.meta.url),
+    platform: new URL('../music/platform.mp3', import.meta.url),
+  }
+  type Theme = keyof typeof themes
+  const decoded = new Map<Theme, AudioBuffer | null>()
   let score: Track | undefined
-  let part = -1
+  let part: Theme | undefined
   let previous: Run | null = null
   let reading: { view: View; speaking: boolean; timer: ReturnType<typeof setInterval> } | undefined
   let before = 0, nextStep = 0, nextEcho = 0, nextSteam = 0
@@ -123,7 +138,7 @@ export function yardSound(context: AudioContext) {
     voices[name] = start(sounds.get(name)!, gain / (1 + Math.hypot(dx, dz) / 50),
       pan, name === 'wind' ? 1 : speed, name === 'wind')
   }
-  function load(index: number) {
+  function load(index: Theme) {
     if (decoded.has(index)) return
     decoded.set(index, null)
     // Late or unavailable decodes never start sound. Only an active draw may do that.
@@ -164,15 +179,21 @@ export function yardSound(context: AudioContext) {
     wind.gain.gain.setTargetAtTime(storm * (quiet ? .067 : dialog ? .105 : .139), time, .45)
     wind.pan.pan.setTargetAtTime(.33 * Math.sin(time * .47 - quarter * view.turn), time, .4)
     const waiting = mode !== 'departure' && run.status === 'holding'
-    const canCall = waiting && !speaking && run.radio !== 'pending' && seconds < mission.departureSeconds - 60
+    const remaining = mission.departureSeconds - seconds
+    const canCall = waiting && !speaking && run.radio !== 'pending' && remaining > countdown.boarding
     if (!canCall) {
       release('singleHorn', .045)
       release('doubleHorn', .045)
     }
+    if (remaining <= countdown.standBack) release('whistle', .025)
+    if (!waiting) release('steam')
     if (waiting) {
       const cue = dialog ? null : platformCue(before, seconds)
-      if (cue) play(cue, engine, view, speaking ? .16 : .32)
-      else if (time >= nextSteam) {
+      if (cue === 'steam') {
+        const gain = remaining <= countdown.release ? .41 : remaining <= countdown.secondVent ? .32 : .23
+        play(cue, engine, view, speaking ? gain * .5 : gain)
+      } else if (cue) play(cue, engine, view, speaking ? .16 : .32)
+      else if (time >= nextSteam && (dialog || remaining >= countdown.boarding)) {
         // Occasionally open the whistle valve in place of a routine steam release.
         // Use device seconds so fast play and long orders keep the same spacing.
         if (canCall && time >= hornDue) {
@@ -214,22 +235,25 @@ export function yardSound(context: AudioContext) {
     environment(run, view, speaking, departing ? 'departure' : 'play')
     const time = context.currentTime
     const seconds = run.tick / ticksPerSecond
-    if (music) {
-      load(0)
-      if (seconds > 500) load(1)
-    }
-    const index = music ? Number(departing) : -1
-    if (part !== index) {
-      stop(score)
+    const age = seconds - (mission.departureSeconds - countdown.boarding)
+    const theme = !music ? undefined : departing ? 'platform' : age >= 0 ? 'countdown' : 'siding'
+    if (part !== theme) {
+      stop(score, theme === 'countdown' ? .025 : .009)
       score = undefined
-      part = index
+      part = theme
     }
-    const buffer = decoded.get(index)
+    if (!theme) return
+    load(theme)
+    if (age >= -30 && age < 0) load('countdown')
+    if (age >= 0) load('platform')
+    const buffer = decoded.get(theme)
     if (!buffer) return
     if (!score && (!departing || exitSeconds < buffer.duration)) {
-      score = start(buffer, 0, 0, 1, !departing, exitSeconds ?? (seconds % buffer.duration))
+      const offset = (age >= 0 ? age : seconds) % buffer.duration
+      score = start(buffer, 0, 0, 1, !departing, exitSeconds ?? offset)
     }
-    score?.gain.gain.setTargetAtTime(scoreLevel(run, speaking, departing), time, speaking ? .09 : .45)
+    const fade = speaking || !departing && seconds >= mission.departureSeconds - countdown.release
+    score?.gain.gain.setTargetAtTime(scoreLevel(run, speaking, departing), time, fade ? .09 : .45)
   }
   return { update, dialog, silence }
 }

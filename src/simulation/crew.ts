@@ -2,10 +2,10 @@
 
 import { flights } from '../content/escalation'
 import { mission } from '../content/mission'
-import { positions } from '../content/field'
+import { groupPosition, positions } from '../content/field'
 import { postOrigin } from '../content/post'
 import { rules, ticksPerSecond } from './rules'
-import type { Post, Run } from './run'
+import type { Group, Post, Run } from './run'
 
 export const parking = new Map([
   ['grid1', { x: -31.8, z: -11.4 }], ['grid2', { x: -10.7, z: -12.25 }],
@@ -90,6 +90,29 @@ export function restoreCrew(run: Run, id: string, kind: 'repair' | 'replace'): b
   return true
 }
 
+// Reserve two separated drops per wave and room for all sixteen scheduled vehicles
+// across the six detailed wrecks and their cold, flattened remains.
+export const debrisLimits = { kits: mission.waves.length * 2, scrap: 10 }
+
+/** Retain a sparse visual record of a defeat without adding obstacles or changing the mission clock. */
+export function leaveDebris(run: Run, group: Group) {
+  if (group.vehicle) {
+    run.wrecks.push({ ...group, fellAt: run.tick })
+    if (run.wrecks.length > 6) {
+      const point = groupPosition(run.wrecks.shift()!)
+      if (run.scrap.length < debrisLimits.scrap &&
+          !run.scrap.some(s => (s.x - point.x) ** 2 + (s.z - point.z) ** 2 < 4)) run.scrap.push(point)
+    }
+    return
+  }
+  run.fallen.push({ ...group, fellAt: run.tick })
+  const { lane, progress } = group
+  const wave = run.cleared + 1
+  if (progress > .8 || run.kits.length >= debrisLimits.kits || run.kits.at(-2)?.wave === wave) return
+  if (run.kits.some(k => k.lane === lane && (k.wave === wave || Math.abs(k.progress - progress) < .14))) return
+  run.kits.push({ wave, tick: run.tick, lane, progress })
+}
+
 /** Retain recent visual damage in mission order, independent of graphics quality. */
 export function scar(run: Run, at: { x: number; z: number }, site?: string) {
   run.scars.push({ x: at.x, z: at.z, tick: run.tick, site })
@@ -97,7 +120,10 @@ export function scar(run: Run, at: { x: number; z: number }, site?: string) {
 }
 
 function responders(run: Run) {
-  return run.posts.filter(post => post.upgrade === 'aa').flatMap(post => post.mastered ? [post, post] : [post])
+  const crews = run.posts.filter(post => post.upgrade === 'aa')
+  // Use the tower's relief first, independent of construction order.
+  if (run.ruleVersion >= 9) crews.sort((a, b) => Number(b.id === 'tower') - Number(a.id === 'tower'))
+  return crews.flatMap(post => post.mastered ? [post, post] : [post])
 }
 
 /** Re-evaluate the preview when a crew changes role. New purchases can cover a marked crew. */
@@ -105,7 +131,9 @@ export function cover(run: Run) {
   const air = run.air
   if (!air || run.tick >= air.impactTick) return
   // The sites were marked at the siren. A late specialization must not erase a flight.
-  air.covered = air.targets.slice(0, responders(run).length)
+  const ready = responders(run)
+  air.covered = air.targets.slice(0, ready.length)
+  if (run.ruleVersion >= 9) air.towerCover = air.covered.filter((_, i) => ready[i].id === 'tower')
 }
 
 /** Mark different crews before a raid, settle each once, then retain the flyout for three seconds. */
@@ -119,7 +147,7 @@ export function airStep(run: Run) {
   }
   const air = run.air
   if (!air) return
-  if (run.tick >= air.impactTick + 3 * ticksPerSecond) run.air = null
+  if (run.tick >= air.impactTick + rules.towerReliefSeconds * ticksPerSecond) run.air = null
   if (run.tick !== air.impactTick) return
   const ready = responders(run)
   air.targets.forEach((id, i) => {

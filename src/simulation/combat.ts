@@ -3,7 +3,7 @@
 import { groupPosition, positions } from '../content/field'
 import { mission } from '../content/mission'
 import { postOrigin, reserveHeight } from '../content/post'
-import { credit, interrupt, scar } from './crew'
+import { credit, interrupt, leaveDebris, scar } from './crew'
 import { dismount } from './column'
 import { balance, radius, rules, ticksPerSecond } from './rules'
 import { clearView, groupHeight } from './sight'
@@ -37,8 +37,9 @@ function damage(run: Run, group: Group, points: number, post?: Post) {
 }
 
 /** Return how many pressure marks this defense can take before an automatic two-second pause. */
-export function endurance(post: Post) {
-  return (sites.get(post.id)?.height ? 4 : 7) + Number(post.veteran)
+export function endurance(run: Run, post: Pick<Post, 'id' | 'veteran'>) {
+  const ground = run.ruleVersion >= 9 && post.id === 'grid4' ? rules.eastEndurance : rules.postEndurance
+  return (sites.get(post.id)?.height ? 4 : ground) + Number(post.veteran)
 }
 
 /** Check a clicked squad or the most urgent reachable group. Distinguish cover from an unavailable crew. */
@@ -133,8 +134,10 @@ function respond(run: Run, group: Group, at: Location) {
   group.facing = facing(at, target)
   emit(run, 'return', { ...at, y: 1.35 }, target)
   if (!nearest) return
+  // The tower holds pressure steady through the flyout. Existing damage and downtime remain.
+  if (run.air && run.tick >= run.air.impactTick && run.air.towerCover?.includes(nearest.id)) return
   nearest.pressure += (guard ? 2 : 1) + Number(!!group.linked)
-  if (nearest.pressure >= endurance(nearest)) {
+  if (nearest.pressure >= endurance(run, nearest)) {
     nearest.pressure = 0
     if (nearest.mastered && nearest.upgrade === 'capacity' && !nearest.reliefUsed) {
       nearest.reliefUsed = true
@@ -173,7 +176,10 @@ function move(run: Run, group: Group) {
   const penalty = mission.station.lossPerBreach * (group.vehicle === 'tank' ? 2 : 1)
   const amount = Math.min(run.station, penalty)
   run.station -= amount
-  if (amount) run.moments.push({ tick: run.tick, kind: group.vehicle === 'tank' ? 'capture' : 'breach', amount })
+  if (amount) run.moments.push({
+    tick: run.tick, kind: group.vehicle === 'tank' ? 'capture' : 'breach',
+    lane: group.lane, wave: run.cleared + 1, amount,
+  })
   if (run.bonus === 'active') {
     run.bonus = 'missed'
     run.moments.push({ tick: run.tick, kind: 'missed', amount: rules.bonusReward })
@@ -186,13 +192,12 @@ function move(run: Run, group: Group) {
 
 function settle(run: Run, group: Group, at: Location) {
   if (!group.health && (group.progress < 1 || (group.captureUntil ?? 0) > run.tick)) {
+    leaveDebris(run, group)
     if (group.vehicle) {
-      run.wrecks.push({ ...group, fellAt: run.tick })
-      if (run.wrecks.length > 6) run.wrecks.shift()
       run.vehicles++
       scar(run, at)
       emit(run, 'bomb', { ...at, y: 1 }, { ...at, y: 0 }, 'wreck')
-    } else run.fallen.push({ ...group, fellAt: run.tick })
+    }
     run.repelled++
   }
   if (group.vehicle === 'truck' && (!group.health || group.progress >= rules.truckStop)) {

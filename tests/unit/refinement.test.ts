@@ -245,10 +245,10 @@ function stationTrial(seed: number, site: string, orders: number[]) {
 }
 
 test.each([
-  { orders: [], departures: 3, perfect: 0 },
-  { orders: [600], departures: 15, perfect: 3 },
-  { orders: [294, 532, 598], departures: 20, perfect: 9 },
-  { orders: [294, 408, 528, 597, 610], departures: 24, perfect: 16 },
+  { orders: [], departures: 4, perfect: 0 },
+  { orders: [600], departures: 18, perfect: 3 },
+  { orders: [294, 532, 598], departures: 24, perfect: 10 },
+  { orders: [294, 408, 528, 597, 610], departures: 24, perfect: 20 },
 ])('Soldier across four sites and six seeds with priority at $orders seconds', ({ orders, departures, perfect }) => {
   const scores = ['grid1', 'grid2', 'grid3', 'grid4'].flatMap(site =>
     Array.from({ length: 6 }, (_, index) => stationTrial(1942 + index, site, orders)))
@@ -308,7 +308,7 @@ test('a version 7 area build retains its original balance until restart and keep
   expect(balance(resumed.run)).toEqual({ earlyReward: 20, areaDamage: 2, reinforced: true })
   resumed.toggle()
   advanceTo(resumed, 60)
-  expect(JSON.parse(resumed.saved!).version).toBe(8)
+  expect(JSON.parse(resumed.saved!).version).toBe(9)
 })
 
 test('timely orders and repairs can bring a Veteran crew and its train through the final wave', () => {

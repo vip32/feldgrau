@@ -34,7 +34,7 @@ test('dialogue takes priority over the orchestra, with silence at setup and a fu
 function stationMixer() {
   const parameter = () => ({ value: 0, setTargetAtTime: vi.fn() })
   const connect = (next: unknown) => next
-  const voices: { stop: ReturnType<typeof vi.fn>; buffer?: { duration: number } }[] = []
+  const voices: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn>; buffer?: { duration: number } }[] = []
   const levels: ReturnType<typeof parameter>[] = []
   const device = {
     currentTime: 0,
@@ -54,7 +54,7 @@ function stationMixer() {
     },
     decodeAudioData: vi.fn(async () => ({ duration: 32 })),
   }
-  const fetch = vi.fn(async () => ({ arrayBuffer: async () => new ArrayBuffer(16) }))
+  const fetch = vi.fn(async (_url: URL) => ({ arrayBuffer: async () => new ArrayBuffer(16) }))
   vi.stubGlobal('fetch', fetch)
   const bed = yardSound(device as unknown as AudioContext)
   return { bed, voices, levels, device, fetch }
@@ -78,6 +78,44 @@ test('ambient sources stop once and a late music fetch cannot play while paused'
   expect(voices[2].stop).toHaveBeenCalledOnce()
   bed.silence()
   expect(voices.every(v => v.stop.mock.calls.length === 1)).toBe(true)
+})
+
+test('the countdown resumes in place and releases its loop on music off, retry and departure', async () => {
+  const { bed, device, voices, fetch } = stationMixer()
+  let run = createRun()
+  const listen = (time: number, music = true, exit?: number) => {
+    run.tick = time * ticksPerSecond
+    bed.update(run, home, music, false, exit)
+  }
+  listen(566)
+  await vi.waitFor(() => expect(device.decodeAudioData).toHaveBeenCalledTimes(2))
+  expect(fetch.mock.calls.map(args => String(args[0]))).toEqual([
+    expect.stringContaining('siding.mp3'), expect.stringContaining('countdown.mp3'),
+  ])
+  listen(567)
+  const siding = voices.at(-1)!
+  listen(570)
+  expect(siding.stop).toHaveBeenCalledOnce()
+  const pulse = voices.at(-1)!
+  expect(pulse.start).toHaveBeenCalledWith(0, 0)
+  listen(571, false)
+  expect(pulse.stop).toHaveBeenCalledOnce()
+  bed.silence()
+  await vi.waitFor(() => expect(device.decodeAudioData).toHaveBeenCalledTimes(3))
+  listen(580)
+  const resumed = voices.at(-1)!
+  expect(resumed.start).toHaveBeenCalledWith(0, 10)
+  run = createRun()
+  listen(570)
+  expect(resumed.stop).toHaveBeenCalledOnce()
+  const retry = voices.at(-1)!
+  expect(retry.start).toHaveBeenCalledWith(0, 0)
+  run.status = 'departed'
+  listen(630, true, .12)
+  expect(retry.stop).toHaveBeenCalledOnce()
+  expect(voices.at(-1)!.start).toHaveBeenCalledWith(0, .12)
+  expect(fetch).toHaveBeenCalledTimes(3)
+  bed.silence()
 })
 
 test('one continuous wind loop carries a frozen approach through a long dialog and back to play', () => {

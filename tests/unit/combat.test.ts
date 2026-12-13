@@ -43,7 +43,7 @@ test('incoming fire temporarily silences crews and fortified sites withstand mor
   const run = createRun()
   issue(run, { kind: 'occupy', id: 'store' })
   const post = run.posts[0]
-  expect(endurance({ ...post, id: 'grid3' })).toBeGreaterThan(endurance(post))
+  expect(endurance(run, { ...post, id: 'grid3' })).toBeGreaterThan(endurance(run, post))
   earlyStart(run)
   for (let i = 0; i < 15 * ticksPerSecond && !post.disabledUntil; i++) tick(run)
   expect(run.events.some(e => e.kind === 'return')).toBe(true)

@@ -5,6 +5,7 @@ import { mission } from '../content/mission'
 import { lines, type Cue } from '../content/voice'
 import { voice } from '../presentation/voice'
 import { departureDuration, departureShot } from '../presentation/departureShot'
+import { countdown } from '../presentation/stationCues'
 import { ticksPerSecond, workshopOpen, type Run } from '../simulation/run'
 import { story } from '../content/story'
 
@@ -41,7 +42,7 @@ export function playback(overlay: HTMLElement, requestDraw: () => void, openRepo
     timer = window.setTimeout(() => {
       cue = null
       requestDraw()
-    }, 5600)
+    }, next === 'standBack' ? 2100 : 5600)
     const { source, text } = lines[next]
     spoken.innerHTML = `<b>${source}</b> ${text}`
   }
@@ -77,6 +78,11 @@ export function playback(overlay: HTMLElement, requestDraw: () => void, openRepo
       finish.hidden = true
     }
     const crossed = (at: number) => seconds < at && now >= at
+    // At 3× give short optional lines three real seconds to finish before
+    // a platform call. Reserve the whistle and the final seconds for the train.
+    const remaining = mission.departureSeconds - now
+    const platformBusy = remaining <= countdown.whistle + 9 ||
+      [countdown.boarding, countdown.signal].some(at => remaining > at && remaining <= at + 9)
     if (run.status === 'stationLost' && status !== run.status) speak('lost')
     else if (run.status === 'holding') {
       if (run.radio === 'pending' && radio !== 'pending') speak('radio')
@@ -87,9 +93,10 @@ export function playback(overlay: HTMLElement, requestDraw: () => void, openRepo
       } else if (crossed(choiceSeconds)) speak('choice')
       else if (crossed(archiveSeconds)) speak('archive')
       else if (crossed(duskSeconds)) speak(workshopOpen(run) ? 'crew' : 'closed')
-      else if (crossed(mission.departureSeconds - 30)) speak('signal')
-      else if (crossed(mission.departureSeconds - 60)) speak('lastMinute')
-      else if (!cue && performance.now() >= nextCall && now - seconds < 3) {
+      else if (crossed(mission.departureSeconds - countdown.standBack) && remaining > countdown.release) speak('standBack')
+      else if (crossed(mission.departureSeconds - countdown.signal) && remaining > countdown.whistle) speak('signal')
+      else if (crossed(mission.departureSeconds - countdown.boarding) && remaining > countdown.signal) speak('lastMinute')
+      else if (!platformBusy && !cue && performance.now() >= nextCall && now - seconds < 3) {
         const incident = run.moments.length > moments ? run.moments.at(-1)?.kind : undefined
         if (station > 25 && run.station <= 25) speak('critical')
         else if (station > 50 && run.station <= 50) speak('danger')

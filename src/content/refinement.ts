@@ -36,6 +36,10 @@ export const refinement = {
   record: 'Bahnhof bei Abfahrt',
   comparison: 'Bei Ausfall zählt der Versuch mit null Punkten.',
   highlights: 'Einsatzchronik',
+  // Match the route order in field.ts and the north-up site plan, regardless of camera rotation.
+  approaches: [
+    'Werkstraße West', 'Werkstraße Ost', 'Werkstor West', 'Werkstor Ost', 'Schuppengasse West', 'Schuppengasse Ost',
+  ],
   empty: 'Keine Vorfälle',
   temporary: 'Ergebnis nur in diesem Fenster verfügbar.',
   moments: {

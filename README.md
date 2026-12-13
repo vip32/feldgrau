@@ -32,7 +32,9 @@ Choose Campaign to visit the [command bunker](docs/prototype/bunker.jpg). Press 
 
 **Try the new roles.** Look for headlights before the first truck enters at 02:40. The command car joins at 04:34. Use **X** at the water tower or a ground post to choose AA before the first hostile pass at 05:50. From dusk each role can buy a final upgrade. **L** dispatches a mobile reserve after wave three. A tank joins the infantry at 06:45. Watch for the capture ring at the station.
 
-**Play for departure.** Follow the left guide to occupy the warehouse, choose a specialization and book the local delivery before 03:30. Reinforce the approaches as the waves grow. Answer the radio at 03:35. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after the first nine waves and at story decisions. Version 8 resumes version 5–7 attempts on their original difficulty curve. Start fresh to try the revised Soldier and Veteran rules. Earlier saves require a fresh game. Training remains separate. Winning unlocks optional training and a returning veteran in **B** during setup.
+**Play for departure.** Follow the left guide to occupy the warehouse, choose a specialization and book the local delivery before 03:30. Reinforce the approaches as the waves grow. Answer the radio at 03:35. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after the first nine waves and at story decisions. Version 9 continues versions 5–8 with their original rules. Start fresh to try the [reinforced eastern post and water tower](docs/balance.md#eastern-post-and-water-tower). Earlier saves require a fresh game. Training remains separate. Winning unlocks optional training and a returning veteran in **B** during setup.
+
+**Read the last wave.** On a fresh attempt, **Z** explains the trade-off at D and the water tower. During the last minute, listen for a change in the score and the final platform call at 10:21. After the letter, expand the service record. Each loss of station points names the wave and approach and shows the route on a small map.
 
 ## Run the demo locally
 

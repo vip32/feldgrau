@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { mission } from '../../src/content/mission'
 import { de } from '../../src/content/de'
 import { refinement } from '../../src/content/refinement'
-import { startingFunds } from '../../src/simulation/run'
+import { rules, startingFunds } from '../../src/simulation/run'
 import { Session } from '../../src/simulation/session'
 import { money } from '../../src/ui/mission'
 
@@ -145,10 +145,29 @@ test('the approaching pack warning respects the route switch and a stranded trai
   await page.locator('.service-record summary').click()
   await expect(page.locator('.service-record li').first()).toContainText(refinement.moments.breach)
   await expect(page.locator('.service-record')).toContainText(refinement.best + ' 0')
-  const records = await page.evaluate(() => ['soldier', 'v8.soldier'].map(key =>
+  const records = await page.evaluate(() => ['soldier', 'v9.soldier'].map(key =>
     JSON.parse(localStorage.getItem('feldgrau.stalingrad.record.' + key)!)))
   expect(records).toEqual([{ last: 90, best: 100 }, { last: 0, best: 0 }])
   await page.keyboard.press('Escape')
   await page.locator('#finish').click()
   await expect(page.locator('.service-record')).toContainText(refinement.previous + ' —')
+})
+
+test('the site plan explains D and the water tower before a purchase', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('./#yard')
+  await page.locator('[data-entry="direct"]').click()
+  await page.keyboard.press('z')
+  const note = page.locator('#order .site-benefit')
+  await page.locator('[data-site-choice="grid4"]').click()
+  await expect(note).toContainText(de.eastPost)
+  await expect(note).toContainText(rules.eastEndurance + ' ' + de.pressurePoints)
+  await expect(note).toContainText(refinement.approaches[3])
+  await page.locator('[data-site-choice="grid2"]').click()
+  await expect(note).toHaveCount(0)
+  await page.locator('[data-site-choice="tower"]').click()
+  await expect(note).toContainText(de.towerBenefit)
+  await expect(note).toContainText(rules.towerReliefSeconds + ' ' + de.seconds)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#money')).toHaveText(money(startingFunds.soldier))
 })

@@ -2,6 +2,7 @@
 
 import { refinement as extra } from '../content/refinement'
 import { historyPanel } from './refinement'
+import { experience } from '../simulation/crew'
 import { endurance } from '../simulation/combat'
 import { story as text } from '../content/story'
 import { aftermath, workshopState } from './story'
@@ -100,12 +101,24 @@ function requests(run: Run, id: string) {
     </section></div>`
 }
 
+// Show the site's trade-off at purchase time and again when managing its crew.
+function siteBenefit(run: Run, id: string, post?: Post) {
+  if (run.ruleVersion < 9) return ''
+  if (id === 'tower' && (!post?.upgrade || post.upgrade === 'aa')) {
+    return `<small class="site-benefit">${de.pressurePause} · ${rules.towerReliefSeconds} ${de.seconds}<br>${de.towerBenefit}</small>`
+  }
+  if (id !== 'grid4' || post?.upgrade === 'aa') return ''
+  const capacity = endurance(run, post ?? { id, ...experience(run, id) })
+  return `<small class="site-benefit">${de.eastPost} · ${capacity} ${de.pressurePoints}<br>
+    ${extra.approaches[1]} · ${extra.approaches[3]}. ${de.eastWarning}</small>`
+}
+
 function crew(post: Post, run: Run) {
   const { tick } = run
   const air = post.upgrade === 'aa'
   const seconds = Math.ceil((post.disabledUntil - tick) / ticksPerSecond)
   const status = post.lost ? extra.lost : seconds > 0 ? de.recovery + ' ' + seconds + ' ' + de.seconds :
-    (post.damaged ? extra.damaged : de.back) + (air ? '' : ' · ' + de.pressure + ' ' + post.pressure + '/' + endurance(post))
+    (post.damaged ? extra.damaged : de.back) + (air ? '' : ' · ' + de.pressure + ' ' + post.pressure + '/' + endurance(run, post))
   const goal = air ? rules.veteranFlights : rules.veteranExperience
   return `<div class="experience" title="${air ? de.earnedInAir : de.earnedOnGround}">
     <strong class="condition"${seconds > 0 || post.lost || post.damaged ? ' data-recovering' : ''}>${status}</strong>
@@ -141,6 +154,7 @@ function placement(run: Run, id: string, sheet: 'build' | 'upgrade') {
   return `<p>${de.plans[sheet]}</p><div class="placement">
     <div>${sitePlan(run, id, sheet)}
       <small>${de.occupy} · ${money(costs.occupy)} &nbsp; / &nbsp; ${de.newSite} · ${money(costs.build)}</small>
+      ${siteBenefit(run, id, post)}
       ${post ? crew(post, run) : ''}</div>
     <div>
       <h3>${siteName(id)} <em>${state}</em></h3>

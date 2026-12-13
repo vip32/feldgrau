@@ -6,7 +6,7 @@
 
 ## Start a comparison
 
-Before placing anything, open **B**. Pick a difficulty and type a seed or draw another one. Apply the choice. The starting balance changes immediately. Restart preserves the difficulty and seed so you can change one order and repeat the same wave. Use a fresh game after an incompatible checkpoint warning. Version 8 continues version 5–7 games with their original balance. Start a new game to try the revised Soldier and Veteran rules. For versions 5 and 6, new spacing starts with the next unstarted wave. Versions through 4 used a different timetable.
+Before placing anything, open **B**. Pick a difficulty and type a seed or draw another one. Apply the choice. The starting balance changes immediately. Restart preserves the difficulty and seed so you can change one order and repeat the same wave. Use a fresh game after an incompatible checkpoint warning. Version 9 continues version 5–8 games with their original balance. Start a new game to try the site bonuses. For versions 5 and 6, new spacing starts with the next unstarted wave. Versions through 4 used a different timetable.
 
 [![The difficulty and replay seed on the printed timetable](prototype/station-brief.jpg)](prototype/station-brief.jpg)
 
@@ -21,12 +21,13 @@ Try **Soldier, 1942**, with training off. Give the warehouse and freight shed th
 | 02:35–02:40 | Look through the east factory for the first truck. Its lights and engine emerge before its full outline. |
 | 02:40–04:34 | The first truck leaves tracks. Answer the radio at 03:35. Hold for the crew to see the spare workshop open at dusk. Watch for the first escort at 04:34. |
 | 04:56–05:30 | The warehouse takes lasting damage. At 05:09 two breaches cost 20 points. Compare repairing immediately with saving for outpost C and air cover at the tower. |
+| 05:32–05:53 | After choosing AA on the tower, look for a covered crew during the warning. At 05:50 its pressure holds for three seconds. Compare the same wave with AA on a ground post. |
 | 06:30–07:30 | Seed 1942 offers 50 RM for keeping wave seven out of the gate. The first squall peaks as the last carriage becomes available. |
-| 09:30–10:30 | The last squall builds, the platform clears and the snow thins again. Look for steam at 09:45, the signal at 10:00 and the last whistle at 10:15. |
+| 09:30–10:30 | The last squall builds, the platform clears and the snow thins again. Listen for a low double beat between groups. Check steam at 09:45 and 10:08, the signal at 10:00, the whistle at 10:15, the short platform warning at 10:21 and the final steam release at 10:25. Turn off music and repeat to check speech and steam alone. |
 
 ### Try the revised Soldier curve
 
-Run the [same construction plan](balance.md#comparing-the-same-construction-plan) twice with C. First let the posts work unassisted. Then press **L** and choose priority in waves five, nine and ten. Watch the approaches and crew warnings to choose the moment. The report lists breaches and remaining station points. Compare D on a third attempt. Watch for danger from roads outside its coverage. If a defeat feels sudden, check which earlier wave cost the most points.
+Run the [same construction plan](balance.md#comparing-the-same-construction-plan) twice with C. First let the posts work unassisted. Then press **L** and choose priority in waves five, nine and ten. Watch the approaches and crew warnings to choose the moment. The report lists breaches and remaining station points. Compare D on a third attempt. **Z** shows the extra endurance and the two eastern roads. Check the three-second relief timer at 08:55 and 09:50 after upgrading the tower. Watch for danger from roads outside its coverage. If a defeat feels sudden, check which earlier wave cost the most points.
 
 ## Listen while giving orders
 
@@ -48,13 +49,15 @@ A red countdown means a temporary interruption. An amber **!** means damage will
 | --- | --- |
 | [![The warehouse offers a repair with its price and balance](prototype/station-repair.jpg)](prototype/station-repair.jpg) | [![A snow squall, two damaged crews and an air warning during the final wave](prototype/station-last.jpg)](prototype/station-last.jpg) |
 
+At dusk, look for canvas packs and blanket rolls along the roads, scrap where older vehicles stopped and splintered wood by damaged outposts. Retry from a checkpoint and compare the same view. A fresh game should clear the yard. Check that clicking a post through the debris still selects it.
+
 The railway changes at 75, 50, 25 and zero station points. Watch the roof, lights, smoke and remaining workers. Crossing these thresholds changes the picture. The weather, emergency lights and wrecks do not change routes or combat. The moving train and passing aircraft use the same elevated camera. The closing shot follows the lit compartment when passengers board and lingers over the platform when the files leave. Failure holds on a dark station with a stationary train. **Esc** skips either shot. Reduced motion or disabling closing scenes takes you directly to the result.
 
 | The passenger departure | The service record below the letter |
 | --- | --- |
 | [![A passing aircraft over the lit passenger carriage](prototype/station-fly.jpg)](prototype/station-fly.jpg) | [![The report lists points, best post and timed events](prototype/station-record.jpg)](prototype/station-record.jpg) |
 
-Scroll below the letter for the best-performing post and open the chronology. It includes breaches, captures, damage, repairs, crew loss, replacement and the freight result. A departure scores the remaining station points. Failure scores zero. Last and best scores stay in this browser, separated by difficulty and training. They never reward one carriage choice over the other.
+Scroll below the letter for the best-performing post and open the chronology. Check the time, wave number, named approach, highlighted path and actual loss for each breach and completed capture. Damage, repairs, crew loss, replacement and the freight result have separate entries. A departure scores the remaining station points. Failure scores zero. Last and best scores stay in this browser, separated by rules, difficulty and training. They never reward one carriage choice over the other.
 
 ## Laptop check
 

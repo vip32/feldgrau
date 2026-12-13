@@ -2,7 +2,9 @@
 
 import { refinement as text } from '../content/refinement'
 import { de } from '../content/de'
+import { routes, station } from '../content/field'
 import { balance, rules, startingFunds, ticksPerSecond, type Difficulty, type Run } from '../simulation/run'
+import { stationVersion } from '../simulation/rules'
 import type { Session } from '../simulation/session'
 import { clock, money } from './mission'
 import './refinement.css'
@@ -35,7 +37,7 @@ export function missionOptions(briefing: HTMLElement, session: Session, refresh:
   let key = ''
   function explain() {
     const difficulty = level.value as Difficulty
-    const curve = balance({ difficulty, originalBalance: session.run.originalBalance })
+    const curve = balance({ difficulty, ruleVersion: session.run.ruleVersion })
     const hint = curve.reinforced ? ' ' + text.reinforced : ''
     description.textContent = money(startingFunds[difficulty]) + ' · ' + text.level[difficulty] + hint
     apply.disabled = level.value === session.run.difficulty && seed.valueAsNumber === session.run.seed
@@ -52,14 +54,14 @@ export function missionOptions(briefing: HTMLElement, session: Session, refresh:
   function update(reset = false) {
     const run = session.run
     const editable = session.mode === 'ready' && !run.posts.length && run.delivery === 'open' && !run.reserve && !run.priorityUntil
-    const state = [run.seed, run.difficulty, run.originalBalance, editable].join('/')
+    const state = [run.seed, run.difficulty, run.ruleVersion, editable].join('/')
     if (!reset && state === key) return
     key = state
     seed.value = String(run.seed)
     level.value = run.difficulty
     seed.disabled = level.disabled = !editable
     apply.hidden = shuffle.hidden = !editable
-    const original = run.originalBalance && run.difficulty !== 'recruit'
+    const original = run.ruleVersion < stationVersion
     caption.textContent = editable ? text.beforeSetup : original ? text.original : text.locked
     explain()
   }
@@ -83,7 +85,9 @@ export function recordAttempt(run: Run): Score | null {
   if (run.status === 'holding') return null
   const recorded = records.get(run)
   if (recorded) return recorded
-  const key = scoreKey + (balance(run).reinforced ? 'v8.' : '') + run.difficulty + (run.training ? '.trained' : '')
+  // Recruit shared its original scores through version 8.
+  const legacy = run.ruleVersion === 7 || run.ruleVersion === 8 && run.difficulty === 'recruit'
+  const key = scoreKey + (legacy ? '' : 'v' + run.ruleVersion + '.') + run.difficulty + (run.training ? '.trained' : '')
   const pending = temporaryRecords.get(key)
   let previous = pending?.last ?? null
   let best = pending?.best ?? 0
@@ -111,6 +115,16 @@ export function recordAttempt(run: Run): Score | null {
   return result
 }
 
+// Draw the same north-up approaches as the site plan. The label also identifies the route without color.
+const paths = routes.map(route => 'M' + route.map(p => `${p.x},${-p.z}`).join(' '))
+function approachSketch(lane: number) {
+  return `<svg aria-hidden="true" viewBox="-38 4 76 26" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="${paths.join('')}" stroke="#797568"/>
+    <path d="${paths[lane]}" stroke="var(--gold)" stroke-width="2.5"/>
+    <circle cx="${station.x}" cy="${-station.z}" r="2" fill="var(--ivory)"/>
+  </svg>`
+}
+
 /** Render a separate chronological log so station scores never grade the letter or manifest. */
 export function historyPanel(run: Run, siteName: (id: string) => string) {
   const record = recordAttempt(run)
@@ -118,9 +132,14 @@ export function historyPanel(run: Run, siteName: (id: string) => string) {
   const winner = run.posts.reduce<typeof run.posts[number] | undefined>((top, post) =>
     post.credited > (top?.credited ?? 0) ? post : top, undefined)
   const log = run.moments.map(m => {
-    const detail = m.id ? siteName(m.id) : m.kind === 'breach' || m.kind === 'capture'
-      ? '−' + Math.abs(m.amount) : m.kind === 'bonus' ? '+' + money(m.amount) : ''
-    return `<li><time>${clock(Math.floor(m.tick / ticksPerSecond))}</time>${text.moments[m.kind]}<span>${detail}</span></li>`
+    const time = clock(Math.floor(m.tick / ticksPerSecond))
+    const event = text.moments[m.kind]
+    if (m.kind === 'breach' || m.kind === 'capture') {
+      return `<li class="station-loss"><time>${time}</time>${event}${approachSketch(m.lane)}
+        <b>${de.wave} ${m.wave} · ${text.approaches[m.lane]}</b><span>−${m.amount}</span></li>`
+    }
+    const detail = m.id ? siteName(m.id) : m.kind === 'bonus' ? '+' + money(m.amount) : ''
+    return `<li><time>${time}</time>${event}<span>${detail}</span></li>`
   })
   return `<section class="service-record"><h3>${text[run.difficulty]} · ${text.seed} ${run.seed}${run.training ? ' · ' + text.training : ''}</h3>
     <div><p>${text.record} <strong>${text.previous} ${record.previous ?? '—'} · ${text.best} ${record.best}</strong></p>

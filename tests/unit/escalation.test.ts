@@ -221,7 +221,7 @@ test('relief resets between waves and area mastery delays each moving vehicle on
   const { run } = game
   const post = run.posts[0]
   expect(post.veteran).toBe(true)
-  expect(endurance(post)).toBe(endurance({ ...post, veteran: false }) + 1)
+  expect(endurance(run, post)).toBe(endurance(run, { ...post, veteran: false }) + 1)
   // The workshop now hides this road from C. Use the clear eastern approach at D.
   game.order({ kind: 'build', id: 'grid4' })
   game.order({ kind: 'range', id: 'grid4' })
@@ -313,7 +313,7 @@ test('mixed finale is survivable, with or without air cover', () => {
     expect(run.cleared).toBe(10)
     expect(run.repelled + run.escaped + run.withdrawn).toBe(run.totalEnemies)
     expect(run.intercepted + run.disrupted).toBe(5)
-    expect(run.station).toBe({ none: 20, blackout: 70, tower: 10, double: 60 }[defense])
+    expect(run.station).toBe({ none: 20, blackout: 70, tower: 50, double: 90 }[defense])
     expect(run.wrecks.length).toBeLessThanOrEqual(6)
     expect(run.scars.length).toBeLessThanOrEqual(18)
   }

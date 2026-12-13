@@ -8,7 +8,7 @@ import { missionStatus } from './mission'
 import { enter, lastPack } from './column'
 import { airStep, cover, dispatch, experience, restoreCrew } from './crew'
 import { fight, volleyTarget } from './combat'
-import { balance, rules, startingFunds, ticksPerSecond } from './rules'
+import { balance, rules, startingFunds, stationVersion, ticksPerSecond } from './rules'
 
 export { balance, rules, startingFunds, ticksPerSecond, radius } from './rules'
 
@@ -64,10 +64,12 @@ type Location = { x: number; z: number }
 type Point = { x: number; y: number; z: number }
 export type Moment = {
   tick: number
-  kind: 'breach' | 'capture' | 'damage' | 'loss' | 'repair' | 'replacement' | 'bonus' | 'missed'
   id?: string
   amount: number
-}
+} & (
+  | { kind: 'breach' | 'capture'; lane: number; wave: number }
+  | { kind: 'damage' | 'loss' | 'repair' | 'replacement' | 'bonus' | 'missed' }
+)
 
 export type BattleEvent = {
   id: number
@@ -88,8 +90,8 @@ export type Run = {
   replayingUntil?: number
   /** Number of waves to replay on a pre-stagger checkpoint’s original timetable. */
   packedWaves?: number
-  /** Keep a pre-version 8 station attempt on its original difficulty until restart. */
-  originalBalance?: true
+  /** Versions 5 and 6 migrate to 7, keeping their recorded cover and timetable boundaries. */
+  ruleVersion: 7 | 8 | typeof stationVersion
   seed: number
   difficulty: Difficulty
   bonusWave: number
@@ -112,13 +114,15 @@ export type Run = {
   totalEnemies: number
   escaped: number
   withdrawn: number
-  air: { impactTick: number; targets: string[]; covered: string[]; blackout: boolean } | null
+  air: { impactTick: number; targets: string[]; covered: string[]; towerCover?: string[]; blackout: boolean } | null
   reserve: {
     site: string; arriveTick: number; from: Location; to: Location; startTick: number
     lastAction: number; facing: number
   } | null
   departedTrucks: { lane: number; progress: number; tick: number }[]
   wrecks: (Group & { fellAt: number })[]
+  scrap: Location[]
+  kits: { wave: number; tick: number; lane: number; progress: number }[]
   scars: (Location & { tick: number; site?: string })[]
   cleared: number
   delivery: 'open' | 'booked' | 'missed' | 'arrived'
@@ -148,12 +152,12 @@ const initialAction = -2 * rules.actionSeconds * ticksPerSecond
 export function createRun(seed = 1942, training = false, instructor: string | null = null, difficulty: Difficulty = 'soldier'): Run {
   seed >>>= 0
   return {
-    tick: 0, seed, difficulty, station: station.initial, rm: startingFunds[difficulty], commandPoints: budget.commandPoints,
+    tick: 0, ruleVersion: stationVersion, seed, difficulty, station: station.initial, rm: startingFunds[difficulty], commandPoints: budget.commandPoints,
     bonusWave: 4 + (seed + 1) % 5, bonus: 'upcoming', spent: 0, repairs: 0, losses: 0, moments: [],
     status: 'holding', spawned: 0, cleared: 0, delivery: 'open',
     arrivalSeconds: delivery.arrivalSeconds, radio: 'waiting', carriage: 'open', defaulted: false,
     training, instructor, intercepted: 0, disrupted: 0, vehicles: 0, blackouts: 0, totalEnemies: 0, escaped: 0, withdrawn: 0,
-    air: null, reserve: null, departedTrucks: [], wrecks: [], scars: [],
+    air: null, reserve: null, departedTrucks: [], wrecks: [], scrap: [], kits: [], scars: [],
     posts: [], groups: [], priorityUntil: 0,
     volley: null, volleyReady: 0,
     fallen: [], events: [], eventId: 0, raid: null, raidReady: 0, strikes: 0, repelled: 0,

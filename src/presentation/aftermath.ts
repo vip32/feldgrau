@@ -1,10 +1,11 @@
-/** @file Places persistent broken glazing and ragged roof patches on the yard's unchanged building shells. */
+/** @file Layers persistent roof damage, broken glazing and road debris over the unchanged yard. */
 
 import type { Material } from '@babylonjs/core/Materials/material'
 import type { Scene } from '@babylonjs/core/scene'
 import { sites, type Site } from '../content/yard'
 import type { Run } from '../simulation/run'
 import { Batch, type XYZ } from './geometry'
+import { yardDebris } from './yardDebris'
 
 /** Return the visible impact pocket in yard metres, clear of the crew deck and roof ridge. */
 export function impactPocket(scar: Run['scars'][number]) {
@@ -55,8 +56,9 @@ function brokenRoof(site: Site) {
   return b
 }
 
-/** Prepare one non-pickable overlay per building. Updates report changes, including a clean retry. */
+/** Prepare non-pickable building and road overlays. Updates report changes, including a clean retry. */
 export function aftermath(scene: Scene, material: Material) {
+  const debris = yardDebris(scene, material)
   const patches = sites.map(site => {
     const mesh = brokenRoof(site).createMesh('damage-' + site.id, scene, material)
     mesh.isPickable = false
@@ -64,7 +66,7 @@ export function aftermath(scene: Scene, material: Material) {
     return { mesh, site }
   })
   return (run: Run) => {
-    let changed = false
+    let changed = debris(run)
     for (const { mesh, site } of patches) {
       // Reinstating a crew restores the post. Broken glass still records the incident.
       const visible = run.scars.some(hit => hit.site === site.id && hit.tick <= run.tick)

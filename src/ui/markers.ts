@@ -107,12 +107,12 @@ export function battleMarkers(overlay: HTMLElement) {
       const state = post?.upgrade ?? (post ? 'occupied' : target.height ? 'available' : 'cell')
       const damage = post?.lost ? 'lost' : post?.damaged ? 'damaged' : ''
       const alarm = !post?.lost && remaining > 0 ? de.recovery + ' ' + remaining + ' ' + de.seconds : ''
-      const pressure = post && post.upgrade !== 'aa' ? de.pressure + ' ' + post.pressure + '/' + endurance(post) : ''
+      const pressure = post && post.upgrade !== 'aa' ? de.pressure + ' ' + post.pressure + '/' + endurance(run, post) : ''
       const coverage = run.air?.targets.includes(target.id) ? run.air.covered.includes(target.id) ? 'covered' : 'exposed' : ''
       const mastered = post?.mastered || false
       const veteran = post?.veteran || false
       const relief = mastered && state === 'capacity' && !post?.reliefUsed
-      flag.style.setProperty('--pressure', (post ? post.pressure / endurance(post) * 100 : 0) + '%')
+      flag.style.setProperty('--pressure', (post ? post.pressure / endurance(run, post) * 100 : 0) + '%')
       if (flag.dataset.damage !== damage || flag.dataset.pressure !== pressure || flag.dataset.state !== state || flag.dataset.alarm !== alarm || (flag.dataset.coverage ?? '') !== coverage ||
           flag.hasAttribute('data-mastered') !== mastered || flag.hasAttribute('data-veteran') !== veteran ||
           flag.hasAttribute('data-relief') !== relief) {

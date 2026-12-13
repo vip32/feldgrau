@@ -1,4 +1,4 @@
-/** @file Renders two original stereo cues for the station. Run with Node and FFmpeg from the project root. */
+/** @file Renders the station, last-minute and departure scores. Run with Node and FFmpeg from the project root. */
 
 import { mkdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -64,6 +64,24 @@ for (const [t, key] of [[2.3,69],[4.3,65],[7,64],[16.4,62],[18.4,57],[21.5,64],[
   night.note(t, 3.6, key, .28, .15, true)
 }
 night.render()
+
+// A quiet double pulse in the bass under the station calls. Keep the high
+// strings suspended on A until the departure cue can resolve the phrase.
+const countdown = score('countdown', 20)
+for (let beat = 0; beat < 16; beat++) {
+  const t = beat * 1.25
+  const key = [38, 34, 31, 33][Math.floor(beat / 4)]
+  countdown.note(t, 1.2, key, .38, -.15, true)
+  countdown.note(t + .41, .81, key + 12, .17, .18, true)
+}
+countdown.chord(0, 5.5, [50, 57, 64], .13)
+countdown.chord(4.6, 6, [46, 53, 62], .16)
+countdown.chord(9.6, 6, [43, 50, 57, 65], .14)
+countdown.chord(14.6, 5.4, [45, 52, 58, 64], .15)
+for (const [t, key] of [[2.1, 69], [6.9, 65], [12.1, 64], [16.4, 67]]) {
+  countdown.note(t, 3.3, key, .1, .2)
+}
+countdown.render()
 
 // The opening fragment returns in full over the accelerating train.
 const departure = score('platform', 10)

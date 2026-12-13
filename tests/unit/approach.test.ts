@@ -103,7 +103,7 @@ test('the Soldier opening keeps the second-wave road busy and preserves its clos
 
 test('an old mid-wave radio save keeps its active pack clock and adopts staggering on subsequent waves', () => {
   const old = opening()
-  old.run.originalBalance = true
+  old.run.ruleVersion = 7
   old.run.packedWaves = 4
   old.advance(215_000)
   const save = JSON.parse(old.saved!)

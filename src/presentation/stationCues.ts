@@ -4,6 +4,13 @@ import { mission } from '../content/mission'
 import { ticksPerSecond, type Run } from '../simulation/run'
 import { clamp } from './view'
 
+// Mission seconds remaining. Keep the platform hardware, voice and score on
+// the same timetable even if the player changes speed during the last wave.
+export const countdown = {
+  boarding: 60, firstVent: 45, signal: 30, secondVent: 22,
+  whistle: 15, standBack: 9, release: 5,
+} as const
+
 function ease(time: number, from: number, to: number) {
   const x = clamp((time - from) / (to - from), 0, 1)
   return x * x * (3 - 2 * x)
@@ -34,8 +41,13 @@ export function stationCues(run: Run, ambient: number, reduced: boolean) {
   const light = reduced ? .7 : .68 + .24 * Math.sin(ambient * 2.92) + .08 * Math.cos(ambient * 7.3)
   const sky = reduced ? 0 : Math.pow(Math.max(0, Math.cos(ambient * .31)), 58)
   const wind = snowFront(now)
-  const pressure = reduced ? 0 : .46 * (ease(now, 585, 586) - ease(now, 588, 594))
-    + .6 * (ease(now, 615, 616) - ease(now, 618, 622)) + ease(now, 625, 629)
+  const closeAt = mission.departureSeconds - countdown.signal
+  const pulse = (remaining: number) => {
+    const age = remaining - toGo
+    return ease(age, 0, .8) - ease(age, 1.7, 5)
+  }
+  const pressure = reduced ? 0 : .46 * pulse(countdown.firstVent) + .64 * pulse(countdown.secondVent)
+    + .82 * pulse(countdown.whistle) + ease(countdown.release - toGo, 0, 4)
   return {
     wear,
     light,
@@ -43,9 +55,9 @@ export function stationCues(run: Run, ambient: number, reduced: boolean) {
     cover: ease(now, 86, 579),
     night: ease(now, mission.story.duskSeconds, 568),
     flash: sky * ease(now, 235, 395) * (1 - ease(now, 576, 603)),
-    signal: lost ? 0 : reduced ? Number(toGo <= 30) : ease(now, 600, 601),
-    door: !open ? 0 : reduced ? Number(toGo > 30) :
-      ease(now, mission.story.choiceSeconds, mission.story.choiceSeconds + 3) - ease(now, 600, 603),
+    signal: lost ? 0 : reduced ? Number(now >= closeAt) : ease(now, closeAt, closeAt + 1),
+    door: !open ? 0 : reduced ? Number(now < closeAt) :
+      ease(now, mission.story.choiceSeconds, mission.story.choiceSeconds + 3) - ease(now, closeAt, closeAt + 3),
     pressure: lost ? 0 : pressure * (1 - wear * .08),
     abandoned: wear >= 1,
     emergency: wear >= 3 && !lost,

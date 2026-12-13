@@ -89,6 +89,9 @@ void main() {
     if (valve) {
       strength = max(station.w, smoothstep(.85,1.,cos(seconds * .54)) * .45);
       p.x += trainOffset + trainSpeed * 1.19 * age;
+      // The last pressure releases lift steam above the boiler before the
+      // crosswind takes it. Reuse the same quads at every quality level.
+      p.y += station.w * age * (1.45 + .62 * b);
       strength *= smoothstep(-90., -50., trainOffset);
     }
     if (strength == 0.) {
@@ -139,6 +142,7 @@ void main() {
     p.x += age * (.74 * sway + 2. * a - 1.);
     p.y += age * (stack ? 6.8 + b : .85 + b) - flow * (stack ? 2.3 : .4);
     p.z += age * (b * 2. - 1.) + .42 * age * sway;
+    if (!stack) p.z += sign(position.z) * station.w * age * 1.26;
     float size = stack ? .38 + age * (2.6 + a) : .21 + age * (.88 + b);
     radius = pixels * size * (stack ? vec2(1., .94) : vec2(1.34, .68) * (1. + station.w * .88));
     float alpha = smoothstep(0.,.09,age) * (1. - smoothstep(.18,1.,age));

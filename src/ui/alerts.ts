@@ -28,7 +28,9 @@ export function alerts(overlay: HTMLElement) {
     const summary = air.targets.map(id => {
       const covered = air.covered.includes(id)
       const seconds = Math.ceil(delay + Math.min(0, eta))
-      const action = covered ? eta > 0 ? de.covered : de.intercepted :
+      const relief = eta <= 0 && air.towerCover?.includes(id)
+      const action = relief ? de.pressurePause + ' ' + Math.ceil(rules.towerReliefSeconds + eta) + ' ' + de.seconds :
+        covered ? eta > 0 ? de.covered : de.intercepted :
         seconds > 0 ? de.exposed + ' ' + seconds + ' ' + de.seconds : de.back
       return `<p data-site="${id}" data-coverage="${covered ? 'covered' : 'exposed'}">${siteName(id)} <b>${action}</b></p>`
     }).join('')
