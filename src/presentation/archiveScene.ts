@@ -7,7 +7,7 @@ import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { Color4 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
-import { archiveRoles } from '../content/archive'
+import { archiveRoles, fileFor } from '../content/archive'
 import { archivePaint } from './archiveMachines'
 import { plates } from './archivePlates'
 import { plinth } from './archivePlinth'
@@ -66,7 +66,7 @@ export function archiveScene(scene: Scene, host: HTMLElement) {
     corners = model.root.getChildMeshes(false, mesh => mesh.isVisible).flatMap(mesh =>
       mesh.getBoundingInfo().boundingBox.vectorsWorld.map(point => point.subtract(centre)))
     const width = Math.hypot(max.x - min.x, max.z - min.z)
-    const category = archiveRoles[choice.id].category
+    const category = archiveRoles[fileFor(choice.id)].category
     const flying = category === 'aircraft'
     // Keep the near aircraft or the first figure in view even after a half turn.
     const target = flying ? model.root.getChildMeshes(true)[0] : model.portrait
@@ -181,7 +181,7 @@ export function archiveScene(scene: Scene, host: HTMLElement) {
     draw(ms: number) {
       if (ended || !subject) return
       const moved = last.yaw !== orbit.yaw || last.elevation !== orbit.elevation || last.zoom !== orbit.zoom
-      const moving = selection && archiveRoles[selection.id].category !== 'vehicles'
+      const moving = selection && archiveRoles[fileFor(selection.id)].category !== 'vehicles'
       if (!dirty && !moved && (!moving || !ms)) return
       if (dirty || moved) frame()
       seconds += ms / 1000

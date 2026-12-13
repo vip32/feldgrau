@@ -230,6 +230,10 @@
   border-block: 1px solid #6d4e35a6; font-size: clamp(13px, 1.94vmin, 20px);
 }
 #archive .personnel:empty { display: none }
+#archive .personnel:has([data-example]) { display: flex; flex-wrap: wrap }
+#archive .personnel label:has([data-configuration]) { flex: 1 1 18.5em }
+#archive .personnel label:has([data-example]) { flex: 1 1 12em }
+#archive .personnel [role=group] { flex-basis: 100% }
 #archive .personnel :is(label, div) {
   display: flex; align-items: center; gap: .24em; min-width: 0;
   letter-spacing: .04em; text-transform: uppercase;

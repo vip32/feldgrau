@@ -9,7 +9,7 @@ import type { Size, View } from '../presentation/view'
 import { balance, nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
 import { Session } from '../simulation/session'
 import type { discovery } from './discovery'
-import type { ArchiveId } from '../content/archive'
+import type { ArchiveFile } from '../content/archive'
 import type { archive } from './archive'
 import { missionOptions, recordAttempt } from './refinement'
 import { refinement as extra } from '../content/refinement'
@@ -385,7 +385,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     const button = (event.target as Element).closest('button')
     if (!button || viewer.active()) return
     if (button.hasAttribute('data-archive')) {
-      if (briefing.open) viewer.open(button, button.dataset.archive as ArchiveId || undefined)
+      if (briefing.open) viewer.open(button, button.dataset.archive as ArchiveFile || undefined)
       return
     }
     const { play, order, issue, siteChoice, reserveSite, position, sheet: change, reply, cargo, confirm } = button.dataset

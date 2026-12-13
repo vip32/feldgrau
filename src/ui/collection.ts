@@ -1,22 +1,30 @@
 /** @file Tracks discovered station files separately from mission saves and the current inspection. */
 
-import { archiveIds, type ArchiveId } from '../content/archive'
+import { archiveIds, fileFor, type ArchiveFile, type ArchiveId } from '../content/archive'
 
 const key = 'feldgrau.stalingrad.units'
 
 export interface Collection {
-  readonly discovered: readonly ArchiveId[]
-  readonly read: readonly ArchiveId[]
-  readonly viewed: readonly ArchiveId[]
+  readonly discovered: readonly ArchiveFile[]
+  readonly read: readonly ArchiveFile[]
+  readonly viewed: readonly ArchiveFile[]
   readonly persistent: boolean
-  /** Record confirmed encounters in order and return only newly discovered files. */
-  merge(ids: readonly ArchiveId[]): ArchiveId[]
+  /** Save all confirmed encounters, returning just the newly discovered types in first-seen order. */
+  merge(ids: readonly ArchiveId[]): ArchiveFile[]
+  /** Use the first encountered example for a file, with a default for a locked silhouette. */
+  subject(file: ArchiveFile): ArchiveId
   /** Suggest a file without marking it read or starting its introduction. */
-  highlight(): ArchiveId | null
+  highlight(): ArchiveFile | null
   /** Mark a discovered file read and remember it for this session. Return false for a locked file. */
-  open(id: ArchiveId): boolean
+  open(file: ArchiveFile): boolean
   /** Record that a discovered file's introduction was watched or skipped. */
-  markViewed(id: ArchiveId): void
+  markViewed(file: ArchiveFile): void
+}
+
+// All three version-one lists use encounter IDs. Collapse each independently so
+// a mark on any previously discovered example carries over to the whole file.
+function files(ids: readonly ArchiveId[]) {
+  return [...new Set(ids.map(fileFor))]
 }
 
 function append(target: ArchiveId[], ids: unknown, allowed: readonly ArchiveId[]) {
@@ -34,7 +42,7 @@ export function openCollection(storage: () => Storage): Collection {
   const discovered: ArchiveId[] = []
   const read: ArchiveId[] = []
   const viewed: ArchiveId[] = []
-  let last: ArchiveId | null = null
+  let last: ArchiveFile | null = null
   let local: Storage | undefined
   let raw: string | null = null
   try {
@@ -77,25 +85,38 @@ export function openCollection(storage: () => Storage): Collection {
     } catch { persistent = false }
   }
 
+  function subject(file: ArchiveFile): ArchiveId {
+    return file === 'crew' ? discovered.find(id => fileFor(id) === file) ?? 'roof' : file
+  }
+
+  function mark(list: ArchiveId[], file: ArchiveFile) {
+    if (files(list).includes(file)) return
+    if (append(list, [subject(file)], discovered).length) save()
+  }
+
   return {
-    discovered, read, viewed,
+    get discovered() { return files(discovered) },
+    get read() { return files(read) },
+    get viewed() { return files(viewed) },
     get persistent() { return persistent },
+    subject,
     merge(ids) {
+      const known = files(discovered)
       const added = append(discovered, ids, archiveIds)
       if (added.length) save()
-      return added
+      return files(added).filter(file => !known.includes(file))
     },
     highlight() {
-      return [...discovered].reverse().find(id => !read.includes(id)) ?? last ?? discovered[0] ?? null
+      const newestFirst = files(discovered).reverse()
+      const seen = files(read)
+      return newestFirst.find(file => !seen.includes(file)) ?? last ?? newestFirst.at(-1) ?? null
     },
-    open(id) {
-      if (!discovered.includes(id)) return false
-      last = id
-      if (append(read, [id], discovered).length) save()
+    open(file) {
+      if (!files(discovered).includes(file)) return false
+      last = file
+      mark(read, file)
       return true
     },
-    markViewed(id) {
-      if (append(viewed, [id], discovered).length) save()
-    },
+    markViewed(file) { mark(viewed, file) },
   }
 }

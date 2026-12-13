@@ -1,7 +1,7 @@
 /** @file Check station continuity, resource release and archive access on the production build. */
 
 import { expect, test } from '@playwright/test'
-import { archiveIds, archiveRoles, archiveText as text } from '../../src/content/archive'
+import { archiveFiles, archiveIds, archiveRoles, archiveText as text } from '../../src/content/archive'
 import { films } from '../../src/content/archiveFilms'
 import { de } from '../../src/content/de'
 import { countContexts, watchResources } from './archiveResources'
@@ -105,10 +105,10 @@ test.describe('archive layout', () => {
       await page.keyboard.press('9')
       const dialog = page.getByRole('dialog', { name: text.title })
       const last = dialog.locator('[data-file="flight"]')
-      const outpost = dialog.locator('[data-file="outpost"]')
-      await expect(outpost).toBeFocused()
-      for (const [i, id] of archiveIds.entries()) {
-        if (id === 'outpost') continue
+      const crew = dialog.locator('[data-file="crew"]')
+      await expect(crew).toBeFocused()
+      for (const [i, id] of archiveFiles.entries()) {
+        if (id === 'crew') continue
         const { side, category } = archiveRoles[id]
         const number = String(i + 1).padStart(2, '0')
         const label = [text.sides[side], text.categories[category], text.file + ' ' + number].join(' · ')
@@ -125,17 +125,15 @@ test.describe('archive layout', () => {
       }
 
       await page.keyboard.press('ArrowLeft')
-      await page.keyboard.press('ArrowLeft')
       await wrapFocus('[data-close]')
       await page.keyboard.press('ArrowRight')
-      await page.keyboard.press('ArrowRight')
-      await expect(outpost).toBeInViewport({ ratio: .99 })
-      await outpost.tap()
+      await expect(crew).toBeInViewport({ ratio: .99 })
+      await crew.tap()
       await expect(dialog.locator('.stage')).toHaveAttribute('data-state', 'ready')
       await expect(dialog.locator('[data-index]')).toBeFocused()
       await page.keyboard.press('Shift+Tab')
       await wrapFocus('[data-index]')
-      await expect(dialog.locator('.sheet h2')).toHaveText(archiveRoles.outpost.name)
+      await expect(dialog.locator('.sheet h2')).toHaveText(archiveRoles.crew.name)
       await page.evaluate(() => document.fonts.ready)
       await expect(dialog.locator('.sheet h2')).toBeInViewport({ ratio: .99 })
       expect(await dialog.locator('header, .sheet, h2, button:visible').evaluateAll(nodes =>
@@ -164,7 +162,7 @@ test.describe('archive layout', () => {
       await skip.tap()
       await expect(dialog).toHaveAttribute('data-view', 'desk')
       await dialog.locator('[data-index]').click()
-      await expect(outpost).toBeFocused()
+      await expect(crew).toBeFocused()
       await dialog.locator('[data-close]').tap()
       await expect(page.locator('[data-object="archive"]')).toBeFocused()
     })

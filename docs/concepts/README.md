@@ -117,7 +117,7 @@ On 12 December 2026 we captured the [briefing](../prototype/station-brief.jpg), 
 
 ## Station archive · 13 December 2026
 
-[Cut-paper silhouettes](../../src/ui/archiveStamp.ts) identify twelve station roles in the discovery cards, on the miniature stand and in the index. They are original SVG paths drawn for this game from the roster and its existing visual cues. They use plain profiles of winter coats, cars and aircraft to keep locked files anonymous. They are illustrations for play, with no attempt at historical dimensions or insignia.
+[Cut-paper silhouettes](../../src/ui/archiveStamp.ts) identify ten station unit types in the discovery cards, on the miniature stand and in the index. They are original SVG paths drawn for this game from the roster and its existing visual cues. They use plain profiles of winter coats, cars and aircraft to keep locked files anonymous. They are illustrations for play, with no attempt at historical dimensions or insignia.
 
 The [original brass stand](../../src/presentation/archivePlinth.ts) and [cool and warm lighting](../../src/presentation/archive.frag) frame [station miniatures](../../src/presentation/archiveMachines.ts). The vehicle bodies and aircraft use the game's existing procedural geometry in new local arrangements. The marks are fictional. The perspective, scale and finishes aid recognition in the game and do not establish historical specifications.
 
@@ -134,4 +134,4 @@ Each [manual plate](../../src/presentation/archivePlates.ts) is drawn in the bro
 
 The [projection shots](../../src/presentation/archiveFilm.ts) are original camera paths drawn over the same elevated miniatures in cool light. They take the recognition cues from the [unit archive design](../superpowers/specs/2026-12-13-unit-archive-design.md) and use fictional voices. No newsreel, portrait of a historical commander or third-party game footage is involved. The [voice guide](../voices.md#unit-introductions) records the source and mix.
 
-The [desk](../prototype/station-archive.jpg), [projection](../prototype/station-projection.jpg) and [water tower drawings](../prototype/station-manual.jpg) are unretouched captures of the production build on 13 December 2026. A disposable browser profile supplied all twelve discoveries and requested reduced motion. The images document the finished screens and typography. They do not establish an unlock order or a performance result.
+The [desk](../prototype/station-archive.jpg), [shared crew file](../prototype/station-crew.jpg), [projection](../prototype/station-projection.jpg) and [water tower drawings](../prototype/station-manual.jpg) are unretouched captures of the production build on 13 December 2026. A disposable browser profile supplied the twelve encounter IDs for ten unit types and requested reduced motion. The images document the finished screens and typography. They do not establish an unlock order or a performance result.

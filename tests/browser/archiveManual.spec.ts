@@ -1,7 +1,7 @@
 /** @file Exercise the illustrated station files and paper examples on the borrowed production canvas. */
 
 import { expect, test, type Page } from '@playwright/test'
-import { archiveIds, archiveValues, examples, type ArchiveId } from '../../src/content/archive'
+import { fileFor, archiveIds, archiveValues, examples, type ArchiveId } from '../../src/content/archive'
 import { refinement } from '../../src/content/refinement'
 import { Session } from '../../src/simulation/session'
 
@@ -24,7 +24,9 @@ async function visit(page: Page, saved: string | null = null) {
 }
 
 async function inspect(page: Page, id: ArchiveId) {
-  await page.locator('[data-file="' + id + '"]').click()
+  const file = fileFor(id)
+  await page.locator('#archive [data-file="' + file + '"]').click()
+  if (file === 'crew') await page.locator('#archive [data-example]').selectOption(id)
   await expect(page.locator(stage)).toHaveAttribute('data-subject', id)
   await expect(page.locator(stage)).toHaveAttribute('data-state', 'ready')
 }

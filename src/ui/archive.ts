@@ -5,7 +5,10 @@ import { beatAt, shot } from '../presentation/archiveFilm'
 import type { archiveScene } from '../presentation/archiveScene'
 import { archiveSound } from '../presentation/archiveSound'
 import type { Selection } from '../presentation/archiveSubject'
-import { archiveIds, archiveNotes, archiveRoles, archiveText as text, type ArchiveId } from '../content/archive'
+import {
+  archiveFiles, archiveNotes, archiveRoles, archiveText as text, crewExamples, fileFor,
+  type ArchiveFile, type ArchiveId,
+} from '../content/archive'
 import { films, filmText } from '../content/archiveFilms'
 import { bunkerText } from '../content/bunker'
 import { de } from '../content/de'
@@ -19,7 +22,7 @@ import { icon } from './icons'
 import { siteName } from './orders'
 import './archive.css'
 
-export type OpenArchive = (caller: HTMLElement, id?: ArchiveId) => void
+export type OpenArchive = (caller: HTMLElement, id?: ArchiveFile) => void
 
 type Surface = {
   canvas: HTMLCanvasElement
@@ -223,7 +226,7 @@ function projector(dialog: HTMLElement, yard: Surface, markViewed: (id: ArchiveI
     const line = films[id].beats[beat]
     if (caption.textContent !== line) {
       caption.textContent = line
-      counter.innerHTML = `<span>${archiveRoles[id].name} · </span>${beat + 1}/3`
+      counter.innerHTML = `<span>${archiveRoles[fileFor(id)].name} · </span>${beat + 1}/3`
       if (still && beat === 2) next.textContent = text.desk
     }
     return true
@@ -265,16 +268,34 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
   // Keep the select and pressed member button in place while the model changes.
   function personnel(host: HTMLElement, { configurations, members }: typeof import('../presentation/archiveScene')) {
     const choices = configurations(choice.id)
+    function change(next: Selection) {
+      const member = choice.member !== null && choice.member < members(next) ? choice.member : null
+      void show({ ...next, member })
+    }
     if (!host.firstChild) {
       host.innerHTML = (choices.length > 1 ?
-        `<label>${de.upgrade}<select data-configuration>${choices.map(option).join('')}</select></label>` : '') +
+        `<label>${de.upgrade}<select data-configuration></select></label>
+        <label>${text.example}<select data-example>${crewExamples.map(id =>
+          `<option value="${id}">${text.sites[id]}</option>`).join('')}</select></label>` : '') +
         `<div role="group" aria-label="${text.figures}"></div>`
-      const menu = host.querySelector('select')
-      if (menu) menu.onchange = () => {
-        const next = choices[menu.selectedIndex]
-        const member = choice.member !== null && choice.member < members(next) ? choice.member : null
-        void show({ ...next, member })
+      const example = host.querySelector<HTMLSelectElement>('[data-example]')
+      if (example) {
+        example.value = choice.id
+        example.onchange = () => {
+          const id = crewExamples[example.selectedIndex]
+          const options = configurations(id)
+          sheet.querySelector('[data-behavior]')!.textContent = archiveNotes[id][2]
+          sheet.querySelector('[data-transcript] p')!.innerHTML = films[id].beats.join('<br>')
+          change(options.find(next => variant(next) === variant(choice)) ?? options[0])
+        }
       }
+    }
+    const menu = host.querySelector<HTMLSelectElement>('[data-configuration]')
+    if (menu && menu.dataset.site !== choice.id) {
+      menu.dataset.site = choice.id
+      menu.innerHTML = choices.map(option).join('')
+      menu.value = variant(choice)
+      menu.onchange = () => change(choices[menu.selectedIndex])
     }
     const group = host.querySelector('div')!
     const count = members(choice)
@@ -463,7 +484,7 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
         })
         changed = false
       }
-      return playing || !book.active && !still && archiveRoles[choice.id].category !== 'vehicles'
+      return playing || !book.active && !still && archiveRoles[fileFor(choice.id)].category !== 'vehicles'
     } catch {
       fail()
       return false
@@ -481,16 +502,16 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
     if (view) book.open(choice.id, view)
   }
 
-  return { show, manual, draw, resize, dispose, keydown, finish }
+  return { show, manual, draw, resize, dispose, keydown, finish, get subject() { return choice.id } }
 }
 
-function number(id: ArchiveId) {
-  return String(archiveIds.indexOf(id) + 1).padStart(2, '0')
+function number(id: ArchiveFile) {
+  return String(archiveFiles.indexOf(id) + 1).padStart(2, '0')
 }
 
 function indexStrip() {
   return Object.entries(text.sides).map(([side, name]) => {
-    const files = archiveIds.filter(id => archiveRoles[id].side === side)
+    const files = archiveFiles.filter(id => archiveRoles[id].side === side)
     return `<section style="--count:${files.length}" aria-label="${name}">
       <h3><span>${name}</span></h3>
       ${Object.entries(text.categories).map(([category, label]) => {
@@ -548,21 +569,22 @@ export function archive(collection: Collection, session: Session, suspend: (acti
   const book = fieldManual(dialog, yard.requestDraw)
   const warning = get('[role="status"]')
   const film = projector(dialog, yard, id => {
-    collection.markViewed(id)
+    collection.markViewed(fileFor(id))
     warning.hidden = collection.persistent
   })
   const table = turntable(stage, sheet, yard, back, session, book, film)
   const chips = [...dialog.querySelectorAll<HTMLButtonElement>('[data-file]')]
-  let selected: ArchiveId
+  let selected: ArchiveFile
   let restore: (() => void) | null = null
 
   function updateTabs() {
     warning.hidden = collection.persistent
+    const { discovered, read } = collection
     for (const chip of chips) {
-      const id = chip.dataset.file as ArchiveId
+      const id = chip.dataset.file as ArchiveFile
       const { side, category, name } = archiveRoles[id]
-      const locked = !collection.discovered.includes(id)
-      const unread = !locked && !collection.read.includes(id)
+      const locked = !discovered.includes(id)
+      const unread = !locked && !read.includes(id)
       const file = text.file + ' ' + number(id)
       const label = [text.sides[side], text.categories[category], file]
       if (!locked) label.push(name)
@@ -576,13 +598,14 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     }
   }
 
-  function show(id: ArchiveId, inspect: boolean) {
+  function show(id: ArchiveFile, inspect: boolean) {
     film.stop()
     selected = id
     const desk = inspect && collection.open(id)
     const locked = !collection.discovered.includes(id)
     const { name, side, category } = archiveRoles[id]
-    const [role, cue, behavior] = archiveNotes[id]
+    const subject = collection.subject(id)
+    const [role, cue, behavior] = archiveNotes[subject]
     const file = text.file + ' ' + number(id)
     const { reducedMotion } = yard.preferences()
     dialog.dataset.view = desk ? 'desk' : 'index'
@@ -600,17 +623,17 @@ export function archive(collection: Collection, session: Session, suspend: (acti
         <button data-values>${text.gameValues} ↓</button>
       </div>` : ''}
       ${desk && category === 'personnel' ? '<div class="personnel"></div>' : ''}
-      ${locked ? `<p>${text.empty}</p>` : desk ? `<p>${cue}</p><p><strong>${text.behavior}</strong> · ${behavior}</p>
+      ${locked ? `<p>${text.empty}</p>` : desk ? `<p>${cue}</p><p><strong>${text.behavior}</strong> · <span data-behavior>${behavior}</span></p>
         <div data-facts tabindex="-1"></div>
         <details data-transcript ${reducedMotion ? 'open' : ''}>
           <summary>${filmText.transcript}</summary>
-          <p>${films[id].beats.join('<br>')}</p>
+          <p>${films[subject].beats.join('<br>')}</p>
         </details>` :
         `<p class="stamp">${collection.read.includes(id) ? text.seen : text.unread}</p>
           <button data-open-file>${text.open}${icon('right')}</button>`}`
     book.dismiss()
     if (desk) {
-      void table.show({ id, member: null, upgrade: null, mastered: false })
+      void table.show({ id: subject, member: null, upgrade: null, mastered: false })
     } else {
       table.dispose()
       stage.innerHTML = `<div class="profile" aria-hidden="true">${archiveStamp(id)}</div>`
@@ -624,16 +647,16 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     return chip
   }
 
-  function index(id: ArchiveId) {
+  function index(id: ArchiveFile) {
     show(id, false)
     revealSelection().focus({ preventScroll: true })
   }
 
-  function inspect(id: ArchiveId) {
+  function inspect(id: ArchiveFile) {
     if (!collection.discovered.includes(id)) return index(id)
     show(id, true)
     revealSelection()
-    if (!collection.viewed.includes(id) && !yard.preferences().reducedMotion && !document.hidden) film.start(id)
+    if (!collection.viewed.includes(id) && !yard.preferences().reducedMotion && !document.hidden) film.start(table.subject)
     else back.focus({ preventScroll: true })
   }
 
@@ -674,7 +697,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     dialog.showModal()
     film.enter()
     if (id) inspect(id)
-    else index(collection.highlight() ?? archiveIds[0])
+    else index(collection.highlight() ?? archiveFiles[0])
   }
 
   function close() {
@@ -716,7 +739,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
       get('[data-facts]').focus()
       get('[data-facts]').scrollIntoView({ block: 'end' })
     }
-    if (button?.matches('[data-film]')) film.start(selected)
+    if (button?.matches('[data-film]')) film.start(table.subject)
     if (button?.matches('[data-manual]')) {
       table.manual()
       get('[data-demo]').focus()
@@ -735,7 +758,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     roster.scrollLeft += event.deltaY * (event.deltaMode ? 30 : 1)
   }
   for (const [i, chip] of chips.entries()) {
-    const id = chip.dataset.file as ArchiveId
+    const id = chip.dataset.file as ArchiveFile
     function highlight() {
       if (dialog.dataset.view === 'index' && selected !== id) show(id, false)
     }

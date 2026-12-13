@@ -67,6 +67,8 @@ Scroll below the letter for the best-performing post and open the chronology. Ch
 
 **First visit.** From a new profile, enter the bunker and press **9**. The silhouettes have numbers until their first encounter. Back out, enter the station, then open the bunker with **F2** and press **9** again. The friendly aircraft pair is available even if you skipped the opening. The roster scrolls under the mouse wheel. An arrow key moves between files when a file button has focus. Opening a file clears its unread tab.
 
+**One crew file.** Staff any roof or the tower, or build an outpost. Open the [German crew file](prototype/station-crew.jpg). Switch examples beside the upgrade control. The model, manual, values and replay follow the example, and the same card stays selected. Deploy that crew elsewhere and confirm there is no second discovery notice. A fresh archive has ten silhouettes.
+
 **Return paths.** Try the same unit through the chapter cabinet and the mission briefing. In a paused yard, queue a placement and undo it. Its file should stay locked until you actually commit that order. Select a building, rotate the yard and choose a different speed. Visit the archive, then close back to the same selection, clock, order queue and caller. A pending radio question takes priority. The stand, cabinet and briefing explain why the archive is unavailable until you reply.
 
 **Models.** Tilt, rotate and zoom the pair. Press **Home** to fit both aircraft. Inspect each scout, then change a post through its available crews. A mastered capacity crew has a third operator. Compare that person's coat and face with the group. On a smaller display the paper scrolls independently of the model.
@@ -86,7 +88,7 @@ npm run build
 npm run test:browser -- tests/browser/archiveJourney.spec.ts
 ```
 
-**13 December 2026.** Both runs reached departure at 10:30 with 100 station points. All twelve captured checkpoint strings matched byte for byte and the same twelve roles appeared in the same order. The second run included visits from all three entry points at setup, during a tactical pause, after meeting new units and near departure. This run uses the water tower and one outpost. The current performance fixture uses two outposts and finishes wave nine on a different tick.
+**13 December 2026.** Both runs reached departure at 10:30 with 100 station points. All twelve captured checkpoint strings matched byte for byte and the same twelve encounters appeared in the same order. These unlock ten unit types. The second run included visits from all three entry points at setup, during a tactical pause, after meeting new units and near departure. This run uses the water tower and one outpost. The current performance fixture uses two outposts and finishes wave nine on a different tick.
 
 The separate resource check opened the archive 20 times and switched from the truck to the infantry each time. On every return the yard retained its original engine, WebGL context, listener count and camera state. No inspection scene or archive audio remained active. Chromium also exercised layouts at 375 × 667, 640 × 360, 1280 × 720 and 1920 × 1080. The narrow checks use touch emulation. A human listening review remains open.
 

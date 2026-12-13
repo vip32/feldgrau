@@ -1,6 +1,6 @@
 /** @file Publishes committed station encounters and briefly shows new files in the full yard HUD. */
 
-import { archiveRoles, archiveText, type ArchiveId } from '../content/archive'
+import { archiveRoles, archiveText, fileFor, type ArchiveFile } from '../content/archive'
 import type { Session } from '../simulation/session'
 import { archiveStamp } from './archiveStamp'
 import type { Collection } from './collection'
@@ -11,7 +11,7 @@ export function discovery(overlay: HTMLElement, session: Session, collection: Co
   const card = document.createElement('div')
   card.dataset.discovery = ''
   card.setAttribute('role', 'status')
-  const waiting: ArchiveId[][] = []
+  const waiting: ArchiveFile[][] = []
   let timer = 0
 
   function clear() {
@@ -51,15 +51,16 @@ export function discovery(overlay: HTMLElement, session: Session, collection: Co
     if (quiet && timer) clear()
     const events = session.drainEncounters()
     if (!events.length) return
-    const added = collection.merge(events.map(event => event.role))
-    if (quiet || !added.length) return
+    const added = new Set(collection.merge(events.map(event => event.role)))
+    if (quiet || !added.size) return
 
     // A single fast frame may contain several separate first sightings.
-    const groups = new Map<number, ArchiveId[]>()
+    const groups = new Map<number, ArchiveFile[]>()
     for (const { role, tick } of events) {
-      if (!added.includes(role)) continue
+      const file = fileFor(role)
+      if (!added.delete(file)) continue
       if (!groups.has(tick)) groups.set(tick, [])
-      groups.get(tick)!.push(role)
+      groups.get(tick)!.push(file)
     }
     waiting.push(...groups.values())
     if (!timer) showNext()

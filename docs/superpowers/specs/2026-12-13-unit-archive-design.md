@@ -8,7 +8,7 @@
 
 Give the player a reason to return to the operations room after meeting someone new at the station. A white hood in the snow should lead to a file where the player can turn the scout around, see the other four members of the squad and understand why that group overtook the others. German crews deserve the same attention as the vehicles and aircraft.
 
-The owner approved the twelve files, discovery through play, all three entry points and the connected desk, films and manual. The interactive studies tested the look with a sample of models and silent captions. They are disposable references. The [implementation](../../architecture.md#unit-archive) uses the station models and local audio. The [listening review](../../voices.md#unit-introductions) is still open. [Enhanced gameplay](../plans/2026-12-13-enhanced-gameplay.md) remains a separate proposal.
+The owner approved discovery through play, all three entry points and the connected desk, films and manual. On 13 December 2026 the owner asked for one entry per unit type. [Decision 60](../../decisions.md) combines the three German crew files from the original release. The interactive studies tested the look with a sample of models and silent captions. They are disposable references. The [implementation](../../architecture.md#unit-archive) uses the station models and local audio. The [listening review](../../voices.md#unit-introductions) is still open. [Enhanced gameplay](../plans/2026-12-13-enhanced-gameplay.md) remains a separate proposal.
 
 ## Approaches
 
@@ -43,13 +43,11 @@ Switching files stops the previous sound, captions and animation. Leaving film o
 
 ## Station collection and discovery
 
-The approved first release covers **12 files**. A file represents a role. Repeated appearances, route changes, duplicate aircraft, uniform variations and upgrades belong to that file. Keep the train, platform civilians, buildings, future armies and future chapters outside this first roster.
+The overview contains **ten files**. Each file represents a unit type. The German crew has three examples within a single file, retaining all twelve model scenes, introductions and manual exercises across both sides. Repeated appearances, route changes, duplicate aircraft, uniform variations and upgrades belong to that file. Keep the train, platform civilians, buildings, future armies and future chapters outside this first roster.
 
 | Side | File | First qualifying encounter |
 | --- | --- | --- |
-| German | Roof crew | Staff the store, depot or workshop. |
-| German | Outpost crew | Build any of the four yard posts. |
-| German | Water tower crew | Staff the tower. Show its gallery and applicable crew variants. |
+| German | Gun crew | Staff the store, depot, workshop or water tower, or build any yard post. The first placement unlocks all three examples. |
 | German | Mobile reserve | Commit the first reserve dispatch. |
 | German | Stuka pair | Enter the station for play. The arrival belongs to that mission even if the opening film was skipped. |
 | Soviet | Infantry | First regular group enters play, including passengers who dismount. |

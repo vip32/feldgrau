@@ -1,7 +1,7 @@
 /** @file Formats the yard's mission controls, railway timetable and briefing. */
 
 import { de, objectiveText } from '../content/de'
-import { archiveText, type ArchiveId } from '../content/archive'
+import { archiveText, type ArchiveFile } from '../content/archive'
 import { dossierText } from '../content/dossier'
 import { openingText } from '../content/opening'
 import { story as text } from '../content/story'
@@ -51,7 +51,7 @@ export function schedule(arrival: number) {
 const closeButton = `<form method="dialog"><button aria-label="${de.close}">${icon('close')}</button></form>`
 export const recovery = `<button data-play="retry">${de.load}</button><button data-play="restart">${de.restart}</button>`
 
-function archiveLink(id: ArchiveId, label: string) {
+function archiveLink(id: ArchiveFile, label: string) {
   return `<button data-archive="${id}" aria-haspopup="dialog" aria-controls="archive"
     aria-label="${archiveText.title} · ${label}">${label}</button>`
 }

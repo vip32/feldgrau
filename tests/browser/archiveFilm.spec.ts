@@ -42,12 +42,27 @@ test('discovery and focus wait for Enter, then all three captions play once whil
   await expect(file).toBeFocused()
   await expect(page.locator('#archive')).toHaveAttribute('data-view', 'index')
   expect(await record(page)).toMatchObject({ discovered: ['stuka'], read: [], viewed: [] })
+  // A slow renderer can advance a whole shot between two Playwright calls.
+  // Start collecting visible captions in the page before the film can start.
+  const projection = await page.locator('#archive .legend p').evaluateHandle((line, key) => {
+    const beats: string[] = []
+    let first: unknown
+    const observer = new MutationObserver(() => {
+      if (!line.textContent || !line.checkVisibility({ visibilityProperty: true })) return
+      if (!beats.length) first = JSON.parse(localStorage.getItem(key)!)
+      beats.push(line.textContent)
+    })
+    observer.observe(line, { childList: true })
+    return () => {
+      observer.disconnect()
+      return { beats, first }
+    }
+  }, key)
   await file.press('Enter')
-  const line = page.locator(caption)
-  await expect(line).toBeVisible()
-  expect(await record(page)).toMatchObject({ read: ['stuka'], viewed: [] })
-  for (const beat of films.stuka.beats) await expect(line).toHaveText(beat)
   await expect(page.locator(replay)).toBeVisible()
+  const { beats, first } = await projection.evaluate(finish => finish())
+  expect(beats).toEqual(films.stuka.beats)
+  expect(first).toMatchObject({ read: ['stuka'], viewed: [] })
   expect((await record(page)).viewed).toEqual(['stuka'])
   await page.locator('#archive [data-index]').click()
   await expect(file).toBeFocused()
@@ -81,7 +96,7 @@ test('reduced motion starts at the transcript and ordered stills restore the ins
   await room(page, 'tower')
   const mix = await observeMix(page)
   await page.keyboard.press('9')
-  await page.locator('#archive [data-file="tower"]').click()
+  await page.locator('#archive [data-file="crew"]').click()
   const stage = page.locator('#archive .stage')
   await expect(page.locator(replay)).toBeVisible()
   const transcript = page.locator('#archive [data-transcript]')

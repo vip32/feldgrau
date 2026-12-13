@@ -4,7 +4,9 @@ import { localBuild } from './wave.mjs'
 import { verifyCache } from './guards.mjs'
 import { summarize } from './stats.mjs'
 
-const ids = ['roof', 'outpost', 'tower', 'reserve', 'stuka', 'line', 'runner', 'guard', 'truck', 'car', 'tank', 'flight']
+const otherUnits = ['reserve', 'stuka', 'line', 'runner', 'guard', 'truck', 'car', 'tank', 'flight']
+const ids = ['roof', 'outpost', 'tower', ...otherUnits]
+const files = ['crew', ...otherUnits]
 
 /** Return active frame statistics in milliseconds. Reject incomplete visits or unexpected idle draws. */
 export function validateViewer(visit) {
@@ -207,8 +209,9 @@ export async function benchmarkArchive(browser, assets, viewport, configure) {
       await page.keyboard.press('F2')
       await page.locator('[data-object="archive"]').waitFor()
       await open()
-      const unlocked = await page.locator('#archive [data-file]:not([data-locked])').count()
-      if (unlocked !== ids.length) throw new Error('Expected the complete collection')
+      const unlocked = await page.locator('#archive [data-file]:not([data-locked])').evaluateAll(nodes =>
+        nodes.map(node => node.dataset.file))
+      if (unlocked.join() !== files.join()) throw new Error('Expected one entry per unit type')
 
       const { loadMs: firstMs } = await page.evaluate(change, { id: 'line' })
       const viewerLoad = await page.evaluate(scriptTransfers, load.scripts)

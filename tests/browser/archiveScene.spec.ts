@@ -1,7 +1,7 @@
 /** @file Exercise the lazy turntable on the production WebGL canvas and its three return paths. */
 
 import { expect, test, type Page } from '@playwright/test'
-import { archiveIds, archiveNotes, archiveRoles, type ArchiveId } from '../../src/content/archive'
+import { fileFor, archiveIds, archiveNotes, archiveRoles, type ArchiveId } from '../../src/content/archive'
 import { de } from '../../src/content/de'
 
 const stage = '#archive .stage'
@@ -28,12 +28,14 @@ async function visit(page: Page, destination = 'bunker') {
 }
 
 async function inspect(page: Page, id: ArchiveId) {
-  await page.locator('#archive [data-file="' + id + '"]').click()
+  const file = fileFor(id)
+  await page.locator('#archive [data-file="' + file + '"]').click()
+  if (file === 'crew') await page.locator('#archive [data-example]').selectOption(id)
   const model = page.locator(stage)
   await expect(model).toHaveAttribute('data-subject', id)
   await expect(model).toHaveAttribute('data-state', 'ready')
   await expect(model.locator('#yard[inert]')).toBeVisible()
-  await expect(page.locator('#archive .sheet')).toContainText(archiveRoles[id].name)
+  await expect(page.locator('#archive .sheet')).toContainText(archiveRoles[fileFor(id)].name)
   for (const note of archiveNotes[id]) await expect(page.locator('#archive .sheet')).toContainText(note)
 }
 
@@ -255,7 +257,7 @@ test('all six groups open in context, show individual members and recover the sa
   const model = page.locator(stage)
   for (const id of ['line', 'runner', 'guard', 'roof', 'outpost', 'tower'] as const) {
     await inspect(page, id)
-    const squad = archiveRoles[id].side === 'soviet'
+    const squad = archiveRoles[fileFor(id)].side === 'soviet'
     await expect(model).toHaveAttribute('data-portrait', 'group')
     await expect(page.locator('#archive [data-member]')).toHaveCount(squad ? 6 : 2)
     await expect(page.locator('#archive [data-configuration] option')).toHaveCount(squad ? 0 : id === 'roof' ? 5 : 7)

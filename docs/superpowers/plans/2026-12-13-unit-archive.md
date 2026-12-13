@@ -4,6 +4,8 @@
 
 **Goal:** Let players discover twelve German and Soviet roles in the station, then return to the operations room to inspect, hear and understand each one.
 
+**Follow-up on 13 December 2026.** [Decision 60](../../decisions.md) supersedes the original file count in this completed plan. The [current overview](../../station-review.md#explore-the-collection) groups the twelve encounters into ten unit types.
+
 **Architecture:** The mission reports encounters through a short-lived session buffer. A separate local collection and one modal viewer serve the table, cabinet and briefing. The viewer borrows the existing Babylon engine and canvas while the yard sleeps.
 
 **Tech Stack:** Strict TypeScript, Babylon.js 9.39.0, WebGL 2, native HTML dialogs, Vite, Vitest and Playwright.

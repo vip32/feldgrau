@@ -29,7 +29,7 @@ The same Linux laptop ran both builds in visible Chromium 159.0.8154.58 with a C
 
 ## Inspection
 
-[Archive](../../tools/benchmark/archive.mjs) unlocks the twelve files in its own temporary browser profile. It enters the station, enables sound and opens the stand with **F2**, **9**. The modal uses a smaller drawing surface inside the 720p page. The test counts a rendered frame when the shared WebGL context clears its color buffer. The buffer dimensions come from the active model or film. The test rotates each miniature for four seconds and plays a nine-second film with narration. The idle check counts draws with a stationary truck for two seconds.
+[Archive](../../tools/benchmark/archive.mjs) seeds all twelve encounter IDs in a temporary browser profile. These measurements predate [decision 60](../decisions.md). The current runner checks ten distinct unit types after grouping the three crew examples. It enters the station, enables sound and opens the stand with **F2**, **9**. The modal uses a smaller drawing surface inside the 720p page. The test counts a rendered frame when the shared WebGL context clears its color buffer. The buffer dimensions come from the active model or film. The test rotates each miniature for four seconds and plays a nine-second film with narration. The idle check counts draws with a stationary truck for two seconds.
 
 | View | Cache | Buffer | Intervals | FPS | P95 ms | Worst ms | Over 50 ms |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |

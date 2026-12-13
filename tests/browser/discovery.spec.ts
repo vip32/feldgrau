@@ -1,7 +1,7 @@
 /** @file Checks station discoveries, quiet checkpoint recovery and first-sighting notices in Chromium. */
 
 import { expect, test, type Page } from '@playwright/test'
-import { archiveRoles, archiveText } from '../../src/content/archive'
+import { archiveRoles } from '../../src/content/archive'
 import { ticksPerSecond } from '../../src/simulation/run'
 import { Session } from '../../src/simulation/session'
 
@@ -70,7 +70,7 @@ test('direct entry awards the pair once and leaves the yard and subtitles usable
   await page.keyboard.press('z')
   await page.locator('[data-site-choice="store"]').click()
   await page.locator('[data-issue="occupy"]').click()
-  await expect(card).toContainText(archiveRoles.roof.name)
+  await expect(card).toContainText(archiveRoles.crew.name)
   expect(await ids(page)).toEqual(['stuka', 'roof'])
   await page.keyboard.press('p')
   await expect(card).toHaveCount(0)
@@ -95,7 +95,7 @@ test('bunker visits and a replayed title film cannot award the pair', async ({ p
   await expect.poll(() => ids(page)).toEqual(['stuka'])
 })
 
-test('only applied reservations count and simultaneous roles share one localized notice', async ({ page }) => {
+test('only applied reservations count and simultaneous crew deployments produce one notice', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await start(page)
   await page.keyboard.press('v')
@@ -110,7 +110,7 @@ test('only applied reservations count and simultaneous roles share one localized
   await page.keyboard.press('Escape')
   await expect(page.locator('#yard')).toBeFocused()
   await page.keyboard.press('v')
-  await expect(page.locator(notice)).toHaveText('2 ' + archiveText.discoveries)
+  await expect(page.locator(notice)).toContainText(archiveRoles.crew.name)
   expect(await page.locator(notice).count()).toBe(1)
   await expect(page.locator('#yard')).toBeFocused()
   expect(await ids(page)).toEqual(['stuka', 'roof', 'tower'])

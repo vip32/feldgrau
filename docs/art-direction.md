@@ -66,7 +66,7 @@ The fixed elevated illustration keeps the lamp, table and nine brass markers in 
 | 6 | Desk lamp | Open the shared settings, including the red route switch. |
 | 7 | Letter tray | Read the station master's first letter, then the outcome letter and report after the mission. |
 | 8 | Projector | Return to the title for the film, load the checkpoint or confirm a fresh start. |
-| 9 | Miniature stand | Inspect the twelve station files. New discoveries place a miniature on the stand. |
+| 9 | Miniature stand | Inspect the ten unit types. The German crew has one silhouette across its three examples. New discoveries place a miniature on the stand. |
 
 Only the current station is selectable. The wider campaign, additional archives and persistent correspondence remain proposals. The map is a stylized chapter selection screen. Its borders and geography are illustrative.
 

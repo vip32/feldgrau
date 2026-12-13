@@ -788,7 +788,7 @@ By default the browser suite uses headless Chromium with software rendering. On 
 
 ## Unit archive
 
-The owner approved the [station design](superpowers/specs/2026-12-13-unit-archive-design.md) and its [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) on 13 December 2026. A separate [local collection](../src/ui/collection.ts) stores three ordered sets of [file IDs](../src/content/archive.ts) in `feldgrau.stalingrad.units`. Discovery unlocks an entry. Opening it clears its unread tab. Finishing or skipping its film controls later autoplay. A highlight alone changes none of these. Inaccessible storage keeps the collection in the current page. The archive reports persistence trouble independently of mission saving. Before writing, it reads the latest record and merges earlier discoveries and viewing flags from other tabs in saved order. This protects successive edits from stale pages. Simultaneous writers still share the browser's non-transactional local storage.
+The owner approved the [station design](superpowers/specs/2026-12-13-unit-archive-design.md) and its [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) on 13 December 2026. A separate [local collection](../src/ui/collection.ts) stores three ordered sets of [encounter IDs](../src/content/archive.ts) in `feldgrau.stalingrad.units`. Discovery unlocks an entry. Opening it clears its unread tab. Finishing or skipping its film controls later autoplay. A highlight alone changes none of these. Inaccessible storage keeps the collection in the current page. The archive reports persistence trouble independently of mission saving. Before writing, it reads the latest record and merges earlier discoveries and viewing flags from other tabs in saved order. This protects successive edits from stale pages. Simultaneous writers still share the browser's non-transactional local storage.
 
 ```mermaid
 flowchart TD
@@ -803,7 +803,10 @@ flowchart TD
     Live["Committed orders and mission events"] --> Discover["Collect first encounters"]
     Replay["Replay candidates"] -->|Validated mission entered| Discover
     Discover --> Collection["Separate local collection with in-memory fallback"]
-    Collection --> Index
+    Collection --> Types["Group twelve encounters into ten unit types"]
+    Types --> Index
+    Inspector -->|Crew file| Examples["Roof, outpost or tower example"]
+    Examples --> Scene
     Inspector -->|Read and viewed flags| Collection
 ```
 
@@ -811,7 +814,9 @@ flowchart TD
 
 A temporary replay can gather the same evidence, but only a successful byte-for-byte reconstruction exposes it through `takeRestored()`. Current events go through `drainEncounters()`. Each drain consumes its own list once. Collection writes never enter the command log.
 
-[Discovery](../src/ui/discovery.ts) adds the friendly pair on station entry, then silently merges validated history. Live events are grouped by tick for a brief notice. The browser remembers new entries even when the reduced HUD, story decision, lobby or closing sequence suppresses the overlay. Replaying a title scene has no effect on the collection.
+[Discovery](../src/ui/discovery.ts) adds the friendly pair on station entry, then silently merges validated history. The collection maps each encounter to a unit type before the HUD groups new files by tick. The first crew encounter produces one notice, even if several placements commit together. The browser remembers new entries even when the reduced HUD, story decision, lobby or closing sequence suppresses the overlay. Replaying a title scene has no effect on the collection.
+
+**One crew file.** The version 1 record retains each actual placement category in encounter order. The collection groups the discovered, read and viewed lists independently. A read or watched mark on any previously discovered crew example applies to the shared file. New marks use the first encountered example. Opening another example never adds a placement. Existing profiles need no storage rewrite.
 
 The [modal viewer](../src/ui/archive.ts) keeps the stand, cabinet or briefing in place below the native dialog. A general link highlights a file. A briefing link to a known role opens it directly. The strip changes its highlight without loading a model or consuming the unread marker. Pointer hover leaves the strip in place. Arrow keys move between files and the mouse wheel scrolls the strip on small screens.
 
@@ -841,7 +846,7 @@ stateDiagram-v2
 
 [Subjects](../src/presentation/archiveSubject.ts) own their local nodes and materials. Replacing a model releases those resources. Closing also disposes the temporary scene. A generation counter rejects late imports. If the scene fails, the document, retry and close controls remain available. Reset projects every transformed mesh bound into the camera plane and fits the larger extent with padding. The live lens starts at 30° and stays between 12° and 75° during a drag. Zoom runs from the fitted view to 3×. For aircraft it shifts towards the nearer fuselage. A failed shader link evicts just that effect. In Babylon 9.39 a synchronous link failure can leave a cached program with no owning effect. The [retry path](../src/presentation/archiveScene.ts) also clears this orphan. Repeat the [pixel recovery test](../tests/browser/archiveScene.spec.ts) in software Chromium and on hardware when upgrading Babylon.
 
-A [selection](../src/presentation/archiveSubject.ts) identifies the role, crew upgrade, mastery and optional member number. A missing member means the whole group. [Personnel](../src/presentation/archivePeople.ts) reuse the [yard outfit colours](../src/presentation/infantry.ts), [five-figure formations](../src/presentation/squadMotion.ts) and [post positions](../src/presentation/defenses.ts). The archive builds separate [jointed figures](../src/presentation/archiveFigure.ts) only for the current selection. The simulation owns no portraits, animation clock or drawing resources. The location of an operator within the group determines the coat and facial variation when viewed alone.
+A [selection](../src/presentation/archiveSubject.ts) identifies the model example, crew upgrade, mastery and optional member number. The crew file opens with the first example encountered. Switching examples updates the available upgrades, game values, drawings, exercise, transcript and replay. A compatible upgrade and member stay selected. If the upgrade is unavailable the base configuration takes its place. A missing member means the whole group. [Personnel](../src/presentation/archivePeople.ts) reuse the [yard outfit colours](../src/presentation/infantry.ts), [five-figure formations](../src/presentation/squadMotion.ts) and [post positions](../src/presentation/defenses.ts). The archive builds separate [jointed figures](../src/presentation/archiveFigure.ts) only for the current selection. The simulation owns no portraits, animation clock or drawing resources. The location of an operator within the group determines the coat and facial variation when viewed alone.
 
 The optional [Enhanced gameplay proposal](superpowers/plans/2026-12-13-enhanced-gameplay.md) would share visual assets only. Measure its cost separately from the [existing presets](#graphics-presets) against the [technical targets](technical-design.md#performance-targets).
 
@@ -885,6 +890,8 @@ flowchart TD
 ```
 
 [Voice production](voices.md#unit-introductions) describes synthesis, rights and mix checks. Turning sound on during a projection starts the narration and music at the current film time. If the browser cannot seek to that position, the transcript opens and the player can replay from the beginning. A visibility change cancels pending speech and cuts the score. Closing the archive releases its sound resources. The chapter radio and the projection use separate lifetimes.
+
+The [film test](../tests/browser/archiveFilm.spec.ts) observes visible caption changes in the page before pressing Enter. It compares all three lines in order after the desk returns, so a slow test runner can still check the opening shot and the collection flags at that moment.
 
 ## Planned mission architecture
 

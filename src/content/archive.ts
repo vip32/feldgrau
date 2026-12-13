@@ -2,11 +2,18 @@
 
 import { de } from './de'
 
-export const archiveIds = [
-  'roof', 'outpost', 'tower', 'reserve', 'stuka',
-  'line', 'runner', 'guard', 'truck', 'car', 'tank', 'flight',
-] as const
+// Keep the encounter and media keys stable for older collections.
+export const crewExamples = ['roof', 'outpost', 'tower'] as const
+const otherUnits = ['reserve', 'stuka', 'line', 'runner', 'guard', 'truck', 'car', 'tank', 'flight'] as const
+export const archiveIds = [...crewExamples, ...otherUnits] as const
+export const archiveFiles = ['crew', ...otherUnits] as const
 export type ArchiveId = typeof archiveIds[number]
+export type ArchiveFile = typeof archiveFiles[number]
+
+/** Map station encounters and model examples to the single file for their unit type. */
+export function fileFor(id: ArchiveId): ArchiveFile {
+  return id === 'roof' || id === 'outpost' || id === 'tower' ? 'crew' : id
+}
 
 export const archiveText = {
   title: 'Einheitenarchiv',
@@ -23,6 +30,7 @@ export const archiveText = {
   seen: 'Gesichtet',
   behavior: 'Im Einsatz',
   base: 'Grundausstattung',
+  sites: { roof: 'Dach', outpost: 'Außenposten', tower: 'Wasserturm' },
   group: 'Gruppe',
   figure: 'Figur',
   figures: 'Einzelfiguren',
@@ -54,9 +62,7 @@ export const archiveText = {
 } as const
 
 export const archiveRoles = {
-  roof: { side: 'german', category: 'personnel', name: 'Dachbesatzung' },
-  outpost: { side: 'german', category: 'personnel', name: 'Besatzung am Außenposten' },
-  tower: { side: 'german', category: 'personnel', name: 'Besatzung am Wasserturm' },
+  crew: { side: 'german', category: 'personnel', name: 'Geschütztrupp' },
   reserve: { side: 'german', category: 'vehicles', name: de.reserve },
   stuka: { side: 'german', category: 'aircraft', name: 'Stuka-Paar' },
   line: { side: 'soviet', category: 'personnel', name: de.line },
@@ -66,17 +72,19 @@ export const archiveRoles = {
   car: { side: 'soviet', category: 'vehicles', name: de.car },
   tank: { side: 'soviet', category: 'vehicles', name: de.tank },
   flight: { side: 'soviet', category: 'aircraft', name: de.flights },
-} as const satisfies Record<ArchiveId, {
+} as const satisfies Record<ArchiveFile, {
   side: keyof typeof archiveText.sides
   category: keyof typeof archiveText.categories
   name: string
 }>
 
-/** In-world file labels, recognition notes and roles for the station roster. */
+const crewIdentity = ['Verteidigung', 'Feldgraue Mäntel und dunkle Stahlhelme.'] as const
+
+/** Unit identity and recognition cues stay fixed while the example explains local differences. */
 export const archiveNotes = {
-  roof: ['Gebäudewache', 'Feldgraue Mäntel über der Dachkante.', 'Erst die Wache auf dem Dach schützt den Bahnhof. Der Ausbau bestimmt ihre Aufgabe.'],
-  outpost: ['Hofwache', 'Ein niedriger Stand zwischen Sandsäcken.', 'Im offenen Hof hält die Besatzung mehr Druck aus als eine Dachwache.'],
-  tower: ['Beobachtung', 'Eine schmale Galerie hoch über den Gleisen.', 'Der Turm lässt sich für den Luftschutz ausbauen. Dann deckt die Wache andere Posten.'],
+  roof: [...crewIdentity, 'Der Trupp hält die Zugänge zum Bahnhof. Auf dem Dach übernimmt er die Gebäudewache.'],
+  outpost: [...crewIdentity, 'Am Außenposten hält der Trupp mehr Druck aus als auf dem Dach.'],
+  tower: [...crewIdentity, 'Mit dem Ausbau für den Luftschutz deckt der Trupp vom Turm aus andere Posten.'],
   reserve: ['Verstärkung', 'Ein offener Stabswagen mit zwei Männern.', 'Die Reserve hilft an einem von vier Plätzen im Hof. Jeder weitere Wechsel kostet nur Fahrzeit.'],
   stuka: ['Verbindung', 'Zwei versetzte Silhouetten mit geknickten Flügeln.', 'Das Paar begleitet den Zug. In der vierten Welle übermittelt die Besatzung einen Funkspruch vom Nebengleis.'],
   line: ['Fußtrupp', 'Braune Steppjacken und dunkle Mützen.', 'Fünf Männer ziehen gemeinsam zum Bahnhofstor. Der ganze Trupp teilt sich einen Balken.'],

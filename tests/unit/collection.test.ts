@@ -1,7 +1,7 @@
 /** @file Checks station file selection and persistence independently of mission saves. */
 
 import { beforeEach, expect, test, vi } from 'vitest'
-import { archiveIds, archiveRoles } from '../../src/content/archive'
+import { archiveFiles, archiveIds, archiveRoles, fileFor } from '../../src/content/archive'
 import { openCollection } from '../../src/ui/collection'
 
 const key = 'feldgrau.stalingrad.units'
@@ -19,22 +19,55 @@ beforeEach(() => {
   }
 })
 
-test('the station index groups the twelve files by side and type', () => {
-  expect(archiveIds).toEqual(['roof', 'outpost', 'tower', 'reserve', 'stuka', 'line', 'runner', 'guard', 'truck', 'car', 'tank', 'flight'])
-  expect(archiveIds.filter(id => archiveRoles[id].side === 'german')).toEqual(['roof', 'outpost', 'tower', 'reserve', 'stuka'])
-  expect(archiveIds.filter(id => archiveRoles[id].category === 'personnel')).toEqual(['roof', 'outpost', 'tower', 'line', 'runner', 'guard'])
-  expect(archiveIds.filter(id => archiveRoles[id].category === 'vehicles')).toEqual(['reserve', 'truck', 'car', 'tank'])
-  expect(archiveIds.filter(id => archiveRoles[id].category === 'aircraft')).toEqual(['stuka', 'flight'])
+test('the twelve encounter records form ten unit types, grouped by side and category', () => {
+  expect(archiveIds).toHaveLength(12)
+  expect([...new Set(archiveIds.map(fileFor))]).toEqual(archiveFiles)
+  expect(archiveFiles).toEqual(['crew', 'reserve', 'stuka', 'line', 'runner', 'guard', 'truck', 'car', 'tank', 'flight'])
+  expect(archiveFiles.filter(id => archiveRoles[id].side === 'german')).toEqual(['crew', 'reserve', 'stuka'])
+  expect(archiveFiles.filter(id => archiveRoles[id].category === 'personnel')).toEqual(['crew', 'line', 'runner', 'guard'])
+  expect(archiveFiles.filter(id => archiveRoles[id].category === 'vehicles')).toEqual(['reserve', 'truck', 'car', 'tank'])
+  expect(archiveFiles.filter(id => archiveRoles[id].category === 'aircraft')).toEqual(['stuka', 'flight'])
+})
+
+test('one crew tab and introduction survive later deployments and a reload', () => {
+  const c = openCollection(() => storage)
+  expect(c.merge(['tower', 'line', 'roof'])).toEqual(['crew', 'line'])
+  expect(c.highlight()).toBe('line')
+  expect(c.subject('crew')).toBe('tower')
+  expect(c.open('crew')).toBe(true)
+  c.markViewed('crew')
+  expect(c.merge(['outpost'])).toEqual([])
+  const restored = openCollection(() => storage)
+  expect(restored.discovered).toEqual(['crew', 'line'])
+  expect(restored.highlight()).toBe('line')
+  expect(restored.read).toEqual(['crew'])
+  expect(restored.viewed).toEqual(['crew'])
+  expect(JSON.parse(storage.getItem(key)!)).toMatchObject({
+    discovered: ['tower', 'line', 'roof', 'outpost'], read: ['tower'], viewed: ['tower'],
+  })
+})
+
+test('a read or viewed crew example counts for the whole file in an existing collection', () => {
+  const raw = JSON.stringify({ version: 1, discovered: ['outpost', 'tower', 'roof'], read: ['tower'], viewed: ['roof'] })
+  storage.setItem(key, raw)
+  const c = openCollection(() => storage)
+  expect(c.discovered).toEqual(['crew'])
+  expect(c.read).toEqual(['crew'])
+  expect(c.viewed).toEqual(['crew'])
+  expect(c.subject('crew')).toBe('outpost')
+  c.open('crew')
+  c.markViewed('crew')
+  expect(storage.getItem(key)).toBe(raw)
 })
 
 test('an unread file survives highlighting and reopening the collection', () => {
   const c = openCollection(() => storage)
   expect(c.highlight()).toBeNull()
-  expect(c.merge(['line', 'tower', 'line'])).toEqual(['line', 'tower'])
-  expect(c.highlight()).toBe('tower')
+  expect(c.merge(['line', 'tower', 'line'])).toEqual(['line', 'crew'])
+  expect(c.highlight()).toBe('crew')
   expect(c.read).toEqual([])
   expect(c.open('tank')).toBe(false)
-  expect(c.open('tower')).toBe(true)
+  expect(c.open('crew')).toBe(true)
   expect(openCollection(() => storage).highlight()).toBe('line')
   expect(c.viewed).toEqual([])
 })
@@ -55,21 +88,21 @@ test('only new discoveries, reads and viewed introductions change the record', (
   const writes = vi.spyOn(storage, 'setItem')
   const c = openCollection(() => storage)
   c.merge([])
-  c.open('tower')
-  c.markViewed('tower')
+  c.open('crew')
+  c.markViewed('crew')
   expect(writes).not.toHaveBeenCalled()
   c.merge(['stuka', 'roof'])
   expect(c.merge(['roof', 'stuka'])).toEqual([])
-  c.open('roof')
-  c.open('roof')
-  c.markViewed('roof')
-  c.markViewed('roof')
+  c.open('crew')
+  c.open('crew')
+  c.markViewed('crew')
+  c.markViewed('crew')
   expect(writes).toHaveBeenCalledTimes(3)
   expect(storage.length).toBe(1)
   expect(JSON.parse(storage.getItem(key)!)).toEqual({
     version: 1, discovered: ['stuka', 'roof'], read: ['roof'], viewed: ['roof'],
   })
-  expect(openCollection(() => storage).viewed).toEqual(['roof'])
+  expect(openCollection(() => storage).viewed).toEqual(['crew'])
 })
 
 test.each(['{', 'null', '{"version":2,"discovered":["line"]}', '{"version":1,"discovered":"line"}'])(
@@ -80,7 +113,7 @@ test.each(['{', 'null', '{"version":2,"discovered":["line"]}', '{"version":1,"di
     expect(c.discovered).toEqual([])
     expect(storage.getItem(key)).toBe(raw)
     c.merge(['roof'])
-    expect(openCollection(() => storage).discovered).toEqual(['roof'])
+    expect(openCollection(() => storage).discovered).toEqual(['crew'])
   },
 )
 
@@ -90,9 +123,9 @@ test('stored IDs are deduplicated in encounter order and flags require a valid d
     read: ['line', 'tank', 'line', 'tower'], viewed: ['truck', 'unknown', 'tower', 'tower'],
   }))
   const c = openCollection(() => storage)
-  expect(c.discovered).toEqual(['tower', 'line', 'guard'])
-  expect(c.read).toEqual(['line', 'tower'])
-  expect(c.viewed).toEqual(['tower'])
+  expect(c.discovered).toEqual(['crew', 'line', 'guard'])
+  expect(c.read).toEqual(['line', 'crew'])
+  expect(c.viewed).toEqual(['crew'])
   expect(c.merge(['tower', 'tank', 'guard'])).toEqual(['tank'])
   expect(c.highlight()).toBe('tank')
 })
@@ -114,7 +147,7 @@ test('a failed read does not overwrite previously stored files', () => {
   const c = openCollection(() => storage)
   c.merge(['roof'])
   expect(c.persistent).toBe(false)
-  expect(c.discovered).toEqual(['roof'])
+  expect(c.discovered).toEqual(['crew'])
   expect(openCollection(() => storage).discovered).toEqual(['line'])
 })
 

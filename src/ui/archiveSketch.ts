@@ -1,6 +1,6 @@
 /** @file A cut-paper exercise with a reusable ink layer and moving silhouettes. */
 
-import { archiveRoles, archiveText as text, type ArchiveId } from '../content/archive'
+import { archiveRoles, fileFor, archiveText as text, type ArchiveId } from '../content/archive'
 import { de } from '../content/de'
 import { demo, type DemoFrame } from '../presentation/archiveDemo'
 import { archiveStamp } from './archiveStamp'
@@ -26,7 +26,7 @@ function token(id: ArchiveId) {
     return '<path d="M-9-9h18v1.7H-9z"/>' + group
   }
   const tilt = id === 'stuka' || id === 'flight' ? 90 : 0
-  return `<g transform="rotate(${tilt})"><svg x="-10" y="-6" width="20" height="12">${archiveStamp(id)}</svg></g>`
+  return `<g transform="rotate(${tilt})"><svg x="-10" y="-6" width="20" height="12">${archiveStamp(fileFor(id))}</svg></g>`
 }
 
 /** Build the page once. The last pose always contains the complete cast. */
@@ -85,7 +85,7 @@ export function exercise(panel: HTMLElement, id: ArchiveId, finish: (failed: boo
       const beat = Math.min(2, Math.floor(seconds / 2))
       const frame = demo(id, still ? beat * 3 : seconds)
       const { upgrade } = frame.selection
-      const { side, category } = archiveRoles[id]
+      const { side, category } = archiveRoles[fileFor(id)]
       const crew = side === 'german' && category === 'personnel'
       const variant = crew ? ' · ' + (upgrade ? de[upgrade] : text.base) : ''
       const caption = `${text.example} ${beat + 1}/3${variant} · ${frame.label}`
