@@ -119,6 +119,8 @@ On 12 December 2026 we captured the [briefing](../prototype/station-brief.jpg), 
 
 [Cut-paper silhouettes](../../src/ui/archiveStamp.ts) identify twelve station roles in the discovery cards, on the miniature stand and in the index. They are original SVG paths drawn for this game from the roster and its existing visual cues. They use plain profiles of winter coats, cars and aircraft to keep locked files anonymous. They are illustrations for play, with no attempt at historical dimensions or insignia.
 
+The [original brass stand](../../src/presentation/archivePlinth.ts) and [cool and warm lighting](../../src/presentation/archive.frag) frame [station miniatures](../../src/presentation/archiveMachines.ts). The vehicle bodies and aircraft use the game's existing procedural geometry in new local arrangements. The marks are fictional. The perspective, scale and finishes aid recognition in the game and do not establish historical specifications.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

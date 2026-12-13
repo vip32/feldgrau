@@ -810,6 +810,28 @@ The [modal viewer](../src/ui/archive.ts) keeps the stand, cabinet or briefing in
 
 [Controls](../src/ui/controls.ts) give an unanswered story transmission priority. While the viewer is open they skip the mission and room branches of the existing frame loop, silence battlefield audio and block their shortcuts. Closing restores focus, scrolling, the camera transition and its prior clock. The mission never receives a pause command, so the existing speed, paused orders and undo remain intact.
 
+### Inspection surface
+
+The index needs just HTML and SVG. The first deliberate inspection imports the [turntable](../src/presentation/archiveScene.ts). One [yard engine](../src/presentation/scene.ts) supplies one WebGL context to both scenes. The original canvas moves into the topmost dialog, inert under a separate surface that handles pointer, touch, wheel and keyboard input. Its parent, sibling position and inert state are restored on exit. The ordinary frame scheduler dispatches to a single owner at a time.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Index : General link
+    [*] --> Loading : Known file
+    Index --> Loading : Open
+    Loading --> Inspect : Current load draws
+    Loading --> Readable : Renderer unavailable
+    Readable --> Loading : Retry
+    Inspect --> Loading : Replace subject
+    Inspect --> Index : Release scene
+    Loading --> Index : Cancel pending work
+    Index --> [*] : Close
+    Inspect --> [*] : Restore canvas and caller
+    Readable --> [*] : Close
+```
+
+[Subjects](../src/presentation/archiveSubject.ts) own their local nodes and materials. Replacing a model releases those resources. Closing also disposes the temporary scene. A generation counter rejects late imports. If the scene fails, the document, retry and close controls remain available. Reset projects every transformed mesh bound into the camera plane and fits the larger extent with padding. The live lens starts at 30° and stays between 12° and 75° during a drag. Zoom runs from the fitted view to 3×.
+
 The optional [Enhanced gameplay proposal](superpowers/plans/2026-12-13-enhanced-gameplay.md) would share visual assets only. Measure its cost separately from the [existing presets](#graphics-presets) against the [technical targets](technical-design.md#performance-targets).
 
 ## Planned mission architecture

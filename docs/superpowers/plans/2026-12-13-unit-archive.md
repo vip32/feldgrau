@@ -174,7 +174,7 @@ test('the ninth object returns to the stand', async ({page}) => {
 
 **Interfaces** · Add `yard.createArchiveScene(): Scene` on the existing engine. Define `Selection = {id: ArchiveId, member: number | null, upgrade: Post['upgrade'], mastered: boolean}` and `Orbit = {yaw: number, elevation: number, zoom: number}` in `archiveSubject.ts`. `buildSubject(scene: Scene, selection: Selection): Subject` returns `{root: TransformNode, sample(seconds: number): void, dispose(): void}`. `archiveScene(scene: Scene, host: HTMLElement)` exposes `show(selection: Selection): Promise<void>`, `resize(): void`, `draw(ms: number): void`, `orbit: Orbit` and `dispose(): void`.
 
-- [ ] Use a Babylon NullEngine named `engine` with a single `scene` and measured DOM stub `host` and a browser test for actual pixels. Cover each vehicle and both pairs at portrait and landscape aspect ratios. Delay one import, switch entries and close before it completes.
+- [x] Use a Babylon NullEngine named `engine` with a single `scene` and measured DOM stub `host` and a browser test for actual pixels. Cover each vehicle and both pairs at portrait and landscape aspect ratios. Delay one import, switch entries and close before it completes.
 
 ```ts
 test('a late scene load cannot replace a closed file', async () => {
@@ -187,12 +187,12 @@ test('a late scene load cannot replace a closed file', async () => {
 })
 ```
 
-- [ ] Run `npx vitest run tests/unit/archiveScene.test.ts`. Expect missing scene factory.
-- [ ] Dynamically import the renderer only on deliberate inspection. Move the existing inert `#yard` canvas into the visible modal stage, preserve its DOM position and attributes, and receive input on a separate surface. Route the existing frame scheduler to the archive only. Keep only the current subject and optional group loaded. Keep the text desk available for personnel until task 6 adds their subjects. On switch or exit invalidate pending loads, dispose owned resources, restore canvas and dimensions, invalidate the cached yard frame and redraw. Handle resize, context restoration, partial failures and retry.
-- [ ] Build four vehicles from `vehicleModels`, two instances of `aircraft` for the Stuka pair and the two existing hostile airframes in one file. Export `airframe(twinTail: boolean): Batch` from `airRaid.ts`. Normalize heading and local origins, unfreeze moving meshes and interpret each builder's paint codes consistently. Add a warm key light, contact shadow, brass base and paper file with name, side, role, recognition and behaviour.
-- [ ] Fit transformed bounds including wings. Start at 30° elevation, clamp to 12°–75° and 1–3× fit. Support drag, wheel, arrows, plus/minus, Home and labelled visible equivalents. Refit after a change of subject. Keep index-only visits free of scene allocations.
-- [ ] Run `npx vitest run tests/unit/{archiveScene,vehicleModels,airRaid}.test.ts` and `npm run build && npm run test:browser -- tests/browser/archiveScene.spec.ts`. Expect one WebGL context, visible subjects above all three callers, correct paused-yard return and text, retry and exit on load failure.
-- [ ] Commit `git commit -m "Inspect station vehicles and aircraft on a shared 3D turntable"`.
+- [x] Run `npx vitest run tests/unit/archiveScene.test.ts`. Expect missing scene factory.
+- [x] Dynamically import the renderer only on deliberate inspection. Move the existing inert `#yard` canvas into the visible modal stage, preserve its DOM position and attributes, and receive input on a separate surface. Route the existing frame scheduler to the archive only. Keep only the current subject and optional group loaded. Keep the text desk available for personnel until task 6 adds their subjects. On switch or exit invalidate pending loads, dispose owned resources, restore canvas and dimensions, invalidate the cached yard frame and redraw. Handle resize, context restoration, partial failures and retry.
+- [x] Build four vehicles from `vehicleModels`, two instances of `aircraft` for the Stuka pair and the two existing hostile airframes in one file. Export `airframe(twinTail: boolean): Batch` from `airRaid.ts`. Normalize heading and local origins, unfreeze moving meshes and interpret each builder's paint codes consistently. Add a warm key light, contact shadow, brass base and paper file with name, side, role, recognition and behaviour.
+- [x] Fit transformed bounds including wings. Start at 30° elevation, clamp to 12°–75° and 1–3× fit. Support drag, wheel, arrows, plus/minus, Home and labelled visible equivalents. Refit after a change of subject. Keep index-only visits free of scene allocations.
+- [x] Run `npx vitest run tests/unit/{archiveScene,vehicleModels,airRaid}.test.ts` and `npm run build && npm run test:browser -- tests/browser/archiveScene.spec.ts`. Expect one WebGL context, visible subjects above all three callers, correct paused-yard return and text, retry and exit on load failure.
+- [x] Commit `git commit -m "Inspect station vehicles and aircraft on a shared 3D turntable"`.
 
 ### Task 6 — Inspect all six personnel files
 
