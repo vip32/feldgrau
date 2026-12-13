@@ -836,6 +836,24 @@ A [selection](../src/presentation/archiveSubject.ts) identifies the role, crew u
 
 The optional [Enhanced gameplay proposal](superpowers/plans/2026-12-13-enhanced-gameplay.md) would share visual assets only. Measure its cost separately from the [existing presets](#graphics-presets) against the [technical targets](technical-design.md#performance-targets).
 
+### Paper manual
+
+[Role notes](../src/content/archive.ts) describe the station game. The desk and manual call the same [facts function](../src/ui/archiveFacts.ts). A cost comes from the current mission definition. Other values use the active rule version and difficulty. A named post gives a consistent reference for an uninjured crew. Group health can scale across waves, so the notes describe shared health without assigning one universal number.
+
+The [plate renderer](../src/presentation/archivePlates.ts) projects a neutral pose onto three flat grids. These are drawings. The 3D camera never visits a ground-level viewpoint. The page replaces the set when the model changes and releases its old bitmaps, including any late result after navigation. A [role example](../src/presentation/archiveDemo.ts) moves paper silhouettes on a six-second clock. The stills sample the same sequence in order. Neither path touches the mission.
+
+```mermaid
+flowchart LR
+    Run[Current run or setup] --> Facts[Game facts]
+    Selection[Role, configuration and member] --> Facts
+    Facts --> Paper[Desk and manual]
+    Selection --> Subject[Current miniature]
+    Subject --> Plates[Three flat projections]
+    Plates --> Paper
+    Selection -->|Role only| Timeline[Labelled example]
+    Timeline --> Sketch[Moving silhouettes or stills]
+```
+
 ## Planned mission architecture
 
 The [technical design](technical-design.md#proposed-mission-architecture) covers graphics budgets, proposed IndexedDB campaign saves and offline play. The [next phase](roadmap.md#phase-4) introduces a second mission and persistent campaign state.

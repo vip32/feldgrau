@@ -224,7 +224,7 @@ test('compatible crews and squads retain their actual sizes', () => {
 
 **Interfaces** · `facts(run: Run, selection: Selection): {difficulty: Difficulty, site?: string, rows: {label: string, value: string | number}[]}`. `plates(subject: Subject): Promise<[ImageBitmap, ImageBitmap, ImageBitmap]>` returns side, front, overhead. `demo(id: ArchiveId, seconds: number): DemoFrame` returns `{selection: Selection, label: string, actors: {id: ArchiveId, position: XYZ, yaw: number}[]}` for the representative example. All three are read-only with respect to the mission.
 
-- [ ] Compare fresh and restored runs, including the version 8 tower fixture. In Chromium switch from mastered capacity to a single member. Assert `expect(afterHashes.map((hash, i) => hash !== beforeHashes[i])).toEqual([true,true,true])`, then return from a demonstration and assert `expect(afterOrbit).toEqual(beforeOrbit)`.
+- [x] Compare fresh and restored runs, including the version 8 tower fixture. In Chromium switch from mastered capacity to a single member. Assert `expect(afterHashes.map((hash, i) => hash !== beforeHashes[i])).toEqual([true,true,true])`, then return from a demonstration and assert `expect(afterOrbit).toEqual(beforeOrbit)`.
 
 ```ts
 test('an eastern post example follows the selected rules', () => {
@@ -237,12 +237,12 @@ test('an eastern post example follows the selected rules', () => {
 })
 ```
 
-- [ ] Run `npx vitest run tests/unit/archiveManual.test.ts`. Expect missing facts.
-- [ ] Read costs from `mission.costs` and values from `balance`, `rules` and `endurance` using the current attempt or setup. Label difficulty, representative site, upgrades and any specific wave. Keep variable health qualitative. Show at most three facts on the desk. Use the same values and role annotations in the manual.
-- [ ] Project the current geometry into three flat drawings on a gridded page. Keep the live camera elevated. Project a fixed neutral pose so idle gestures cannot trigger redraws. Regenerate on every file, member or upgrade change. Close superseded bitmaps, including late completions. Preserve orientation between desk and manual.
-- [ ] Give every role one replayable, labelled example from the table below. Sample a local timeline with no `Session` or orders. Save and restore inspection on completion, skip or failure. Provide ordered stills for reduced motion.
-- [ ] Run `npx vitest run tests/unit/archiveManual.test.ts` and `npm run build && npm run test:browser -- tests/browser/archiveManual.spec.ts`. Expect fresh plates, faithful legacy values and an unchanged mission after all twelve examples.
-- [ ] Commit `git commit -m "Explain each station role with live game values and model plates"`.
+- [x] Run `npx vitest run tests/unit/archiveManual.test.ts`. Expect missing facts.
+- [x] Read costs from `mission.costs` and values from `balance`, `rules` and `endurance` using the current attempt or setup. Label difficulty, representative site, upgrades and any specific wave. Keep variable health qualitative. Show at most three facts on the desk. Use the same values and role annotations in the manual.
+- [x] Project the current geometry into three flat drawings on a gridded page. Keep the live camera elevated. Project a fixed neutral pose so idle gestures cannot trigger redraws. Regenerate on every file, member or upgrade change. Close superseded bitmaps, including late completions. Preserve orientation between desk and manual.
+- [x] Give every role one replayable, labelled example from the table below. Sample a local timeline with no `Session` or orders. Save and restore inspection on completion, skip or failure. Provide ordered stills for reduced motion.
+- [x] Run `npx vitest run tests/unit/archiveManual.test.ts` and `npm run build && npm run test:browser -- tests/browser/archiveManual.spec.ts`. Expect fresh plates, faithful legacy values and an unchanged mission after all twelve examples.
+- [x] Commit `git commit -m "Explain each station role with live game values and model plates"`.
 
 | File ID | Recognition cue for film | Representative manual example |
 | --- | --- | --- |

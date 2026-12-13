@@ -129,3 +129,5 @@ The [original winter figures](../../src/presentation/archiveFigure.ts) use the [
 2. Compare the long coats on sheet 09. Wool color alone is unreliable. Headwear, drape and an optional selection marker help at gameplay scale.
 3. For production, create original models, verify the map data and render the interface text separately. The portrait in 04, pin position in 05 and numbers in 06 are illustrative.
 4. Compare 06 and 06b at 720p. Read both outcomes with sound off, then check the space for two subtitle lines and the workshop outline.
+
+Each [manual plate](../../src/presentation/archivePlates.ts) is drawn in the browser from the current figure or machine. The projection preserves outlines and depth changes, with hatching on the faces. Side, front and overhead views are for silhouette comparison. Fitting each view to its own grid rules out measuring relative size. The [paper exercises](../../src/ui/archiveSketch.ts) reuse the original stamps in twelve short diagrams. Spacing and time are illustrative.
