@@ -294,6 +294,9 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
       if (!view) stage.innerHTML = `<span role="status">${text.loading}</span>`
       const [inspection, { facts }] = await Promise.all([import('../presentation/archiveScene'), import('./archiveFacts')])
       if (token !== generation) return
+      const controls = sheet.querySelector<HTMLElement>('.personnel')
+      if (controls) personnel(controls, inspection)
+      sheet.querySelector('[data-facts]')!.innerHTML = gameValues(facts(session.run, choice))
       if (!view) {
         const host = mount()
         const scene = yard.createScene()
@@ -306,9 +309,6 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
       }
       await view.show(selection)
       if (token !== generation) return
-      const controls = sheet.querySelector<HTMLElement>('.personnel')
-      if (controls) personnel(controls, inspection)
-      sheet.querySelector('[data-facts]')!.innerHTML = gameValues(facts(session.run, choice))
       manual.disabled = false
       if (book.active) book.open(choice.id, view)
       changed = true

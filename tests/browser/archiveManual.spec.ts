@@ -183,3 +183,24 @@ test('late drawings close without replacing the next member and a partial print 
   await page.locator('[data-reprint]').click()
   expect(await hashes(page)).not.toEqual(portrait)
 })
+
+test('a failed crew rebuild keeps the selected price on the sheet during retry', async ({ page }) => {
+  await visit(page)
+  await inspect(page, 'outpost')
+  const rows = page.locator('#archive [data-facts] dd')
+  const original = await rows.first().innerText()
+  await page.evaluate(() => {
+    const gl = document.querySelector<HTMLCanvasElement>('#yard')!.getContext('webgl2')!
+    gl.createBuffer = () => {
+      Reflect.deleteProperty(gl, 'createBuffer')
+      throw new Error('Simulated allocation failure')
+    }
+  })
+  await page.locator('#archive [data-configuration]').selectOption('capacity-mastered')
+  await expect(page.locator(stage)).toHaveAttribute('data-state', 'error')
+  const price = await rows.first().innerText()
+  expect(price).not.toEqual(original)
+  await page.locator('#archive [data-retry]').click()
+  await expect(page.locator(stage)).toHaveAttribute('data-variant', 'capacity-mastered')
+  await expect(rows.first()).toHaveText(price)
+})
