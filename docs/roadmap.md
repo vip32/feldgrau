@@ -4,13 +4,15 @@
 
 ## Current position
 
-**13 December 2026 · Station site and finale pass complete · Player review next**
+**13 December 2026 · Station playtest and unit archive design review**
 
 Every launch now opens the [title](prototype/title.jpg). With a valid save select [Continue](prototype/continue.jpg). Choose Campaign for the [command bunker](art-direction.md#command-bunker), then use **1** for the [map](prototype/campaign.jpg) and **Enter** for the station briefing. Press **F2** to revisit the room from the yard. In [settings](prototype/yard-settings.jpg), expand graphics and display to toggle red routes. The browser remembers the choice separately from the save.
 
 [Play the yard](https://vip32.github.io/feldgrau/) or [run locally](../README.md#run-the-demo-locally). The [mixed-wave guide](mixed-playtest.md) covers vehicles, hostile flights, upgrades and the mobile reserve. **B** opens the wave list, **X** selects a role, **L** moves the reserve and **O** orders a blackout. Winning unlocks optional training for a replay. Version 9 resumes version 5–8 saves on their original balance. Start fresh for [the new outpost and tower rules](balance.md#eastern-post-and-water-tower). Training remains separate.
 
 **Next review** — [Play the station](station-review.md) on Soldier, seed 1942, training off. Compare D and the tower with D and a second ground post. Check the relief timer during wave nine and see whether the [alternative layouts](balance.md#check-unfamiliar-seeds) feel equally useful. Check that the scattered equipment leaves the approaches legible. Listen to the score, whistle and 10:21 announcement, then use the route sketches below the letter to explain any lost points. Secondary objectives and medals are deferred. **Hold 4.2 onward and all work on new missions until the owner is satisfied with this station.** Keep [campaign tuning](campaign.md#lessons-from-the-train-yard) open.
+
+**Unit archive** — Review the [station collection and discovery rules](superpowers/specs/2026-12-13-unit-archive-design.md#station-collection-and-discovery) before implementation planning. The proposed display table is part of the existing operations room. Enhanced gameplay and a new 4K measurement are separate follow-ups. No phase counts change.
 
 **Performance follow-up** — The [station benchmark](station-review.md#laptop-check) met the 720p Low target on the Iris Xe laptop. Retest the workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
@@ -136,6 +138,10 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 
 **Owner review still open.** Check whether repairs, the air-cover trade-off, spoken lines and closing shots feel right. Keep all later missions on hold.
 
+### Station collection proposal
+
+- [ ] Review the [unit archive design](superpowers/specs/2026-12-13-unit-archive-design.md) with the owner. Confirm the first roster, encounter rules, return paths and boundary between archive detail and optional Enhanced gameplay. The [architecture proposal](architecture.md#unit-archive-proposal) shows where discovery and inspection would live.
+
 ## Phase 4
 
 ### Do decisions carry into another mission?
@@ -234,6 +240,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-13 | B.8 follow-up | Applied four [collapsible settings groups](prototype/yard-settings.jpg) across the title, bunker and yard. Checked six window sizes and [keyboard navigation at 640 × 360](../tests/browser/yard.spec.ts). The largest group fits alongside the yard actions at that size. The production build, 142 unit tests and all 48 local Chromium tests passed across two runs. Review access to sound and the route switch during play. |
 | 2026-12-13 | B.1, B.2, B.9 follow-up | [Retuned Soldier and Veteran](balance.md) after the owner found Soldier too easy. The same 24 scripted station plans gave 3 departures unattended, 15 with one priority order, 20 with three and 24 with five. Verified 3,442 old checkpoints, 147 unit tests, the production build and 48 Chromium tests. Check D and the five-post plan with a player before 4.2. |
 | 2026-12-13 | Station review | Reinforced D and added three seconds of tower relief, wave and route sketches for lost points, a [scored final minute](voices.md#music-and-station-ambience) and persistent yard debris. With three orders, D plus tower departures rose from 6 to 32 on [48 additional Soldier seeds](balance.md#check-unfamiliar-seeds). Verified 4,288 earlier checkpoints, 159 unit tests, the production build and 50 Chromium tests. Compared the report at 390 and 1280 pixels and inspected the late yard at 720p Low. Review the alternative ground layout and audio with a player. |
+| 2026-12-13 | Station collection | Compared the desk, projection and manual in disposable interactive studies. Checked the individual and group controls for six personnel entries in Chromium at 728 and 375 pixels. Recorded [decision 59](decisions.md#agreed-direction) and the [design for review](superpowers/specs/2026-12-13-unit-archive-design.md). The studies used silent captions. No runtime change or new performance measurement. Next, review the proposal with the owner. |
 
 ## How to update this plan
 
