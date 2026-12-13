@@ -8,6 +8,7 @@ import { missionStatus } from './mission'
 import { enter, lastPack } from './column'
 import { airStep, cover, dispatch, experience, restoreCrew } from './crew'
 import { fight, volleyTarget } from './combat'
+import type { EncounterSink } from './encounters'
 import { balance, rules, startingFunds, stationVersion, ticksPerSecond } from './rules'
 
 export { balance, rules, startingFunds, ticksPerSecond, radius } from './rules'
@@ -281,8 +282,8 @@ export function issue(run: Run, order: Order): boolean {
   return true
 }
 
-/** Advance by 50 ms of mission time, settling breaches before departure. Pending decisions and terminal runs stay frozen. */
-export function tick(run: Run): void {
+/** Advance 50 ms, reporting encounters and settling breaches before departure. Pending decisions and terminal runs stay frozen. */
+export function tick(run: Run, sink?: EncounterSink): void {
   if (run.status !== 'holding' || run.radio === 'pending') return
   run.tick++
   if (run.tick === story.radioSeconds * ticksPerSecond) run.radio = 'pending'
@@ -301,10 +302,13 @@ export function tick(run: Run): void {
     run.rm += rules.deliveryReward
   }
   airStep(run)
+  if (run.air?.targets.length && run.tick === run.air.impactTick - rules.passLeadSeconds * ticksPerSecond) {
+    sink?.({ tick: run.tick, role: 'flight' })
+  }
   if (run.tick === waves[run.bonusWave - 1].startSeconds * ticksPerSecond) run.bonus = 'active'
-  enter(run)
+  enter(run, sink)
   const active = run.groups.length > 0
-  if (active || run.events.length || run.fallen.length || run.departedTrucks.length || run.raid) fight(run)
+  if (active || run.events.length || run.fallen.length || run.departedTrucks.length || run.raid) fight(run, sink)
   if (active && !run.groups.length && lastPack(run) && run.station > station.failureAt) {
     run.cleared++
     run.rm += rules.waveReward
@@ -328,11 +332,11 @@ export function nextWave(run: Run): number | null {
   return run.status === 'holding' && run.radio !== 'pending' && start !== undefined && run.tick < start * ticksPerSecond ? start : null
 }
 
-/** Trade the remaining preparation time for a bonus, settling every skipped tick. Return false outside a gap. */
-export function earlyStart(run: Run): boolean {
+/** Trade preparation time for a bonus, reporting encounters on every skipped tick. Return false outside a gap. */
+export function earlyStart(run: Run, sink?: EncounterSink): boolean {
   const start = nextWave(run)
   if (start === null) return false
   run.rm += balance(run).earlyReward
-  while (run.tick < start * ticksPerSecond && run.status === 'holding' && run.radio !== 'pending') tick(run)
+  while (run.tick < start * ticksPerSecond && run.status === 'holding' && run.radio !== 'pending') tick(run, sink)
   return true
 }

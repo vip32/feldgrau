@@ -3,7 +3,7 @@
 import type { Material } from '@babylonjs/core/Materials/material'
 import type { Scene } from '@babylonjs/core/scene'
 import { positions } from '../content/field'
-import { ticksPerSecond, type Run } from '../simulation/run'
+import { rules, ticksPerSecond, type Run } from '../simulation/run'
 import { Batch, surface, type XYZ } from './geometry'
 import { clamp } from './view'
 
@@ -24,7 +24,7 @@ export function hostilePose(run: Run, index: number, still: boolean) {
   if (!raid) return null
   const site = positions.find(s => s.id === raid.targets[index])
   const age = (run.tick - raid.impactTick) / ticksPerSecond
-  if (!site || age < -4 || age >= 3) return null
+  if (!site || age < -rules.passLeadSeconds || age >= 3) return null
   const covered = raid.covered.includes(site.id)
   const t = still ? 0 : age
   const turn = covered ? clamp((t + .7) / 1.4, 0, 1) : 0

@@ -5,6 +5,7 @@ import { mission } from '../content/mission'
 import { postOrigin, reserveHeight } from '../content/post'
 import { credit, interrupt, leaveDebris, scar } from './crew'
 import { dismount } from './column'
+import type { EncounterSink } from './encounters'
 import { balance, radius, rules, ticksPerSecond } from './rules'
 import { clearView, groupHeight } from './sight'
 import type { BattleEvent, Group, Post, Run } from './run'
@@ -190,7 +191,7 @@ function move(run: Run, group: Group) {
   return point
 }
 
-function settle(run: Run, group: Group, at: Location) {
+function settle(run: Run, group: Group, at: Location, sink?: EncounterSink) {
   if (!group.health && (group.progress < 1 || (group.captureUntil ?? 0) > run.tick)) {
     leaveDebris(run, group)
     if (group.vehicle) {
@@ -201,12 +202,12 @@ function settle(run: Run, group: Group, at: Location) {
     run.repelled++
   }
   if (group.vehicle === 'truck' && (!group.health || group.progress >= rules.truckStop)) {
-    dismount(run, group)
+    dismount(run, group, sink)
   } else if (group.health) respond(run, group, at)
 }
 
-/** Resolve one fixed game step, retaining a bounded history for animation and audio. */
-export function fight(run: Run) {
+/** Resolve one fixed step, reporting dismounts and retaining a bounded history for animation and audio. */
+export function fight(run: Run, sink?: EncounterSink) {
   while (run.events.length && run.tick - run.events[0].tick > rules.eventTicks) run.events.shift()
   while (run.departedTrucks.length && run.tick - run.departedTrucks[0].tick >= 7 * ticksPerSecond) run.departedTrucks.shift()
   while (run.fallen.length && run.tick - run.fallen[0].fellAt > rules.fallenTicks) run.fallen.shift()
@@ -242,6 +243,6 @@ export function fight(run: Run) {
     if (group.linked) group.linked = run.groups.some(g => g.id === group.escort && g.health)
   }
   // forEach snapshots the original length. Dismounted passengers first act on the following tick.
-  run.groups.forEach((group, i) => settle(run, group, points[i]))
+  run.groups.forEach((group, i) => settle(run, group, points[i], sink))
   run.groups = run.groups.filter(group => group.health > 0)
 }

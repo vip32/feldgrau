@@ -3,6 +3,7 @@
 import { formations, slots, stagger, type Vehicle } from '../content/escalation'
 import { routes } from '../content/field'
 import { mission } from '../content/mission'
+import type { EncounterSink } from './encounters'
 import { balance, rules, ticksPerSecond } from './rules'
 import type { Group, Run, Variant } from './run'
 
@@ -116,8 +117,8 @@ export function approaching(run: Run, horizonTicks: number): Group[] {
   return next
 }
 
-/** Admit the groups due this tick, assigning live IDs only at the route entrance. */
-export function enter(run: Run) {
+/** Admit groups due this tick, assigning live IDs and reporting their roles at the route entrance. */
+export function enter(run: Run, sink?: EncounterSink) {
   let escort: number | undefined
   while (run.spawned < entries.length && arrivalTick(run, entries[run.spawned]) === run.tick) {
     const entry = entries[run.spawned]
@@ -128,12 +129,13 @@ export function enter(run: Run) {
       group.escort = escort
     }
     run.groups.push(group)
+    sink?.({ tick: run.tick, role: group.vehicle ?? group.variant })
     run.spawned += group.vehicle ? slots[group.vehicle] : 1
   }
 }
 
-/** Replace a stopped truck with one surviving squad or two staggered squads at the scheduled stop. */
-export function dismount(run: Run, truck: Group) {
+/** Report one surviving squad or two at the scheduled stop. Use the dismount tick even for staggered positions. */
+export function dismount(run: Run, truck: Group, sink?: EncounterSink) {
   for (let i = 0; i < (truck.health ? 2 : 1); i++) {
     const squad = makeGroup(++run.totalEnemies, run.tick, truck.lane, 'line', mission.waves[run.cleared].health, 15)
     const distance = Math.round(Math.max(0, truck.progress - i * .095) * squad.travelTicks)
@@ -141,6 +143,7 @@ export function dismount(run: Run, truck: Group) {
     squad.progress = distance / squad.travelTicks
     squad.lastShot = run.tick
     run.groups.push(squad)
+    sink?.({ tick: run.tick, role: squad.variant })
   }
   if (truck.health) {
     run.withdrawn++

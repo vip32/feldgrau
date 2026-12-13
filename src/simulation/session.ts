@@ -3,6 +3,7 @@
 import { positions } from '../content/field'
 import { mission } from '../content/mission'
 import { experience } from './crew'
+import { encounterBuffer, type Encounter } from './encounters'
 import { stationVersion } from './rules'
 import {
   assign, createRun, earlyStart, issue, nextWave, reply, startingFunds, tick, ticksPerSecond,
@@ -38,6 +39,8 @@ export class Session {
   private commands: Command[] = []
   private carryMs = 0
   private legacyThrough?: number
+  private encounters = encounterBuffer()
+  private restored: Encounter[] = []
 
   /** Restore a valid checkpoint into tactical pause. Missing or invalid data leaves a fresh setup. */
   constructor(saved?: string | null, difficulty: Difficulty = 'soldier', seed = 1942) {
@@ -56,6 +59,16 @@ export class Session {
   /** Read the projected balances and placements after all queued orders, without committing them. */
   get preview(): Run {
     return this.planned ?? this.run
+  }
+
+  /** Consume new live encounters in mission order, excluding checkpoint replay. */
+  drainEncounters(): Encounter[] {
+    return this.encounters.drain()
+  }
+
+  /** Consume the last validated checkpoint's encounters once for silent recovery on entry. */
+  takeRestored(): Encounter[] {
+    return this.restored.splice(0)
   }
 
   /** Set the optional campaign bonus in setup only. Checkpoints replay the same initial experience. */
@@ -91,6 +104,7 @@ export class Session {
     } else {
       if (!issue(this.run, order)) return false
       this.commands.push({ tick: this.run.tick, order: { ...order } })
+      this.encounters.committed(order, this.run.tick)
     }
     return true
   }
@@ -127,7 +141,7 @@ export class Session {
     this.commands.push({ tick: this.run.tick, order: { kind: 'early' } })
     this.carryMs = 0
     const cargo = this.run.carriage
-    earlyStart(this.run)
+    earlyStart(this.run, this.encounters.record)
     if (cargo !== this.run.carriage) this.checkpoint()
     return true
   }
@@ -145,7 +159,7 @@ export class Session {
     while (this.carryMs >= stepMs - 1e-8 && this.run.status === 'holding') {
       this.carryMs -= stepMs
       const { cleared, carriage } = this.run
-      tick(this.run)
+      tick(this.run, this.encounters.record)
       if (this.run.radio === 'pending') {
         this.mode = 'paused'
         this.carryMs = 0
@@ -164,6 +178,8 @@ export class Session {
     if (!restored) return false
     this.clearQueue()
     this.run = restored.run
+    this.encounters = restored.encounters
+    this.restored = this.encounters.drain()
     this.legacyThrough = restored.legacyThrough
     this.commands = restored.commands
     this.speed = restored.speed
@@ -176,6 +192,8 @@ export class Session {
   restart(): void {
     this.clearQueue()
     this.run = createRun(this.run.seed, false, null, this.run.difficulty)
+    this.encounters = encounterBuffer()
+    this.restored = []
     this.commands = []
     this.legacyThrough = undefined
     this.saved = null

@@ -14,7 +14,7 @@ export const rules = {
   bonusReward: 50, damageThreshold: 5, damageDelay: 1.2,
   baseRadius: 16, extendedRadius: 24, holdPoints: 1,
   volleyCooldown: 5, bombRadius: 9, raidPoints: 1, raidDelay: 2, raidCooldown: 24, rallySeconds: 2,
-  airWarningSeconds: 18, airDisableSeconds: 6, blackoutSeconds: 2, blackoutPoints: 1,
+  airWarningSeconds: 18, passLeadSeconds: 4, airDisableSeconds: 6, blackoutSeconds: 2, blackoutPoints: 1,
   towerReliefSeconds: 3, eastEndurance: 10, postEndurance: 7,
   veteranFlights: 2, veteranExperience: 12, trainingExperience: 4,
   reserveSeconds: 4, reserveActionSeconds: 1.75, captureSeconds: 8, truckStop: .43, slowSeconds: 3,
