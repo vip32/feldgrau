@@ -1,9 +1,12 @@
 /** @file Shared station archive, from the silhouette index to the open file and back to its caller. */
 
 import type { Scene } from '@babylonjs/core/scene'
+import { beatAt, shot } from '../presentation/archiveFilm'
 import type { archiveScene } from '../presentation/archiveScene'
+import { archiveSound } from '../presentation/archiveSound'
 import type { Selection } from '../presentation/archiveSubject'
 import { archiveIds, archiveNotes, archiveRoles, archiveText as text, type ArchiveId } from '../content/archive'
+import { films, filmText } from '../content/archiveFilms'
 import { de } from '../content/de'
 import { dossierText } from '../content/dossier'
 import { refinement } from '../content/refinement'
@@ -22,6 +25,7 @@ type Surface = {
   createScene(): Scene
   requestDraw(): void
   restore(): void
+  preferences(): { audible: boolean, music: boolean, subtitles: boolean, reducedMotion: boolean }
 }
 type Turn = keyof typeof text.orbit
 const commands: Record<string, Turn> = {
@@ -145,15 +149,110 @@ function gameValues({ difficulty, site, rows }: ReturnType<typeof import('./arch
     <dl>${rows.map(({ label, value }) => `<dt>${label}</dt><dd>${value}</dd>`).join('')}</dl>`
 }
 
+// One sound device per visit. Each replay gets a new identity, even within the same file.
+function projector(dialog: HTMLElement, yard: Surface, markViewed: (id: ArchiveId) => void) {
+  const legend = dialog.querySelector<HTMLElement>('.legend')!
+  const caption = legend.querySelector('p')!
+  const counter = legend.querySelector('small')!
+  const skip = legend.querySelector<HTMLButtonElement>('[data-skip]')!
+  const next = legend.querySelector<HTMLButtonElement>('[data-next]')!
+  const error = legend.querySelector<HTMLElement>('[data-film-error]')!
+  let sound: ReturnType<typeof archiveSound> | undefined
+  let film: { id: ArchiveId, still: boolean, start: number | null, ms: number } | undefined
+
+  function settings() {
+    const { audible, music, subtitles, reducedMotion } = yard.preferences()
+    sound?.settings(!document.hidden && audible, music)
+    caption.style.visibility = subtitles || film?.still ? '' : 'hidden'
+    const replay = dialog.querySelector<HTMLButtonElement>('[data-film]')
+    if (replay) replay.textContent = reducedMotion ? filmText.stills : filmText.play
+  }
+
+  function start(id: ArchiveId) {
+    stop()
+    const still = yard.preferences().reducedMotion
+    film = { id, still, start: null, ms: 0 }
+    dialog.dataset.view = 'film'
+    error.hidden = true
+    next.hidden = !still
+    next.textContent = text.next
+    settings()
+    const target = still ? next : skip
+    target.focus({ preventScroll: true })
+    yard.requestDraw()
+  }
+
+  function stop(viewed = false) {
+    if (!film) return false
+    if (viewed) markViewed(film.id)
+    film = undefined
+    sound?.stop()
+    caption.textContent = counter.textContent = ''
+    error.hidden = true
+    dialog.dataset.view = 'desk'
+    return true
+  }
+
+  function draw(view: Inspection, elapsed: number) {
+    const current = film!
+    const { id, still, start } = current
+    // Sample wall time from the first rendered frame. The yard's capped steps
+    // would otherwise let a slow renderer fall behind the speech.
+    if (!still && start !== null) current.ms = performance.now() - start
+    const beat = beatAt(current.ms)
+    if (beat === null) return false
+    view.project(shot(id, current.ms, still))
+    view.draw(still || start === null ? 0 : elapsed)
+    if (!view.ready) return true
+    if (start === null) {
+      current.start = performance.now()
+      if (!still) void sound?.play(id).catch(() => {
+        if (film !== current) return
+        error.hidden = false
+        dialog.querySelector<HTMLDetailsElement>('[data-transcript]')!.open = true
+      })
+    }
+    const line = films[id].beats[beat]
+    if (caption.textContent !== line) {
+      caption.textContent = line
+      counter.innerHTML = `<span>${archiveRoles[id].name} · </span>${beat + 1}/3`
+      if (still && beat === 2) next.textContent = text.desk
+    }
+    return true
+  }
+
+  next.onclick = () => {
+    if (!film) return
+    film.ms += 3000
+    yard.requestDraw()
+  }
+  error.querySelector('button')!.onclick = () => { if (film) start(film.id) }
+
+  return {
+    start, stop, draw, settings,
+    get active() { return !!film },
+    get still() { return film?.still },
+    enter() {
+      sound = archiveSound()
+      settings()
+    },
+    leave() {
+      sound?.dispose()
+      sound = undefined
+    },
+  }
+}
+
 // Borrow the inert canvas only after the inspection module arrives. The index needs neither.
 function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: HTMLElement,
-  session: Session, book: ReturnType<typeof fieldManual>) {
+  session: Session, book: ReturnType<typeof fieldManual>, film: ReturnType<typeof projector>) {
   const { canvas, requestDraw } = yard
   let view: Inspection | undefined
   let restore: (() => void) | undefined
   let generation = 0
   let choice: Selection
   let changed = false
+  let loading = false
 
   // Keep the select and pressed member button in place while the model changes.
   function personnel(host: HTMLElement, { configurations, members }: typeof import('../presentation/archiveScene')) {
@@ -258,8 +357,10 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
 
   function dispose() {
     generation++
+    film.stop()
     book.dismiss()
     sheet.querySelector('[data-manual]')?.setAttribute('disabled', '')
+    sheet.querySelector('[data-film]')?.setAttribute('disabled', '')
     try {
       view?.dispose()
     } finally {
@@ -273,6 +374,7 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
 
   function fail() {
     dispose()
+    sheet.querySelector<HTMLDetailsElement>('[data-transcript]')!.open = true
     stage.dataset.subject = choice.id
     stage.dataset.state = 'error'
     stage.innerHTML = `<div role="alert">${text.loadError}<button data-retry>${de.retry}</button></div>`
@@ -280,13 +382,15 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
       back.focus({ preventScroll: true })
       void show(choice)
     }
+    stage.querySelector('button')!.focus({ preventScroll: true })
   }
 
   async function show(selection: Selection) {
     const token = ++generation
     book.clear()
     const manual = sheet.querySelector<HTMLButtonElement>('[data-manual]')!
-    manual.disabled = true
+    const replay = sheet.querySelector<HTMLButtonElement>('[data-film]')!
+    loading = manual.disabled = replay.disabled = true
     choice = selection
     stage.dataset.subject = selection.id
     stage.dataset.state = 'loading'
@@ -309,7 +413,7 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
       }
       await view.show(selection)
       if (token !== generation) return
-      manual.disabled = false
+      loading = manual.disabled = replay.disabled = false
       if (book.active) book.open(choice.id, view)
       changed = true
       requestDraw()
@@ -318,10 +422,30 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
     }
   }
 
+  function finish(viewed: boolean) {
+    if (!film.stop(viewed)) return false
+    try {
+      if (!loading) view?.project(null)
+      changed = true
+      const replay = sheet.querySelector<HTMLButtonElement>('[data-film]')!
+      const target = replay.disabled ? back : replay
+      target.focus({ preventScroll: true })
+    } catch { fail() }
+    return true
+  }
+
   function draw(ms: number, still: boolean) {
-    if (!view) return false
+    if (!view || loading) return false
     const playing = book.draw(ms, still)
     try {
+      if (film.active) {
+        if (!film.draw(view, ms)) {
+          finish(true)
+          return true
+        }
+        if (view.ready) stage.dataset.state = 'ready'
+        return !view.ready || !film.still
+      }
       view.draw(still || book.active ? 0 : ms)
       if (!view.ready) return true
       if (changed) {
@@ -339,7 +463,7 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
   }
 
   function keydown(event: KeyboardEvent) {
-    if (!view || book.active || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || event.target instanceof HTMLSelectElement) return
+    if (!view || book.active || film.active || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || event.target instanceof HTMLSelectElement) return
     if (!Object.hasOwn(commands, event.key)) return
     event.preventDefault()
     turn(commands[event.key])
@@ -349,7 +473,7 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
     if (view) book.open(choice.id, view)
   }
 
-  return { show, manual, draw, resize, dispose, keydown }
+  return { show, manual, draw, resize, dispose, keydown, finish }
 }
 
 function number(id: ArchiveId) {
@@ -391,6 +515,18 @@ export function archive(collection: Collection, session: Session, suspend: (acti
       <div class="stage"></div>
       <section class="manual" aria-label="${text.manual}" hidden></section>
       <article class="sheet" aria-live="polite"></article>
+      <div class="legend">
+        <small></small>
+        <p aria-live="polite"></p>
+        <div>
+          <button data-next hidden>${text.next}</button>
+          <button data-skip>${text.skip}</button>
+        </div>
+        <div data-film-error role="alert" hidden>
+          ${filmText.unavailable}
+          <button data-film-retry>${de.retry}</button>
+        </div>
+      </div>
     </div>
     <p role="status" hidden>${text.temporary}</p>
     <nav class="roster" aria-label="${text.title}">${indexStrip()}</nav>`
@@ -402,8 +538,12 @@ export function archive(collection: Collection, session: Session, suspend: (acti
   const roster = get('.roster')
   const back = get('[data-index]')
   const book = fieldManual(dialog, yard.requestDraw)
-  const table = turntable(stage, sheet, yard, back, session, book)
   const warning = get('[role="status"]')
+  const film = projector(dialog, yard, id => {
+    collection.markViewed(id)
+    warning.hidden = collection.persistent
+  })
+  const table = turntable(stage, sheet, yard, back, session, book, film)
   const chips = [...dialog.querySelectorAll<HTMLButtonElement>('[data-file]')]
   let selected: ArchiveId
   let restore: (() => void) | null = null
@@ -429,12 +569,14 @@ export function archive(collection: Collection, session: Session, suspend: (acti
   }
 
   function show(id: ArchiveId, inspect: boolean) {
+    film.stop()
     selected = id
     const desk = inspect && collection.open(id)
     const locked = !collection.discovered.includes(id)
     const { name, side, category } = archiveRoles[id]
     const [role, cue, behavior] = archiveNotes[id]
     const file = text.file + ' ' + number(id)
+    const { reducedMotion } = yard.preferences()
     dialog.dataset.view = desk ? 'desk' : 'index'
     back.hidden = !desk
     if (desk) updateTabs()
@@ -445,11 +587,17 @@ export function archive(collection: Collection, session: Session, suspend: (acti
       <strong>${text.sides[side]}${desk ? ' · ' + role : ''}</strong>
       ${desk ? `<div class="file-actions">
         <button data-manual disabled>${text.manual}${icon('right')}</button>
+        <button data-film disabled>${reducedMotion ? filmText.stills : filmText.play}</button>
         <button data-desk>${icon('left')}${text.desk}</button>
         <button data-values>${text.gameValues} ↓</button>
       </div>` : ''}
       ${desk && category === 'personnel' ? '<div class="personnel"></div>' : ''}
-      ${locked ? `<p>${text.empty}</p>` : desk ? `<p>${cue}</p><p><strong>${text.behavior}</strong> · ${behavior}</p><div data-facts tabindex="-1"></div>` :
+      ${locked ? `<p>${text.empty}</p>` : desk ? `<p>${cue}</p><p><strong>${text.behavior}</strong> · ${behavior}</p>
+        <div data-facts tabindex="-1"></div>
+        <details data-transcript ${reducedMotion ? 'open' : ''}>
+          <summary>${filmText.transcript}</summary>
+          <p>${films[id].beats.join('<br>')}</p>
+        </details>` :
         `<p class="stamp">${collection.read.includes(id) ? text.seen : text.unread}</p>
           <button data-open-file>${text.open}${icon('right')}</button>`}`
     book.dismiss()
@@ -477,7 +625,8 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     if (!collection.discovered.includes(id)) return index(id)
     show(id, true)
     revealSelection()
-    back.focus({ preventScroll: true })
+    if (!collection.viewed.includes(id) && !yard.preferences().reducedMotion && !document.hidden) film.start(id)
+    else back.focus({ preventScroll: true })
   }
 
   const open: OpenArchive = (caller, id) => {
@@ -491,6 +640,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     suspend(true)
     updateTabs()
     dialog.showModal()
+    film.enter()
     if (id) inspect(id)
     else index(collection.highlight() ?? archiveIds[0])
   }
@@ -498,27 +648,43 @@ export function archive(collection: Collection, session: Session, suspend: (acti
   function close() {
     if (!restore) return
     table.dispose()
+    sheet.replaceChildren()
+    film.leave()
     dialog.close()
     restore()
     restore = null
     suspend(false)
   }
 
+  function finish(viewed: boolean) {
+    if (!table.finish(viewed)) return false
+    yard.requestDraw()
+    return true
+  }
+
+  function settings() {
+    if (!dialog.open) return
+    if (document.hidden || film.active && film.still !== yard.preferences().reducedMotion) finish(false)
+    film.settings()
+  }
+
   dialog.oncancel = event => {
     event.preventDefault()
-    if (!book.skip()) close()
+    if (!finish(true) && !book.skip()) close()
   }
   dialog.onclose = () => { if (!dialog.open) close() }
   window.addEventListener('pagehide', close)
   get('[data-close]').onclick = close
+  get('[data-skip]').onclick = () => finish(true)
   back.onclick = () => index(selected)
   sheet.onclick = event => {
     const button = (event.target as Element).closest('button')
     if (button?.matches('[data-open-file]')) inspect(selected)
     if (button?.matches('[data-values]')) {
       get('[data-facts]').focus()
-      sheet.scrollTop = sheet.scrollHeight
+      get('[data-facts]').scrollIntoView({ block: 'end' })
     }
+    if (button?.matches('[data-film]')) film.start(selected)
     if (button?.matches('[data-manual]')) {
       table.manual()
       get('[data-demo]').focus()
@@ -559,5 +725,5 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     if (event.shiftKey) last.focus()
     else first.focus()
   }
-  return { open, active: () => dialog.open, close, draw: table.draw, resize: table.resize }
+  return { open, active: () => dialog.open, close, draw: table.draw, resize: table.resize, settings }
 }

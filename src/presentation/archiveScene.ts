@@ -2,6 +2,7 @@
 
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
 import { getCachedPipeline } from '@babylonjs/core/Materials/effect.functions'
+import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { Color4 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
@@ -19,6 +20,7 @@ const initial: Orbit = { yaw: 34, elevation: 30, zoom: 1 }
 
 /**
  * Own a dedicated scene on the yard engine. Show replaces its subject and refits the view.
+ * Project accepts a film shot or null to restore the inspected subject, pose and clock.
  * Draw accepts elapsed milliseconds, zero for stills, and throws on terminal shader errors.
  * Disposal also cancels pending requests.
  */
@@ -36,6 +38,7 @@ export function archiveScene(scene: Scene, host: HTMLElement) {
   const orbit = { ...initial }
   let generation = 0, seconds = 0, aspect = 1, ended = false, dirty = true
   let subject: Subject | null = null, selection: Selection | null = null
+  let desk: { selection: Selection, orbit: Orbit, seconds: number } | null = null
   let corners: Vector3[] = []
   let detail: Vector3 | null = null
   const centre = Vector3.Zero()
@@ -77,6 +80,47 @@ export function archiveScene(scene: Scene, host: HTMLElement) {
     resize()
   }
 
+  function light(projecting: boolean) {
+    base.setEnabled(!projecting)
+    for (const paint of scene.materials) {
+      if (paint instanceof ShaderMaterial && paint.name === 'archivePaint') paint.setFloat('archiveLight', Number(projecting))
+    }
+    dirty = true
+  }
+
+  function replace(choice: Selection) {
+    subject?.dispose()
+    subject = null
+    selection = choice
+    seconds = 0
+    subject = buildSubject(scene, choice)
+    subject.sample(0)
+    place(subject, choice)
+  }
+
+  // Keep the inspection clock and orbit separate. A cut can change the crew
+  // without allocating another mesh for every movement of the film camera.
+  function project(take: { selection: Selection, orbit: Orbit } | null) {
+    if (!selection || (!take && !desk)) return
+    const first = !desk
+    if (!desk) {
+      desk = { selection, orbit: { ...orbit }, seconds }
+      seconds = 0
+    }
+    const target = take ?? desk
+    const next = target.selection
+    const rebuild = selection.id !== next.id || selection.upgrade !== next.upgrade ||
+      selection.mastered !== next.mastered || selection.member !== next.member
+    if (rebuild) replace(next)
+    if (first || rebuild || !take) light(!!take)
+    if (!rebuild && (first || !take)) resize()
+    Object.assign(orbit, target.orbit)
+    if (!take) {
+      seconds = desk.seconds
+      desk = null
+    }
+  }
+
   function frame() {
     orbit.elevation = clamp(orbit.elevation, 12, 75)
     orbit.zoom = clamp(orbit.zoom, 1, 3)
@@ -108,6 +152,7 @@ export function archiveScene(scene: Scene, host: HTMLElement) {
     orbit,
     resize,
     reset,
+    project,
     get subject() { return subject },
     get selection() { return selection },
     get ready() { return !dirty },
@@ -126,13 +171,11 @@ export function archiveScene(scene: Scene, host: HTMLElement) {
       const request = ++generation
       await Promise.resolve()
       if (request !== generation) return
-      subject?.dispose()
-      subject = null
-      selection = choice
-      seconds = 0
-      subject = buildSubject(scene, choice)
-      subject.sample(0)
-      place(subject, choice)
+      replace(choice)
+      if (desk) {
+        desk = null
+        light(false)
+      }
     },
     draw(ms: number) {
       if (ended || !subject) return

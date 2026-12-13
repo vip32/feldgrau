@@ -242,7 +242,7 @@
 #archive .file-actions svg { width: 1em }
 #archive[data-view=manual] [data-manual],
 #archive:not([data-view=manual]) [data-desk] { display: none }
-#archive [data-facts] { border-top: 1px solid #6d4e35a6; padding-top: .6em }
+#archive [data-facts] { border-top: 1px solid #6d4e35a6; padding-top: .6em; scroll-margin-bottom: .5em }
 #archive [data-facts] div, #archive [data-facts] dl {
   margin-top: .45em; font: 500 clamp(12px, 1.8vmin, 19px)/1.45 var(--mono);
 }
@@ -319,3 +319,72 @@
   #archive .file-actions { flex-wrap: wrap }
   #archive .file-actions button { white-space: nowrap; padding-inline: .5em }
 }
+
+#archive [data-transcript] {
+  margin-top: .55em; border-top: 1px solid #6d4e35a6; padding-top: .5em;
+  font-size: clamp(13px, 1.94vmin, 20px);
+}
+#archive [data-transcript] summary {
+  color: #78261d; text-transform: uppercase; letter-spacing: .075em; cursor: pointer;
+}
+#archive [data-transcript] summary:focus-visible { outline: 2px solid #78261d }
+#archive[data-view=manual] [data-film],
+#archive:not([data-view=film]) .legend { display: none }
+
+/* A silver projection screen fills the space between the masthead and the strip. */
+#archive[data-view="film"] .spread {
+  grid-template-areas: 'screen' 'legend';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  margin-right: 0;
+  gap: 0;
+  outline: 1px solid #78694d;
+  background: #101316;
+}
+#archive[data-view="film"] .sheet,
+#archive[data-view="film"] .orbit,
+#archive[data-view="film"] [data-surface] { display: none }
+#archive[data-view="film"] .stage {
+  grid-area: screen;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  isolation: isolate;
+  filter: grayscale(.38);
+  background: radial-gradient(ellipse at 38% 30%, #9ba8ac, #455465 51%, #1c2834);
+}
+#archive[data-view="film"] .stage::before {
+  content: ''; position: absolute; z-index: -1;
+  inset: auto 21% 0; height: 23%;
+  background: radial-gradient(ellipse, #07111bc9, #08142160 37%, transparent 67%);
+}
+#archive[data-view="film"] .stage::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 4%, #d7ecff27 4.07%, transparent 4.22% 96%, #1d273524 96.1%, transparent 96.22%),
+    repeating-linear-gradient(#100a090c 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 5vmin #0a1119aa, inset 0 0 0 3px #1117;
+}
+#archive .legend {
+  grid-area: legend; display: grid;
+  align-items: center; grid-template-columns: auto 1fr auto;
+  gap: .75em; padding: .5em .75em; margin: 0;
+  color: #fff3da; background: #111314;
+}
+#archive .legend small { color: #e4ba80; font: 500 .81em var(--mono) }
+#archive .legend p {
+  margin: 0; color: inherit; text-align: center; align-content: center;
+  font: 500 clamp(14px,2.4vmin,30px)/1.3 var(--mono);
+  text-wrap: balance; min-height: 2lh;
+}
+@media (max-width: 850px), (max-height: 500px) {
+  #archive .legend { padding: .25em .4em; gap: .35em }
+  #archive .legend small span { display: none }
+  #archive .legend button { font-size: 13px; padding-inline: .5em; height: 32px }
+}
+@media (max-width: 575px) {
+  #archive .legend { grid-template-columns: 1fr auto }
+  #archive .legend p { grid-area: 1 / 1 / 2 / -1 }
+}
+#archive .legend > div:not([hidden]) { display: flex; align-items: center; gap: .45em }
+#archive [data-film-error] { grid-column: 1 / -1; color: #ffcd8b; justify-content: center }
+#archive [data-next] { color: #ffdc96; border-color: currentColor }

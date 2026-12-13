@@ -44,6 +44,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   const discoveries = discovery(overlay, state.session, collection)
   const viewer = archive(collection, state.session, suspendArchive, {
     canvas, createScene: yard.createArchiveScene, requestDraw,
+    preferences: () => ({ audible, music, subtitles, reducedMotion }),
     restore: () => yard.resize({ width: canvas.clientWidth, height: canvas.clientHeight }),
   })
   const game = play(overlay, requestDraw, state, discoveries, viewer)
@@ -340,6 +341,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   }
   motion.addEventListener('change', event => {
     reducedMotion = event.matches
+    viewer.settings()
     paused = reducedMotion
     ui.motion(reducedMotion, focusWave, cinema)
     if (reducedMotion) {
@@ -351,6 +353,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   })
   document.addEventListener('visibilitychange', () => {
     previousTime = null
+    viewer.settings()
     if (document.hidden) {
       discoveries.flush(true)
       shot = null
@@ -419,7 +422,8 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   async function toggleSound(replayIfNeeded = true) {
     audible = !audible
     ui.sound(audible)
-    media.mute(!audible, !overlay.dataset.lobby)
+    viewer.settings()
+    media.mute(!audible, !viewer.active() && !overlay.dataset.lobby)
     if (!audible) {
       battle.silence()
       bed?.silence()
@@ -431,6 +435,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     if (!audible) return
     if (!ready) {
       audible = false
+      viewer.settings()
       ui.sound(false, true)
       media.mute(true)
     } else if (replayIfNeeded && !game.dialogOpen() && !paused && seconds - pass.start > crossing + 1) replay()
@@ -446,6 +451,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       case 'routes': ui.toggleRoutes(); break
       case 'music':
         music = !music
+        viewer.settings()
         ui.toggle('music', music)
         break
       case 'cinema':
@@ -473,6 +479,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       case 'audio': void toggleSound(!overlay.dataset.lobby && game.session.mode === 'ready'); break
       case 'captions':
         subtitles = !subtitles
+        viewer.settings()
         ui.toggle('captions', subtitles)
         requestDraw()
         break
@@ -583,9 +590,15 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       e.preventDefault()
       return
     }
-    if (viewer.active()) return
     if (e.ctrlKey || e.metaKey || e.altKey || drag) return
     const key = e.key.toLowerCase()
+    if (viewer.active()) {
+      if (!(e.target instanceof HTMLSelectElement) && (key === 'u' || key === 'm' && e.shiftKey)) {
+        e.preventDefault()
+        if (!e.repeat) action(key === 'u' ? 'captions' : 'audio')
+      }
+      return
+    }
     if (overlay.dataset.lobby) {
       if (ui.settings.matches(':popover-open')) {
         if (key === ',') {
