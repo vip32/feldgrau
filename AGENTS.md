@@ -1,5 +1,10 @@
 # Working on FELDGRAU
 
+## Repository skills
+
+- Superpowers skills are installed in [.agents/skills](.agents/skills). For development tasks, start with [using-superpowers](.agents/skills/using-superpowers/SKILL.md) and load the relevant skills from there.
+- Follow the repository's language policy, approved scope and current development plan when applying a skill. See the [installation record](.agents/README.md) for the upstream revision, license and local adaptations.
+
 ## Language policy
 
 - **Write all code and documentation in English.** This includes identifiers, comments, filenames, asset names, localization keys, schemas, configuration, logs, tests, developer tools, Markdown, prompts, production artwork labels and commit messages.

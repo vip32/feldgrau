@@ -16,6 +16,8 @@ Every launch now opens the [title](prototype/title.jpg). With a valid save selec
 
 **Performance follow-up** — The [station benchmark](station-review.md#laptop-check) met the 720p Low target on the Iris Xe laptop. Retest the workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
+**Development tooling** — Repository-local [Superpowers skills](../.agents/README.md) are installed and verified. The next game review remains the station playtest above.
+
 | Phase | Status | Tasks done | What we can review at the end |
 | --- | --- | ---: | --- |
 | [0 · Preproduction](#phase-0) | Complete | 7 / 7 | Design record, concept art and a decision on the prototype |
@@ -247,6 +249,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-13 | Station review | Reinforced D and added three seconds of tower relief, wave and route sketches for lost points, a [scored final minute](voices.md#music-and-station-ambience) and persistent yard debris. With three orders, D plus tower departures rose from 6 to 32 on [48 additional Soldier seeds](balance.md#check-unfamiliar-seeds). Verified 4,288 earlier checkpoints, 159 unit tests, the production build and 50 Chromium tests. Compared the report at 390 and 1280 pixels and inspected the late yard at 720p Low. Review the alternative ground layout and audio with a player. |
 | 2026-12-13 | Station collection | Compared the desk, projection and manual in disposable interactive studies. Checked the individual and group controls for six personnel entries in Chromium at 728 and 375 pixels. Recorded [decision 59](decisions.md#agreed-direction) and the [design for review](superpowers/specs/2026-12-13-unit-archive-design.md). The studies used silent captions. No runtime change or new performance measurement. Next, review the proposal with the owner. |
 | 2026-12-13 | Station collection planning | The owner approved [decision 59](decisions.md#agreed-direction). Prepared the [archive implementation plan](superpowers/plans/2026-12-13-unit-archive.md) and a separate [Enhanced proposal](superpowers/plans/2026-12-13-enhanced-gameplay.md). All 159 existing unit tests passed. Checked two current-rules simulation scripts on Soldier, seed 1942 with training off. The collection route reached departure and the benchmark route cleared wave ten at 1× and 3×. No archive code, browser timings or new missions. Next, review the plan with the owner. |
+| 2026-12-13 | Development tooling | Installed all 15 [Superpowers skills](../.agents/README.md) from upstream commit `522986dabe61efd8bee711a6ffe30df679cf6195`, with supporting files, executable permissions and MIT license. Verified skill frontmatter, complete upstream file coverage, relative link targets outside documentation examples and syntax for 12 shell and JavaScript helpers. Added repository discovery guidance and ignored generated session state. Game tests were not rerun for this tooling-only change. Next: confirm skill discovery on the next agent turn; the station player review remains open. |
 
 ## How to update this plan
 

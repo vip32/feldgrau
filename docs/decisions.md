@@ -68,6 +68,10 @@ These decisions record the intended game. The [roadmap](roadmap.md) tracks what 
 | 58 | [Give the eastern post and tower distinct roles](balance.md#eastern-post-and-water-tower) | On 13 December 2026 the owner approved five station refinements. D lost four of six three-order trials in decision 57. Added range did little behind the workshop. Give D three more pressure marks and give crews covered by the tower three seconds of relief after a response. Version 9 supersedes the shared ground endurance and identical AA benefits for fresh runs. Continue keeps the earlier rules. Extend decision 48 with a closing score, steam and a platform call. Leave sparse traces of earlier waves and identify the route and wave of every loss in the service record. Defer secondary objectives and medals. Keep later missions on hold. |
 | 59 | [Discover both sides in the unit archive](superpowers/specs/2026-12-13-unit-archive-design.md) | On 13 December 2026 the owner approved the twelve-file design with a miniature display table, cabinet and briefing shortcuts so players can revisit the people and machines they encounter. Combine a desk, short film and manual. Keep silhouettes visible and open each file at first encounter. Add detail for inspection. Enhanced gameplay remains a separate proposal for powerful hardware. This extends the station bunker without superseding decision 58 or opening task 4.2. The [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) awaits owner review. |
 
+## Repository tooling
+
+**13 December 2026 · Superpowers skills** — At the owner's request, install all 15 [obra/superpowers](https://github.com/obra/superpowers) skills in the repository's `.agents/skills/` directory. Keep their supporting files, source revision and MIT license in the [installation record](../.agents/README.md). Repository instructions and the approved development scope take precedence over skill guidance. This adds development tooling without superseding a game design decision.
+
 ## Phase 1 prototype review
 
 **Task 0.7 · 11 December 2026 · Scope and tools approved by the project owner**
