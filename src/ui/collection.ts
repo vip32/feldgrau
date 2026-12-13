@@ -43,22 +43,36 @@ export function openCollection(storage: () => Storage): Collection {
     local = store
   } catch { /* Never write over a collection we could not read. */ }
 
-  if (raw) {
+  // Every set is append-only. A later write from an older tab must carry forward
+  // any encounters already on disk, in the order that tab first saved them.
+  function prepend(target: ArchiveId[], earlier: ArchiveId[]) {
+    append(earlier, target, archiveIds)
+    target.splice(0, target.length, ...earlier)
+  }
+
+  function absorb(value: string | null) {
+    if (!value) return
     try {
-      const record = JSON.parse(raw)
-      if (record?.version === 1) {
-        append(discovered, record.discovered, archiveIds)
-        append(read, record.read, discovered)
-        append(viewed, record.viewed, discovered)
-      }
+      const record = JSON.parse(value)
+      if (record?.version !== 1) return
+      const previous: ArchiveId[] = []
+      append(previous, record.discovered, archiveIds)
+      prepend(read, append([], record.read, previous))
+      prepend(viewed, append([], record.viewed, previous))
+      prepend(discovered, previous)
     } catch { /* Ignore malformed data until the first new discovery. */ }
   }
+  absorb(raw)
 
   let persistent = !!local
   function save() {
     if (!local) return
     try {
-      local.setItem(key, JSON.stringify({ version: 1, discovered, read, viewed }))
+      const latest = local.getItem(key)
+      if (latest !== raw) absorb(latest)
+      const value = JSON.stringify({ version: 1, discovered, read, viewed })
+      local.setItem(key, value)
+      raw = value
       persistent = true
     } catch { persistent = false }
   }
