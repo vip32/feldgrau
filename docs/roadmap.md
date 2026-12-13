@@ -152,7 +152,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] Group the three German placements into [one crew file](prototype/station-crew.jpg) with one discovery and shared reading and viewing history.
 - [ ] Listen to German pronunciation and the music mix. The owner deferred this [listening pass](station-review.md#explore-the-collection) on 13 December.
 
-Review [optional Enhanced gameplay](superpowers/plans/2026-12-13-enhanced-gameplay.md) independently.
+Use the [unit archive guide](unit-archive.md) for a future roster review. Additional troops remain a possibility. Review [optional Enhanced gameplay](superpowers/plans/2026-12-13-enhanced-gameplay.md) independently.
 
 ## Phase 4
 
@@ -264,6 +264,7 @@ Review [optional Enhanced gameplay](superpowers/plans/2026-12-13-enhanced-gamepl
 | 2026-12-13 | Station archive 9 | Two [complete Soldier missions](station-review.md#repeat-the-archive-checks) finished with 100 station points, identical saves and twelve discoveries in the same order. Checked 20 returns with audio, four screen sizes and silent recovery on versions 5–9. The owner deferred the listening pass. |
 | 2026-12-13 | Station archive 10 | The [Iris Xe laptop review](performance/unit-archive.md) measured both station fixtures at 59.96–60.03 fps and the viewer at 60.02–60.03 fps. The version 9 cold start included one 67 ms frame on each build. A static truck issued zero idle draws. The final review added visible radio notices, synchronized sound when unmuting and a separate check of the viewer script cache. Verified 282 unit tests, the production build and 100 Chromium cases. German listener feedback remains open. |
 | 2026-12-13 | Station archive follow-up | [One crew file](station-review.md#explore-the-collection) replaced three placement cards. Checked old collections, one notification, all twelve examples and the two Soldier journeys. The production build, 284 unit tests and 101 Chromium cases passed locally. A delayed caption check from the previous release was reproduced and changed to observe the film from the first shot. |
+| 2026-12-13 | Station archive documentation | Documented [encounter capture, rendering and future troop checks](unit-archive.md) for future agents. The roster and mission rules are unchanged. |
 
 ## How to update this plan
 

@@ -28,6 +28,7 @@
 - Read the [costume guide](docs/costume-guide.md) before working on characters. Check the year, place, role and weather for every side. Use original fictional substitutes for Nazi symbols. Generated faces, documents and maps are illustrations.
 - Keep documented history, fictional scenes and alternate outcomes distinct in the [campaign](docs/campaign.md). Identify gameplay attributes as game values. Never invent quotes for real people.
 - Separate simulation from presentation. Mission rules, selection and subtitles must remain usable on laptops. Treat [performance figures](docs/technical-design.md) as targets until measured.
+- For unit or roster changes, read [Maintaining the unit archive](docs/unit-archive.md). Keep one overview card per unit type and compare deployment examples inside it.
 
 ## Maintain the record
 

@@ -788,6 +788,8 @@ By default the browser suite uses headless Chromium with software rendering. On 
 
 ## Unit archive
 
+For a worked crew example, source files and checks for future troops, see [Maintaining the unit archive](unit-archive.md).
+
 The owner approved the [station design](superpowers/specs/2026-12-13-unit-archive-design.md) and its [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) on 13 December 2026. A separate [local collection](../src/ui/collection.ts) stores three ordered sets of [encounter IDs](../src/content/archive.ts) in `feldgrau.stalingrad.units`. Discovery unlocks an entry. Opening it clears its unread tab. Finishing or skipping its film controls later autoplay. A highlight alone changes none of these. Inaccessible storage keeps the collection in the current page. The archive reports persistence trouble independently of mission saving. Before writing, it reads the latest record and merges earlier discoveries and viewing flags from other tabs in saved order. This protects successive edits from stale pages. Simultaneous writers still share the browser's non-transactional local storage.
 
 ```mermaid
