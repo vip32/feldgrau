@@ -1,38 +1,48 @@
-/** @file Runs the production camera benchmark on a hardware-backed Chromium browser. */
+/** @file Runs the production camera, wave and archive benchmarks on a hardware-backed Chromium browser. */
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { cpus, platform, release, totalmem } from 'node:os'
+import { resolve, relative } from 'node:path'
+import { buildLocation, verifyGraphics } from './guards.mjs'
+import { currentWave } from './currentWave.mjs'
 import { chromium } from '@playwright/test'
 import { replay } from './camera.mjs'
+import { benchmarkArchive } from './archive.mjs'
 import { benchmarkWave } from './wave.mjs'
 import { summarize, summarizeBearings } from './stats.mjs'
 
 const profile = process.argv[2]
-const wave = process.argv[3] === 'wave'
+const routeName = process.argv[3] ?? 'flyover'
+const archive = routeName === 'archive'
+const wave = routeName === 'wave' || routeName === 'current-wave'
 const resolutions = {
   low: { width: 1280, height: 720 },
   medium: { width: 1920, height: 1080 },
   high: { width: 2560, height: 1440 },
   ultra: { width: 3840, height: 2160 },
 }
-if (!Object.hasOwn(resolutions, profile) || (process.argv[3] && !wave)) {
-  throw new Error('Usage: npm run benchmark -- low|medium|high|ultra [wave]')
+if (!Object.hasOwn(resolutions, profile) || (!archive && !wave && routeName !== 'flyover')) {
+  throw new Error('Usage: npm run benchmark -- low|medium|high|ultra [wave|current-wave|archive]')
 }
 const viewport = resolutions[profile]
-const output = 'benchmark-results/' + (wave ? 'wave/' : 'flyover/') + profile
-const revision = process.env.BENCHMARK_REVISION ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-if (!/^[\da-f]{40}$/.test(revision)) throw new Error('Expected the full source revision')
+const output = 'benchmark-results/' + routeName + '/' + profile
+let head
+if (!process.env.BENCHMARK_DIST) {
+  try { head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() }
+  catch { /* A standalone bundle must identify its source explicitly. */ }
+}
+const { directory, revision } = buildLocation(process.env.BENCHMARK_DIST, process.env.BENCHMARK_REVISION, head)
 
 // Hash the same production files on each machine before choosing a route.
 const origin = 'http://127.0.0.1/feldgrau/'
 const assets = new Map()
 const hash = createHash('sha256')
-const entries = await readdir('dist', { recursive: true, withFileTypes: true })
+const entries = await readdir(resolve(directory), { recursive: true, withFileTypes: true })
 const paths = entries.filter(e => e.isFile()).map(e => e.parentPath.replaceAll('\\', '/') + '/' + e.name)
 for (const path of paths.sort()) {
-  const file = path.slice('dist/'.length)
+  const file = relative(directory, path).replaceAll('\\', '/')
   const url = new URL(file === 'index.html' ? '' : file, origin)
   assets.set(url.href, path)
   hash.update(file).update('\0').update(await readFile(path))
@@ -70,16 +80,7 @@ async function configure(page) {
     }
   })
   console.log(profile, graphics)
-  if (graphics.preset !== profile) throw new Error('Requested graphics preset was not applied')
-  if (!graphics.renderer || /swiftshader|llvmpipe|softpipe|software|basic render|warp/i.test(graphics.renderer)) {
-    throw new Error('A hardware WebGL 2 renderer is required for baseline results')
-  }
-  if (expectedRenderer && !graphics.renderer.toLowerCase().includes(expectedRenderer.toLowerCase())) {
-    throw new Error('WebGL did not select the requested renderer')
-  }
-  if (graphics.width !== viewport.width || graphics.height !== viewport.height) {
-    throw new Error('Unexpected WebGL drawing buffer size')
-  }
+  verifyGraphics(graphics, profile, viewport, expectedRenderer)
   return graphics
 }
 
@@ -109,9 +110,14 @@ try {
     args: args.map(arg => arg.startsWith('--use-adapter-luid=') ? '--use-adapter-luid=<selected>' : arg),
     lighting: 'dusk',
   }
-  if (wave) {
+  if (archive) {
     await page.close()
-    const record = await benchmarkWave(browser, assets, viewport, configure)
+    const result = await benchmarkArchive(browser, assets, viewport, configure)
+    await mkdir(output, { recursive: true })
+    await writeFile(output + '/archive.json', JSON.stringify({ ...metadata, ...result }) + '\n')
+  } else if (wave) {
+    await page.close()
+    const record = await benchmarkWave(browser, assets, viewport, configure, routeName === 'current-wave' ? currentWave : undefined)
     await mkdir(output, { recursive: true })
     await writeFile(output + '/waves.json', JSON.stringify({ ...metadata, ...record }) + '\n')
   } else await camera(page, metadata)

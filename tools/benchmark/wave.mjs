@@ -4,6 +4,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { once } from 'node:events'
+import { verifyCache } from './guards.mjs'
 import { summarize } from './stats.mjs'
 
 // Recorded through Session on the Soldier timetable. The production loader must
@@ -29,7 +30,8 @@ function ninthWave(speed) {
 
 // Playwright routing turns off the HTTP cache. Serve only the already hashed
 // production files, over loopback, and cache fingerprinted assets between visits.
-async function localBuild(assets) {
+/** Serve the hashed files to a disposable browser with normal HTTP caching. */
+export async function localBuild(assets) {
   const types = {
     '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html',
     '.mp3': 'audio/mpeg', '.woff': 'font/woff', '.woff2': 'font/woff2',
@@ -55,7 +57,7 @@ async function localBuild(assets) {
 
 // Executed inside the page. A callback can fire even when the game skips its
 // draw. Count only callbacks with a WebGL colour clear as rendered intervals.
-async function sample(speed) {
+async function sample({speed, expected}) {
   const get = selector => document.querySelector(selector)
   const hud = get('#overlay')
   const elapsed = get('#elapsed')
@@ -141,7 +143,7 @@ async function sample(speed) {
       }
     }
     const save = JSON.parse(localStorage.getItem('feldgrau.stalingrad.checkpoint'))
-    if (checked.size !== 8 || !activeFrames || save.wave !== 9 || save.tick !== 11204 || !called
+    if (checked.size !== 8 || !activeFrames || save.wave !== 9 || save.tick !== expected.tick || save.version !== expected.version || !called
       || seen.size !== 4 || Number(get('#health').textContent) <= 0 || !get('[data-action="audio"][aria-pressed="true"]')) {
       throw new Error('Camera route or wave result did not match the recorded playthrough')
     }
@@ -158,7 +160,7 @@ async function sample(speed) {
  * and verified hardware metadata. Throws on cache, gameplay or graphics drift.
  * All pages, contexts and the loopback file server are temporary.
  */
-export async function benchmarkWave(browser, assets, viewport, configure) {
+export async function benchmarkWave(browser, assets, viewport, configure, checkpoint = ninthWave) {
   const session = await browser.newBrowserCDPSession()
   const { gpu } = await session.send('SystemInfo.getInfo')
   const devices = gpu.devices.map(({ vendorId, deviceId, driverVendor, driverVersion }) =>
@@ -171,9 +173,10 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
     for (const speed of [1, 3]) {
       const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'no-preference' })
       try {
+        const recorded = checkpoint(speed)
         await context.addInitScript(save => {
           localStorage.setItem('feldgrau.stalingrad.checkpoint', save)
-        }, ninthWave(speed))
+        }, recorded)
         const page = await context.newPage()
         const errors = []
         page.on('pageerror', error => errors.push(error.message))
@@ -192,9 +195,7 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
               cachedScripts: scripts.filter(r => r.transferSize === 0 && r.decodedBodySize > 0).length,
             }
           })
-          if (!load.scripts || (cache === 'cold' ? load.cachedScripts : !load.cachedScripts)) {
-            throw new Error('Unexpected browser cache state ' + JSON.stringify(load))
-          }
+          verifyCache(cache, load)
           const device = await configure(page)
           if (graphics && device.renderer !== graphics.renderer) throw new Error('Renderer changed between runs')
           graphics = device
@@ -202,7 +203,7 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
           await page.keyboard.press('Shift+m')
           await page.locator('[data-action="audio"][aria-pressed="true"]').waitFor({ state: 'attached' })
           const heapBefore = await cdp.send('Runtime.getHeapUsage')
-          const data = await page.evaluate(sample, speed)
+          const data = await page.evaluate(sample, {speed, expected: JSON.parse(recorded)})
           const heapAfter = await cdp.send('Runtime.getHeapUsage')
           if (errors.length) throw new Error(errors.join('\n'))
           const summary = summarize(Object.values(data.intervalsMs).flat())
@@ -217,5 +218,5 @@ export async function benchmarkWave(browser, assets, viewport, configure) {
     server.close()
     server.closeAllConnections()
   }
-  return { route: 'wave-v6', wave: 10, startTick: 11400, graphics, devices, runs }
+  return { route: checkpoint === ninthWave ? 'wave-v6' : 'wave-v9', wave: 10, startTick: 11400, graphics, devices, runs }
 }
