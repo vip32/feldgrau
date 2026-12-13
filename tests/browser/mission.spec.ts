@@ -8,6 +8,7 @@ import { story as text } from '../../src/content/story'
 import { rules, ticksPerSecond } from '../../src/simulation/run'
 import { Session } from '../../src/simulation/session'
 import { clock, money, points } from '../../src/ui/mission'
+import { advance, prepared, restore } from './stationDriver'
 
 const { budget, costs, station, waves, departureSeconds, delivery, story } = mission
 const toggle = '[data-play="toggle"]'
@@ -26,45 +27,6 @@ async function fresh(page: Page) {
   await page.goto('./#yard')
   await page.locator('[data-entry="direct"]').click()
   await expect(page.locator(toggle)).toHaveText(de.mode.ready)
-}
-
-// Make real checkpoints with the same public commands as the player. The browser
-// validates and replays them at the normal entry point, including on later reloads.
-function prepared(book = true) {
-  const session = new Session()
-  for (const id of ['store', 'depot']) {
-    expect(session.order({ kind: 'occupy', id })).toBe(true)
-    expect(session.order({ kind: 'capacity', id })).toBe(true)
-  }
-  if (book) expect(session.order({ kind: 'delivery' })).toBe(true)
-  session.speed = 3
-  session.toggle()
-  return session
-}
-
-async function restore(page: Page, session: Session) {
-  expect(session.saved).toBeTruthy()
-  await page.addInitScript(({ key, saved }) => {
-    if (!localStorage.getItem(key)) localStorage.setItem(key, saved)
-  }, { key: slot, saved: session.saved! })
-  await page.goto('./')
-  await page.locator('[data-entry="continue"]').click()
-  await expect(page.locator(toggle)).toHaveText(de.mode.paused)
-  await expect(page.locator('#opening')).toBeHidden()
-  await expect(page.locator('#dossier')).toBeHidden()
-  await advance(page, 0)
-}
-
-// Step wall time independently of WebGL. Let modal close listeners and the first
-// resumed frame set a fresh reference before advancing. Browser draws remain real.
-async function advance(page: Page, ms: number) {
-  await page.evaluate(async elapsed => {
-    if (elapsed) {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-    }
-    const now = performance.now() + elapsed
-    performance.now = () => now
-  }, ms)
 }
 
 async function play(page: Page) {
