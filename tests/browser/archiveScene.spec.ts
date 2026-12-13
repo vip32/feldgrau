@@ -303,6 +303,7 @@ test('the tower keeps compatible members and falls back to the group when a crew
   await expect(model).toHaveAttribute('data-variant', 'range-mastered')
   await expect(page.locator('#archive [data-member]')).toHaveCount(2)
   await page.locator('#archive [data-member="0"]').click()
+  await expect(model).toHaveAttribute('data-portrait', '0')
   await page.keyboard.press('+')
   await expect(model).not.toHaveAttribute('data-zoom', '1')
   await page.keyboard.press('Home')
