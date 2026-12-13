@@ -104,11 +104,17 @@ test('checks preset, physical drawing buffer and hardware adapter before timing'
 })
 
 function visit() {
-  const line = { id: 'line', durationMs: 4000, draws: 201, intervalsMs: Array(200).fill(20), width: 680, height: 420 }
+  const line = {
+    id: 'line', durationMs: 4000, draws: 201, intervalsMs: Array(200).fill(20),
+    width: 644, height: 375, clientWidth: 644, clientHeight: 375,
+  }
   return {
     firstMs: 88, switchesMs: Array(8).fill(51), platesMs: Array(4).fill(75),
     line, stuka: { ...line, id: 'stuka' },
-    film: { ...line, durationMs: 9000, draws: 451, intervalsMs: Array(450).fill(20), voiceSeconds: 8.9 },
+    film: {
+      id: 'line', durationMs: 9000, draws: 451, intervalsMs: Array(450).fill(20), voiceSeconds: 8.9,
+      width: 1193, height: 359, clientWidth: 1193, clientHeight: 359,
+    },
     idle: { ...line, id: 'truck', durationMs: 2000, draws: 0, intervalsMs: [] },
   }
 }
@@ -125,6 +131,25 @@ test('requires both active subjects, valid drawing buffers and a separate static
   ]) {
     expect(() => validateViewer({ ...sample, ...change })).toThrow()
   }
+})
+
+test('rejects a desk buffer left in place after the film canvas resizes', () => {
+  const sample = visit()
+  for (const change of [{ width: 644, height: 375 }, { width: 1192 }, { height: 358 }]) {
+    expect(() => validateViewer({ ...sample, film: { ...sample.film, ...change } })).toThrow()
+  }
+})
+
+test('rejects an orbit that freezes after two draws 16 ms apart', () => {
+  const sample = visit()
+  expect(() => validateViewer({ ...sample, line: { ...sample.line, draws: 2, intervalsMs: [16] } })).toThrow()
+})
+
+test('allows at most 100 ms outside the measured intervals', () => {
+  const sample = visit()
+  const line = { ...sample.line, draws: 196, intervalsMs: Array(195).fill(20) }
+  expect(validateViewer({ ...sample, line }).line.fps).toBe(50)
+  expect(() => validateViewer({ ...sample, line: { ...line, durationMs: 4001 } })).toThrow()
 })
 
 test('rejects incomplete or invalid first frame, file switch and manual timings', () => {

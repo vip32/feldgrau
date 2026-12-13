@@ -17,11 +17,18 @@ export function validateViewer(visit) {
       || ![run.width, run.height].every(size => Number.isInteger(size) && size > 0)) {
       throw new Error('Invalid viewer sample for ' + phase + ' on ' + id)
     }
+    if (run.width !== run.clientWidth || run.height !== run.clientHeight) {
+      throw new Error('Drawing buffer does not match the active canvas for ' + phase)
+    }
     if (phase === 'idle') {
       if (run.draws !== 0 || run.intervalsMs.length) throw new Error('Unexpected truck draws at rest: ' + run.draws)
     } else {
       if (run.draws !== run.intervalsMs.length + 1) throw new Error('Incomplete frame timings for ' + phase)
       summary[phase] = summarize(run.intervalsMs)
+      // Draw-to-draw FPS excludes both ends. Reject a long freeze outside that interval.
+      if (run.durationMs - summary[phase].durationMs > 100) {
+        throw new Error('More than 100 ms outside the measured frames for ' + phase)
+      }
     }
   }
   if (!Number.isFinite(visit.film.voiceSeconds) || visit.film.voiceSeconds <= 8) {
@@ -36,7 +43,8 @@ export function validateViewer(visit) {
 async function study(mode) {
   const root = document.querySelector('#archive[open]')
   const stage = root.querySelector('.stage')
-  const gl = stage.querySelector('#yard').getContext('webgl2')
+  const canvas = stage.querySelector('#yard')
+  const gl = canvas.getContext('webgl2')
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
   const id = stage.dataset.subject
   const idle = mode === 'idle', film = mode === 'film'
@@ -59,7 +67,7 @@ async function study(mode) {
   try {
     const start = await frame()
     drawn = false
-    let width = gl.drawingBufferWidth, height = gl.drawingBufferHeight
+    let dimensions
     if (film) root.querySelector('[data-film]').click()
     let now = start, seen = false
     for (;;) {
@@ -80,12 +88,14 @@ async function study(mode) {
         else if (seen) break
         if (now - start > 14000) throw new Error('Film did not return to inspection')
       }
-      if (drawn) {
-        // The film uses a larger surface. Its final cut restores the desk before the loop exits.
-        width = gl.drawingBufferWidth
-        height = gl.drawingBufferHeight
-        stamps.push(now)
+      // At device scale 1, sample both sizes together after the film resize has settled.
+      if (!dimensions && now - start >= 1000 && (drawn || idle)) {
+        dimensions = {
+          width: gl.drawingBufferWidth, height: gl.drawingBufferHeight,
+          clientWidth: canvas.clientWidth, clientHeight: canvas.clientHeight,
+        }
       }
+      if (drawn) stamps.push(now)
       drawn = false
       if (!film && now - start >= (idle ? 2000 : 4000)) break
     }
@@ -93,7 +103,7 @@ async function study(mode) {
     if (stage.dataset.subject !== id || root.dataset.view !== 'desk') throw new Error('Unexpected viewer state')
     const intervalsMs = stamps.slice(1).map((t, i) => Number((t - stamps[i]).toFixed(2)))
     return {
-      id, ...(film ? { voiceSeconds } : {}), width, height,
+      id, ...(film ? { voiceSeconds } : {}), ...dimensions,
       durationMs: Math.round(now - start), draws: stamps.length, intervalsMs,
     }
   } finally {
