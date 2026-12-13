@@ -181,6 +181,23 @@ test('first encounters keep their exact order and ticks at normal and triple spe
   expect(towerGame(3, 9).drainEncounters()).toEqual(normal)
 })
 
+test.each([[5, 1013], [6, 1020]])('version %i recovers the first wave only at its original boundary', (version, tick) => {
+  // The same orders finished seven ticks earlier before the cover rules changed.
+  const checkpoint = {
+    version, seed: 1942, difficulty: 'soldier', training: false, instructor: null, wave: 1, tick, speed: 1,
+    commands: ['store', 'depot'].map(id => ({ tick: 0, order: { kind: 'occupy', id } })),
+  }
+  const saved = JSON.stringify(checkpoint)
+  const restored = new Session(saved)
+  expect(restored.saved).toBe(saved)
+  expect(restored.takeRestored()).toEqual([{ tick: 0, role: 'roof' }, { tick: 600, role: 'line' }])
+  expect(restored.drainEncounters()).toEqual([])
+
+  const mismatched = new Session(JSON.stringify({ ...checkpoint, tick: version === 5 ? 1020 : 1013 }))
+  expect(mismatched.saved).toBeNull()
+  expect(mismatched.takeRestored()).toEqual([])
+})
+
 test('a historical version 7 area build recovers only its recorded roles', () => {
   const saved = JSON.stringify({
     version: 7, seed: 1942, difficulty: 'soldier', training: false, instructor: null, wave: 9, tick: 11097, speed: 1,
