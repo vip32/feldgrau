@@ -121,6 +121,8 @@ On 12 December 2026 we captured the [briefing](../prototype/station-brief.jpg), 
 
 The [original brass stand](../../src/presentation/archivePlinth.ts) and [cool and warm lighting](../../src/presentation/archive.frag) frame [station miniatures](../../src/presentation/archiveMachines.ts). The vehicle bodies and aircraft use the game's existing procedural geometry in new local arrangements. The marks are fictional. The perspective, scale and finishes aid recognition in the game and do not establish historical specifications.
 
+The [original winter figures](../../src/presentation/archiveFigure.ts) use the [costume guide](../costume-guide.md) for December at the station. The German crews have two shades of grey-green cloth. The three Soviet groups retain their brown padded coats, white hoods and heavier winter clothing. Each miniature has modelled seams, scarf folds, mittens, boots and snow. Faces vary by member and are fictional. Reuse is confined to the archive. The yard keeps its existing figures.
+
 ## What to check
 
 1. Open 03 and 06 at full size. Can you still read the outline of the station building with the HUD visible? The selection outline must work even without color.

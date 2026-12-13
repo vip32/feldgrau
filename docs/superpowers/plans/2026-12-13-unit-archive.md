@@ -200,7 +200,7 @@ test('a late scene load cannot replace a closed file', async () => {
 
 **Interfaces** · Use task 5's `Selection` and `Subject`. Add `members(selection: Selection): number`, `configurations(id: ArchiveId): Selection[]` and `people(scene: Scene, selection: Selection): Subject` in `archivePeople.ts`. Null member selects the group. Individual indices start at zero.
 
-- [ ] Test configurations in order of base, capacity, mastered capacity, range, mastered range and, where allowed, both gallery variants. Verify solo identity by matching outfit and member index to the group.
+- [x] Test configurations in order of base, capacity, mastered capacity, range, mastered range and, where allowed, both gallery variants. Verify solo identity by matching outfit and member index to the group.
 
 ```ts
 test('compatible crews and squads retain their actual sizes', () => {
@@ -212,11 +212,11 @@ test('compatible crews and squads retain their actual sizes', () => {
 })
 ```
 
-- [ ] Run `npx vitest run tests/unit/archivePeople.test.ts`. Expect missing configurations.
-- [ ] Share formations, outfits and operator placements with the yard builders. Show roof context, recentered outpost and tower gallery. Keep both coats where present. Start in context, switch to a relaxed individual, allow member navigation and return to the same group. Reset invalid member choices when changing upgrade. Label each displayed configuration.
-- [ ] Add close-up seams, scarf, mittens, boots, facial features, fabric snow and varied wear. Offset small gestures by member and show breath only outdoors. Freeze optional motion when requested. Preserve normal yard geometry and wave cost.
-- [ ] Run `npx vitest run tests/unit/{archivePeople,winterUnits,infantry}.test.ts` and `npm run build && npm run test:browser -- tests/browser/archiveScene.spec.ts`. Expect all six groups and each member to fit after reset. Inspect hands, faces and silhouettes at maximum zoom.
-- [ ] Commit `git commit -m "Bring both sides' winter crews and individual figures to the archive"`.
+- [x] Run `npx vitest run tests/unit/archivePeople.test.ts`. Expect missing configurations.
+- [x] Share formations, outfits and operator placements with the yard builders. Show roof context, recentered outpost and tower gallery. Keep both coats where present. Start in context, switch to a relaxed individual, allow member navigation and return to the same group. Reset invalid member choices when changing upgrade. Label each displayed configuration.
+- [x] Add close-up seams, scarf, mittens, boots, facial features, fabric snow and varied wear. Offset small gestures by member and show breath only outdoors. Freeze optional motion when requested. Preserve normal yard geometry and wave cost.
+- [x] Run `npx vitest run tests/unit/{archivePeople,winterUnits,infantry}.test.ts` and `npm run build && npm run test:browser -- tests/browser/archiveScene.spec.ts`. Expect all six groups and each member to fit after reset. Inspect hands, faces and silhouettes at maximum zoom.
+- [x] Commit `git commit -m "Bring both sides' winter crews and individual figures to the archive"`.
 
 ### Task 7 — A manual that matches the selected model and saved rules
 

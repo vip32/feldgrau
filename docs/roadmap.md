@@ -145,7 +145,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] The owner approved the [unit archive design](superpowers/specs/2026-12-13-unit-archive-design.md) on 13 December 2026. The [architecture guide](architecture.md#unit-archive) shows how discovery and inspection work.
 - [x] Review the [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) with the owner. Track detailed progress in that plan.
 - [x] Tasks 1–4. Meet a unit and find its file from the stand, cabinet and briefing without disturbing a saved or paused mission.
-- [ ] Tasks 5–6. Inspect all twelve miniatures, including individual personnel, squads and compatible crew configurations.
+- [x] Tasks 5–6. Inspect all twelve miniatures, including individual personnel, squads and compatible crew configurations.
 - [ ] Tasks 7–8. Verify the manual, silent examples, three-beat films and German audio.
 - [ ] Tasks 9–10. Compare full playthroughs and verify laptop performance before release. Review [optional Enhanced gameplay](superpowers/plans/2026-12-13-enhanced-gameplay.md) independently.
 
@@ -253,6 +253,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-13 | Station archive 1–3 | Implemented the [collection](../src/ui/collection.ts) and first-sighting notices. Passed 192 unit tests and ten [discovery browser cases](../tests/browser/discovery.spec.ts), including triple speed, retry, blocked storage and silent replay. Checked the notice at 640×360 and 1280×720. The existing laptop build completed both mixed-wave routes before comparison. |
 | 2026-12-13 | Station archive 4 | Connected the ninth room object and two document links. Eleven [entry and suspension checks](../tests/browser/archive.spec.ts) passed on the laptop, including pending radio, keyboard focus and the order queue. Inspected the compact stand and index at 640 × 360. Added wheel scrolling for offscreen files. |
 | 2026-12-13 | Station archive 5 | Added four vehicles and two aircraft pairs on a [shared 3D turntable](architecture.md#inspection-surface). All 204 unit tests and 14 focused browser checks passed. Verified 1× and 3× framing, including a fix for zooming into the space between aircraft. Twenty visits on both Intel and software rendering returned to a single scene and context with the original 196 listeners. Verified that switching back to a stale tab preserves earlier discoveries and viewed flags. |
+| 2026-12-13 | Station archive 6 | Added [individual figures and groups](../src/presentation/archivePeople.ts) to all six personnel files. Reviewed both zoom limits and the three-member crews. Checked switching between groups and individuals in accelerated and software Chromium. The [failed shader test](../tests/browser/archiveScene.spec.ts) now also covers synchronous recovery on the software renderer. |
 
 ## How to update this plan
 

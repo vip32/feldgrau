@@ -55,7 +55,9 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | --- | --- |
 | Watch or skip the opening | Choose the film to watch the eight-second arrival. **Shift+M** enables sound and **U** toggles subtitles. **Esc** goes to the dossier. |
 | Visit the command bunker | **F2** or the settings menu suspends the yard. Choose an object with **1–9**, or **Tab** and **Enter**. **Esc** goes back. Use the title button to revisit the menu. |
-| Inspect a unit | Use **9** at the model stand, **4** for the cabinet or **B** in the yard for the briefing. Choose the archive or follow a named unit link in the briefing. Browse the strip with **←** and **→** or scroll over it. Click a file or press **Enter** to read it. **Esc** returns to the previous screen. |
+| Browse units | Use **9** at the model stand, **4** for the cabinet or **B** in the yard for the briefing. Choose the archive or follow a named unit link in the briefing. Browse the strip with **←** and **→** or scroll over it. Click a file or press **Enter** to read it. **Esc** returns to the previous screen. |
+| Turn a model | Drag or use the arrow keys to rotate and tilt. Use the wheel or **+** and **−** to zoom. **Home** fits the full subject again. All controls also have buttons. |
+| Inspect personnel | Select an individual in a five-person group or switch a crew between its compatible configurations. Return to the group to see the same member in context. |
 | Show or hide attack paths | Open the graphics and display group on the title, at the desk lamp or with **Comma** in the yard. Toggle the red paths there. The browser remembers this separately from the checkpoint. |
 | Open the mission briefing | **B** or the objective at the top right. The header opens the dossier. **Esc** goes back one screen. |
 | Build and upgrade | **Z** and **X** or the first two order buttons. Use **Tab** and **Enter** to choose and confirm. The plan shows buildings 1–4, prepared grid sites A–D and coverage. **Esc** cancels a preview. |
