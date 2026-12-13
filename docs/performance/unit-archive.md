@@ -7,7 +7,7 @@
 The same Linux laptop ran both builds in visible Chromium 159.0.8154.58 with a Core i7-1165G7, 31.1 GiB of RAM and Intel Iris Xe. WebGL 2 reported hardware ANGLE with Mesa and OpenGL ES 3.2. The tests used a fresh browser profile, Low, dusk and a physical yard drawing buffer of 1280 × 720. The local browser launcher included `--force-device-scale-factor=1` to avoid fractional desktop scaling rounding that buffer to 1279 × 719. No display settings changed.
 
 - **Before** · [06c8eb6](https://github.com/vip32/feldgrau/commit/06c8eb61ee2861bff3c5a1c2d4b4237f14ebe5c2), build SHA-256 `9006c6b2266199fef0f5711955c43c4ef0c8190364b90cf0a014fb793cee77cd`.
-- **After** · [9fd56b8](https://github.com/vip32/feldgrau/commit/9fd56b849538e2c926dd81e5fb74ba314742ffab), build SHA-256 `e3113b71744e4e931af7a6cf1733c5a235a682fed6c2cd67c539a7fa4f4a9fee`.
+- **After** · [cd4bc03](https://github.com/vip32/feldgrau/commit/cd4bc031bacc5f746fb9c29865949055f6544bfb), build SHA-256 `28c24b84ae86cdefb55da315a40c3c42dd553f4918b52380c048ddea8dd5754a`.
 - **Control** · 60.03 fps on the empty page across the five runs.
 
 ## Station results
@@ -16,40 +16,40 @@ The same Linux laptop ran both builds in visible Chromium 159.0.8154.58 with a C
 
 | Rules | Speed | Cache | Points | FPS before | FPS after | P95 after | Worst before | Worst after | Stalls before | Stalls after |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 7 | 1× | cold | 40 | 60.03 | 60.01 | 16.7 | 16.8 | 33.3 | 0 | 0 |
+| 7 | 1× | cold | 40 | 60.03 | 60.03 | 16.7 | 16.8 | 16.8 | 0 | 0 |
 | 7 | 1× | warm | 40 | 60.03 | 60.03 | 16.7 | 16.8 | 16.8 | 0 | 0 |
 | 7 | 3× | cold | 40 | 60.03 | 60.03 | 16.7 | 16.8 | 16.8 | 0 | 0 |
 | 7 | 3× | warm | 40 | 60.03 | 60.03 | 16.7 | 16.8 | 16.8 | 0 | 0 |
-| 9 | 1× | cold | 80 | 59.96 | 59.97 | 16.7 | 66.6 | 66.7 | 1 | 1 |
+| 9 | 1× | cold | 80 | 59.96 | 59.96 | 16.7 | 66.6 | 66.7 | 1 | 1 |
 | 9 | 1× | warm | 80 | 60.03 | 60.03 | 16.7 | 16.8 | 16.8 | 0 | 0 |
 | 9 | 3× | cold | 80 | 60.03 | 60.03 | 16.7 | 16.8 | 16.8 | 0 | 0 |
 | 9 | 3× | warm | 80 | 60.03 | 60.03 | 16.7 | 16.8 | 16.8 | 0 | 0 |
 
-**Frame timing.** The cold 1× run under version 9 had a single long interval in both builds. It was the first interval at 34° and 80% zoom. Both the browser callback and the drawn frame took 66.6 ms before and 66.7 ms after. No other interval exceeded 50 ms. The cause remains open. On version 7 the second interval in the cold 1× run rose to 33.3 ms. Both observations are included above. Every final score matched its baseline.
+**Frame timing.** The cold 1× run under version 9 had one long interval in each build at 34° and 80% zoom. This took 66.6 ms on the first interval before the change and 66.7 ms on the second interval after it. Another interval near the start of the new run took 33.2 ms. The callback and draw timings agreed. The cause remains open. All other runs stayed under 17 ms per frame. Every final score matched its baseline.
 
 ## Inspection
 
-[Archive](../../tools/benchmark/archive.mjs) unlocks the twelve files in its own temporary browser profile. It enters the station, enables sound and opens the stand with **F2**, **9**. The modal uses a smaller drawing surface inside the 720p page. The test counts a rendered frame when the shared WebGL context clears its color buffer. The buffer dimensions come from the active model or film. The test rotates each miniature for four seconds and a three-shot film with narration. The idle check counts draws with a stationary truck for two seconds.
+[Archive](../../tools/benchmark/archive.mjs) unlocks the twelve files in its own temporary browser profile. It enters the station, enables sound and opens the stand with **F2**, **9**. The modal uses a smaller drawing surface inside the 720p page. The test counts a rendered frame when the shared WebGL context clears its color buffer. The buffer dimensions come from the active model or film. The test rotates each miniature for four seconds and plays a nine-second film with narration. The idle check counts draws with a stationary truck for two seconds.
 
 | View | Cache | Buffer | Intervals | FPS | P95 ms | Worst ms | Over 50 ms |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Five figures | cold | 644 × 375 | 240 | 60.03 | 16.7 | 16.8 | 0 |
-| Aircraft pair | cold | 644 × 375 | 240 | 60.03 | 16.7 | 16.8 | 0 |
+| Aircraft pair | cold | 644 × 375 | 240 | 60.02 | 16.7 | 16.8 | 0 |
 | Introduction | cold | 1193 × 359 | 540 | 60.03 | 16.7 | 16.8 | 0 |
 | Five figures | warm | 644 × 375 | 240 | 60.03 | 16.7 | 16.8 | 0 |
-| Aircraft pair | warm | 644 × 375 | 240 | 60.02 | 16.8 | 16.8 | 0 |
+| Aircraft pair | warm | 644 × 375 | 240 | 60.03 | 16.7 | 16.8 | 0 |
 | Introduction | warm | 1193 × 359 | 540 | 60.03 | 16.7 | 16.8 | 0 |
 
 All timings here are in milliseconds. Setup includes navigation, the title shortcut, the graphics preset and waiting for the dusk transition to finish. First subject measures the time from choosing a file to seeing the model. Each switch and plate cell gives the median and maximum. The heap columns give used JavaScript memory after a forced collection, with the archive closed on both sides of 20 visits.
 
 | Cache | Setup | First subject | Eight switches | Four sets of plates | Idle draws | Heap before | Heap after |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| cold | 7361 | 286.6 | 46.7 / 61.5 | 33.1 / 49.2 | 0 | 39.29 MiB | 39.93 MiB |
-| warm | 6866 | 94.3 | 47.9 / 62.2 | 33.0 / 49.0 | 0 | 39.31 MiB | 39.93 MiB |
+| cold | 7436 | 317.4 | 49.6 / 61.9 | 33.0 / 75.3 | 0 | 39.29 MiB | 39.93 MiB |
+| warm | 6875 | 78.8 | 47.5 / 62.5 | 33.0 / 48.8 | 0 | 39.29 MiB | 39.93 MiB |
 
-**Limits.** The two-second idle checks recorded no draws. Each run ended with 200 browser listeners, the same count as before the 20 visits. Used JavaScript heap rose by about 0.6 MiB in both samples. This measures a short session and excludes GPU allocations. The [separate lifetime test](../../tests/browser/archiveJourney.spec.ts) confirmed release of each temporary scene and audio context after closing. The results do not establish an uncapped frame rate, performance on other GPUs or 4K suitability.
+**Limits.** The two-second idle checks recorded no draws. Each run ended with 202 browser listeners, the same count as before the 20 visits. Used JavaScript heap rose by about 0.6 MiB in both samples. This measures a short session and excludes GPU allocations. The [separate lifetime test](../../tests/browser/archiveJourney.spec.ts) confirmed release of each temporary scene and audio context after closing. The results do not establish an uncapped frame rate, performance on other GPUs or 4K suitability.
 
-**Validation.** The [measurement checks](https://github.com/vip32/feldgrau/commit/b990457d987bd947985eab9f97a3b7ffc32eb00a) compare the active canvas with its drawing buffer at a device scale of one. They reject samples with more than 100 ms outside the first and last drawn frames combined. The measured gap was at most 34 ms. We repeated the viewer measurement with these checks against the same frozen build. All three reports share the release build hash. We recounted frames, stalls and average rates from the raw intervals.
+**Validation.** The [measurement checks](https://github.com/vip32/feldgrau/commit/b990457d987bd947985eab9f97a3b7ffc32eb00a) compare the active canvas with its drawing buffer at a device scale of one. They reject samples with more than 100 ms outside the first and last drawn frames combined. The measured gap was at most 34 ms. The runner checks script transfers twice, at startup and after the first model appears. The cold run transferred all four yard scripts and all three viewer scripts. The warm run loaded all seven from cache. All three reports share the release build hash. We recounted frames, stalls and average rates from the raw intervals.
 
 ## Repeat
 

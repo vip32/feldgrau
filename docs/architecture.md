@@ -792,7 +792,9 @@ The owner approved the [station design](superpowers/specs/2026-12-13-unit-archiv
 
 ```mermaid
 flowchart TD
-    Entry["Display table, chapter file or briefing"] --> Viewer["Archive controller and return state"]
+    Entry["Display table, chapter file or briefing"] --> Ready{"Radio reply pending?"}
+    Ready -->|Yes| Wait["Explain why files are unavailable"]
+    Ready -->|No| Viewer["Archive controller and return state"]
     Viewer --> Index["Silhouettes and discovered files"]
     Index -->|Open discovered file| Inspector["Desk, film and manual"]
     Inspector --> Scene["Temporary Babylon.js scene on the existing engine"]
@@ -813,7 +815,7 @@ A temporary replay can gather the same evidence, but only a successful byte-for-
 
 The [modal viewer](../src/ui/archive.ts) keeps the stand, cabinet or briefing in place below the native dialog. A general link highlights a file. A briefing link to a known role opens it directly. The strip changes its highlight without loading a model or consuming the unread marker. Pointer hover leaves the strip in place. Arrow keys move between files and the mouse wheel scrolls the strip on small screens.
 
-[Controls](../src/ui/controls.ts) give an unanswered story transmission priority. While the viewer is open they skip the mission and room branches of the existing frame loop, silence battlefield audio and block their shortcuts. Closing restores focus, scrolling, the camera transition and its prior clock. The mission never receives a pause command, so the existing speed, paused orders and undo remain intact.
+[Controls](../src/ui/controls.ts) give an unanswered story transmission priority. The stand, cabinet and briefing show that the player must answer the radio before opening a file. While the viewer is open they skip the mission and room branches of the existing frame loop, silence battlefield audio and block their shortcuts. Closing restores focus, scrolling, the camera transition and its prior clock. The mission never receives a pause command, so the existing speed, paused orders and undo remain intact.
 
 ### Inspection surface
 
@@ -882,7 +884,7 @@ flowchart TD
     Desk -->|Close| Exit[Release visit resources]
 ```
 
-[Voice production](voices.md#unit-introductions) describes synthesis, rights and mix checks. A visibility change cancels pending speech and cuts the score. Closing the archive releases its sound resources. The chapter radio and the projection use separate lifetimes.
+[Voice production](voices.md#unit-introductions) describes synthesis, rights and mix checks. Turning sound on during a projection starts the narration and music at the current film time. If the browser cannot seek to that position, the transcript opens and the player can replay from the beginning. A visibility change cancels pending speech and cuts the score. Closing the archive releases its sound resources. The chapter radio and the projection use separate lifetimes.
 
 ## Planned mission architecture
 
