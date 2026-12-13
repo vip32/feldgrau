@@ -38,9 +38,9 @@ export function hostilePose(run: Run, index: number, still: boolean) {
   return { x, y, z, yaw, bank, age, covered, target: site.id }
 }
 
-// Straight high wings, a glacier-blue glazed nose, broad red tips and stubby engine pods
-// distinguish these fictional miniatures from the green gull-winged support flight.
-function airframe(twinTail: boolean) {
+/** Straight high wings, a glacier-blue glazed nose, broad red tips and stubby engine pods
+ * distinguish these fictional miniatures from the green gull-winged support flight. */
+export function airframe(twinTail: boolean): Batch {
   const b = new Batch()
   const lead = 0x383d43, grey = 0x626e71, stripe = 0xe9dabc, red = 0xba392d
   const steel = surface.steel
@@ -85,8 +85,8 @@ function airframe(twinTail: boolean) {
   return b
 }
 
-/** Prepare two non-pickable aircraft using the existing airframe shader. Update reports a pose or visibility change. */
-export function hostileFlight(scene: Scene, material: Material) {
+/** Build the shared three-blade silhouette for yard and archive animation. */
+export function flightRotor() {
   const blades = new Batch()
   for (let i = 0; i < 3; i++) {
     const a = i * Math.PI * 2 / 3
@@ -94,6 +94,12 @@ export function hostileFlight(scene: Scene, material: Material) {
     blades.beam(edge(.18), edge(1.18), .133, 0x242526, .102)
     blades.beam(edge(1.18), edge(1.37), .115, 0xd7b985, .092)
   }
+  return blades
+}
+
+/** Prepare two non-pickable aircraft using the existing airframe shader. Update reports a pose or visibility change. */
+export function hostileFlight(scene: Scene, material: Material) {
+  const blades = flightRotor()
   const models = [false, true].map(twin => {
     const body = airframe(twin).createMesh('hostileFlight', scene, material)
     body.unfreezeWorldMatrix()

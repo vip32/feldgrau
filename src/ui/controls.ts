@@ -42,7 +42,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   const ui = panel(overlay)
   const collection = openCollection(() => localStorage)
   const discoveries = discovery(overlay, state.session, collection)
-  const viewer = archive(collection, state.session, suspendArchive)
+  const viewer = archive(collection, state.session, suspendArchive, {
+    canvas, createScene: yard.createArchiveScene, requestDraw,
+    restore: () => yard.resize({ width: canvas.clientWidth, height: canvas.clientHeight }),
+  })
   const game = play(overlay, requestDraw, state, discoveries, viewer)
   const media = playback(overlay, requestDraw, game.openReport)
   ui.briefing.querySelector('[data-entry="dossier"]')!.addEventListener('click', () =>
@@ -116,6 +119,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     } else {
       if (transition) transition.start += performance.now() - archiveStart
       if (size.width !== canvas.clientWidth || size.height !== canvas.clientHeight) resize()
+      else requestDraw()
     }
   }
 
@@ -177,7 +181,13 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   // about 30 times per second and leaves the DOM and picking state alone.
   function draw(time: number) {
     frame = 0
-    if (viewer.active()) return
+    if (viewer.active()) {
+      const ms = previousTime === null ? 0 : clamp(time - previousTime, 0, 100)
+      previousTime = time
+      if (viewer.draw(ms, reducedMotion)) frame = requestAnimationFrame(draw)
+      else previousTime = null
+      return
+    }
     if (overlay.dataset.lobby) {
       if (overlay.dataset.lobby === 'bunker') {
         room.refresh()
@@ -688,7 +698,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   })
 
   function resize() {
-    if (viewer.active()) return
+    if (viewer.active()) return viewer.resize()
     size.width = canvas.clientWidth
     size.height = canvas.clientHeight
     yard.resize(size)

@@ -221,6 +221,8 @@ export async function makeYard(canvas: HTMLCanvasElement) {
   await scene.whenReadyAsync()
   return {
     render, resize, pick, setQuality,
+    /** Give the archive its own disposable scene on this canvas and WebGL context. */
+    createArchiveScene: () => new Scene(engine),
     /** Register a callback to refresh the yard after the WebGL context is restored. */
     onRestore: (fn: () => void) => engine.onContextRestoredObservable.add(fn),
   }

@@ -1,5 +1,8 @@
 /** @file Shared station archive, from the silhouette index to the open file and back to its caller. */
 
+import type { Scene } from '@babylonjs/core/scene'
+import type { archiveScene } from '../presentation/archiveScene'
+import type { Selection } from '../presentation/archiveSubject'
 import { archiveIds, archiveNotes, archiveRoles, archiveText as text, type ArchiveId } from '../content/archive'
 import { de } from '../content/de'
 import { dossierText } from '../content/dossier'
@@ -10,6 +13,177 @@ import { icon } from './icons'
 import './archive.css'
 
 export type OpenArchive = (caller: HTMLElement, id?: ArchiveId) => void
+
+type Surface = {
+  canvas: HTMLCanvasElement
+  createScene(): Scene
+  requestDraw(): void
+  restore(): void
+}
+type Turn = keyof typeof text.orbit
+const commands: Record<string, Turn> = {
+  ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+  '+': 'in', '=': 'in', '-': 'out', Home: 'home',
+}
+const symbols = { left: 'turn', right: 'turn', up: 'right', down: 'right', out: 'minus', home: 'home', in: 'plus' } as const
+
+// Borrow the inert canvas only after the inspection module arrives. The index needs neither.
+function turntable(stage: HTMLElement, yard: Surface) {
+  const { canvas, requestDraw } = yard
+  let view: ReturnType<typeof archiveScene> | undefined
+  let restore: (() => void) | undefined
+  let generation = 0
+  let choice: Selection
+  let changed = false
+
+  function turn(command: Turn) {
+    if (!view) return
+    const { orbit } = view
+    switch (command) {
+      case 'left': orbit.yaw -= 15; break
+      case 'right': orbit.yaw += 15; break
+      case 'up': orbit.elevation += 5; break
+      case 'down': orbit.elevation -= 5; break
+      case 'in': orbit.zoom += .25; break
+      case 'out': orbit.zoom -= .25; break
+      case 'home': view.reset(); break
+    }
+    changed = true
+    requestDraw()
+  }
+
+  function resize() {
+    if (!view) return
+    view.resize()
+    requestDraw()
+  }
+
+  function mount() {
+    stage.innerHTML = `
+      <div class="mount">
+        <div data-surface tabindex="0" role="group" aria-label="${text.turntable}" aria-description="${text.turnHelp}" title="${text.turnHelp}"></div>
+      </div>
+      <div class="orbit" role="group" aria-label="${text.turntable}">
+        ${Object.entries(text.orbit).map(([key, label]) => `<button data-orbit="${key}" aria-label="${label}" title="${label}">${icon(symbols[key as Turn])}</button>`).join('')}
+      </div>
+      <span role="status">${text.loading}</span>`
+    const host = stage.querySelector<HTMLElement>('.mount')!
+    const surface = stage.querySelector<HTMLElement>('[data-surface]')!
+    const parent = canvas.parentNode!, next = canvas.nextSibling, inert = canvas.inert
+    const observer = new ResizeObserver(resize)
+    restore = () => {
+      observer.disconnect()
+      parent.insertBefore(canvas, next)
+      canvas.inert = inert
+      yard.restore()
+    }
+    canvas.inert = true
+    host.prepend(canvas)
+    observer.observe(host)
+    for (const button of stage.querySelectorAll<HTMLButtonElement>('[data-orbit]')) {
+      button.onclick = () => turn(button.dataset.orbit as Turn)
+    }
+    let drag: { id: number, x: number, y: number } | null = null
+    surface.onpointerdown = event => {
+      if (event.button !== 0 || drag) return
+      surface.setPointerCapture(event.pointerId)
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    }
+    surface.onlostpointercapture = () => { drag = null }
+    surface.onpointermove = event => {
+      if (!view || drag?.id !== event.pointerId) return
+      view.orbit.yaw += (event.clientX - drag.x) * .5
+      view.orbit.elevation += (event.clientY - drag.y) * .35
+      drag.x = event.clientX
+      drag.y = event.clientY
+      changed = true
+      requestDraw()
+    }
+    surface.onwheel = event => {
+      if (!view || event.ctrlKey) return
+      event.preventDefault()
+      view.orbit.zoom -= event.deltaY * (event.deltaMode ? .06 : .002)
+      changed = true
+      requestDraw()
+    }
+    return host
+  }
+
+  function dispose() {
+    generation++
+    try {
+      view?.dispose()
+    } finally {
+      view = undefined
+      restore?.()
+      restore = undefined
+      stage.replaceChildren()
+      for (const key of ['subject', 'state', 'yaw', 'elevation', 'zoom']) delete stage.dataset[key]
+    }
+  }
+
+  function fail() {
+    dispose()
+    stage.dataset.subject = choice.id
+    stage.dataset.state = 'error'
+    stage.innerHTML = `<div role="alert">${text.loadError}<button data-retry>${de.retry}</button></div>`
+    stage.querySelector('button')!.onclick = () => void show(choice)
+  }
+
+  async function show(selection: Selection) {
+    const token = ++generation
+    choice = selection
+    stage.dataset.subject = selection.id
+    stage.dataset.state = 'loading'
+    try {
+      if (!view) {
+        stage.innerHTML = `<span role="status">${text.loading}</span>`
+        const { archiveScene } = await import('../presentation/archiveScene')
+        if (token !== generation) return
+        const host = mount()
+        const scene = yard.createScene()
+        try {
+          view = archiveScene(scene, host)
+        } catch (error) {
+          scene.dispose()
+          throw error
+        }
+      }
+      await view.show(selection)
+      if (token !== generation) return
+      changed = true
+      requestDraw()
+    } catch {
+      if (token === generation) fail()
+    }
+  }
+
+  function draw(ms: number, still: boolean) {
+    if (!view) return false
+    try {
+      view.draw(still ? 0 : ms)
+      if (!view.ready) return true
+      if (changed) {
+        const { yaw, elevation, zoom } = view.orbit
+        Object.assign(stage.dataset, { state: 'ready', yaw, elevation, zoom })
+        changed = false
+      }
+      return !still && archiveRoles[choice.id].category === 'aircraft'
+    } catch {
+      fail()
+      return false
+    }
+  }
+
+  function keydown(event: KeyboardEvent) {
+    if (!view || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return
+    if (!Object.hasOwn(commands, event.key)) return
+    event.preventDefault()
+    turn(commands[event.key])
+  }
+
+  return { show, draw, resize, dispose, keydown }
+}
 
 function number(id: ArchiveId) {
   return String(archiveIds.indexOf(id) + 1).padStart(2, '0')
@@ -35,7 +209,7 @@ function indexStrip() {
  * Mount one native dialog for all callers. Suspend the yard for the whole visit.
  * Direct shortcuts inspect discovered files only. A pending radio call takes priority.
  */
-export function archive(collection: Collection, session: Session, suspend: (active: boolean) => void) {
+export function archive(collection: Collection, session: Session, suspend: (active: boolean) => void, yard: Surface) {
   const dialog = document.createElement('dialog')
   dialog.id = 'archive'
   dialog.setAttribute('aria-labelledby', 'archive-title')
@@ -56,6 +230,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
 
   const get = (selector: string) => dialog.querySelector<HTMLElement>(selector)!
   const stage = get('.stage')
+  const table = turntable(stage, yard)
   const sheet = get('.sheet')
   const roster = get('.roster')
   const back = get('[data-index]')
@@ -95,7 +270,12 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     back.hidden = !desk
     if (desk) updateTabs()
     for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.file === id))
-    stage.innerHTML = `<div class="profile" aria-hidden="true">${archiveStamp(id)}</div>`
+    if (desk && category !== 'personnel') {
+      void table.show({ id, member: null, upgrade: null, mastered: false })
+    } else {
+      table.dispose()
+      stage.innerHTML = `<div class="profile" aria-hidden="true">${archiveStamp(id)}</div>`
+    }
     sheet.innerHTML = `
       <small>${file} · ${text.categories[category]}</small>
       <h2>${locked ? text.locked : name}</h2>
@@ -141,6 +321,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
 
   function close() {
     if (!restore) return
+    table.dispose()
     dialog.close()
     restore()
     restore = null
@@ -152,6 +333,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     close()
   }
   dialog.onclose = () => { if (!dialog.open) close() }
+  window.addEventListener('pagehide', close)
   get('[data-close]').onclick = close
   back.onclick = () => index(selected)
   sheet.onclick = event => {
@@ -179,7 +361,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     }
   }
   dialog.onkeydown = event => {
-    if (event.key !== 'Tab') return
+    if (event.key !== 'Tab') return table.keydown(event)
     const first = back.hidden ? get('[data-close]') : back
     const last = chips.at(-1)!
     if (event.target !== (event.shiftKey ? first : last)) return
@@ -187,5 +369,5 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     if (event.shiftKey) last.focus()
     else first.focus()
   }
-  return { open, active: () => dialog.open, close }
+  return { open, active: () => dialog.open, close, draw: table.draw, resize: table.resize }
 }
