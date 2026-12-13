@@ -2,6 +2,7 @@
 
 import { expect, test } from 'vitest'
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine'
+import { FloatingOriginCurrentScene } from '@babylonjs/core/Materials/floatingOriginMatrixOverrides'
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Scene } from '@babylonjs/core/scene'
 import { archiveScene } from '../../src/presentation/archiveScene'
@@ -9,6 +10,21 @@ import { machines } from '../../src/presentation/archiveMachines'
 import { plinth } from '../../src/presentation/archivePlinth'
 
 const subjects = ['truck', 'car', 'tank', 'reserve', 'stuka', 'flight'] as const
+
+test('a visit releases the last rendered scene even if the bunker keeps the yard asleep', async () => {
+  const engine = new NullEngine()
+  const previous = FloatingOriginCurrentScene.getScene
+  const view = archiveScene(new Scene(engine), { clientWidth: 320, clientHeight: 180 } as HTMLElement)
+  try {
+    await view.show({ id: 'line', member: null, upgrade: null, mastered: false })
+    view.draw(0)
+    view.dispose()
+    expect(FloatingOriginCurrentScene.getScene).toBe(previous)
+  } finally {
+    FloatingOriginCurrentScene.getScene = previous
+    engine.dispose()
+  }
+})
 
 test.each([320, 960])('fit whole machines above the horizon at %ipx width', async width => {
   const engine = new NullEngine()

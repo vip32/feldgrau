@@ -2,6 +2,7 @@
 
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
 import { getCachedPipeline } from '@babylonjs/core/Materials/effect.functions'
+import { FloatingOriginCurrentScene } from '@babylonjs/core/Materials/floatingOriginMatrixOverrides'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { Color4 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -185,7 +186,14 @@ export function archiveScene(scene: Scene, host: HTMLElement) {
       if (dirty || moved) frame()
       seconds += ms / 1000
       subject.sample(seconds)
-      scene.render()
+      // Babylon 9.39 holds the last scene in a module-level callback, even with floating
+      // origin disabled. The bunker may stay open indefinitely without a yard redraw.
+      const previous = FloatingOriginCurrentScene.getScene
+      try {
+        scene.render()
+      } finally {
+        FloatingOriginCurrentScene.getScene = previous
+      }
       dirty = !scene.isReady()
       if (dirty) {
         // Babylon keeps reporting a failed effect as pending. Evict only the failed
