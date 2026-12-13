@@ -18,7 +18,7 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 Choose Campaign to visit the [command bunker](docs/prototype/bunker.jpg). Press **1** to unfold the [map](docs/prototype/campaign.jpg), then **Enter** on the Stalingrad pin to open the briefing. Select the station button to enter the yard. The single mission button on a fresh title skips the tour. Stalingrad remains the only playable mission. Further missions are on hold for station playtesting.
 
-**Unit archive · Local preview** · Press **9** in the bunker to see twelve silhouettes. Enter the station, then press **F2** and **9** to find the arriving pair. The stand shows your newest unread discovery. Each first encounter adds a file to this browser profile, separately from the mission checkpoint. Browsing keeps the paper tabs in place until you open a file.
+**[Unit archive](docs/station-review.md#explore-the-collection)** · Enter the station, then press **F2** and **9**. Select the arriving aircraft pair with **Enter**. Each first encounter unlocks one of twelve files. Replay its introduction, turn the model, zoom in on a crew member or open the illustrated manual. The stand highlights your latest unread discovery. The collection stays in this browser profile when you restart the mission.
 
 **Ten waves · 10:30** · Keep the station running through the final departure. The [mixed-wave guide](docs/mixed-playtest.md) covers six approaches, three infantry roles, trucks, command cars, tanks and air raids. The [pilot guide](docs/pilot-review.md) explains the two trains, the radio call and the last carriage.
 
@@ -114,8 +114,9 @@ For individual steps, run these from the same folder.
 | `npm test` | Test mission rules, 30 and 60 fps replay, saves, camera, selection, flyover, graphics and frame statistics. |
 | `npm run build` | Check strict TypeScript and create the static site in `dist/`. |
 | `npm run preview` | Serve the built site at [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Stop it with **Ctrl+C**. |
-| `npm run test:browser` | Exercise the opening and dossier, then play through victory, defeat and checkpoint recovery in Chromium and check the yard controls. Build first and leave port 4173 free for the test server. |
+| `npm run test:browser` | Exercise the opening, dossier, archive, recovery and yard controls. Play the full Soldier mission with and without visits to the collection. Build first and leave port 4173 free for the test server. |
 | `npm run check` | Run the unit tests, build and browser tests in order. |
+| `FELDGRAU_TEST_CHROMIUM=/usr/bin/chromium npm run check` | On a Linux laptop with working OpenGL, use the system Chromium for quicker local checks. The default configuration uses Playwright Chromium with software WebGL. Use the separate visible hardware routes for performance. |
 | `npm run benchmark -- low` | After a build, replay the camera route on Low at 1280 × 720 on a real GPU. Use `medium`, `high` and `ultra` for 1080p, 1440p and 2160p. See the [setup and results](docs/flyover-review.md#repeat-the-test). |
 | `npm run benchmark -- low wave` | Measure the mixed finale with sound at 1× and 3× with cold and warm caches. Use `medium wave` for the desktop. See the [procedure](docs/pilot-review.md#repeat-the-measurement). |
 

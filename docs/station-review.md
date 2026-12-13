@@ -75,6 +75,21 @@ Scroll below the letter for the best-performing post and open the chronology. Ch
 
 **Listening pass.** Enable sound before entering the archive, turn subtitles on and deliberately open an unread file. Listen through all three shots, then revisit the file and use replay. Skip with **Esc**. A second **Esc** returns to the caller. Try a silent visit and the reduced-motion stills. The transcript should be usable even with no sound device. Test the twelve introductions against [their transcripts](../src/content/archiveFilms.ts) at a normal listening level. Record missing syllables, unnatural pauses or distracting music alongside the file and shot number.
 
+### Repeat the archive checks
+
+Use a fresh browser context for each [journey](../tests/browser/archiveJourney.spec.ts) and the [mission driver](../tests/browser/stationDriver.ts). Both start on Soldier, seed 1942, training off. Only one repeatedly visits the stand, cabinet and briefing. The test compares checkpoint strings when they change. It also compares the result, points and first-contact order. A separate [failure case](../tests/browser/discovery.spec.ts) follows defeat through retry, restart and reload.
+
+Run the production build first, leaving port 4173 free.
+
+```bash
+npm run build
+npm run test:browser -- tests/browser/archiveJourney.spec.ts
+```
+
+**13 December 2026.** Both runs reached departure at 10:30 with 100 station points. All twelve captured checkpoint strings matched byte for byte and the same twelve roles appeared in the same order. The second run included visits from all three entry points at setup, during a tactical pause, after meeting new units and near departure. This run uses the water tower and one outpost. The current performance fixture uses two outposts and finishes wave nine on a different tick.
+
+The separate resource check opened the archive 20 times and switched from the truck to the infantry each time. On every return the yard retained its original engine, WebGL context, listener count and camera state. No inspection scene or archive audio remained active. Chromium also exercised layouts at 375 × 667, 640 × 360, 1280 × 720 and 1920 × 1080. The narrow checks use touch emulation. A human listening review remains open.
+
 ## Laptop check
 
 Build with `npm run build`, then run `npm run benchmark -- low` and `npm run benchmark -- low wave` separately. The second benchmark deliberately retains the original version 7 balance for hardware comparisons. It restores tick 11,204, runs the tenth wave at 1× and 3× with sound and exercises four bearings at two zoom levels. Capture frame intervals, stalls and hardware identity before comparing results across machines.

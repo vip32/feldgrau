@@ -12,7 +12,7 @@ Every launch now opens the [title](prototype/title.jpg). With a valid save selec
 
 **Next review** — [Play the station](station-review.md) on Soldier, seed 1942, training off. Compare D and the tower with D and a second ground post. Check the relief timer during wave nine and see whether the [alternative layouts](balance.md#check-unfamiliar-seeds) feel equally useful. Check that the scattered equipment leaves the approaches legible. Listen to the score, whistle and 10:21 announcement, then use the route sketches below the letter to explain any lost points. Secondary objectives and medals are deferred. **Hold 4.2 onward and all work on new missions until the owner is satisfied with this station.** Keep [campaign tuning](campaign.md#lessons-from-the-train-yard) open.
 
-**Unit archive** — The owner approved [twelve files for both sides](superpowers/specs/2026-12-13-unit-archive-design.md#station-collection-and-discovery). The [ten implementation tasks](superpowers/plans/2026-12-13-unit-archive.md) were approved on 13 December 2026. The station now records first encounters. Open the index from the lit stand, cabinet or briefing. [Enhanced gameplay and 4K testing](superpowers/plans/2026-12-13-enhanced-gameplay.md) remain a separate proposal. No phase counts change.
+**Unit archive** — The owner approved [twelve files for both sides](superpowers/specs/2026-12-13-unit-archive-design.md#station-collection-and-discovery). The [ten implementation tasks](superpowers/plans/2026-12-13-unit-archive.md) were approved on 13 December 2026. Enter the station, then press **F2** and **9** to [inspect the first miniature](station-review.md#explore-the-collection). Visit the same collection from the cabinet or briefing. Review the [twelve spoken introductions](voices.md#unit-introductions) when convenient. [Enhanced gameplay and 4K testing](superpowers/plans/2026-12-13-enhanced-gameplay.md) remain a separate proposal. No phase counts change.
 
 **Performance follow-up** — The [station benchmark](station-review.md#laptop-check) met the 720p Low target on the Iris Xe laptop. Retest the workload on reference desktops when available. The [original pilot](pilot-review.md#hardware-results) exposed stalls on HD 630. The [earlier 4K issue](flyover-review.md) is still open.
 
@@ -146,8 +146,12 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 - [x] Review the [implementation plan](superpowers/plans/2026-12-13-unit-archive.md) with the owner. Track detailed progress in that plan.
 - [x] Tasks 1–4. Meet a unit and find its file from the stand, cabinet and briefing without disturbing a saved or paused mission.
 - [x] Tasks 5–6. Inspect all twelve miniatures, including individual personnel, squads and compatible crew configurations.
-- [x] Tasks 7–8. Verify the manual, silent examples, three-beat films and German audio.
-- [ ] Tasks 9–10. Compare full playthroughs and verify laptop performance before release. Review [optional Enhanced gameplay](superpowers/plans/2026-12-13-enhanced-gameplay.md) independently.
+- [x] Tasks 7–8. Verify the manual, silent examples, three-beat films and playback of all twelve local recordings.
+- [x] Task 9. Compare two full Soldier missions and check repeated visits and compact screens.
+- [ ] Task 10. Measure the collection and both station rule sets on laptop hardware.
+- [ ] Listen to German pronunciation and the music mix. The owner deferred this [listening pass](station-review.md#explore-the-collection) on 13 December.
+
+Review [optional Enhanced gameplay](superpowers/plans/2026-12-13-enhanced-gameplay.md) independently.
 
 ## Phase 4
 
@@ -256,6 +260,7 @@ The owner prioritized the train map before Phase 4. These checks extend the comp
 | 2026-12-13 | Station archive 6 | Added [individual figures and groups](../src/presentation/archivePeople.ts) to all six personnel files. Reviewed both zoom limits and the three-member crews. Checked switching between groups and individuals in accelerated and software Chromium. The [failed shader test](../tests/browser/archiveScene.spec.ts) now also covers synchronous recovery on the software renderer. |
 | 2026-12-13 | Station archive 7 | Checked all twelve [illustrated examples](../src/presentation/archiveDemo.ts) with sound off and verified that all three [drawings](architecture.md#paper-manual) change when a different person is selected. Tested a restored version 8 tower and the current station against their own rule values. |
 | 2026-12-13 | Station archive 8 | Added twelve [local introductions](voices.md#unit-introductions), a synthesized score, transcripts and stills. Checked the three caption beats against playback on each file and tested interruption, replay and silent recovery. [Human listening](station-review.md#explore-the-collection) remains open. |
+| 2026-12-13 | Station archive 9 | Two [complete Soldier missions](station-review.md#repeat-the-archive-checks) finished with 100 station points, identical saves and twelve discoveries in the same order. Checked 20 returns with audio, four screen sizes and silent recovery on versions 5–9. The owner deferred the listening pass. |
 
 ## How to update this plan
 

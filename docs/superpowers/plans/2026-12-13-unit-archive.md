@@ -288,7 +288,7 @@ test('every file has a nine-second introduction with three beats', () => {
 
 **Interfaces** · Extract the existing `prepared(book?: boolean): Session`, `restore(page: Page, session: Session): Promise<void>` and `advance(page: Page, ms: number): Promise<void>` helpers. Add `journey(browser: Browser, visits: boolean): Promise<{saves: string[], result: string, station: number, discovery: string[]}>` to `stationDriver.ts` using a clean context per run.
 
-- [ ] Run the same accepted actions at the same mission ticks. Compare checkpoint strings, mission results, station points and discovery order only. Exclude read and viewed flags from equality.
+- [x] Run the same accepted actions at the same mission ticks. Compare checkpoint strings, mission results, station points and discovery order only. Exclude read and viewed flags from equality.
 
 ```ts
 test('repeated inspections preserve the complete station run', async ({browser}) => {
@@ -300,11 +300,12 @@ test('repeated inspections preserve the complete station run', async ({browser})
 })
 ```
 
-- [ ] Run `npm run build && npm run test:browser -- tests/browser/archiveJourney.spec.ts`. Expect the missing journey driver before implementing it.
-- [ ] Start fresh on Soldier, seed 1942, training off. Use the accepted orders in `stationTrial` in `tests/unit/refinement.test.ts` with `grid3` and priority at 294, 408, 528, 597 and 610 seconds. Include the tower and reserve. In one run revisit every caller at setup, tactical pause, after a discovery and near departure. The unchanged simulation reached departure at tick 12600 with 100 station points and all twelve qualifying encounters in the planning check. Leave mandatory decisions to their own controls. Compare actual checkpoint strings as they change. Test defeat and restart separately.
-- [ ] Run 20 open, switch and close cycles. Check scene and listener counts return to baseline, sound stops and the camera, selected site, speed, queued orders and save remain intact. Exercise 375×667, 640×360, 1280×720 and 1920×1080 with keyboard, touch and pointer. Check readable labels, locked accessible names, focus containment and no caption overlap.
-- [ ] Run `npm run check`. Expect unit, production build and Chromium checks green. Review all twelve subjects at both zoom limits, six personnel files alone and in context, every manual example muted and all twelve recordings with a German listener. Record listener feedback separately from automated results. Leave unperformed checks open.
-- [ ] Commit `git commit -m "Verify archive visits across a full station playthrough"`.
+- [x] Run `npm run build && npm run test:browser -- tests/browser/archiveJourney.spec.ts`. Expect the missing journey driver before implementing it.
+- [x] Start fresh on Soldier, seed 1942, training off. Use the accepted orders in `stationTrial` in `tests/unit/refinement.test.ts` with `grid3` and priority at 294, 408, 528, 597 and 610 seconds. Include the tower and reserve. In one run revisit every caller at setup, tactical pause, after a discovery and near departure. The unchanged simulation reached departure at tick 12600 with 100 station points and all twelve qualifying encounters in the planning check. Leave mandatory decisions to their own controls. Compare actual checkpoint strings as they change. Test defeat and restart separately.
+- [x] Run 20 open, switch and close cycles. Check scene and listener counts return to baseline, sound stops and the camera, selected site, speed, queued orders and save remain intact. Exercise 375×667, 640×360, 1280×720 and 1920×1080 with keyboard, touch and pointer. Check readable labels, locked accessible names, focus containment and no caption overlap.
+- [x] Run `npm run check`. Expect unit, production build and Chromium checks green. Review all twelve subjects at both zoom limits, six personnel files alone and in context, every manual example muted and all twelve recordings with timed captions.
+- [ ] **Listening follow-up.** Review German delivery and the music mix with a listener. The owner deferred this on 13 December 2026. Record feedback separately from automated playback.
+- [x] Commit `git commit -m "Verify archive visits across a full station playthrough"`.
 
 ### Task 10 — Measure the laptop and document the release decision
 
