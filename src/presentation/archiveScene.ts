@@ -7,6 +7,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
 import { archiveRoles } from '../content/archive'
 import { archivePaint } from './archiveMachines'
+import { plates } from './archivePlates'
 import { plinth } from './archivePlinth'
 import { buildSubject, type Orbit, type Selection, type Subject } from './archiveSubject'
 import { clamp } from './view'
@@ -110,6 +111,16 @@ export function archiveScene(scene: Scene, host: HTMLElement) {
     get subject() { return subject },
     get selection() { return selection },
     get ready() { return !dirty },
+    /** Capture three neutral drawings without moving the lens. Close each returned bitmap after use. */
+    async plates() {
+      if (!subject) throw new Error('No subject selected')
+      try {
+        return plates(subject)
+      } finally {
+        // The rasterizer samples synchronously before converting its pixels to bitmaps.
+        subject.sample(seconds)
+      }
+    },
     async show(choice: Selection) {
       if (ended) return
       const request = ++generation

@@ -34,6 +34,11 @@ export const flights = [
   { wave: 10, seconds: 590, count: 2 },
 ]
 
+/** Return the number of passenger groups that continue on foot for this truck's arrival. */
+export function passengerCount(atStop: boolean) {
+  return atStop ? 2 : 1
+}
+
 /** Summarize a one-based wave, separating foot arrivals from the maximum truck passengers. */
 export function preview(wave: number) {
   const counts = {
@@ -43,7 +48,7 @@ export function preview(wave: number) {
   for (const vehicle of Object.values(formations[wave] ?? {})) {
     counts[vehicle]++
     counts.infantry -= slots[vehicle]
-    if (vehicle === 'truck') counts.passengers += 2
+    if (vehicle === 'truck') counts.passengers += passengerCount(true)
   }
   return counts
 }

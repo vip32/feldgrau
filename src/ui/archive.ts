@@ -6,10 +6,13 @@ import type { Selection } from '../presentation/archiveSubject'
 import { archiveIds, archiveNotes, archiveRoles, archiveText as text, type ArchiveId } from '../content/archive'
 import { de } from '../content/de'
 import { dossierText } from '../content/dossier'
+import { refinement } from '../content/refinement'
 import type { Session } from '../simulation/session'
+import { exercise } from './archiveSketch'
 import { archiveStamp } from './archiveStamp'
 import type { Collection } from './collection'
 import { icon } from './icons'
+import { siteName } from './orders'
 import './archive.css'
 
 export type OpenArchive = (caller: HTMLElement, id?: ArchiveId) => void
@@ -31,16 +34,122 @@ function variant({ upgrade, mastered }: Selection) {
   return (upgrade ?? 'base') + (mastered ? '-mastered' : '')
 }
 
+function configurationName({ upgrade, mastered }: Selection) {
+  return upgrade ? de[upgrade] + (mastered ? ' · ' + de.mastery[upgrade] : '') : text.base
+}
+
 function option(choice: Selection) {
-  const { upgrade, mastered } = choice
-  const name = upgrade ? de[upgrade] + (mastered ? ' · ' + de.mastery[upgrade] : '') : text.base
-  return `<option value="${variant(choice)}">${name}</option>`
+  return `<option value="${variant(choice)}">${configurationName(choice)}</option>`
+}
+
+type Inspection = ReturnType<typeof archiveScene>
+
+// Keep the same docket and orbit. Only the space above the plinth changes hands.
+function fieldManual(dialog: HTMLElement, requestDraw: () => void) {
+  const page = dialog.querySelector<HTMLElement>('.manual')!
+  let playback: ReturnType<typeof exercise> | undefined
+
+  function clear() {
+    playback = undefined
+    page.replaceChildren()
+  }
+
+  function dismiss() {
+    clear()
+    page.hidden = true
+    if (dialog.dataset.view === 'manual') dialog.dataset.view = 'desk'
+  }
+
+  async function print(host: HTMLElement, view: Inspection) {
+    host.innerHTML = `<span role="status">${text.printing}</span>`
+    try {
+      const images = await view.plates()
+      try {
+        // Every selection owns a new host. Retire a superseded set without painting it.
+        if (!host.isConnected) return
+        const drawings = Object.entries(text.plates).map(([plane, label], i) => {
+          const image = images[i]
+          const figure = document.createElement('figure')
+          figure.innerHTML = `<figcaption>${label}</figcaption>`
+          const canvas = document.createElement('canvas')
+          canvas.width = image.width
+          canvas.height = image.height
+          canvas.getContext('2d')!.drawImage(image, 0, 0)
+          canvas.dataset.plate = plane
+          canvas.setAttribute('aria-label', label)
+          figure.append(canvas)
+          return figure
+        })
+        host.replaceChildren(...drawings)
+      } finally {
+        for (const image of images) image.close()
+      }
+    } catch {
+      if (!host.isConnected) return
+      host.innerHTML = `<div role="alert">${text.printError}<button data-reprint>${de.retry}</button></div>`
+      host.querySelector('button')!.onclick = () => {
+        page.querySelector<HTMLButtonElement>('[data-demo]')!.focus()
+        void print(host, view)
+      }
+    }
+  }
+
+  function open(id: ArchiveId, view: Inspection) {
+    dialog.dataset.view = 'manual'
+    page.hidden = false
+    page.innerHTML = `
+      <div class="drawings"></div>
+      <button data-demo>${text.demo}${icon('right')}</button>
+      <div class="exercise" hidden></div>`
+    const drawings = page.querySelector<HTMLElement>('.drawings')!
+    const start = page.querySelector('button')!
+    const panel = page.querySelector<HTMLElement>('.exercise')!
+    const label = start.innerHTML
+    start.onclick = () => {
+      drawings.hidden = start.hidden = true
+      panel.hidden = false
+      const finish = (failed: boolean) => {
+        playback = undefined
+        panel.hidden = true
+        panel.replaceChildren()
+        drawings.hidden = start.hidden = false
+        start.innerHTML = failed ? text.demoError + ' ' + de.retry : label
+        start.focus()
+      }
+      try {
+        playback = exercise(panel, id, finish)
+        requestDraw()
+      } catch {
+        finish(true)
+      }
+    }
+    void print(drawings, view)
+  }
+
+  return {
+    open, clear, dismiss,
+    get active() { return !page.hidden },
+    skip() {
+      if (!playback) return false
+      playback.stop()
+      return true
+    },
+    draw(ms: number, still: boolean) { return playback?.draw(ms, still) ?? false },
+  }
+}
+
+function gameValues({ difficulty, site, rows }: ReturnType<typeof import('./archiveFacts').facts>) {
+  const details = [text.gameValues, refinement[difficulty], site && siteName(site)].filter(Boolean)
+  return `<strong>${details.join(' · ')}</strong>
+    ${site ? `<div>${text.sample}</div>` : ''}
+    <dl>${rows.map(({ label, value }) => `<dt>${label}</dt><dd>${value}</dd>`).join('')}</dl>`
 }
 
 // Borrow the inert canvas only after the inspection module arrives. The index needs neither.
-function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: HTMLElement) {
+function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: HTMLElement,
+  session: Session, book: ReturnType<typeof fieldManual>) {
   const { canvas, requestDraw } = yard
-  let view: ReturnType<typeof archiveScene> | undefined
+  let view: Inspection | undefined
   let restore: (() => void) | undefined
   let generation = 0
   let choice: Selection
@@ -149,6 +258,8 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
 
   function dispose() {
     generation++
+    book.dismiss()
+    sheet.querySelector('[data-manual]')?.setAttribute('disabled', '')
     try {
       view?.dispose()
     } finally {
@@ -173,12 +284,15 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
 
   async function show(selection: Selection) {
     const token = ++generation
+    book.clear()
+    const manual = sheet.querySelector<HTMLButtonElement>('[data-manual]')!
+    manual.disabled = true
     choice = selection
     stage.dataset.subject = selection.id
     stage.dataset.state = 'loading'
     try {
       if (!view) stage.innerHTML = `<span role="status">${text.loading}</span>`
-      const inspection = await import('../presentation/archiveScene')
+      const [inspection, { facts }] = await Promise.all([import('../presentation/archiveScene'), import('./archiveFacts')])
       if (token !== generation) return
       if (!view) {
         const host = mount()
@@ -194,6 +308,9 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
       if (token !== generation) return
       const controls = sheet.querySelector<HTMLElement>('.personnel')
       if (controls) personnel(controls, inspection)
+      sheet.querySelector('[data-facts]')!.innerHTML = gameValues(facts(session.run, choice))
+      manual.disabled = false
+      if (book.active) book.open(choice.id, view)
       changed = true
       requestDraw()
     } catch {
@@ -203,8 +320,9 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
 
   function draw(ms: number, still: boolean) {
     if (!view) return false
+    const playing = book.draw(ms, still)
     try {
-      view.draw(still ? 0 : ms)
+      view.draw(still || book.active ? 0 : ms)
       if (!view.ready) return true
       if (changed) {
         const { yaw, elevation, zoom } = view.orbit
@@ -213,7 +331,7 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
         })
         changed = false
       }
-      return !still && archiveRoles[choice.id].category !== 'vehicles'
+      return playing || !book.active && !still && archiveRoles[choice.id].category !== 'vehicles'
     } catch {
       fail()
       return false
@@ -221,13 +339,17 @@ function turntable(stage: HTMLElement, sheet: HTMLElement, yard: Surface, back: 
   }
 
   function keydown(event: KeyboardEvent) {
-    if (!view || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || event.target instanceof HTMLSelectElement) return
+    if (!view || book.active || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || event.target instanceof HTMLSelectElement) return
     if (!Object.hasOwn(commands, event.key)) return
     event.preventDefault()
     turn(commands[event.key])
   }
 
-  return { show, draw, resize, dispose, keydown }
+  function manual() {
+    if (view) book.open(choice.id, view)
+  }
+
+  return { show, manual, draw, resize, dispose, keydown }
 }
 
 function number(id: ArchiveId) {
@@ -267,6 +389,7 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     </header>
     <div class="spread">
       <div class="stage"></div>
+      <section class="manual" aria-label="${text.manual}" hidden></section>
       <article class="sheet" aria-live="polite"></article>
     </div>
     <p role="status" hidden>${text.temporary}</p>
@@ -278,7 +401,8 @@ export function archive(collection: Collection, session: Session, suspend: (acti
   const sheet = get('.sheet')
   const roster = get('.roster')
   const back = get('[data-index]')
-  const table = turntable(stage, sheet, yard, back)
+  const book = fieldManual(dialog, yard.requestDraw)
+  const table = turntable(stage, sheet, yard, back, session, book)
   const warning = get('[role="status"]')
   const chips = [...dialog.querySelectorAll<HTMLButtonElement>('[data-file]')]
   let selected: ArchiveId
@@ -315,20 +439,26 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     back.hidden = !desk
     if (desk) updateTabs()
     for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.file === id))
+    sheet.innerHTML = `
+      <small>${file} · ${text.categories[category]}</small>
+      <h2>${locked ? text.locked : name}</h2>
+      <strong>${text.sides[side]}${desk ? ' · ' + role : ''}</strong>
+      ${desk ? `<div class="file-actions">
+        <button data-manual disabled>${text.manual}${icon('right')}</button>
+        <button data-desk>${icon('left')}${text.desk}</button>
+        <button data-values>${text.gameValues} ↓</button>
+      </div>` : ''}
+      ${desk && category === 'personnel' ? '<div class="personnel"></div>' : ''}
+      ${locked ? `<p>${text.empty}</p>` : desk ? `<p>${cue}</p><p><strong>${text.behavior}</strong> · ${behavior}</p><div data-facts tabindex="-1"></div>` :
+        `<p class="stamp">${collection.read.includes(id) ? text.seen : text.unread}</p>
+          <button data-open-file>${text.open}${icon('right')}</button>`}`
+    book.dismiss()
     if (desk) {
       void table.show({ id, member: null, upgrade: null, mastered: false })
     } else {
       table.dispose()
       stage.innerHTML = `<div class="profile" aria-hidden="true">${archiveStamp(id)}</div>`
     }
-    sheet.innerHTML = `
-      <small>${file} · ${text.categories[category]}</small>
-      <h2>${locked ? text.locked : name}</h2>
-      <strong>${text.sides[side]}${desk ? ' · ' + role : ''}</strong>
-      ${desk && category === 'personnel' ? '<div class="personnel"></div>' : ''}
-      ${locked ? `<p>${text.empty}</p>` : desk ? `<p>${cue}</p><strong>${text.behavior}</strong><p>${behavior}</p>` :
-        `<p class="stamp">${collection.read.includes(id) ? text.seen : text.unread}</p>
-          <button data-open-file>${text.open}${icon('right')}</button>`}`
     sheet.scrollTop = 0
   }
 
@@ -376,14 +506,28 @@ export function archive(collection: Collection, session: Session, suspend: (acti
 
   dialog.oncancel = event => {
     event.preventDefault()
-    close()
+    if (!book.skip()) close()
   }
   dialog.onclose = () => { if (!dialog.open) close() }
   window.addEventListener('pagehide', close)
   get('[data-close]').onclick = close
   back.onclick = () => index(selected)
   sheet.onclick = event => {
-    if ((event.target as Element).closest('[data-open-file]')) inspect(selected)
+    const button = (event.target as Element).closest('button')
+    if (button?.matches('[data-open-file]')) inspect(selected)
+    if (button?.matches('[data-values]')) {
+      get('[data-facts]').focus()
+      sheet.scrollTop = sheet.scrollHeight
+    }
+    if (button?.matches('[data-manual]')) {
+      table.manual()
+      get('[data-demo]').focus()
+    }
+    if (button?.matches('[data-desk]')) {
+      book.dismiss()
+      get('[data-manual]').focus()
+      yard.requestDraw()
+    }
   }
   // Only selection and keyboard focus should move the strip under a stationary pointer.
   window.addEventListener('resize', () => { if (dialog.open) revealSelection() })

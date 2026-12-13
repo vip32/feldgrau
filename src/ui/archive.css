@@ -15,7 +15,7 @@
     linear-gradient(#0b0c0bf0, #18120947 28%, #23120433 55%, #090908fa 90%),
     radial-gradient(ellipse at 33% 42%, #edb35560, #241a12a3 51%, #120f0cf0);
 }
-#archive [hidden] { display: none }
+#archive [hidden], #archive .manual[hidden], #archive .manual [hidden] { display: none }
 #archive button { color: inherit; border: 1px solid var(--rule) }
 #archive button:is(:hover, :focus-visible) { color: #ffdf97; background: #453b2b }
 #archive button:focus-visible { outline: 2px solid #ffdc97; outline-offset: -3px }
@@ -229,3 +229,93 @@
 #archive .personnel button[data-member=group] { flex: none; padding-inline: .7em }
 #archive .personnel button[aria-pressed=true] { color: #fff1cd; background: #802c22; border-color: #58251c }
 #archive .personnel button:is(:hover, :focus-visible) { color: #fff1cd; background: #58251c }
+
+/* The values, annotation and roster stay on the same page in both views. */
+#archive .file-actions {
+  display: flex; gap: .45em; margin-top: .65em; font-size: clamp(13px, 2vmin, 20px);
+}
+#archive .file-actions button, #archive .manual button {
+  height: clamp(32px, 4.7vmin, 50px); gap: .45em; letter-spacing: .06em; text-transform: uppercase;
+}
+#archive .file-actions button { flex: 1 }
+#archive .file-actions button:disabled { opacity: .6 }
+#archive .file-actions svg { width: 1em }
+#archive[data-view=manual] [data-manual],
+#archive:not([data-view=manual]) [data-desk] { display: none }
+#archive [data-facts] { border-top: 1px solid #6d4e35a6; padding-top: .6em }
+#archive [data-facts] div, #archive [data-facts] dl {
+  margin-top: .45em; font: 500 clamp(12px, 1.8vmin, 19px)/1.45 var(--mono);
+}
+#archive [data-facts] dl { display: grid; grid-template-columns: 1fr auto; gap: 2px .5em }
+#archive [data-facts] dt { display: flex; align-items: baseline; gap: .5em }
+#archive [data-facts] dt::after { content: ''; flex: 1; border-bottom: 1px dotted }
+#archive [data-facts] dd { color: inherit; font: inherit }
+
+/* Draw on gridded stock over the still, full-size model. Preserve the lens and its canvas. */
+#archive .stage, #archive .manual { grid-area: 1 / 1 }
+#archive[data-view=manual] .stage { visibility: hidden }
+#archive .manual {
+  height: 100%; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  gap: .6em; padding: calc(var(--gutter) * .75); color: var(--ink);
+  background: linear-gradient(104deg, #c8a572, #f8e6bf 50%, #d2b37e);
+  box-shadow: 0 2px #866638, 0 4px #d8c193, 0 5px #443526, 0 9px 22px #08050199;
+  font-size: clamp(13px, 2vmin, 20px);
+}
+#archive .manual button { background: #802c22; color: #fff3d4; justify-self: center }
+#archive .manual button:is(:hover, :focus-visible) { background: #58251c }
+#archive .drawings, #archive [data-sketch] {
+  border: 1px solid #856338; min-height: 0;
+  background:
+    linear-gradient(to right,#876b3c23 1px,transparent 1px) 0 0/14px 14px,
+    linear-gradient(#876b3c23 1px,transparent 1px) 0 0/14px 14px, #f9e3b2;
+}
+#archive .drawings {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+#archive .drawings > [role] {
+  grid-area: 1 / 1 / -1 / -1; color: inherit; place-self: center; text-align: center;
+}
+#archive .drawings [data-reprint] { margin: .5em auto }
+#archive .drawings figure { margin: 0; position: relative; min-height: 0 }
+#archive .drawings figure:first-child { grid-column: span 2; border-bottom: 1px solid #856338 }
+#archive .drawings figure:last-child { border-left: 1px solid #856338 }
+#archive .drawings figcaption {
+  position: absolute; top: 0; left: 0; font: 500 clamp(11px,1.58vmin,16px)/1.3 var(--mono);
+  color: #742719; text-transform: uppercase; letter-spacing: .1em; padding: .15em .55em;
+}
+#archive .drawings canvas { width: 100%; height: 100%; object-fit: contain; padding-top: 1.1em }
+#archive .exercise {
+  grid-area: 1 / 1 / -1 / -1; min-height: 0; display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto; gap: .45em;
+}
+#archive [data-sketch] > svg { width: 100%; height: 100%; display: block }
+#archive [data-demo-label] { text-align: center; font: 500 clamp(12px, 1.9vmin, 20px)/1.4 var(--mono) }
+#archive .exercise > div:last-child { display: flex; gap: .45em; justify-content: center }
+#archive [data-demo-skip] { background: #453b2b }
+@media (max-height: 520px) {
+  #archive .manual { gap: .3em; padding: 5px }
+  #archive .exercise { gap: .25em }
+  #archive .exercise button { padding-inline: .5em }
+}
+
+@media (min-width: 760px) and (min-height: 521px) {
+  #archive:not([data-view=index]) .spread { grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr) }
+  #archive:not([data-view=index]) .sheet { width: min(100%, 72vmin); padding: 1.5vmin 2vmin }
+  #archive:not([data-view=index]) .sheet h2 { font-size: clamp(22px, 3.65vmin, 46px); margin-block: .2em .1em }
+  #archive:not([data-view=index]) .sheet small { padding-bottom: .35em }
+  #archive:not([data-view=index]) .sheet > strong, #archive [data-facts] strong { display: block; line-height: 1.25 }
+  #archive .file-actions { margin-top: .42em }
+  #archive .personnel { gap: .35em; margin-top: .45em; padding-block: .45em }
+  #archive:not([data-view=index]) .sheet p { margin-block: .4em; font-size: clamp(13px, 1.86vmin, 20px); line-height: 1.4 }
+  #archive [data-facts] { padding-top: .35em }
+  #archive [data-facts] div, #archive [data-facts] dl { margin-top: .25em; line-height: 1.35 }
+}
+
+#archive .sheet p strong { display: inline }
+#archive [data-facts]:focus-visible { outline: 2px solid #78261d; outline-offset: 3px }
+#archive [data-values] { display: none }
+@media (max-width: 1000px), (max-height: 640px) {
+  #archive .sheet:has([data-facts]:not(:empty)) [data-values] { display: flex }
+  #archive .file-actions { flex-wrap: wrap }
+  #archive .file-actions button { white-space: nowrap; padding-inline: .5em }
+}

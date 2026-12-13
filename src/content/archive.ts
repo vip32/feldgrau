@@ -38,6 +38,19 @@ export const archiveText = {
   discovery: 'Neue Akte',
   discoveries: 'neue Akten',
   endurance: 'Belastungsgrenze',
+  manual: 'Handbuch',
+  desk: 'Zum Modell',
+  gameValues: 'Spielwerte',
+  sample: 'Beispiel ohne Veteranenbonus',
+  plates: { side: 'Seite', front: 'Vorn', overhead: 'Draufsicht' },
+  printing: 'Zeichnungen werden angefertigt …',
+  printError: 'Die Zeichnungen konnten nicht erstellt werden.',
+  demo: 'Beispiel ansehen',
+  example: 'Beispiel',
+  next: 'Nächstes Bild',
+  finish: 'Zum Handbuch',
+  skip: 'Überspringen',
+  demoError: 'Das Beispiel konnte nicht gezeigt werden.',
 } as const
 
 export const archiveRoles = {
@@ -73,4 +86,31 @@ export const archiveNotes = {
   car: ['Kolonnenführung', 'Der kleine Wimpel hebt sich vom Schnee ab.', 'Solange der Wagen mitfährt, erhöhen seine markierten Begleiter den Druck auf die Posten.'],
   tank: ['Besetzung', 'Eine gedrungene Silhouette auf breiten Ketten.', 'Am Bahnhofstor beginnt die Besetzung. Läuft die Frist ab, verliert der Bahnhof Betriebspunkte.'],
   flight: ['Fliegeralarm', 'Zwei verschiedene Leitwerke über den Dächern.', 'Markierte Posten können kurz ausfallen. Die Verdunkelung verkürzt die Pause.'],
+} as const satisfies Record<ArchiveId, readonly [string, string, string]>
+
+export const archiveValues = {
+  cost: 'Gesamtkosten', relief: 'Entlastung nach Abwehr', cover: 'Max. gedeckte Posten', price: 'Anforderung',
+  drive: 'Fahrzeit', change: 'Verlegung', free: 'Kostenlos', radio: 'Funkspruch', pair: 'Maschinen',
+  size: 'Mannschaft', group: 'Männer im Trupp', health: 'Stärke', varies: 'Je nach Welle',
+  breach: 'Verlust am Tor', variation: 'Ab Welle 6', extra: 'Häufiger', original: 'Regulär',
+  first: 'Erstmals in Welle', stop: 'Am Halt', drop: 'Bei früherem Halt', passengers: 'Trupps', passenger: 'Trupp',
+  penalty: 'Verlust nach Besetzung', countdown: 'Besetzung', siren: 'Vorwarnung',
+  delay: 'Ausfall am Posten', blackout: 'Bei Verdunkelung', speed: 'Tempo', quick: 'Schnell',
+  service: 'Einsatz', flying: 'Überflug', seconds: 's', points: 'Punkte',
+} as const
+
+/** Three German captions for each silent paper exercise. */
+export const examples = {
+  roof: ['Das Dach ist leer.', 'Die Wache steigt hinauf.', 'Der Posten ist besetzt.'],
+  outpost: ['Ein Mann am Außenposten.', 'Ausbau der Stellung.', 'Jetzt sind zwei Mann am Posten.'],
+  tower: ['Eine Wache auf der Galerie.', 'Umbau für den Luftschutz.', 'Zwei Männer übernehmen die Wache.'],
+  reserve: ['Ruf zum Außenposten.', 'Der Wagen ist unterwegs.', 'Die Reserve ist eingetroffen.'],
+  stuka: ['Zwei Maschinen nähern sich.', 'Das Paar überquert den Bahnhof.', 'Die Maschinen ziehen weiter.'],
+  line: ['Fünf Männer kommen an.', 'Der Trupp rückt gemeinsam vor.', 'Ein Balken für den ganzen Trupp.'],
+  runner: ['Die Späher liegen zurück.', 'Die Späher holen auf.', 'Die hellen Kapuzen sind vorn.'],
+  guard: ['Der Stoßtrupp rückt an.', 'Der Weg knickt ab.', 'Der Trupp bleibt dicht zusammen.'],
+  truck: ['Die Fahrt zum Haltepunkt.', 'Der Wagen hält.', 'Zwei Trupps gehen zu Fuß weiter.'],
+  car: ['Der Wimpel fährt voraus.', 'Die markierte Gruppe folgt.', 'Die Verbindung bleibt bestehen.'],
+  tank: ['Ketten neben Fußspuren.', 'Beide Gruppen rücken vor.', 'Die Infanterie kommt zuerst an.'],
+  flight: ['Welle 9 · Zwei gedeckte Posten.', 'Zwei Umrisse über den Gleisen.', 'Beide Maschinen drehen ab.'],
 } as const satisfies Record<ArchiveId, readonly [string, string, string]>

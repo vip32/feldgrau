@@ -1,6 +1,6 @@
 /** @file Converts the timetable's squad slots into mixed arrivals and truck passengers. */
 
-import { formations, slots, stagger, type Vehicle } from '../content/escalation'
+import { formations, passengerCount, slots, stagger, type Vehicle } from '../content/escalation'
 import { routes } from '../content/field'
 import { mission } from '../content/mission'
 import type { EncounterSink } from './encounters'
@@ -136,7 +136,7 @@ export function enter(run: Run, sink?: EncounterSink) {
 
 /** Report one surviving squad or two at the scheduled stop. Use the dismount tick even for staggered positions. */
 export function dismount(run: Run, truck: Group, sink?: EncounterSink) {
-  for (let i = 0; i < (truck.health ? 2 : 1); i++) {
+  for (let i = 0; i < passengerCount(!!truck.health); i++) {
     const squad = makeGroup(++run.totalEnemies, run.tick, truck.lane, 'line', mission.waves[run.cleared].health, 15)
     const distance = Math.round(Math.max(0, truck.progress - i * .095) * squad.travelTicks)
     squad.entered -= distance
