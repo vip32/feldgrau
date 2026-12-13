@@ -146,7 +146,7 @@ test('visiting only the bunker cannot award the pair', async ({page}) => {
 
 **Interfaces** · Define `OpenArchive = (caller: HTMLElement, id?: ArchiveId) => void`. Return `{open: OpenArchive, active: () => boolean, close: () => void}` from `archive(collection: Collection, session: Session, suspend: (active: boolean) => void)`. Pass the opener to `bunker` and as the optional third argument of `showDossier`. Use a separate `data-archive` attribute.
 
-- [ ] Change the eight-target test to nine and retain every existing action. In a clean profile check the empty index. Add seeded cases for newest unread, explicit Enter, pointer, direct shortcuts, locked labels and reading order.
+- [x] Change the eight-target test to nine and retain every existing action. In a clean profile check the empty index. Add seeded cases for newest unread, explicit Enter, pointer, direct shortcuts, locked labels and reading order.
 
 ```ts
 test('the ninth object returns to the stand', async ({page}) => {
@@ -161,12 +161,12 @@ test('the ninth object returns to the stand', async ({page}) => {
 })
 ```
 
-- [ ] Run `npm run build && npm run test:browser -- tests/browser/{archive,bunker}.spec.ts`. Expect eight objects and no viewer.
-- [ ] Append the lit stand and shortcut 9, starting near 73% across and 54% down the print. Check clearance at 640×360. Show the newest unread miniature or a covered plinth. Update legend, help and digit handling. Preserve objects 1–8. Connect the cabinet and both briefing contexts. Map `flights` to `flight` only for named briefing links. Preserve title and wave list behaviour.
-- [ ] Create one native `#archive` dialog above its caller. Group silhouette buttons by side and category. Render only generic side, category and file number for locked entries, including accessible names. Keep the selection in view on a narrow scrollable strip. Give each control a visible focus state and accessible German name. Mount the cover, read tab, open action, storage warning and a text desk for discovered files. Include a short discovery explanation when empty and an accessible unread tab for each new file. Highlight never marks read. Click, Enter and a direct link to a discovered file all open it and mark it read. A locked link highlights only. Returning to the index retains selection.
-- [ ] Guard pending radio, repeated keys, focus, shortcuts and pointer input before existing handlers. Freeze `draw` before lobby and mission branches. Silence yard mixers and stop chapter playback. Leave underlying dialogs open, store focus and scroll, preserve in-progress camera timing, reset both frame clocks on entry and exit, and request a clean return frame. Never call `Session.toggle` or `enterYard` to close the viewer.
-- [ ] Re-run the browser command. Check scrolled briefing and cabinet returns, pending radio and retained queue. Assert `await expect(page.locator('#elapsed')).toHaveText(before)` after a five-second visit. Verify all nine targets with trial clicks and check visible keyboard focus.
-- [ ] Commit `git commit -m "Connect the station archive to the desk, cabinet and briefing"`.
+- [x] Run `npm run build && npm run test:browser -- tests/browser/{archive,bunker}.spec.ts`. Expect eight objects and no viewer.
+- [x] Append the lit stand and shortcut 9, starting near 73% across and 54% down the print. Check clearance at 640×360. Show the newest unread miniature or a covered plinth. Update legend, help and digit handling. Preserve objects 1–8. Connect the cabinet and both briefing contexts. Map `flights` to `flight` only for named briefing links. Preserve title and wave list behaviour.
+- [x] Create one native `#archive` dialog above its caller. Group silhouette buttons by side and category. Render only generic side, category and file number for locked entries, including accessible names. Keep the selection in view on a narrow scrollable strip. Give each control a visible focus state and accessible German name. Mount the cover, read tab, open action, storage warning and a text desk for discovered files. Include a short discovery explanation when empty and an accessible unread tab for each new file. Highlight never marks read. Click, Enter and a direct link to a discovered file all open it and mark it read. A locked link highlights only. Returning to the index retains selection.
+- [x] Guard pending radio, repeated keys, focus, shortcuts and pointer input before existing handlers. Freeze `draw` before lobby and mission branches. Silence yard mixers and stop chapter playback. Leave underlying dialogs open, store focus and scroll, preserve in-progress camera timing, reset both frame clocks on entry and exit, and request a clean return frame. Never call `Session.toggle` or `enterYard` to close the viewer.
+- [x] Re-run the browser command. Check scrolled briefing and cabinet returns, pending radio and retained queue. Assert `await expect(page.locator('#elapsed')).toHaveText(before)` after a five-second visit. Verify all nine targets with trial clicks and check visible keyboard focus.
+- [x] Commit `git commit -m "Connect the station archive to the desk, cabinet and briefing"`.
 
 ### Task 5 — Turn the first miniature under the desk lamp
 

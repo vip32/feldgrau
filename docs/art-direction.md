@@ -54,7 +54,7 @@ For a final defeat, dim secondary controls and pick out the reward in brass. Lif
 
 The [title](prototype/title.jpg) always appears. Selecting Campaign opens the [room](prototype/bunker.jpg), and watching the film leads through the dossier to the same desk. A player with a [checkpoint](prototype/continue.jpg) can continue directly or watch the opening without losing progress. **F2** brings the player back here from the yard and suspends the mission clock.
 
-The fixed elevated illustration keeps the lamp, table and eight brass markers in the same positions across graphics presets. Dust drifts through the window light. The lamp glow shifts and the [paper map](prototype/campaign.jpg) unfolds unless the player requests reduced motion. Hover or focus reveals the name of the action. Each object has a numbered shortcut and a button in the tab order.
+The fixed elevated illustration keeps the lamp, table and nine brass markers in the same positions across graphics presets. Dust drifts through the window light. The lamp glow shifts and the [paper map](prototype/campaign.jpg) unfolds unless the player requests reduced motion. Hover or focus reveals the name of the action. Each object has a numbered shortcut and a button in the tab order.
 
 | Key | Object | Action in Chapter VI |
 | --- | --- | --- |
@@ -66,10 +66,11 @@ The fixed elevated illustration keeps the lamp, table and eight brass markers in
 | 6 | Desk lamp | Open the shared settings, including the red route switch. |
 | 7 | Letter tray | Read the station master's first letter, then the outcome letter and report after the mission. |
 | 8 | Projector | Return to the title for the film, load the checkpoint or confirm a fresh start. |
+| 9 | Miniature stand | Inspect the twelve station files. New discoveries place a miniature on the stand. |
 
 Only the current station is selectable. The wider campaign, additional archives and persistent correspondence remain proposals. The map is a stylized chapter selection screen. Its borders and geography are illustrative.
 
-**Unit archive proposal.** A ninth object would place a miniature stand at the free end of the desk. Use the same warm lamp light on the turntable and paper file. Cool the palette for the short projection, then use measured drawings on a gridded field manual page for closer study. The [approved design](superpowers/specs/2026-12-13-unit-archive-design.md) keeps the existing map, cabinet and projector accessible.
+**Unit archive.** Warm lamp light falls on the stand at the free end of the desk. A covered plinth remains when no file is waiting. The inspector pairs a brass turntable with a paper file. The projection uses a cooler palette. The gridded field manual uses ink studies of the selected miniature. The [approved design](superpowers/specs/2026-12-13-unit-archive-design.md) keeps the existing map, cabinet and projector accessible.
 
 The [gameplay HUD](concepts/06-gameplay.png) leaves the center clear. The top strip shows location, money, command points and wave. The bottom strip shows the minimap, build, upgrade, request, burst and support actions and timetable. Time controls sit under the budget. The crate next to the command point counter in the concept could be mistaken for a delivery. Test a distinct command icon and show the full name on focus.
 
