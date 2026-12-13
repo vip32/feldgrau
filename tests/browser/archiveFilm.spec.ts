@@ -79,6 +79,7 @@ test('Escape skips to inspection before returning to the same scrolled briefing 
 test('reduced motion starts at the transcript and ordered stills restore the inspected crew', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await room(page, 'tower')
+  const mix = await observeMix(page)
   await page.keyboard.press('9')
   await page.locator('#archive [data-file="tower"]').click()
   const stage = page.locator('#archive .stage')
@@ -103,7 +104,9 @@ test('reduced motion starts at the transcript and ordered stills restore the ins
     if (i) await page.locator('#archive [data-next]').click()
     await expect(page.locator(caption)).toHaveText(beat)
     await expect(page.locator(caption)).toBeInViewport()
+    if (!i) await page.keyboard.press('Shift+m')
   }
+  await expect.poll(mix).toMatchObject({ voices: 0, sources: 1 })
   await page.locator(skip).click()
   await expect(page.locator(replay)).toBeVisible()
   await expect(stage).toHaveAttribute('data-state', 'ready')
@@ -111,15 +114,15 @@ test('reduced motion starts at the transcript and ordered stills restore the ins
 })
 
 // Observe the real, detached narrator and Web Audio sources after entry to the quiet bunker.
-async function observeMix(page: Page) {
-  const probe = await page.evaluateHandle(() => {
+async function observeMix(page: Page, trackOffsets = false) {
+  const probe = await page.evaluateHandle(trackOffsets => {
     const voices = new Set<HTMLMediaElement>()
     const sources = new Set<AudioBufferSourceNode>()
-    let starts = 0
+    const narration: number[] = [], music: number[] = []
     const media = HTMLMediaElement.prototype
     media.play = new Proxy(media.play, {
       apply(play, voice: HTMLMediaElement, args) {
-        if (!voices.has(voice)) voice.addEventListener('playing', () => starts++)
+        if (!voices.has(voice)) voice.addEventListener('playing', () => narration.push(voice.currentTime))
         voices.add(voice)
         return Reflect.apply(play, voice, args)
       },
@@ -127,20 +130,57 @@ async function observeMix(page: Page) {
     const buffers = AudioBufferSourceNode.prototype
     buffers.start = new Proxy(buffers.start, {
       apply(start, source: AudioBufferSourceNode, args) {
+        if (!source.loop) music.push(args[1] ?? 0)
         source.addEventListener('ended', () => sources.delete(source))
         sources.add(source)
         return Reflect.apply(start, source, args)
       },
     })
     return () => ({
-      starts, voices: voices.size,
+      ...(trackOffsets ? { narration, music } : {}),
+      starts: narration.length, voices: voices.size,
       // Closing a context can stop its render thread before it dispatches the final ended event.
       sources: [...sources].filter(source => source.context.state !== 'closed').length,
       playing: [...voices].filter(v => !v.paused && !v.muted && v.volume > 0).map(v => v.currentSrc),
     })
-  })
+  }, trackOffsets)
   return () => probe.evaluate(read => read())
 }
+
+test('unmuting joins the current shot once and subtitle changes leave both tracks alone', async ({ page }) => {
+  await room(page, 'truck')
+  const mix = await observeMix(page, true)
+  await page.keyboard.press('9')
+  await page.keyboard.press('Enter')
+  await expect(page.locator(caption)).toHaveText(films.truck.beats[1])
+  expect(await mix()).toMatchObject({ starts: 0, sources: 0 })
+  for (const count of [1, 2]) {
+    await page.keyboard.press('Shift+m')
+    await expect.poll(mix, { timeout: 2000 }).toMatchObject({ starts: count, voices: 1, sources: 2 })
+    await page.keyboard.press('u')
+    const { narration = [], music = [] } = await mix()
+    expect(narration).toHaveLength(count)
+    expect(narration[count - 1]).toBeGreaterThanOrEqual(3)
+    expect(music).toHaveLength(count)
+    expect(Math.abs(music[count - 1] - narration[count - 1])).toBeLessThan(.25)
+    await page.keyboard.press('Shift+m')
+    await expect.poll(mix).toMatchObject({ starts: count, sources: 0, playing: [] })
+  }
+})
+
+test('a stream that cannot seek keeps the transcript available instead of restarting narration', async ({ page }) => {
+  await room(page, 'truck')
+  const mix = await observeMix(page)
+  await page.route(/\/truck(?:-[\w-]+)?\.mp3$/, route => route.fulfill({ path: 'src/voices/units/truck.mp3' }))
+  await page.keyboard.press('9')
+  await page.keyboard.press('Enter')
+  await expect(page.locator(caption)).toHaveText(films.truck.beats[1])
+  await page.keyboard.press('Shift+m')
+  await expect(page.locator('#archive [data-film-error]')).toBeVisible({ timeout: 2000 })
+  expect(await mix()).toMatchObject({ starts: 0, playing: [] })
+  await page.locator(skip).click()
+  await expect(page.locator('#archive [data-transcript]')).toHaveAttribute('open', '')
+})
 
 test('audible replay respects disabled subtitles and hiding the tab cuts speech, cue and room', async ({ page }) => {
   await room(page, 'truck', true)

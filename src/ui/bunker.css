@@ -81,7 +81,10 @@
 #bunker [data-object]:is(:hover,:focus-visible) span {
   color: #221e1a; background: var(--gold); box-shadow: 0 0 0 3px #211a13, 0 0 0 4px #ffda96, 0 0 30px 4px #ffb64b80;
 }
-#bunker .print:has([data-object]:hover) [data-object]:not(:hover):focus-visible strong { opacity: 0 }
+#bunker .print:has([data-object]:hover) [data-object]:not(:hover, [aria-disabled=true]):focus-visible strong { opacity: 0 }
+#bunker [data-object=archive][aria-disabled=true] strong {
+  display: block; width: min(32vw, 260px); margin-left: min(12vw, 100px); white-space: normal; opacity: 1;
+}
 #bunker .sunbeam, #bunker .glow { pointer-events: none; position: absolute }
 #bunker .glow {
   inset: 26% 25% 35% 48%; background: radial-gradient(ellipse, #ffae4144, transparent 63%); opacity: .6;
@@ -135,6 +138,8 @@
   #bunker .forward svg { display: none }
   #bunker .back { height: 32px }
   #bunker [data-object] { --badge: 28px }
+  #bunker [data-object=archive][aria-disabled=true] strong { padding: 2px 6px; font-size: 11px; line-height: 1.2 }
+  #bunker [data-object] .archive-wait:not([hidden]) { font-size: 12px; line-height: 1.15 }
 }
 @media (max-aspect-ratio: 6/5) {
   #bunker .print { width: 100vw }
@@ -144,6 +149,7 @@
   #bunker .back { font-size: 12px; padding-inline: .5em }
 }
 @media (max-width: 470px) {
+  #bunker [data-object=archive][aria-disabled=true] strong { width: 40vw; margin-left: 2vw }
   #bunker [data-object] strong { display: none }
   #bunker [data-object]:is(:hover,:focus-visible) strong { display: block; font-size: 11px }
   #bunker [data-object=radio] strong { left: 0 }

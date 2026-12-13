@@ -7,6 +7,7 @@ import { archiveSound } from '../presentation/archiveSound'
 import type { Selection } from '../presentation/archiveSubject'
 import { archiveIds, archiveNotes, archiveRoles, archiveText as text, type ArchiveId } from '../content/archive'
 import { films, filmText } from '../content/archiveFilms'
+import { bunkerText } from '../content/bunker'
 import { de } from '../content/de'
 import { dossierText } from '../content/dossier'
 import { refinement } from '../content/refinement'
@@ -160,9 +161,20 @@ function projector(dialog: HTMLElement, yard: Surface, markViewed: (id: ArchiveI
   let sound: ReturnType<typeof archiveSound> | undefined
   let film: { id: ArchiveId, still: boolean, start: number | null, ms: number } | undefined
 
+  function soundtrack(current: NonNullable<typeof film>, ms = 0) {
+    if (current.still || beatAt(ms) === null) return
+    error.hidden = true
+    void sound?.play(current.id, ms / 1000).catch(() => {
+      if (film !== current) return
+      error.hidden = false
+      dialog.querySelector<HTMLDetailsElement>('[data-transcript]')!.open = true
+    })
+  }
+
   function settings() {
     const { audible, music, subtitles, reducedMotion } = yard.preferences()
-    sound?.settings(!document.hidden && audible, music)
+    const unmuted = sound?.settings(!document.hidden && audible, music)
+    if (unmuted && film && film.start !== null) soundtrack(film, performance.now() - film.start)
     caption.style.visibility = subtitles || film?.still ? '' : 'hidden'
     const replay = dialog.querySelector<HTMLButtonElement>('[data-film]')
     if (replay) replay.textContent = reducedMotion ? filmText.stills : filmText.play
@@ -206,11 +218,7 @@ function projector(dialog: HTMLElement, yard: Surface, markViewed: (id: ArchiveI
     if (!view.ready) return true
     if (start === null) {
       current.start = performance.now()
-      if (!still) void sound?.play(id).catch(() => {
-        if (film !== current) return
-        error.hidden = false
-        dialog.querySelector<HTMLDetailsElement>('[data-transcript]')!.open = true
-      })
+      soundtrack(current)
     }
     const line = films[id].beats[beat]
     if (caption.textContent !== line) {
@@ -627,6 +635,30 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     revealSelection()
     if (!collection.viewed.includes(id) && !yard.preferences().reducedMotion && !document.hidden) film.start(id)
     else back.focus({ preventScroll: true })
+  }
+
+  // The dossier rebuilds its buttons each time. Keep both callers' shortcuts
+  // focusable and explain the radio lock in their persistent footers.
+  for (const caller of document.querySelectorAll<HTMLDialogElement>('#dossier, #briefing')) {
+    caller.addEventListener('beforetoggle', event => {
+      if (event.newState !== 'open') return
+      const links = caller.querySelectorAll<HTMLButtonElement>('[data-archive]')
+      if (!links.length) return
+      const pending = session.run.radio === 'pending'
+      caller.querySelector('.archive-wait')?.remove()
+      if (pending) {
+        const notice = document.createElement('small')
+        notice.className = 'archive-wait'
+        notice.id = caller.id + '-archive-wait'
+        notice.textContent = bunkerText.waiting
+        caller.querySelector('footer')!.prepend(notice)
+      }
+      for (const link of links) {
+        link.ariaDisabled = pending ? 'true' : null
+        if (pending) link.setAttribute('aria-describedby', caller.id + '-archive-wait')
+        else link.removeAttribute('aria-describedby')
+      }
+    })
   }
 
   const open: OpenArchive = (caller, id) => {

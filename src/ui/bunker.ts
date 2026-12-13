@@ -50,7 +50,8 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
           <button data-object="${id}" aria-keyshortcuts="${i + 1}" aria-label="${name} · ${label}"
             style="left:${x}%;top:${y}%" ${id === 'lamp' ? 'popovertarget="settings"' : ''}>
             ${id === 'archive' ? '<i class="stand" aria-hidden="true"></i>' : ''}
-            <span>${icon(image)}<kbd>${i + 1}</kbd></span><strong>${label}</strong>
+            <span>${icon(image)}<kbd>${i + 1}</kbd></span><strong>${label}${id === 'archive' ?
+              `<small class="archive-wait" hidden>${text.waiting}</small>` : ''}</strong>
           </button>`).join('')}
       </div>
       <header><small>${de.city} · ${file.date}</small><h2>${de.bunker}</h2></header>
@@ -89,7 +90,10 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
     const newest = collection.highlight()
     const unread = newest && !collection.read.includes(newest) ? newest : null
     display.innerHTML = unread ? archiveStamp(unread) : ''
-    stand.setAttribute('aria-description', run.radio === 'pending' ? text.waiting :
+    const pending = run.radio === 'pending'
+    stand.ariaDisabled = pending ? 'true' : null
+    get('.archive-wait').hidden = !pending
+    stand.setAttribute('aria-description', pending ? text.waiting :
       unread ? archiveText.unread + ' · ' + archiveRoles[unread].name : '')
   }
 

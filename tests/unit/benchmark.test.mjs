@@ -109,6 +109,7 @@ function visit() {
     width: 644, height: 375, clientWidth: 644, clientHeight: 375,
   }
   return {
+    cache: 'warm', load: { scripts: 4, cachedScripts: 4 }, viewerLoad: { scripts: 3, cachedScripts: 3 },
     firstMs: 88, switchesMs: Array(8).fill(51), platesMs: Array(4).fill(75),
     line, stuka: { ...line, id: 'stuka' },
     film: {
@@ -118,6 +119,17 @@ function visit() {
     idle: { ...line, id: 'truck', durationMs: 2000, draws: 0, intervalsMs: [] },
   }
 }
+
+test('a warm yard cannot hide missing or cold lazy viewer scripts', () => {
+  const sample = visit()
+  validateViewer(sample)
+  for (const viewerLoad of [
+    { scripts: 0, cachedScripts: 0 }, { scripts: 3, cachedScripts: 0 }, { scripts: 3, cachedScripts: 2 },
+  ]) expect(() => validateViewer({ ...sample, viewerLoad })).toThrow(/cache/)
+  const cold = { ...sample, cache: 'cold', load: { scripts: 4, cachedScripts: 0 } }
+  validateViewer({ ...cold, viewerLoad: { scripts: 3, cachedScripts: 0 } })
+  expect(() => validateViewer(cold)).toThrow(/cache/)
+})
 
 test('requires both active subjects, valid drawing buffers and a separate static truck sample', () => {
   const sample = visit()

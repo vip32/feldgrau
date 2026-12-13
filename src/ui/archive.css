@@ -1,3 +1,19 @@
+/* Radio priority leaves every archive shortcut in its usual place in the tab order. */
+[data-archive][aria-disabled=true], [data-object=archive][aria-disabled=true] { cursor: not-allowed }
+[data-archive][aria-disabled=true], [data-object=archive][aria-disabled=true] span { opacity: .7 }
+#briefing .recognition [aria-disabled=true] { text-decoration: none }
+#dossier footer:has(.archive-wait) { flex-wrap: wrap; row-gap: 6px }
+#briefing .trial:has(.archive-wait) { row-gap: 6px }
+#dossier .archive-wait, #briefing .archive-wait, #bunker .archive-wait:not([hidden]) {
+  display: block; grid-column: 1 / -1; flex-basis: 100%; color: var(--gold);
+  font: 500 13px/1.35 var(--mono); letter-spacing: normal; text-transform: none;
+}
+@media (max-width: 400px) {
+  #briefing:has(.archive-wait) header, #briefing .trial:has(.archive-wait) { padding-inline: 8px; gap: 6px }
+  #briefing:has(.archive-wait) h2 { font-size: 18px }
+  #briefing .trial:has(.archive-wait) h3 { font-size: 14px; gap: 4px; flex-wrap: wrap }
+}
+
 /* A lamp on the left of the desk catches the rim of the plinth. */
 #archive {
   --ink: #271f17; --rule: #dec79a66;

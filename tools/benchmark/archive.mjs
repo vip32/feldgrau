@@ -8,6 +8,11 @@ const ids = ['roof', 'outpost', 'tower', 'reserve', 'stuka', 'line', 'runner', '
 
 /** Return active frame statistics in milliseconds. Reject incomplete visits or unexpected idle draws. */
 export function validateViewer(visit) {
+  const { cache, viewerLoad } = visit
+  verifyCache(cache, viewerLoad)
+  if (cache === 'warm' && viewerLoad.cachedScripts !== viewerLoad.scripts) {
+    throw new Error('Partially cached viewer scripts ' + JSON.stringify(viewerLoad))
+  }
   const summary = {}
   for (const [phase, id, minimumMs] of [
     ['line', 'line', 4000], ['stuka', 'stuka', 4000], ['film', 'line', 8500], ['idle', 'truck', 2000],
@@ -37,6 +42,16 @@ export function validateViewer(visit) {
   if (visit.switchesMs.length !== 8 || visit.platesMs.length !== 4) throw new Error('Incomplete file changes')
   for (const times of [[visit.firstMs], visit.switchesMs, visit.platesMs]) summarize(times)
   return summary
+}
+
+// Keep the initial yard load separate from scripts imported on first inspection.
+function scriptTransfers(skip = 0) {
+  const scripts = performance.getEntriesByType('resource').filter(r => r.name.endsWith('.js')).slice(skip)
+  return {
+    ...(skip === 0 ? { loadMs: Math.round(performance.now()) } : {}),
+    scripts: scripts.length,
+    cachedScripts: scripts.filter(r => r.transferSize === 0 && r.decodedBodySize > 0).length,
+  }
 }
 
 // Executes in the page. Count only scene renders and never infer idle fps from compositor callbacks.
@@ -185,13 +200,7 @@ export async function benchmarkArchive(browser, assets, viewport, configure) {
       const device = await configure(page)
       if (graphics && device.renderer !== graphics.renderer) throw new Error('Renderer changed between runs')
       graphics = device
-      const load = await page.evaluate(() => {
-        const scripts = performance.getEntriesByType('resource').filter(r => r.name.endsWith('.js'))
-        return {
-          loadMs: Math.round(performance.now()), scripts: scripts.length,
-          cachedScripts: scripts.filter(r => r.transferSize === 0 && r.decodedBodySize > 0).length,
-        }
-      })
+      const load = await page.evaluate(scriptTransfers)
       verifyCache(cache, load)
       await page.keyboard.press('Shift+m')
       await page.locator('[data-action="audio"][aria-pressed="true"]').waitFor({ state: 'attached' })
@@ -202,6 +211,7 @@ export async function benchmarkArchive(browser, assets, viewport, configure) {
       if (unlocked !== ids.length) throw new Error('Expected the complete collection')
 
       const { loadMs: firstMs } = await page.evaluate(change, { id: 'line' })
+      const viewerLoad = await page.evaluate(scriptTransfers, load.scripts)
       const line = await page.evaluate(study, 'orbit')
       await page.evaluate(change, { id: 'stuka' })
       const stuka = await page.evaluate(study, 'orbit')
@@ -220,7 +230,7 @@ export async function benchmarkArchive(browser, assets, viewport, configure) {
       await page.evaluate(change, { id: 'truck' })
       const idle = await page.evaluate(study, 'idle')
       await close()
-      const visit = { cache, load, firstMs, line, stuka, film, idle, switchesMs, platesMs }
+      const visit = { cache, load, viewerLoad, firstMs, line, stuka, film, idle, switchesMs, platesMs }
       const summary = validateViewer(visit)
 
       const before = await memory()
@@ -231,7 +241,7 @@ export async function benchmarkArchive(browser, assets, viewport, configure) {
       }
       const after = await memory()
       if (errors.length) throw new Error(errors.join('\n'))
-      console.log(cache, { firstMs, switchesMs, platesMs, summary, idle: idle.draws })
+      console.log(cache, { viewerLoad, firstMs, switchesMs, platesMs, summary, idle: idle.draws })
       runs.push({ ...visit, before, after, summary })
     }
     return { route: 'archive-v1', graphics, devices, runs }

@@ -2,6 +2,7 @@
 
 import { expect, test, type Page } from '@playwright/test'
 import { archiveRoles, archiveText as text, type ArchiveId } from '../../src/content/archive'
+import { bunkerText } from '../../src/content/bunker'
 import { de } from '../../src/content/de'
 import { Session } from '../../src/simulation/session'
 
@@ -192,14 +193,41 @@ test('a saved radio question takes priority over an archive visit', async ({ pag
   expect(session.run.radio).toBe('pending')
   await page.addInitScript(saved => localStorage.setItem('feldgrau.stalingrad.checkpoint', saved), session.saved!)
   await room(page)
+  await page.locator('[data-object="tray"]').hover()
+  await page.keyboard.press('9')
+  await expect(page.locator(stand + ' strong')).toHaveCSS('opacity', '1', { timeout: 1000 })
+  await page.setViewportSize({ width: 320, height: 568 })
   await page.keyboard.press('9')
   await expect(page.locator(stand)).toBeFocused()
+  await expect(page.locator(stand)).toBeDisabled({ timeout: 1000 })
+  await expect(page.locator('#bunker .room').getByText(bunkerText.waiting)).toBeInViewport({ ratio: 1 })
+  for (const [key, selector] of [['4', '#dossier'], ['3', '#briefing']]) {
+    await page.keyboard.press(key)
+    const dialog = page.locator(selector)
+    const links = dialog.locator('[data-archive]')
+    await expect(links.first()).toBeVisible()
+    for (const link of await links.all()) {
+      await expect(link).toBeDisabled()
+      await expect(link).toHaveAccessibleDescription(bunkerText.waiting)
+    }
+    await links.last().press('Enter')
+    await expect(links.last()).toBeFocused()
+    await expect(dialog.getByText(bunkerText.waiting)).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('#archive')).toBeHidden()
+    await page.keyboard.press('Escape')
+  }
   await expect(page.locator('#archive')).toBeHidden()
   await page.locator('#bunker .room [data-room="yard"]').click()
   await expect(page.locator('[data-reply="schedule"]')).toBeFocused()
   for (const key of ['9', 'b', 'F2', 'Escape']) await page.keyboard.press(key)
   await expect(page.locator('#transmission')).toBeVisible()
   await expect(page.locator('#archive')).toBeHidden()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#transmission')).toBeHidden()
+  await page.keyboard.press('b')
+  await expect(page.locator(shortcut)).toBeEnabled()
+  await page.locator(shortcut).click()
+  await expect(page.locator(index)).toBeVisible()
 })
 
 test('blocked storage keeps discoveries usable for this visit with a warning', async ({ page }) => {

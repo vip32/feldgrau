@@ -10,10 +10,10 @@ export function archiveSound() {
   let player: HTMLAudioElement | undefined
   let cancel: (() => void) | undefined
 
-  function mix(start = false) {
+  function mix(offsetSeconds?: number) {
     try {
       score?.settings(audible, music, speaking)
-      if (start) score?.play()
+      if (offsetSeconds !== undefined) score?.play(offsetSeconds)
     } catch {
       // A refused audio buffer must leave narration and exit available.
       score?.dispose()
@@ -21,12 +21,13 @@ export function archiveSound() {
     }
   }
 
-  /** Apply preferences on entry and every change. Muting cancels any current or pending voice. */
+  /** Cancel playback on mute. Return true only on unmute so an active film can rejoin its timeline. */
   function settings(enabled: boolean, withMusic: boolean) {
-    if (disposed) return
+    if (disposed) return false
+    const unmuted = enabled && !audible
     audible = enabled
     music = withMusic
-    if (!audible) cancel?.()
+    if (!audible) stop()
     else if (typeof AudioContext !== 'undefined') {
       try {
         if (!context) {
@@ -39,6 +40,7 @@ export function archiveSound() {
       }
     }
     mix()
+    return unmuted
   }
 
   /** Cancel narration and the cue on skip, switch or finish. Leave the room audible while reading. */
@@ -48,13 +50,13 @@ export function archiveSound() {
   }
 
   /**
-   * Start the cue now and request one local clip. Resolve on end, mute or cancellation.
+   * Join the cue and local clip at the film offset in seconds. Resolve on end, mute or cancellation.
    * Reject on voice failure so the film can continue with transcript and retry available.
    */
-  function play(id: ArchiveId): Promise<void> {
+  function play(id: ArchiveId, offsetSeconds = 0): Promise<void> {
     stop()
     if (!audible || disposed) return Promise.resolve()
-    mix(true)
+    mix(offsetSeconds)
     return new Promise((resolve, reject) => {
       const audio = player ??= new Audio()
       // Budget half a second for startup so the final words fit before the cut.
@@ -63,7 +65,7 @@ export function archiveSound() {
         if (cancel !== finish) return
         cancel = undefined
         clearTimeout(timeout)
-        audio.oncanplay = audio.onended = audio.onerror = audio.onwaiting = null
+        audio.oncanplay = audio.onseeked = audio.onended = audio.onerror = audio.onwaiting = null
         audio.pause()
         audio.removeAttribute('src')
         audio.load()
@@ -75,9 +77,22 @@ export function archiveSound() {
       cancel = finish
       audio.onended = () => finish()
       audio.onerror = () => finish(true)
-      audio.oncanplay = async () => {
+      audio.oncanplay = () => {
         if (cancel !== finish) return
         audio.oncanplay = null
+        if (offsetSeconds >= audio.duration) return finish()
+        if (!offsetSeconds) return void start()
+        // A server without byte ranges may silently seek to zero. Check the
+        // settled position before letting a previous shot speak over this one.
+        audio.onseeked = start
+        try {
+          audio.currentTime = offsetSeconds
+        } catch { finish(true) }
+      }
+      async function start() {
+        if (cancel !== finish) return
+        audio.onseeked = null
+        if (audio.currentTime + .1 < offsetSeconds) return finish(true)
         try {
           await audio.play()
           if (cancel !== finish) return
@@ -233,10 +248,10 @@ function archiveScore(context: AudioContext, output: AudioNode) {
     cue = cut(cue)
     started = undefined
   }
-  function play() {
+  function play(offsetSeconds: number) {
     if (disposed) return
     stop()
-    started = context.currentTime
+    started = context.currentTime - offsetSeconds
     sync()
   }
   function dispose() {
