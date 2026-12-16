@@ -70,7 +70,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 | Change speed | Press **J** or click the multiplier by the mission clock to cycle through 1×, 2×, 3× and 0.5×. |
 | Answer the radio | **Tab** and **Enter** choose a reply. **G** skips the aircraft. The clock stays stopped until you reply. |
 | Direct a burst | Click a squad or press **I** to let a crew choose. Repeat after five mission seconds. |
-| Call the Stukas | **K**, then click a squad or use the arrow keys. Confirm with **Enter** for one command point. The marked location stays fixed. |
+| Call the Stukas | **K**, then click a squad or use the arrow keys. Confirm with **Enter** for one command point. Watch [two bombs fall](docs/mixed-playtest.md#watch-the-drops) toward the same fixed marker. |
 | React to an air warning | **O** spends one point on a blackout for exposed crews. AA automatically covers one flight per raid, or two with the final upgrade. |
 | Move the reserve | **L**, select A–D and confirm. First call costs 200 RM, subsequent moves are free. |
 | Assign the last carriage | **C** or the left guide during waves eight and nine. Review both outcomes and confirm. Without an order the waiting passengers board at 09:30. |

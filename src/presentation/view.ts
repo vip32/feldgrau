@@ -9,6 +9,8 @@ export const minZoom = 0.8
 export const maxZoom = 1.85
 export const limit = 18
 export const home = { x: 0, z: 0, turn: 0, zoom: 1 }
+// Frame all six entrances above the order strip and the tower beside the chapter banner.
+export const combatView = { ...home, x: -5.5, z: -9.5, zoom: .88 }
 export type View = typeof home & { elevation?: number }
 export type Point = { x: number; z: number }
 export type Size = { width: number; height: number }

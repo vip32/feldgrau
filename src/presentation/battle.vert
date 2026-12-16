@@ -32,11 +32,19 @@ void main() {
     float span = length(path);
     vec2 along = span > .001 ? path / span : vec2(0.,1.);
     vec2 width = vec2(-along.y,along.x);
-    gl_Position = m * vec4(p + motion.yzw * (.5 + uv.x * .5),1.);
-    if (shaft) {
-      gl_Position.xy += width * uv.y * mix(.26, radius, .5 + uv.x * .5) * scale;
+    if (mask.x > 4.5 && mask.x < 5.5) {
+      // The drop stores a centre and tangent. Keep the profile readable even
+      // when the camera looks almost along that tangent. Leave room for a wake.
+      local.x = 2. * uv.x - 1.;
+      gl_Position = m * vec4(p,1.);
+      gl_Position.xy += (width * uv.y + along * local.x * 1.84) * radius * scale;
     } else {
-      gl_Position.xy += (width * uv.y + along * uv.x * .52) * radius * scale;
+      gl_Position = m * vec4(p + motion.yzw * (.5 + uv.x * .5),1.);
+      if (shaft) {
+        gl_Position.xy += width * uv.y * mix(.26, radius, .5 + uv.x * .5) * scale;
+      } else {
+        gl_Position.xy += (width * uv.y + along * uv.x * .52) * radius * scale;
+      }
     }
   } else {
     gl_Position = m * vec4(p,1.);

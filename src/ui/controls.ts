@@ -8,7 +8,7 @@ import { playback } from './playback'
 import { sites, type Site } from '../content/yard'
 import { adjacentSite } from '../simulation/selection'
 import type { makeYard } from '../presentation/scene'
-import { clamp, home, limit, pan, project, reveal, zoomAt, type Point, type View } from '../presentation/view'
+import { clamp, combatView, home, limit, pan, project, reveal, zoomAt, type Point, type View } from '../presentation/view'
 import { play, type openSession } from './play'
 import { openCollection } from './collection'
 import { discovery } from './discovery'
@@ -26,9 +26,7 @@ import { trainSound } from '../presentation/trainSound'
 import { engineSound } from '../presentation/engineSound'
 import { presets, type Quality } from '../presentation/quality'
 
-// Frame the six entrances above the order strip and the water tower beside the chapter banner.
 // The temporary support overview also fits squads beyond a player's close view.
-const combatView = { ...home, x: -5.5, z: -9.5, zoom: .88 }
 const supportView = { ...home, z: -13, zoom: .8 }
 
 type Yard = Awaited<ReturnType<typeof makeYard>>
@@ -302,7 +300,9 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       pass = { origin: view, start: seconds - duration }
       sound.silence()
     }
-    const attack = run.radio !== 'pending' && !paused && run.status === 'holding'
+    // A weather freeze holds the ambient formation. Ordered support and its
+    // falling silhouettes share the mission clock, including tactical pause.
+    const attack = run.radio !== 'pending' && (!paused || !reducedMotion) && run.status === 'holding'
     const impact = attack && !run.raid ? run.events.find(event => event.cause === 'support') : undefined
     const support = attack && run.raid ? supportFlight(run.raid, (run.tick - run.raid.impactTick) / ticksPerSecond)
       : impact ? supportFlight(impact.to, (run.tick - impact.tick) / ticksPerSecond) : []

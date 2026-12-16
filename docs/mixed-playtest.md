@@ -64,7 +64,7 @@ Pan, change speed or pause to interrupt. Reduced motion and the camera setting b
 
 ## What changes during the ten waves
 
-Times run from mission start. A slot measures scheduled wave strength. Two slots become a truck or car. Four become a tank. The infantry column counts squads on foot at entry. Each truck adds one or two squads later. Aircraft use a separate clock.
+Times run from mission start. A slot measures scheduled wave strength. Two slots become a truck or car. Four become a tank. The infantry column counts squads on foot at entry. Each truck adds one or two squads later. Hostile flights have their own schedule on the mission clock.
 
 | Wave | Start | Infantry | Vehicles and hostile flights | What to watch |
 | --- | --- | ---: | --- | --- |
@@ -87,6 +87,18 @@ Times run from mission start. A slot measures scheduled wave strength. Two slots
 - A **hostile flight** marks a crew 18 seconds ahead. One AA crew covers one mark across the whole yard. Uncovered crews pause for six seconds, or two with a blackout. Live interruptions never cost station points directly. An AA purchase during the warning updates the forecast immediately. The friendly pair remains available separately.
 
 [![Two protected crews during a raid while a friendly support order is pending](prototype/mixed-raid.jpg)](prototype/mixed-raid.jpg)
+
+### Watch the drops
+
+Start a fresh Soldier game with seed 1942, training off and normal motion. Keep the starting view at 1× speed.
+
+| [Friendly support in daylight](prototype/station-support-drop.jpg) | [Wave six at dusk](prototype/station-hostile-drop.jpg) |
+| --- | --- |
+| ![Two falling bombs with short trails above the red circle in the snow](prototype/station-support-drop.jpg) | ![A falling bomb clears the aircraft above the warehouse roof](prototype/station-hostile-drop.jpg) |
+
+- **00:34** — Press **K** and confirm the order with **Enter**. Follow the pale trail below each plane. The second release follows the first by 0.35 seconds. Both meet the same flash inside the circle.
+- **05:50** — Watch an exposed crew through the last two seconds of the warning. The bomb reaches the spot where the damage appears. At **08:55** two sites can be marked at once. A covered site gets a flyout without a drop. A blackout keeps the drop visible and shortens the interruption.
+- **Pause check** — With normal motion, **F** holds the snow and ambient flyover while the combat pass continues. **V** pauses the mission and holds the drop in place. Reduced motion keeps the warning and impact cues and omits the falling animation.
 
 ## Crew choices and continuity
 

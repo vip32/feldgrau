@@ -379,6 +379,24 @@ test('a queued grid post can specialize in range and cannot buy a second upgrade
   await expect(funds).toHaveText(money(budget.rm - costs.build - costs.range))
 })
 
+test('freezing ambient weather keeps the support aircraft visible during the drop', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await fresh(page)
+  await page.keyboard.press('f')
+  const overlay = page.locator('#overlay')
+  await expect(overlay).toHaveAttribute('data-flight', 'idle')
+  await play(page)
+  await advance(page, (waves[0].startSeconds + 3) * 1000)
+  await expect(page.locator('#support')).toBeEnabled()
+  await page.keyboard.press('k')
+  await page.locator('#air-order [data-launch]').click()
+  await expect(page.locator('#support small')).toHaveText(de.incoming)
+  await advance(page, 1200)
+  await expect(overlay).toHaveAttribute('data-flight', 'passing')
+  await advance(page, 2400)
+  await expect(overlay).toHaveAttribute('data-flight', 'idle')
+})
+
 test('a ground crew takes direct orders and a confirmed support pass spends one point', async ({ page }) => {
   await fresh(page)
   await advance(page, 0)

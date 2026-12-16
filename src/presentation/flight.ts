@@ -4,6 +4,7 @@ import { bearing, clamp, pitch, quarter, type View } from './view'
 
 export const crossing = 4.25
 export const duration = 9.5
+export const supportStaggerSeconds = .35
 
 export type Pass = { origin: View; start: number }
 export type Plane = { x: number; y: number; z: number; yaw: number; bank: number; spin: number }
@@ -60,7 +61,7 @@ export function engineSources(planes: Plane[], view: View) {
 export function supportFlight(point: { x: number; z: number }, offset: number): Plane[] {
   if (offset < -2 || offset > 1.25) return []
   return [0, 1].map(i => {
-    const t = offset + 1 - i * .35
+    const t = offset + 1 - i * supportStaggerSeconds
     return {
       x: point.x - t * 38,
       y: 13 + 3 * t * t + i * 1.8,

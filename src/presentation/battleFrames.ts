@@ -5,6 +5,7 @@ import { groupPosition, positions } from '../content/field'
 import { deckHeight } from '../content/post'
 import { hostilePose, sweep } from './airRaid'
 import { impactPocket } from './aftermath'
+import { supportFlight, supportStaggerSeconds } from './flight'
 import { march, walker } from './squadMotion'
 import { withdrawal } from './roadMotion'
 import { clamp } from './view'
@@ -47,15 +48,40 @@ export function battleFrames() {
     }
   }
 
-  function warning(raid: NonNullable<Run['raid']>, seconds: number, reduced: boolean) {
-    const { x, z } = raid
-    emit(ring, x, .09, z, rules.bombRadius * 1.035, red, .92, reduced ? 0 : 1 - seconds / rules.raidDelay)
-    if (reduced || seconds > 1 || seconds < 0) return
-    const down = 1 - seconds
-    const y = 13 * (1 - down * down)
-    emit(pool, x, .07, z, .94, 0x140d09, .18 + .6 * down)
-    emit(trail, x, y + 3.8, z, .24, 0xffeca4, .45, 0, 0, 0, -3.4, 0)
-    emit(falling, x, y + .7, z, .29, 0x251d1a, 1, 0, 0, 0, -1.42, 0)
+  // The centre starts just below the airframe. Use the curve's tangent to turn
+  // the silhouette and its wake together, including during a camera rotation.
+  function drop(from: BattleEvent['from'], to: BattleEvent['to'], t: number) {
+    const dx = to.x - from.x, dz = to.z - from.z
+    const height = from.y - 1.15 - to.y
+    const x = from.x + dx * t, z = from.z + dz * t
+    const y = to.y + height * (1 - t) * (1 + .8 * t)
+    if (to.y === 0) emit(pool, x, .07, z, 1.65 - .68 * t, 0x140d09, .23 + .66 * t)
+    emit(falling, x, y, z, .7, 0x292c30, 1, t, 0, dx, -height * (.2 + 1.6 * t), dz)
+  }
+
+  function airDrops(run: Run, reduced: boolean) {
+    const { raid, air, tick } = run
+    if (raid) {
+      const left = (raid.impactTick - tick) / ticksPerSecond
+      emit(ring, raid.x, .09, raid.z, rules.bombRadius * 1.035, red, .92, reduced ? 0 : 1 - left / rules.raidDelay)
+      if (!reduced && left > 0) {
+        const road = { x: raid.x, y: 0, z: raid.z }
+        for (let i = 0; i < 2; i++) {
+          const duration = 1.3 - i * supportStaggerSeconds
+          if (left <= duration) drop(supportFlight(raid, -duration)[i], road, 1 - left / duration)
+        }
+      }
+    }
+    if (!air || reduced || tick >= air.impactTick) return
+    const release = air.impactTick - 1.2 * ticksPerSecond
+    if (tick < release) return
+    for (const [i, id] of air.targets.entries()) {
+      const plane = hostilePose(run, i, false, release)
+      if (!plane || plane.covered) continue
+      const site = positions.find(s => s.id === id)!
+      const pocket = impactPocket({ x: site.x, z: site.z, site: id, tick: air.impactTick })
+      drop(plane, pocket, (tick - release) / (air.impactTick - release))
+    }
   }
 
   function explosion(x: number, z: number, age: number, id: number, large: boolean, reduced: boolean) {
@@ -295,7 +321,7 @@ export function battleFrames() {
       const left = (group.captureUntil - run.tick) / (rules.captureSeconds * ticksPerSecond)
       emit(ring, x, .09, z, 4.5, red, .98, reduced ? 0 : 1 - left)
     }
-    if (run.raid) warning(run.raid, (run.raid.impactTick - run.tick) / ticksPerSecond, reduced)
+    airDrops(run, reduced)
     for (const event of run.events) {
       const age = (run.tick - event.tick) / ticksPerSecond
       // Enemy raid impacts already have a persistent pocket on the targeted roof or deck.

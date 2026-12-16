@@ -18,19 +18,23 @@ export function sweep(site: Site, tick: number, still: boolean) {
 /**
  * Sample a hostile pass in yard metres and radians, or return null outside its seven-second window.
  * Interceptions bank away from their marked crews. The still alternative holds a preview overhead.
+ * Pass a mission tick to recover the aircraft position at release without rewinding the run.
  */
-export function hostilePose(run: Run, index: number, still: boolean) {
+export function hostilePose(run: Run, index: number, still: boolean, tick = run.tick) {
   const raid = run.air
   if (!raid) return null
   const site = positions.find(s => s.id === raid.targets[index])
-  const age = (run.tick - raid.impactTick) / ticksPerSecond
+  const age = (tick - raid.impactTick) / ticksPerSecond
   if (!site || age < -rules.passLeadSeconds || age >= 3) return null
   const covered = raid.covered.includes(site.id)
   const t = still ? 0 : age
   const turn = covered ? clamp((t + .7) / 1.4, 0, 1) : 0
-  const side = site.x < 0 ? -1 : 1
+  // Cross the far side from the left so the release clears the station header.
+  // The aircraft flies ahead of the descending silhouette before the flash.
+  const side = site.x < 0 && site.z < 0 ? -1 : 1
   const offset = index ? 1 : -1
-  const x = site.x + side * t * 20
+  const lead = still ? 0 : side < 0 ? .55 : .9
+  const x = site.x + side * (t + lead) * 20
   const z = site.z + offset * (2 + 3 * t + 9 * turn)
   const y = Math.max(10.2, site.height + 5.3) + index * 2.2 + t * t * .24 + turn * 2.3
   const yaw = Math.atan2(-offset * (3 + 9 * Math.sin(Math.PI * turn)), side * 20)

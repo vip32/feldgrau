@@ -28,12 +28,23 @@ void main() {
     density = (1. - crossSection) * (.44 + .56*head) + core*.55;
     color = mix(color, vec3(1.,.992,.81), core * (.32 + .61*head));
   } else if (kind > 4.5 && kind < 5.5) {
+    // A charcoal silhouette against snow, a warm band and cool rim over dark roofs.
     float edge = abs(local.y);
-    float body = 1. - smoothstep(.54,.65,edge + 1.4*max(0.,local.x-.57));
-    float tail = (1. - smoothstep(-.86,-.38,local.x)) * (1. - smoothstep(.83,1.,edge));
-    density = max(body,tail);
-    color += vec3(.45,.44,.38) * smoothstep(.29,.55,local.y);
-    if (abs(local.x - .36) < .1) color = vec3(1.,.73,.26);
+    float x = local.x;
+    float body = length(vec2(max(0., x-.57)*1.82, edge)) - (.68 + .86*min(0.,x+.12));
+    float tail = max(edge - (.92 - .67*smoothstep(-.81,-.43,x)), (x+.41)*2.);
+    float profile = max(min(body,tail), (-.94-x)*2.);
+    float ink = 1. - smoothstep(-.04,.07,profile);
+    float metal = 1. - smoothstep(.02,.31,abs(local.y-.28));
+    color += vec3(.23,.26,.29)*metal + .12*local.y;
+    color = mix(color,vec3(.11,.12,.13),step(x,-.54)*step(.12,edge));
+    color = mix(color,vec3(1.,.70,.22)+.34*local.y,1.-smoothstep(.064,.12,abs(x-.37)));
+    color = mix(color,vec3(.93,.92,.82),smoothstep(-.14,-.025,profile)*(.63+.22*dusk));
+    float wake = smoothstep(-3.,-1.,x) * (1.-smoothstep(-1.,-.76,x));
+    float wakeWidth = .15 + .16 * max(0.,-x);
+    wake *= (1.-smoothstep(0.,wakeWidth,edge)) * smoothstep(0.,.2,age);
+    color = mix(vec3(.91,.88,.77), color, ink);
+    density = max(ink,wake*.81);
   } else if (kind > 8.5 && kind < 9.5) {
     float reach = .5 + local.x * .5;
     float beam = 1. - smoothstep(.44,1.,abs(local.y));
