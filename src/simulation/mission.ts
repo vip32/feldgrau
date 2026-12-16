@@ -9,7 +9,7 @@ export type Mission = {
   waves: readonly { startSeconds: number; count: number; pack: number; intervalSeconds: number; health: number }[]
   budget: { rm: number; commandPoints: number }
   costs: {
-    occupy: number; build: number; capacity: number; range: number; aa: number; master: number
+    occupy: number; build: number; capacity: number; range: number; aa: number; master: number; ap: number
     reserve: number; delivery: number; priorityPoints: number; repair: number; replace: number
   }
   delivery: { bookingClosesSeconds: number; arrivalSeconds: number; spaces: number }

@@ -3,13 +3,14 @@ import { test, expect } from 'vitest'
 import { Session } from '../../src/simulation/session'
 import { currentWave } from '../../tools/benchmark/currentWave.mjs'
 
-test.each([1, 3] as const)('current mixed-wave fixture replays exactly at %ix', speed => {
+test.each([1, 3] as const)('the version 9 mixed-wave benchmark replays exactly at %ix', speed => {
   const saved = currentWave(speed)
   const session = new Session(saved)
   expect(session.saved).toBe(saved)
   expect(session.run).toMatchObject({ ruleVersion: 9, tick: 11188, cleared: 9, station: 100, training: false })
   expect(session.speed).toBe(speed)
   const fresh = new Session(null, 'soldier', 1942)
+  fresh.run.ruleVersion = 9
   fresh.speed = speed
   let time = 0
   function at(second: number) {

@@ -6,11 +6,17 @@ import { routes, station } from '../content/field'
 import { balance, rules, startingFunds, ticksPerSecond, type Difficulty, type Run } from '../simulation/run'
 import { stationVersion } from '../simulation/rules'
 import type { Session } from '../simulation/session'
+import { levels, rememberDifficulty } from './deployment'
 import { clock, money } from './mission'
 import './refinement.css'
 
-const levels = ['recruit', 'soldier', 'veteran'] as const
 const scoreKey = 'feldgrau.stalingrad.record.'
+
+/** Describe the crew consequences for a setup choice or a post on its saved rules. */
+export function difficultyText(difficulty: Difficulty, ruleVersion: number) {
+  return difficulty === 'veteran' && ruleVersion >= 10
+    ? text.veteranPressure(rules.damageThreshold, rules.lateVeteranThreshold) : text.level[difficulty]
+}
 
 /** Briefing controls apply only before any purchases. An active checkpoint never changes in place. */
 export function missionOptions(briefing: HTMLElement, session: Session, refresh: () => void) {
@@ -39,7 +45,7 @@ export function missionOptions(briefing: HTMLElement, session: Session, refresh:
     const difficulty = level.value as Difficulty
     const curve = balance({ difficulty, ruleVersion: session.run.ruleVersion })
     const hint = curve.reinforced ? ' ' + text.reinforced : ''
-    description.textContent = money(startingFunds[difficulty]) + ' · ' + text.level[difficulty] + hint
+    description.textContent = money(startingFunds[difficulty]) + ' · ' + difficultyText(difficulty, session.run.ruleVersion) + hint
     apply.disabled = level.value === session.run.difficulty && seed.valueAsNumber === session.run.seed
   }
   form.oninput = explain
@@ -49,7 +55,10 @@ export function missionOptions(briefing: HTMLElement, session: Session, refresh:
   }
   form.onsubmit = event => {
     event.preventDefault()
-    if (!apply.disabled && session.configure(level.value as Difficulty, seed.valueAsNumber)) refresh()
+    if (!apply.disabled && session.configure(level.value as Difficulty, seed.valueAsNumber)) {
+      rememberDifficulty(session.run.difficulty)
+      refresh()
+    }
   }
   function update(reset = false) {
     const run = session.run

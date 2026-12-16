@@ -5,11 +5,20 @@ export const refinement = {
   recruit: 'Rekrut',
   soldier: 'Soldat',
   veteran: 'Veteran',
+  deployment: {
+    recruit: 'Mehr Spielraum. Besatzungen erholen sich ohne bleibende Schäden.',
+    soldier: 'Greife bei Engpässen ein. Beschädigte Posten brauchen Reparaturen.',
+    veteran: 'Greife oft ein. Ohne Reparatur kannst du Besatzungen verlieren.',
+    edit: 'Vor dem ersten Auftrag änderbar',
+  },
   level: {
     recruit: 'Mehr Budget. Die Besatzungen erholen sich von selbst.',
     soldier: 'Fünf Ausfälle in einer Welle verursachen Schäden. Reparaturen kosten Geld.',
     veteran: 'Fünf Ausfälle in einer Welle verursachen Schäden. Nach weiteren fünf in einer späteren Welle geht die Besatzung verloren.',
   },
+  /** Explain the two interruption thresholds for a fresh Veteran mission. */
+  veteranPressure: (early: number, late: number) =>
+    `${early} Ausfälle pro Welle verursachen Schäden, ab Welle 6 genügen ${late}. Ohne Reparatur kostet ein erneuter Schaden die Besatzung.`,
   reinforced: 'Ab Welle 6 treten mehr Stoßtrupps an.',
   original: 'Dieser Spielstand behält die bisherige Schwierigkeit bis zum Neustart.',
   beforeSetup: 'Vor dem ersten Auftrag einstellbar. Gleiche Kennzahl, gleicher Ablauf.',

@@ -35,6 +35,7 @@ test('discovery and focus wait for Enter, then all three captions play once whil
   page.on('request', request => { if (/\/stuka(?:-[\w-]+)?\.mp3$/.test(request.url())) requests.push(request.url()) })
   await page.goto('./#yard')
   await page.locator('[data-entry="direct"]').click()
+  await page.locator('#deployment [data-deploy]').click()
   await page.keyboard.press('F2')
   await expect(page.locator('#bunker .room')).toBeVisible()
   await page.keyboard.press('9')

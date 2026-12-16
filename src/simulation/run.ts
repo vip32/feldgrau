@@ -18,7 +18,7 @@ export type Reply = 'schedule' | 'hold'
 export type Carriage = 'passengers' | 'archive'
 
 export type Order =
-  | { kind: 'occupy' | 'build' | 'capacity' | 'range' | 'aa' | 'master' | 'reserve' | 'repair' | 'replace'; id: string }
+  | { kind: 'occupy' | 'build' | 'capacity' | 'range' | 'aa' | 'master' | 'ap' | 'reserve' | 'repair' | 'replace'; id: string }
   | { kind: 'delivery' | 'priority' | 'blackout' }
   | { kind: 'volley'; group: number }
   | { kind: 'raid'; lane: number; progress: number }
@@ -26,6 +26,8 @@ export type Order =
 export type Post = {
   id: string
   upgrade: 'capacity' | 'range' | 'aa' | null
+  /** Additional equipment stays with the position across repairs and crew replacements. */
+  ap?: boolean
   mastered: boolean
   veteran: boolean
   reliefUsed: boolean
@@ -75,6 +77,8 @@ export type Moment = {
 export type BattleEvent = {
   id: number
   tick: number
+  /** True only when the selected target caused this attack to switch to AP. */
+  ap?: true
   cause?: 'support' | 'raid' | 'wreck'
   kind: 'gun' | 'burst' | 'shell' | 'return' | 'bomb' | 'breach'
   from: Point
@@ -92,7 +96,7 @@ export type Run = {
   /** Number of waves to replay on a pre-stagger checkpoint’s original timetable. */
   packedWaves?: number
   /** Versions 5 and 6 migrate to 7, keeping their recorded cover and timetable boundaries. */
-  ruleVersion: 7 | 8 | typeof stationVersion
+  ruleVersion: 7 | 8 | 9 | typeof stationVersion
   seed: number
   difficulty: Difficulty
   bonusWave: number
@@ -210,6 +214,12 @@ export function issue(run: Run, order: Order): boolean {
       run.commandPoints -= rules.blackoutPoints
       run.blackouts++
       return true
+    }
+    case 'ap': {
+      const post = run.posts.find(p => p.id === order.id)
+      if (run.ruleVersion < 10 || !post?.upgrade || post.upgrade === 'aa' || post.lost || post.ap || run.rm < costs.ap) return false
+      post.ap = true
+      break
     }
     case 'master': {
       const post = run.posts.find(p => p.id === order.id)

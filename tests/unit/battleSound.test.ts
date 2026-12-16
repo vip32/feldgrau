@@ -55,11 +55,41 @@ test('muted and unavailable devices are silent, and enabling a shared device syn
   expect(await sound.enable(context)).toBe(true)
   expect(await sound.enable(context)).toBe(true)
   expect(voices).toHaveLength(0)
-  expect(clips).toHaveLength(15)
+  expect(clips).toHaveLength(18)
   for (const clip of clips) {
     expect(clip.every(value => Number.isFinite(value) && Math.abs(value) <= 1)).toBe(true)
     expect(clip.some(value => Math.abs(value) > .3)).toBe(true)
   }
+})
+
+test.each(['gun', 'burst', 'shell'] as const)('AP adds brief bass to %s in the same limited voice', async kind => {
+  const { context, voices } = device()
+  const sound = battleSound()
+  await sound.enable(context)
+  const run = createRun()
+  sound.update(run, home)
+  run.events.push(event(1, ++run.tick, kind))
+  sound.update(run, home)
+  run.events.push({ ...event(2, ++run.tick, kind), ap: true })
+  sound.update(run, home)
+  expect(voices).toHaveLength(1)
+  Object.assign(context, { currentTime: 1 })
+  run.events.push({ ...event(3, ++run.tick, kind), ap: true })
+  sound.update(run, home)
+  expect(voices).toHaveLength(2)
+  const [regular, ap] = voices.map(v => v.buffer!.getChannelData(0))
+  // Check for a low pulse over the first 100 ms, leaving later hits and echoes intact.
+  const pulse = ap.subarray(0, 2400).reduce((sum, sample, i) =>
+    sum + (sample - regular[i]) * Math.sin(2 * Math.PI * 80 * i / 24000), 0)
+  expect(pulse / 2400).toBeGreaterThan(.04)
+  expect(ap.subarray(3600).every((sample, i) => sample === regular[3600 + i])).toBe(true)
+  Object.assign(context, { state: 'suspended' })
+  run.events.push({ ...event(4, ++run.tick, kind), ap: true })
+  sound.update(run, home)
+  expect(voices[1].stop).toHaveBeenCalledOnce()
+  Object.assign(context, { state: 'running', currentTime: 2 })
+  sound.update(run, home)
+  expect(voices).toHaveLength(2)
 })
 
 test('one warning sounds on crossing the raid boundary and never restarts after silence or retry', async () => {

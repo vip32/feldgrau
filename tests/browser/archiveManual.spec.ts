@@ -17,6 +17,7 @@ async function visit(page: Page, saved: string | null = null) {
   }, { ids: archiveIds, saved, saveKey })
   await page.goto('./#yard')
   await page.locator(saved ? '[data-entry="continue"]' : '[data-entry="direct"]').click()
+  if (!saved) await page.locator('#deployment [data-deploy]').click()
   await expect(page.locator('#overlay')).toHaveAttribute('data-mode', saved ? 'paused' : 'ready')
   await page.keyboard.press('F2')
   await expect(page.locator('#bunker .room')).toBeVisible()

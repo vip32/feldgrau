@@ -168,6 +168,9 @@
 .branches.fixed .choice span { margin: 0; font-size: 13px }
 #order [data-issue="master"] { border-left: 3px solid var(--gold) }
 #order [data-issue="master"]:disabled { border-color: var(--edge) }
+#order .choice.equipped { border-left: 3px solid #8edbc4 }
+#order .choice.equipped b { color: #8edbc4 }
+#order .choice.equipped:disabled small:last-child { color: #d3c7b1 }
 .experience {
   margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--hairline); display: grid;
   grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center;

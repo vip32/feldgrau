@@ -108,6 +108,7 @@ test('large mixed waves and more than 64 inputs replay at the final checkpoint',
     if (run.tick === mission.story.duskSeconds * ticksPerSecond) {
       game.order({ kind: 'build', id: 'grid3' })
       game.order({ kind: 'range', id: 'grid3' })
+      expect(game.order({ kind: 'ap', id: 'depot' })).toBe(true)
     }
     const choice = volleyTarget(run)
     if (choice) game.order({ kind: 'volley', group: choice.group })

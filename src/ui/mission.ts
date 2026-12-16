@@ -36,7 +36,8 @@ const prices = {
 }
 
 function priceList(key: Sheet) {
-  return `<dl>${prices[key].map(([label, price]) => `<div><dt>${label}</dt><dd>${price}</dd></div>`).join('')}</dl>`
+  const ap = key === 'upgrade' ? `<div data-ap hidden><dt>${de.ap}</dt><dd>${money(costs.ap)}</dd></div>` : ''
+  return `<dl>${prices[key].map(([label, price]) => `<div><dt>${label}</dt><dd>${price}</dd></div>`).join('')}${ap}</dl>`
 }
 
 /** Render the current local arrival separately from the fixed departure and decision deadlines. */
@@ -81,7 +82,8 @@ function briefingSheet() {
               <div class="composition">${composition(i + 1)}</div>
               <span>${wave.count} ${de.groups}</span></li>`).join('')}
           </ol>
-          <p class="strength">${de.strength}</p>
+          <p class="strength">${de.strength} <span data-ap hidden>${de.apRequires}
+            ${de.apDamage(100 * rules.ordinaryTank, 100 * rules.ordinaryCar, 100 * rules.apMultiplier)}</span></p>
         </section>
         <section>
           <h3>${icon('train')}${de.schedule}</h3>

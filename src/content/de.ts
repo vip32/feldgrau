@@ -119,6 +119,14 @@ export const de = {
   newSite: 'Außenposten',
   capacity: 'Schnellfeuer',
   range: 'Sprenggranaten',
+  ap: 'AP-Munition',
+  apHint: 'Gegen Panzer und Befehlswagen hilft AP-Munition (X).',
+  apRequires: 'AP-Munition ist als Zusatz zu Schnellfeuer oder Sprenggranaten erhältlich.',
+  apEffect: 'Einmal pro Posten. Bevorzugt Panzer und Befehlswagen mit AP. Gegen Infanterie und Lkw bleibt die normale Munition im Einsatz.',
+  apEquipped: 'Ausgerüstet',
+  /** Show the game's direct damage as a percentage of the crew's base attack. */
+  apDamage: (tank: number, car: number, ap: number) =>
+    `Normale Treffer wirken gegen Panzer zu ${tank} %, gegen Befehlswagen zu ${car} %. AP erzielt bei beiden ${ap} % Direktschaden.`,
   aa: 'Flak',
   aaEffect: 'Deckt einen Posten pro Alarm. Kein Bodenfeuer.',
   towerBenefit: 'Bei erfolgreicher Abwehr am Wasserturm steigt der Druck auf gedeckte Posten kurzzeitig nicht weiter.',

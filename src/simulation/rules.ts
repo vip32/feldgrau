@@ -5,13 +5,14 @@ import { travelSeconds } from './mission'
 import type { Post, Run } from './run'
 
 // A replay keeps the rule set it started with, including future checkpoints.
-export const stationVersion = 9
+export const stationVersion = 10
 export const ticksPerSecond = 20
 export const startingFunds = { recruit: 1000, soldier: mission.budget.rm, veteran: 750 } as const
 export const rules = {
   travelSeconds, actionSeconds: .5, prioritySeconds: 12, rechargeSeconds: 60,
   deliveryReward: 350, waveReward: 100,
-  bonusReward: 50, damageThreshold: 5, damageDelay: 1.2,
+  bonusReward: 50, damageThreshold: 5, lateVeteranThreshold: 4, damageDelay: 1.2,
+  ordinaryTank: .25, ordinaryCar: .5, apMultiplier: 1.5,
   baseRadius: 16, extendedRadius: 24, holdPoints: 1,
   volleyCooldown: 5, bombRadius: 9, raidPoints: 1, raidDelay: 2, raidCooldown: 24, rallySeconds: 2,
   airWarningSeconds: 18, passLeadSeconds: 4, airDisableSeconds: 6, blackoutSeconds: 2, blackoutPoints: 1,

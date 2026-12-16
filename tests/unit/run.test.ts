@@ -257,6 +257,10 @@ test.each(['store', 'depot'])('a specialized %s and two outposts can hold throug
   expect(issue(run, { kind: 'build', id: 'grid3' })).toBe(true)
   expect(issue(run, { kind: 'capacity', id: 'grid3' })).toBe(true)
   for (const wave of waves.slice(5)) {
+    if (wave === waves[6]) {
+      advance(run, wave.startSeconds)
+      expect(issue(run, { kind: 'ap', id })).toBe(true)
+    }
     if (wave.startSeconds >= 510) {
       advance(run, wave.startSeconds + 10)
       expect(issue(run, { kind: 'blackout' })).toBe(true)

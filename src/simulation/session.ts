@@ -228,7 +228,7 @@ function replay(saved: string): Session | null {
   if (saved.length > 32768) return null
   let data: Checkpoint
   try { data = JSON.parse(saved) } catch { return null }
-  if (!data || ![5, 6, 7, 8, stationVersion].includes(data.version) || typeof data.training !== 'boolean' || !validSetup(data.difficulty, data.seed)
+  if (!data || ![5, 6, 7, 8, 9, stationVersion].includes(data.version) || typeof data.training !== 'boolean' || !validSetup(data.difficulty, data.seed)
     || (data.instructor !== null && (!data.training || !positions.some(p => p.id === data.instructor)))
     || !Number.isInteger(data.tick) || data.tick <= 0 || data.tick >= mission.departureSeconds * ticksPerSecond
     || ![0.5, 1, 2, 3].includes(data.speed) || !Array.isArray(data.commands) || data.commands.length > 320) return null
@@ -236,7 +236,7 @@ function replay(saved: string): Session | null {
   const session = new Session(null, data.difficulty, data.seed)
   // A checkpoint is a command log. Preserve its economy and combat through
   // departure, including any subsequent saves produced by this attempt.
-  session.run.ruleVersion = data.version < 8 ? 7 : data.version === 8 ? 8 : stationVersion
+  session.run.ruleVersion = data.version === 8 || data.version === 9 || data.version === stationVersion ? data.version : 7
   if (data.version >= 8 && (data.packedWaves !== undefined || data.legacyThrough !== undefined)) return null
   // Replay the old prefix exactly. From the first new step onward cover applies,
   // including when the player reloads a later save from this same playthrough.

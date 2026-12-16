@@ -9,6 +9,7 @@ test.use({ reducedMotion: 'reduce' })
 async function openYard(page: Page) {
   await page.goto('./#yard')
   await page.locator('[data-entry="direct"]').click()
+  await page.locator('#deployment [data-deploy]').click()
   await expect(page.locator('#status')).toBeHidden()
   await expect(page.locator('#object')).toHaveText(de.buildings.workshop)
   await expect(page.locator('#selected')).toBeInViewport({ ratio: 1 })

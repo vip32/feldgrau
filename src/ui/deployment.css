@@ -1,0 +1,66 @@
+/* A station slip over the campaign map. The radio group is a single Tab stop. */
+#deployment {
+  --inset: clamp(12px, 2.2vw, 22px);
+  width: min(94vw, 780px); max-width: 100vw; max-height: 96dvh;
+  padding: 0; border: 1px solid #aa946e; box-shadow: 0 16px 72px #000b;
+}
+#deployment::backdrop {
+  background: radial-gradient(ellipse, #060c0f55, #060c0fd9), url('./campaign.webp') center / cover;
+}
+#deployment header {
+  padding: var(--inset); border-bottom: 4px double #b8a683;
+  background: url('./siding.svg') right center / auto 100% no-repeat;
+}
+#deployment header div { padding-left: 14px; border-left: 4px solid #a03729 }
+#deployment header small {
+  color: var(--gold); font: 500 13px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+}
+#deployment h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; font-weight: inherit }
+#deployment .levels {
+  display: grid; padding: var(--inset); gap: 8px; color: #2f2c23;
+  background: repeating-linear-gradient(124deg, #49321308 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at 46% 28%, #eee6d0, #e1d6b9 74%, #cbb796);
+}
+#deployment label {
+  display: grid; align-items: center; grid-template-columns: auto 94px 114px 1fr;
+  gap: 12px; padding: 14px; border: 1px solid #68583e88; cursor: pointer;
+}
+#deployment label:hover { background: #fff6d677 }
+#deployment label:has(:checked) { color: var(--ivory); background: #323c38; border-color: #1b2022 }
+#deployment label:has(:focus-visible) { outline: 2px solid #822c22; outline-offset: 2px }
+#deployment input { margin: 0; width: 18px; height: 18px; cursor: pointer; accent-color: var(--gold); outline: none }
+#deployment input:not(:checked) { color-scheme: light }
+#deployment strong { font: inherit; text-transform: uppercase; font-size: 21px; letter-spacing: .045em }
+#deployment b { display: flex; align-items: center; gap: 6px; font: 500 16px var(--mono); white-space: nowrap }
+#deployment b svg { width: 19px; height: 19px }
+#deployment :checked ~ b { color: var(--gold) }
+#deployment label span { font: 500 14px/1.45 var(--mono); text-wrap: balance }
+#deployment footer {
+  display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  padding: 12px var(--inset); border-top: 3px double #b8a683;
+}
+#deployment footer small { font: 500 12px var(--mono); color: #d3c7b1 }
+#deployment kbd { display: inline-block; border: 1px solid var(--hairline); padding: 1px 6px; margin: 0; color: var(--gold) }
+#deployment button { gap: 4px; text-transform: uppercase; letter-spacing: .055em }
+#deployment [data-deploy] { color: #201d16; background: var(--gold); clip-path: var(--frame); padding-left: 18px }
+#deployment [data-deploy]:is(:focus-visible, :hover) { background: #ffe6bf; box-shadow: inset 0 0 0 3px #714f2a }
+@media (max-width: 760px), (max-height: 480px) {
+  #deployment { --inset: 10px }
+  #deployment header small { font-size: 11px }
+  #deployment h2 { font-size: 24px }
+  #deployment .levels { gap: 7px }
+  #deployment label { grid-template-columns: auto 74px 92px 1fr; gap: 8px; padding: 8px }
+  #deployment strong { font-size: 17px }
+  #deployment b { font-size: 14px }
+  #deployment label span { font-size: 12px; line-height: 1.35 }
+  #deployment footer { padding-block: 6px }
+  #deployment footer small { font-size: 11px }
+  #deployment button { height: 36px; font-size: 13px; padding-inline: 5px }
+}
+@media (max-width: 590px) {
+  #deployment header { background-position: left 172px center }
+  #deployment label { grid-template-columns: auto 1fr auto }
+  #deployment label span { grid-column: 2 / -1 }
+  #deployment footer { flex-wrap: wrap }
+  #deployment footer small { order: -1; width: 100%; text-align: center; padding: 6px 0 }
+}

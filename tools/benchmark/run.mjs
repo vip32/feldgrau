@@ -136,6 +136,7 @@ async function camera(page, metadata) {
   })
   await page.goto(origin)
   await page.locator('[data-entry="direct"]').click()
+  await page.locator('#deployment [data-deploy]').click()
   await page.locator('#selected').waitFor({ state: 'visible' })
   const graphics = await configure(page)
   await page.evaluate(replay, 'lap')

@@ -24,6 +24,7 @@ async function visit(page: Page, destination = 'bunker') {
   }, archiveIds)
   await page.goto('./#yard')
   await page.locator('[data-entry="' + destination + '"]').click()
+  if (destination === 'direct') await page.locator('#deployment [data-deploy]').click()
   if (destination === 'bunker') await expect(page.locator('#bunker .room')).toBeVisible()
 }
 

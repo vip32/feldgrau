@@ -1,11 +1,11 @@
 /** @file Builds the tactical site plan, price previews, requests and end-of-run reports. */
 
 import { refinement as extra } from '../content/refinement'
-import { historyPanel } from './refinement'
+import { difficultyText, historyPanel } from './refinement'
 import { experience } from '../simulation/crew'
 import { endurance } from '../simulation/combat'
 import { story as text } from '../content/story'
-import { aftermath, workshopState } from './story'
+import { aftermath, apReminder, workshopState } from './story'
 import { lines } from '../content/voice'
 import { de } from '../content/de'
 import { stationPin } from './station'
@@ -13,7 +13,7 @@ import { grid, groupPosition, positions, routes } from '../content/field'
 import { mission } from '../content/mission'
 import { ruins, sites, tracks } from '../content/yard'
 import { coverage } from './coverage'
-import { balance, nextWave, radius, rules, ticksPerSecond, workshopOpen, type Post, type Run } from '../simulation/run'
+import { balance, nextWave, radius, rules, ticksPerSecond, workshopOpen, type Order, type Post, type Run } from '../simulation/run'
 import { clock, money, points, recovery, schedule, type Sheet } from './mission'
 import { icon } from './icons'
 import { composition } from './forecast'
@@ -122,13 +122,21 @@ function crew(post: Post, run: Run) {
   const goal = air ? rules.veteranFlights : rules.veteranExperience
   return `<div class="experience" title="${air ? de.earnedInAir : de.earnedOnGround}">
     <strong class="condition"${seconds > 0 || post.lost || post.damaged ? ' data-recovering' : ''}>${status}</strong>
-    <small>${post.lost ? extra.vacant : air ? de.protected : de.safety + ' ' + extra.level[run.difficulty]}</small>
+    <small>${post.lost ? extra.vacant : air ? de.protected : de.safety + ' ' + difficultyText(run.difficulty, run.ruleVersion)}</small>
     <strong>${post.veteran ? '★ ' + de.veteran : de.experience + ' · ' + post.experience + '/' + goal}</strong>
     <meter min="0" max="${goal}" value="${Math.min(goal, post.experience)}" aria-label="${de.experience}"></meter>
     <small>${post.veteran ? '' : de.veteran + ' · '}${air ? de.airBonus : de.groundBonus}</small></div>`
 }
 
-function specialization(run: Run, id: string, post?: Post) {
+function ammunition(run: Run, post: Post | undefined, queued: boolean) {
+  if (run.ruleVersion < 10 || !post || post.upgrade === 'aa') return ''
+  if (!post.upgrade) return `<small class="site-benefit">${de.apRequires} · ${money(costs.ap)}</small>`
+  if (!post.ap) return choice('ap', run.rm, '', de.apEffect)
+  return `<button class="choice equipped" data-issue="ap" disabled>
+    <span>${de.ap}<b>${queued ? de.pending : de.apEquipped}</b></span><small>${de.apEffect}</small></button>`
+}
+
+function specialization(run: Run, id: string, post: Post | undefined, apQueued: boolean) {
   if (post?.lost) return choice('replace', run.rm, '', extra.vacant)
   const role = post?.upgrade
   const reason = !post ? de.requirePost : role ? de.fixed : ''
@@ -142,10 +150,11 @@ function specialization(run: Run, id: string, post?: Post) {
       de.aaEffect + (post?.experience ? ' ' + de.aaReset : '')) : `<small>${de.aaSites}</small>`}
     </div>
     ${role ? choice('master', run.rm, gate, de.masteryEffect[role], de.mastery[role]) : ''}
-    ${post?.mastered && role === 'capacity' ? `<small>${post.reliefUsed ? de.reliefSpent : de.mastery.capacity + ' · ' + de.back}</small>` : ''}`
+    ${post?.mastered && role === 'capacity' ? `<small>${post.reliefUsed ? de.reliefSpent : de.mastery.capacity + ' · ' + de.back}</small>` : ''}
+    ${ammunition(run, post, apQueued)}`
 }
 
-function placement(run: Run, id: string, sheet: 'build' | 'upgrade') {
+function placement(run: Run, id: string, sheet: 'build' | 'upgrade', apQueued: boolean) {
   const post = run.posts.find(p => p.id === id)
   const cell = grid.some(p => p.id === id)
   const upgrade = sheet === 'upgrade'
@@ -159,7 +168,7 @@ function placement(run: Run, id: string, sheet: 'build' | 'upgrade') {
     <div>
       <h3>${siteName(id)} <em>${state}</em></h3>
       ${upgrade && post?.damaged && !post.lost ? choice('repair', run.rm, '', extra.reduced + ' ' + extra.restore) : ''}
-      ${upgrade ? specialization(run, id, post)
+      ${upgrade ? specialization(run, id, post, apQueued)
         : choice(cell ? 'build' : 'occupy', run.rm, locked ? text.untilDusk : post ? de.occupied : '', cell ? de.fortified : de.automatic)}
       ${post && !upgrade ? `<button class="switch" data-sheet="upgrade">${icon('upgrade')}${de.upgrade}</button>` : ''}
       ${!post && upgrade ? `<button class="switch" data-sheet="build">${icon('build')}${de.build}</button>` : ''}
@@ -167,9 +176,10 @@ function placement(run: Run, id: string, sheet: 'build' | 'upgrade') {
   </div>`
 }
 
-/** Return a price and effect preview using the projected balance after any queued orders. */
-export function orderSheet(run: Run, id: string, sheet: Sheet, paused: boolean) {
-  const body = sheet === 'request' ? requests(run, id) : placement(run, id, sheet)
+/** Show projected balances and distinguish reserved AP from an already equipped post. */
+export function orderSheet(run: Run, id: string, sheet: Sheet, paused: boolean, queue: readonly Order[] = []) {
+  const apQueued = queue.some(order => order.kind === 'ap' && order.id === id)
+  const body = sheet === 'request' ? requests(run, id) : placement(run, id, sheet, apQueued)
   return `${body}<footer><small>${paused ? de.queue : de.money + ' · ' + money(run.rm) + ' · ' + points(run.commandPoints)}</small>${cancel}</footer>`
 }
 
@@ -179,6 +189,7 @@ export function earlySheet(run: Run) {
   const missed = run.delivery === 'open' && start >= delivery.bookingClosesSeconds
   return `<h3>${de.wave} ${run.cleared + 1} · ${clock(start)} · +${money(balance(run).earlyReward)}</h3>
     <div class="composition">${composition(run.cleared + 1, true)}</div>
+    ${apReminder(run) ? `<p class="warning">${de.apHint} · ${money(costs.ap)}</p>` : ''}
     <p>${de.skipWarning}</p>
     ${missed ? `<p class="warning">${de.earlyRisk}</p>` : ''}
     ${run.carriage === 'open' && start >= mission.story.defaultSeconds ? `<p class="warning">${text.warning}</p>` : ''}

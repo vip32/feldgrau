@@ -112,5 +112,5 @@ test('a version 8 checkpoint keeps the original D and tower rules through later 
   expect(restored.run.air?.covered).toHaveLength(2)
   expect(restored.run.air?.towerCover).toBeUndefined()
   restored.restart()
-  expect(restored.run.ruleVersion).toBe(9)
+  expect(restored.run.ruleVersion).toBe(10)
 })

@@ -97,6 +97,7 @@ export async function journey(browser: Browser, visits: boolean) {
   try {
     await page.goto('./#yard')
     await page.locator('[data-entry="direct"]').click()
+    await page.locator('#deployment [data-deploy]').click()
     await expect(page.locator('#overlay[data-mode="ready"][data-difficulty="soldier"][data-seed="1942"]')).toBeVisible()
     await advance(page, 0)
     const saves: string[] = []
@@ -123,7 +124,7 @@ export async function journey(browser: Browser, visits: boolean) {
       await expect(page.locator('#order')).toBeHidden()
     }
 
-    // Mirror stationTrial at the same mission ticks. Sample each wave and story checkpoint.
+    // Sample each wave and story checkpoint with and without archive visits.
     if (visits) await visit(page)
     for (const id of ['store', 'depot']) {
       await issue('occupy', id)
@@ -148,18 +149,21 @@ export async function journey(browser: Browser, visits: boolean) {
     if (visits) await visit(page)
     await key('v')
     await at(390)
+    await issue('ap', 'depot')
     await at(408)
     if (visits) await visit(page)
     await issue('priority')
     await at(450)
-    await issue('master', 'tower')
     await at(510)
-    await at(528)
-    await issue('priority')
+    for (const second of [520, 534]) {
+      await at(second)
+      await issue('priority')
+    }
     await at(569)
     await at(570)
     await expect(page.locator('#overlay')).toHaveAttribute('data-carriage', 'passengers')
     await issue('reserve', 'grid3')
+    await expect(page.locator('#reserve-flag')).toHaveAttribute('data-site', 'grid3')
     for (const second of [597, 610]) {
       await at(second)
       await issue('priority')

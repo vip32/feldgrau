@@ -34,7 +34,7 @@ const objects = [
 
 /** Mount the nine keyboard targets once. Read live orders and results whenever a record opens. */
 export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game: ReturnType<typeof play>,
-  enter: () => void, title: () => void, openArchive: OpenArchive, collection: Collection) {
+  enter: () => void, title: () => void, requests: () => void, openArchive: OpenArchive, collection: Collection) {
   const { session } = game
   const root = document.createElement('section')
   root.id = 'bunker'
@@ -140,7 +140,7 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
       case 'phone':
         if (run.radio === 'pending') {
           sheet(text.phone, `<p>${text.waiting}</p><footer><button data-room="yard">${file.enter}</button></footer>`)
-        } else game.requests()
+        } else requests()
         break
       case 'tray':
         sheet(story.letter, letter(run) + (run.status === 'holding' ? '' :

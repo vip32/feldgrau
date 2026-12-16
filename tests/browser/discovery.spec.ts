@@ -21,6 +21,7 @@ function ids(page: Page) {
 async function start(page: Page) {
   await page.goto('./#yard')
   await page.locator(direct).click()
+  await page.locator('#deployment [data-deploy]').click()
   await expect(page.locator('#yard')).toBeFocused()
 }
 
@@ -92,6 +93,7 @@ test('bunker visits and a replayed title film cannot award the pair', async ({ p
   await page.locator(room).click()
   expect(await ids(page)).toEqual([])
   await page.locator(enter).click()
+  await page.locator('#deployment [data-deploy]').click()
   await expect.poll(() => ids(page)).toEqual(['stuka'])
 })
 
@@ -152,6 +154,7 @@ for (const corrupt of [true, false]) {
     await checkpoint(page, corrupt)
     await page.locator(direct).click()
     if (!corrupt) await page.locator('[data-play="reset"]').click()
+    await page.locator('#deployment [data-deploy]').click()
     await expect(page.locator('#yard')).toBeFocused()
     expect(await ids(page)).toEqual(['stuka'])
   })
@@ -201,10 +204,12 @@ test('triple-speed discoveries survive compact play, defeat, yard retry, restart
   await page.keyboard.press('b')
   await page.locator('#briefing [data-play="restart"]').click()
   await page.locator('[data-play="reset"]').click()
+  await page.locator('#deployment [data-deploy]').click()
   await expect(page.locator('#overlay')).toHaveAttribute('data-mode', 'ready')
   expect(await ids(page)).toEqual(found)
   await page.reload()
   await page.locator(direct).click()
+  await page.locator('#deployment [data-deploy]').click()
   await expect(page.locator('#yard')).toBeFocused()
   expect(await ids(page)).toEqual(found)
   await expect(page.locator(notice)).toHaveCount(0)

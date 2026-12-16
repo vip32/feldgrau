@@ -13,6 +13,7 @@ test.use({ reducedMotion: 'reduce' })
 test('briefing applies an exact scenario before the first purchase and preserves it on a confirmed restart', async ({ page }) => {
   await page.goto('./#yard')
   await page.locator('[data-entry="direct"]').click()
+  await page.locator('#deployment [data-deploy]').click()
   const hud = page.locator('#overlay')
   await page.keyboard.press('b')
   await expect(page.locator('.mission-options')).toContainText(refinement.reinforced)
@@ -33,6 +34,7 @@ test('briefing applies an exact scenario before the first purchase and preserves
   await expect(page.locator('#seed')).toBeDisabled()
   await page.locator('#briefing [data-play="restart"]').click()
   await page.locator('[data-play="reset"]').click()
+  await page.locator('#deployment [data-deploy]').click()
   await page.keyboard.press('b')
   await expect(page.locator('#difficulty')).toBeEnabled()
   await expect(page.locator('#difficulty')).toHaveValue('recruit')
@@ -101,6 +103,7 @@ test('small displays keep the setup slip readable, scale only the controls and h
   await expect(page.locator('[data-action="music"]')).toHaveAttribute('aria-pressed', 'false')
   await page.keyboard.press('Escape')
   await page.locator('[data-entry="direct"]').click()
+  await page.locator('#deployment [data-deploy]').click()
   await expect(page.locator('.funds')).toHaveCSS('zoom', '0.8')
   await expect(page.locator('#flags')).toHaveCSS('zoom', '1')
   await page.keyboard.press('b')
@@ -124,6 +127,7 @@ test('the approaching pack warning respects the route switch and a stranded trai
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('./#yard')
   await page.locator('[data-entry="direct"]').click()
+  await page.locator('#deployment [data-deploy]').click()
   // Keep the previous rules' best score intact and out of the new comparison.
   await page.evaluate(() => localStorage.setItem('feldgrau.stalingrad.record.soldier', JSON.stringify({ last: 90, best: 100 })))
   await page.keyboard.press('v')
@@ -145,7 +149,7 @@ test('the approaching pack warning respects the route switch and a stranded trai
   await page.locator('.service-record summary').click()
   await expect(page.locator('.service-record li').first()).toContainText(refinement.moments.breach)
   await expect(page.locator('.service-record')).toContainText(refinement.best + ' 0')
-  const records = await page.evaluate(() => ['soldier', 'v9.soldier'].map(key =>
+  const records = await page.evaluate(() => ['soldier', 'v10.soldier'].map(key =>
     JSON.parse(localStorage.getItem('feldgrau.stalingrad.record.' + key)!)))
   expect(records).toEqual([{ last: 90, best: 100 }, { last: 0, best: 0 }])
   await page.keyboard.press('Escape')
@@ -157,6 +161,7 @@ test('the site plan explains D and the water tower before a purchase', async ({ 
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('./#yard')
   await page.locator('[data-entry="direct"]').click()
+  await page.locator('#deployment [data-deploy]').click()
   await page.keyboard.press('z')
   const note = page.locator('#order .site-benefit')
   await page.locator('[data-site-choice="grid4"]').click()

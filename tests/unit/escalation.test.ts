@@ -5,10 +5,12 @@ import { flights, formations, preview, slots } from '../../src/content/escalatio
 import { mission } from '../../src/content/mission'
 import { endurance, volleyTarget } from '../../src/simulation/combat'
 import { createRun, issue, rules, tick, ticksPerSecond as hz, type Run } from '../../src/simulation/run'
+import { stationVersion } from '../../src/simulation/rules'
 import { Session } from '../../src/simulation/session'
 
-function opening() {
+function opening(version: Run['ruleVersion'] = stationVersion) {
   const game = new Session()
+  game.run.ruleVersion = version
   for (const id of ['store', 'depot']) {
     game.order({ kind: 'occupy', id })
     game.order({ kind: 'capacity', id })
@@ -18,8 +20,8 @@ function opening() {
   return game
 }
 
-function dusk(priority = false) {
-  const game = opening()
+function dusk(priority = false, version?: Run['ruleVersion']) {
+  const game = opening(version)
   game.advance(215000)
   game.reply('schedule')
   if (priority) {
@@ -116,7 +118,7 @@ test('a command car backs its own escort only, and the link ends on the same ste
   expect(Math.max(...unlinked.posts.map(p => p.pressure))).toBe(1)
 })
 
-test('an uninterrupted capture costs 20 once, but a burst during the countdown prevents the loss', () => {
+test('an uninterrupted capture costs 20 once, but buying AP during the countdown lets a burst prevent the loss', () => {
   const game = dusk()
   game.advance(75000)
   const { run } = game
@@ -130,6 +132,7 @@ test('an uninterrupted capture costs 20 once, but a burst during the countdown p
   expect(tank.captureUntil).toBe(run.tick + rules.captureSeconds * hz)
   const rescued = structuredClone(run)
   rescued.posts[1].disabledUntil = 0
+  expect(issue(rescued, { kind: 'ap', id: rescued.posts[1].id })).toBe(true)
   expect(issue(rescued, { kind: 'volley', group: tank.id })).toBe(true)
   tick(rescued)
   expect(rescued.wrecks.at(-1)?.id).toBe(tank.id)
@@ -281,9 +284,9 @@ test('reserve moves are free after arrival, fire automatically and replay with o
   expect(game.run.training).toBe(false)
 })
 
-test('mixed finale is survivable, with or without air cover', () => {
+test('version 9 reproduces all four mixed finale outcomes with and without air cover', () => {
   for (const defense of ['none', 'blackout', 'tower', 'double'] as const) {
-    const game = dusk(true)
+    const game = dusk(true, 9)
     if (defense === 'tower' || defense === 'double') {
       game.order({ kind: 'occupy', id: 'tower' })
       game.order({ kind: 'aa', id: 'tower' })
@@ -319,11 +322,12 @@ test('mixed finale is survivable, with or without air cover', () => {
   }
 })
 
-test('priority, the tower and a late reserve keep the train moving on the first six timetables', () => {
+test('version 9 reproduces the tower and late reserve scores on the first six timetables', () => {
   const conditions = []
   for (let seed = 1942; seed < 1948; seed++) {
     const game = new Session()
     game.run = createRun(seed)
+    game.run.ruleVersion = 9
     for (const id of ['store', 'depot']) {
       game.order({ kind: 'occupy', id })
       game.order({ kind: 'capacity', id })

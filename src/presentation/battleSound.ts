@@ -62,6 +62,22 @@ function percussion(context: AudioContext, cue: BattleEvent['kind']) {
   return buffer
 }
 
+// Keep the attack and its echoes in one voice. The octave carries on smaller speakers.
+function apAccent(context: AudioContext, regular: AudioBuffer) {
+  const samples = regular.getChannelData(0)
+  const buffer = context.createBuffer(1, samples.length, rate)
+  const data = buffer.getChannelData(0)
+  data.set(samples)
+  for (let i = 0; i < .125 * rate; i++) {
+    const t = i / rate
+    const phase = tau * 80 * t
+    const pulse = .38 * (Math.sin(phase) + .36 * Math.sin(2 * phase))
+    const envelope = Math.min(1, t * 250) * (1 - t * 8) ** 2
+    data[i] += pulse * envelope * (1 - data[i] ** 2)
+  }
+  return buffer
+}
+
 // Loop a low, breathy whistle. The remaining mission ticks drive its pitch
 // even when the player changes simulation speed during a pass.
 function whistle(context: AudioContext) {
@@ -135,10 +151,13 @@ function mix(context: AudioContext) {
       : cue === 'wail' || cue === 'rasp' || cue === 'crash' ? finaleClip(context, cue)
       : cue === 'gasp' || cue === 'cry' || cue === 'groan' ? reactionClip(context, cue) : percussion(context, cue))
   }
+  const apClips = new Map<Cue, AudioBuffer>()
+  for (const cue of ['gun', 'burst', 'shell'] as const) apClips.set(cue, apAccent(context, clips.get(cue)!))
   const last = limits.map(() => -Infinity)
   type Voice = { source: AudioBufferSourceNode; level: GainNode; stereo: StereoPannerNode; release: () => void }
   const active = limits.map(() => new Set<Voice>())
-  function play(cue: Cue, p: Point, view: View, variation: number, shortCrash = false) {
+  function play(cue: Cue, p: Point, view: View, variation: number, variant?: 'wreck' | 'ap') {
+    const shortCrash = variant === 'wreck'
     const channel = shortCrash ? channels.bomb : channels[cue]
     const now = context.currentTime
     const voices = active[channel]
@@ -150,7 +169,7 @@ function mix(context: AudioContext) {
     const source = context.createBufferSource()
     const level = context.createGain()
     const stereo = context.createStereoPanner()
-    source.buffer = clips.get(cue)!
+    source.buffer = (variant === 'ap' ? apClips.get(cue) : undefined) ?? clips.get(cue)!
     source.loop = cue === 'incoming' || cue === 'engine'
     source.playbackRate.value = (shortCrash ? 1.65 : 1) + .075 * variation
     stereo.pan.value = clamp(across * view.zoom / 34, -.86, .86)
@@ -298,11 +317,11 @@ export function battleSound() {
         if (id <= lastEvent || tick - at > 3) break
         // Ordinary wrecks use a tighter cut of the same crash, sharing the impact limit.
         if (events[i].cause === 'wreck') {
-          if (finish?.kind !== 'vehicle') mixer.play('crash', to, view, Math.sin(id), true)
+          if (finish?.kind !== 'vehicle') mixer.play('crash', to, view, Math.sin(id), 'wreck')
           continue
         }
         const point = kind === 'bomb' || kind === 'breach' ? to : from
-        mixer.play(kind, point, view, Math.sin(id * 19.37))
+        mixer.play(kind, point, view, Math.sin(id * 19.37), events[i].ap ? 'ap' : undefined)
       }
     }
     mixer.approach(raid, tick, view)

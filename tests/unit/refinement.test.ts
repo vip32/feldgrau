@@ -4,7 +4,8 @@ import { expect, test } from 'vitest'
 import { mission } from '../../src/content/mission'
 import { enter, incomingLanes, lastPack } from '../../src/simulation/column'
 import { volleyTarget } from '../../src/simulation/combat'
-import { balance, createRun, issue, rules, startingFunds, tick, ticksPerSecond as hz, type Difficulty } from '../../src/simulation/run'
+import { balance, createRun, issue, rules, startingFunds, tick, ticksPerSecond as hz, type Difficulty, type Run } from '../../src/simulation/run'
+import { stationVersion } from '../../src/simulation/rules'
 import { Session } from '../../src/simulation/session'
 
 const repair = { kind: 'repair', id: 'store' } as const
@@ -16,8 +17,9 @@ function advanceTo(game: Session, second: number) {
   expect(game.run.tick).toBe(second * hz)
 }
 
-function start(difficulty: Difficulty = 'soldier', seed = 1942) {
+function start(difficulty: Difficulty = 'soldier', seed = 1942, version: Run['ruleVersion'] = stationVersion) {
   const game = new Session(null, difficulty, seed)
+  game.run.ruleVersion = version
   for (const id of ['store', 'depot']) {
     expect(game.order({ kind: 'occupy', id })).toBe(true)
     expect(game.order({ kind: 'capacity', id })).toBe(true)
@@ -35,6 +37,7 @@ function reinforce(game: Session, id = 'grid3') {
   advanceTo(game, story.duskSeconds)
   expect(game.order({ kind: 'build', id })).toBe(true)
   expect(game.order({ kind: 'range', id })).toBe(true)
+  if (game.run.ruleVersion >= 10) expect(game.order({ kind: 'ap', id: 'depot' })).toBe(true)
 }
 
 test('setup locks difficulty and route seed after the first order, preserving both across retries and restart', () => {
@@ -218,7 +221,7 @@ test('a bonus is awarded only once, and a breach instead cancels that wave’s e
 
 // Keep the build fixed across all four sites. A defeat may end the attempt before a later order.
 function stationTrial(seed: number, site: string, orders: number[]) {
-  const game = start('soldier', seed)
+  const game = start('soldier', seed, 9)
   const { run } = game
   function at(second: number) {
     game.advance((second - run.tick / hz) * 1000)
@@ -249,16 +252,17 @@ test.each([
   { orders: [600], departures: 18, perfect: 3 },
   { orders: [294, 532, 598], departures: 24, perfect: 10 },
   { orders: [294, 408, 528, 597, 610], departures: 24, perfect: 20 },
-])('Soldier across four sites and six seeds with priority at $orders seconds', ({ orders, departures, perfect }) => {
+])('version 9 Soldier across four sites and six seeds with priority at $orders seconds', ({ orders, departures, perfect }) => {
   const scores = ['grid1', 'grid2', 'grid3', 'grid4'].flatMap(site =>
     Array.from({ length: 6 }, (_, index) => stationTrial(1942 + index, site, orders)))
   expect(scores.filter(score => score > 0)).toHaveLength(departures)
   expect(scores.filter(score => score === 100)).toHaveLength(perfect)
 })
 
-test('four area upgrades remain viable without guaranteeing a perfect Soldier result', () => {
+test('version 9 four-area opening reproduces the recorded Soldier results', () => {
   const scores = Array.from({ length: 24 }, (_, i) => {
     const game = new Session(null, 'soldier', 1942 + i)
+    game.run.ruleVersion = 9
     for (const id of ['store', 'depot']) {
       expect(game.order({ kind: 'occupy', id })).toBe(true)
       expect(game.order({ kind: 'range', id })).toBe(true)
@@ -282,7 +286,7 @@ test('four area upgrades remain viable without guaranteeing a perfect Soldier re
   expect(Math.max(...scores)).toBeLessThan(100)
 })
 
-test('a version 7 area build retains its original balance until restart and keeps Recruit unchanged', () => {
+test('a version 7 area build keeps its original rewards and area damage until restart', () => {
   // Recorded before the rebalance. The ninth wave clears at a different tick on the fresh curve.
   const saved = JSON.stringify({
     version: 7, seed: 1942, difficulty: 'soldier', training: false, instructor: null, wave: 9, tick: 11097, speed: 1,
@@ -308,10 +312,10 @@ test('a version 7 area build retains its original balance until restart and keep
   expect(balance(resumed.run)).toEqual({ earlyReward: 20, areaDamage: 2, reinforced: true })
   resumed.toggle()
   advanceTo(resumed, 60)
-  expect(JSON.parse(resumed.saved!).version).toBe(9)
+  expect(JSON.parse(resumed.saved!).version).toBe(10)
 })
 
-test('timely orders and repairs can bring a Veteran crew and its train through the final wave', () => {
+test('depot AP, timely orders and repairs bring a Veteran crew and its train through the final wave', () => {
   const game = start('veteran')
   for (let second: number = story.radioSeconds; second < mission.departureSeconds; second++) {
     if (second === story.duskSeconds) reinforce(game)
@@ -323,6 +327,5 @@ test('timely orders and repairs can bring a Veteran crew and its train through t
     }
     game.advance(1000)
   }
-  expect(game.run).toMatchObject({ status: 'departed', losses: 0, bonus: 'earned' })
-  expect(game.run.repairs).toBeGreaterThan(0)
+  expect(game.run).toMatchObject({ status: 'departed', station: 40, losses: 0, repairs: 8, bonus: 'earned' })
 })

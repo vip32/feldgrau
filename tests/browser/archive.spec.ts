@@ -189,6 +189,7 @@ test('the cabinet and a scrolled bunker briefing stay open under the same viewer
 test('a visit from a running yard spends no mission time and leaves paused orders intact', async ({ page }) => {
   await page.goto('./#yard')
   await page.locator('[data-entry="direct"]').click()
+  await page.locator('#deployment [data-deploy]').click()
   await page.keyboard.press('v')
   await expect(page.locator('#overlay')).toHaveAttribute('data-mode', 'playing')
   await page.keyboard.press('b')
@@ -283,6 +284,7 @@ test('blocked storage keeps discoveries usable for this visit with a warning', a
   })
   await page.goto('./#yard')
   await page.locator('[data-entry="direct"]').click()
+  await page.locator('#deployment [data-deploy]').click()
   await page.keyboard.press('F2')
   await page.keyboard.press('9')
   await expect(page.locator(index)).toContainText(text.temporary)

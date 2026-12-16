@@ -53,7 +53,8 @@ export function credit(run: Run, post: Post) {
 export function interrupt(run: Run, post: Post) {
   if (run.difficulty === 'recruit' || post.lost) return
   post.interruptions++
-  if (post.interruptions !== rules.damageThreshold) return
+  const lateVeteran = run.ruleVersion >= 10 && run.difficulty === 'veteran' && run.cleared >= 5
+  if (post.interruptions !== (lateVeteran ? rules.lateVeteranThreshold : rules.damageThreshold)) return
   const id = post.id
   if (!post.damaged) {
     post.damaged = true

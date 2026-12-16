@@ -21,11 +21,28 @@ function visible(run: Run, origin: BattleEvent['from'], at: Location, roof?: str
 }
 
 function emit(run: Run, kind: BattleEvent['kind'], from: BattleEvent['from'], to: BattleEvent['to'], cause?: BattleEvent['cause']) {
-  run.events.push({ id: ++run.eventId, tick: run.tick, kind, from, to, cause })
+  const event: BattleEvent = { id: ++run.eventId, tick: run.tick, kind, from, to, cause }
+  run.events.push(event)
+  return event
 }
 
 function deadline(group: Group) {
   return group.captureUntil ?? group.entered + group.travelTicks
+}
+
+// Exact binary fractions allow regular, AP and support hits to share the same health bar.
+function ordinaryFactor(run: Run, group: Group) {
+  if (run.ruleVersion < 10) return 1
+  return group.vehicle === 'tank' ? rules.ordinaryTank : group.vehicle === 'car' ? rules.ordinaryCar : 1
+}
+
+function fire(run: Run, post: Post, group: Group, kind: 'gun' | 'burst' | 'shell',
+  origin: BattleEvent['from'], target: BattleEvent['to']) {
+  const normal = ordinaryFactor(run, group)
+  const event = emit(run, kind, origin, target)
+  if (!post.ap || normal === 1) return normal
+  event.ap = true
+  return rules.apMultiplier
 }
 
 function damage(run: Run, group: Group, points: number, post?: Post) {
@@ -54,13 +71,18 @@ export function volleyChoice(run: Run, id?: number): Run['volley'] | 'blocked' {
     const dueAt = deadline(group)
     if (dueAt <= run.tick + 1 || dueAt >= soonest) continue
     const at = groupPosition(group)
-    const post = run.posts.find(p => {
+    let post: Post | undefined
+    const armored = ordinaryFactor(run, group) < 1
+    for (const p of run.posts) {
       const site = sites.get(p.id)!
-      if (p.lost || p.upgrade === 'aa' || p.disabledUntil > run.tick || distance(site, at) > radius(p) ** 2) return false
-      if (visible(run, postOrigin(site, p.upgrade), at, p.id)) return true
-      blocked = true
-      return false
-    })
+      if (p.lost || p.upgrade === 'aa' || p.disabledUntil > run.tick || distance(site, at) > radius(p) ** 2) continue
+      if (!visible(run, postOrigin(site, p.upgrade), at, p.id)) {
+        blocked = true
+        continue
+      }
+      if (!post || p.ap) post = p
+      if (!armored || p.ap) break
+    }
     if (!post) continue
     soonest = dueAt
     chosen = { group: group.id, post: post.id }
@@ -87,11 +109,16 @@ function defend(run: Run, post: Post, points: Location[]) {
   const origin = postOrigin(site, post.upgrade)
   const reach = radius(post) ** 2
   let chosen = -1
+  let prefersArmor = false
   let soonest = Infinity
   for (const [i, group] of run.groups.entries()) {
+    const preferred = !!post.ap && ordinaryFactor(run, group) < 1
+    if (prefersArmor && !preferred) continue
     const dueAt = deadline(group)
-    if (group.health && dueAt < soonest && distance(site, points[i]) <= reach && visible(run, origin, points[i], post.id)) {
+    if (group.health && (preferred !== prefersArmor || dueAt < soonest)
+      && distance(site, points[i]) <= reach && visible(run, origin, points[i], post.id)) {
       chosen = i
+      prefersArmor = preferred
       soonest = dueAt
     }
   }
@@ -101,13 +128,15 @@ function defend(run: Run, post: Post, points: Location[]) {
   // A boosted rapid post alternates three and two ticks. Carry only the half-tick
   // rounding error, never a backlog from an idle or interrupted post.
   post.lastAction = Math.ceil(due) === run.tick ? due : run.tick
-  emit(run, heavy ? 'shell' : rapid ? 'burst' : 'gun', origin, target)
+  const factor = fire(run, post, run.groups[chosen], heavy ? 'shell' : rapid ? 'burst' : 'gun', origin, target)
   if (heavy) {
     const amount = balance(run).areaDamage
     run.groups.forEach((g, i) => {
-      if (g.health && distance(points[i], target) <= 5.5 ** 2 && visible(run, target, points[i])) damage(run, g, amount, post)
+      if (g.health && distance(points[i], target) <= 5.5 ** 2 && visible(run, target, points[i])) {
+        damage(run, g, amount * (i === chosen ? factor : ordinaryFactor(run, g)), post)
+      }
     })
-  } else damage(run, run.groups[chosen], 1, post)
+  } else damage(run, run.groups[chosen], factor, post)
 }
 
 // Shots from the attackers build pressure. The temporary interruption is a
@@ -162,7 +191,7 @@ function reserveAction(run: Run, points: Location[]) {
   reserve.facing = facing(reserve.to, points[chosen])
   reserve.lastAction = run.tick
   emit(run, 'gun', origin, { ...points[chosen], y: groupHeight })
-  damage(run, run.groups[chosen], 1)
+  damage(run, run.groups[chosen], ordinaryFactor(run, run.groups[chosen]))
 }
 
 function move(run: Run, group: Group) {
@@ -222,8 +251,8 @@ export function fight(run: Run, sink?: EncounterSink) {
     if (run.groups[i]?.health && visible(run, origin, points[i], post)
       && (run.replayingUntil !== undefined || distance(site, points[i]) <= radius(crew) ** 2)) {
       crew.facing = facing(site, points[i])
-      emit(run, 'burst', origin, { ...points[i], y: groupHeight })
-      damage(run, run.groups[i], 4, crew)
+      const factor = fire(run, crew, run.groups[i], 'burst', origin, { ...points[i], y: groupHeight })
+      damage(run, run.groups[i], 4 * factor, crew)
     } else run.volleyReady = run.tick
     run.volley = null
   }

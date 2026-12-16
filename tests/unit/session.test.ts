@@ -3,6 +3,7 @@
 import { expect, test } from 'vitest'
 import { mission } from '../../src/content/mission'
 import { balance, createRun, rules, ticksPerSecond, workshopOpen, type Order, type Reply } from '../../src/simulation/run'
+import { stationVersion } from '../../src/simulation/rules'
 import { Session } from '../../src/simulation/session'
 
 const { budget, costs, delivery, waves, departureSeconds, story } = mission
@@ -10,11 +11,12 @@ const store = { kind: 'occupy', id: 'store' } as const
 const capacity = { kind: 'capacity', id: 'store' } as const
 const booking = { kind: 'delivery' } as const
 const priority = { kind: 'priority' } as const
-const outpostCost = costs.build + costs.range
+const reinforcementCost = costs.build + costs.range + costs.ap
 
 function reinforce(session: Session) {
   expect(session.order({ kind: 'build', id: 'grid3' })).toBe(true)
   expect(session.order({ kind: 'range', id: 'grid3' })).toBe(true)
+  expect(session.order({ kind: 'ap', id: 'depot' })).toBe(true)
 }
 
 function prepared(seed = 1942) {
@@ -54,7 +56,7 @@ test('identical timed orders at 30 and 60 fps produce the same victory, checkpoi
   const orders = new Map<number, Order>([
     [0, store], [1, capacity], [5, { kind: 'occupy', id: 'depot' }],
     [15, { kind: 'capacity', id: 'depot' }], [32, priority], [50, booking], [91, priority], [151, priority],
-    [294, priority], [528, priority], [595, priority], [609, priority],
+    [294, priority], [408, priority], [528, priority], [595, priority], [609, priority],
   ])
   function play(fps: number) {
     const game = new Session()
@@ -81,7 +83,7 @@ test('identical timed orders at 30 and 60 fps produce the same victory, checkpoi
   expect(result.run.status).toBe('departed')
   expect(result.run.tick).toBe(departureSeconds * ticksPerSecond)
   expect(result.run.rm).toBe(budget.rm - 2 * (costs.occupy + costs.capacity)
-    - costs.delivery - outpostCost + waves.length * rules.waveReward + rules.deliveryReward + rules.bonusReward)
+    - costs.delivery - reinforcementCost + waves.length * rules.waveReward + rules.deliveryReward + rules.bonusReward)
 })
 
 test('setup and pause stop the clock, preserving fractions across speeds and invalid elapsed times', () => {
@@ -259,6 +261,7 @@ for (const reply of ['schedule', 'hold'] as const) {
       const session = throughDusk(reply)
       reinforce(session)
       expect(session.order({ kind: 'reserve', id: 'grid2' })).toBe(true)
+      priorities(session, 408)
       advanceTo(session, story.choiceSeconds)
       session.toggle()
       expect(session.order(priority)).toBe(true)
@@ -275,7 +278,7 @@ for (const reply of ['schedule', 'hold'] as const) {
         advanceTo(run, departureSeconds)
         expect(run.run).toMatchObject({
           status: 'departed', radio: reply, carriage: cargo, defaulted: false,
-          delivery: 'arrived', rm: rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - outpostCost - costs.reserve,
+          delivery: 'arrived', rm: rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - reinforcementCost - costs.reserve,
         })
       }
       expect(after.run).toEqual(session.run)
@@ -297,7 +300,7 @@ test('the automatic choice and an early jump to wave ten both leave a recoverabl
     priorities(game, 294)
     advanceTo(game, story.duskSeconds)
     reinforce(game)
-    priorities(game, 528)
+    priorities(game, 408, 528)
     advanceTo(game, story.defaultSeconds - 1)
     expect(game.run.carriage).toBe('open')
     if (skip) expect(game.early()).toBe(true)
@@ -310,7 +313,7 @@ test('the automatic choice and an early jump to wave ten both leave a recoverabl
     priorities(after, 595, 609)
     advanceTo(after, departureSeconds)
     expect(after.run.status).toBe('departed')
-    expect(after.run.rm).toBe(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - outpostCost + (skip ? balance(after.run).earlyReward : 0))
+    expect(after.run.rm).toBe(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - reinforcementCost + (skip ? balance(after.run).earlyReward : 0))
   }
 })
 
@@ -355,7 +358,7 @@ test('invalid, incompatible or impossible checkpoint histories are discarded saf
   })
   for (const value of [
     '', '{', 'null', '[]', 'x'.repeat(32769), change({ version: 1 }), change({ version: 2 }), change({ version: 3 }),
-    change({ version: 4 }), change({ version: 10 }), change({ packedWaves: 1 }), change({ legacyThrough: valid.tick }),
+    change({ version: 4 }), change({ version: stationVersion + 1 }), change({ packedWaves: 1 }), change({ legacyThrough: valid.tick }),
     change({ difficulty: 'invalid' }), change({ difficulty: ['recruit'] }), change({ difficulty: '__proto__' }),
     change({ training: 'yes' }), change({ seed: -1 }),
     change({ tick: valid.tick + 1 }), change({ tick: 1e15 }), change({ wave: 4 }), change({ speed: 0 }),

@@ -14,6 +14,7 @@ import { openCollection } from './collection'
 import { discovery } from './discovery'
 import { archive } from './archive'
 import { opening } from './opening'
+import { deployment, preferredDifficulty, rememberDifficulty } from './deployment'
 import { bunker } from './bunker'
 import { showDossier } from './dossier'
 import { panel, type Action } from './panel'
@@ -40,6 +41,8 @@ type Yard = Awaited<ReturnType<typeof makeYard>>
 export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: Yard,
   state: ReturnType<typeof openSession>) {
   const ui = panel(overlay)
+  let needsDeployment = state.session.mode === 'ready'
+  if (needsDeployment) state.session.configure(preferredDifficulty(), state.session.run.seed)
   const collection = openCollection(() => localStorage)
   const discoveries = discovery(overlay, state.session, collection)
   const viewer = archive(collection, state.session, suspendArchive, {
@@ -94,7 +97,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   }
   updateSky()
 
-  const room = bunker(overlay, ui, game, enterYard, title, viewer.open, collection)
+  const room = bunker(overlay, ui, game, enterYard, title, () => prepare('requests'), viewer.open, collection)
   let archiveStart = 0
 
   function silenceYard() {
@@ -124,7 +127,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     }
   }
 
-  function suspend(screen: 'title' | 'bunker') {
+  function suspend(screen: 'title' | 'bunker' | 'deployment') {
     overlay.dataset.lobby = screen
     canvas.inert = true
     previousTime = null
@@ -133,7 +136,22 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     silenceYard()
   }
 
-  function enterYard() {
+  // The bunker telephone can spend the starting budget before the player visits the yard.
+  async function prepare(destination: 'yard' | 'requests') {
+    if (needsDeployment) {
+      const inRoom = overlay.dataset.lobby === 'bunker'
+      if (!inRoom) suspend('deployment')
+      const { session } = game
+      const level = await deployment(session.run.difficulty, destination)
+      if (!level || !session.configure(level, session.run.seed)) {
+        if (!inRoom) void title()
+        return
+      }
+      rememberDifficulty(level)
+      needsDeployment = false
+      game.refresh()
+    }
+    if (destination === 'requests') return game.requests()
     room.hide()
     delete overlay.dataset.lobby
     discoveries.enter()
@@ -141,6 +159,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     canvas.focus({ preventScroll: true })
     previousTime = null
     game.resetClock()
+  }
+
+  function enterYard() {
+    void prepare('yard')
   }
 
   function headquarters() {
@@ -171,7 +193,11 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   }
 
   ui.order.addEventListener('close', () => {
-    if (overlay.dataset.lobby === 'bunker' && ['reset', 'retry'].includes(ui.order.returnValue)) enterYard()
+    if (ui.order.returnValue === 'reset') {
+      needsDeployment = true
+      // The title resolves its own opening promise after the restart dialog closes.
+      if (overlay.dataset.lobby !== 'title') enterYard()
+    } else if (overlay.dataset.lobby === 'bunker' && ui.order.returnValue === 'retry') enterYard()
   })
   ui.briefing.querySelector('[data-enter-yard]')!.addEventListener('click', () => {
     ui.briefing.close()
@@ -586,13 +612,13 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   window.addEventListener('keydown', e => {
     // Holding Enter or Escape must not activate a newly focused file or its caller.
     if (e.repeat && ['Enter', ' ', 'Escape'].includes(e.key) &&
-      (viewer.active() || ui.briefing.open || overlay.dataset.lobby === 'bunker')) {
+      (viewer.active() || ui.briefing.open || overlay.dataset.lobby)) {
       e.preventDefault()
       return
     }
     if (e.ctrlKey || e.metaKey || e.altKey || drag) return
     const key = e.key.toLowerCase()
-    if (viewer.active()) {
+    if (viewer.active() || e.target instanceof Element && e.target.closest('#deployment')) {
       if (!(e.target instanceof HTMLSelectElement) && (key === 'u' || key === 'm' && e.shiftKey)) {
         e.preventDefault()
         if (!e.repeat) action(key === 'u' ? 'captions' : 'audio')

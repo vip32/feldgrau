@@ -151,7 +151,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     if (session.run.status !== 'holding') return openReport()
     sheet = key
     target = id
-    show(de[key], orderSheet(session.preview, target, key, session.mode === 'paused'), key)
+    show(de[key], orderSheet(session.preview, target, key, session.mode === 'paused', session.queue), key)
   }
 
   function requests() {
@@ -248,9 +248,10 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     undo.hidden = !queue.length
     if (queue.length) undo.innerHTML = de.pending + ' · ' + queue.length + icon('close')
     const arriving = seconds < run.arrivalSeconds
-    const key = [run.bonus, run.bonusWave, run.radio, run.carriage, run.delivery, seconds >= run.arrivalSeconds,
+    const key = [run.ruleVersion, run.bonus, run.bonusWave, run.radio, run.carriage, run.delivery, seconds >= run.arrivalSeconds,
       seconds >= mission.story.duskSeconds, seconds >= mission.story.archiveSeconds].join('/')
     if (key !== journalKey) {
+      briefing.querySelectorAll<HTMLElement>('[data-ap]').forEach(item => item.hidden = run.ruleVersion < 10)
       get('#schedule').innerHTML = schedule(run.arrivalSeconds)
       get('#journal').innerHTML = journal(run)
       journalKey = key
@@ -391,7 +392,11 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     const { play, order, issue, siteChoice, reserveSite, position, sheet: change, reply, cargo, confirm } = button.dataset
     const task = button.dataset.instruct
     if (task === 'briefing') briefing.showModal()
-    else if (task === 'tower') openSheet(session.preview.posts.some(p => p.id === task) ? 'upgrade' : 'build', task)
+    else if (task === 'ap' && button.dataset.site) {
+      openSheet('upgrade', button.dataset.site)
+      // Short screens may show only the map and the final upgrade above the fold.
+      detail.querySelector('[data-issue="ap"]')?.scrollIntoView({ block: 'nearest' })
+    } else if (task === 'tower') openSheet(session.preview.posts.some(p => p.id === task) ? 'upgrade' : 'build', task)
     else if (task === 'store' || task === 'workshop' || task === 'grid3') openSheet('build', task)
     else if (task === 'request' || task === 'upgrade') get(`.orders [data-order="${task}"]`).click()
     else if (reply === 'schedule' || reply === 'hold') {

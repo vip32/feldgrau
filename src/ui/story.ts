@@ -7,7 +7,7 @@ import { de } from '../content/de'
 import { mission } from '../content/mission'
 import { story as text } from '../content/story'
 import { rules, ticksPerSecond, workshopOpen, type Run } from '../simulation/run'
-import { clock, points } from './mission'
+import { clock, money, points } from './mission'
 import { icon } from './icons'
 import './story.css'
 
@@ -20,6 +20,14 @@ export function workshopState(run: Run) {
   if (run.radio === 'schedule') return text.closed
   if (run.radio === 'hold') return time(run) < run.arrivalSeconds ? text.crewEnRoute : text.crewHere
   return text.locked
+}
+
+/** Suggest a staffed site before wave five, even when wave four leaves no preparation gap. */
+export function apReminder(run: Run) {
+  const untilArmor = mission.waves[4].startSeconds - time(run)
+  if (run.ruleVersion < 10 || untilArmor > 30 || untilArmor <= 0) return
+  if (run.posts.some(p => p.ap && !p.lost)) return
+  return run.posts.find(p => !p.lost && p.upgrade && p.upgrade !== 'aa') ?? run.posts.find(p => !p.lost && !p.upgrade)
 }
 
 /** Offer the next relevant task. Always announce the passenger default before the deadline. */
@@ -42,6 +50,8 @@ export function guide(run: Run) {
   if (run.cleared === 4 && run.groups.some(g => g.vehicle === 'car')) {
     return prompt(de.car, text.car, 'data-instruct="briefing"')
   }
+  const site = apReminder(run)
+  if (site) return prompt(de.upgrade + ' · ' + money(mission.costs.ap), de.apHint, `data-instruct="ap" data-site="${site.id}"`)
   if (run.cleared === 5 && !run.posts.some(p => p.upgrade === 'aa')) {
     return prompt(de.alert + ' · ' + de.wave + ' 6', text.warningFlight, 'data-instruct="tower"')
   }
