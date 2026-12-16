@@ -5,7 +5,7 @@ import { groupPosition, positions } from '../content/field'
 import { deckHeight } from '../content/post'
 import { hostilePose, sweep } from './airRaid'
 import { impactPocket } from './aftermath'
-import { supportFlight, supportStaggerSeconds } from './flight'
+import { hostileDropSeconds, supportDropSeconds, supportFlight, supportStaggerSeconds } from './flight'
 import { march, walker } from './squadMotion'
 import { withdrawal } from './roadMotion'
 import { clamp } from './view'
@@ -67,13 +67,13 @@ export function battleFrames() {
       if (!reduced && left > 0) {
         const road = { x: raid.x, y: 0, z: raid.z }
         for (let i = 0; i < 2; i++) {
-          const duration = 1.3 - i * supportStaggerSeconds
+          const duration = supportDropSeconds - i * supportStaggerSeconds
           if (left <= duration) drop(supportFlight(raid, -duration)[i], road, 1 - left / duration)
         }
       }
     }
     if (!air || reduced || tick >= air.impactTick) return
-    const release = air.impactTick - 1.2 * ticksPerSecond
+    const release = air.impactTick - hostileDropSeconds * ticksPerSecond
     if (tick < release) return
     for (const [i, id] of air.targets.entries()) {
       const plane = hostilePose(run, i, false, release)

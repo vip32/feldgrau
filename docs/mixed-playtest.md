@@ -90,15 +90,15 @@ Times run from mission start. A slot measures scheduled wave strength. Two slots
 
 ### Watch the drops
 
-Start a fresh Soldier game with seed 1942, training off and normal motion. Keep the starting view at 1× speed.
+Start a fresh Soldier game with seed 1942, training off and normal motion. Keep the starting view at 1× speed. Enable sound with **Shift+M**.
 
 | [Friendly support in daylight](prototype/station-support-drop.jpg) | [Wave six at dusk](prototype/station-hostile-drop.jpg) |
 | --- | --- |
 | ![Two falling bombs with short trails above the red circle in the snow](prototype/station-support-drop.jpg) | ![A falling bomb clears the aircraft above the warehouse roof](prototype/station-hostile-drop.jpg) |
 
-- **00:34** — Press **K** and confirm the order with **Enter**. Follow the pale trail below each plane. The second release follows the first by 0.35 seconds. Both meet the same flash inside the circle.
-- **05:50** — Watch an exposed crew through the last two seconds of the warning. The bomb reaches the spot where the damage appears. At **08:55** two sites can be marked at once. A covered site gets a flyout without a drop. A blackout keeps the drop visible and shortens the interruption.
-- **Pause check** — With normal motion, **F** holds the snow and ambient flyover while the combat pass continues. **V** pauses the mission and holds the drop in place. Reduced motion keeps the warning and impact cues and omits the falling animation.
+- **00:34** — Press **K** and confirm the order with **Enter**. Follow the pale trail below each plane. The second release follows the first by 0.35 seconds. Both meet the same flash inside the circle. Listen for a single whistle that starts with the first drop, grows louder and falls in pitch until the explosion.
+- **05:50** — Watch an exposed crew through the last two seconds of the warning. The bomb reaches the spot where the damage appears. At **08:55** two sites can be marked at once. The earlier siren sounds even for a fully covered pass. Only exposed sites produce a drop and whistle. A blackout keeps both cues and shortens the interruption.
+- **Pause check** — With normal motion, **F** holds the snow and ambient flyover while the combat pass continues. **V** pauses the mission, holds the drop in place and silences the whistle. Resume to hear it continue at the current pitch. Reduced motion keeps the warning and impact cues and omits the falling animation.
 
 ## Crew choices and continuity
 

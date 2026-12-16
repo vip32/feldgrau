@@ -18,6 +18,7 @@ function device() {
   })
   const voices: ReturnType<typeof source>[] = []
   const pans: ReturnType<typeof parameter>[] = []
+  const gains: ReturnType<typeof parameter>[] = []
   const clips: Float32Array[] = []
   const context = {
     currentTime: 0, state: 'running',
@@ -37,9 +38,13 @@ function device() {
       pans.push(pan)
       return { connect, pan, disconnect: vi.fn() }
     },
-    createGain() { return { connect, gain: parameter() } },
+    createGain() {
+      const gain = parameter()
+      gains.push(gain)
+      return { connect, gain }
+    },
   } as unknown as AudioContext
-  return { context, voices, pans, clips }
+  return { context, voices, pans, gains, clips }
 }
 
 function event(id: number, tick: number, kind: BattleEvent['kind'] = 'gun'): BattleEvent {
@@ -116,7 +121,7 @@ test('engine loops share one voice per class, pan on camera turns and end with t
   const sound = battleSound()
   await sound.enable(context)
   const run = createRun()
-  run.tick = 81
+  run.tick = 61 // The aircraft is audible before the drops start.
   run.air = { impactTick: 100, targets: ['store', 'depot'], covered: [], blackout: false }
   run.groups = (['truck', 'tank', 'car', 'truck'] as const).map((vehicle, i): Group => ({
     id: i + 1, lane: 0, progress: .35, variant: 'line', vehicle, health: 1, maxHealth: 1, facing: 0,
@@ -158,19 +163,101 @@ test('camera turns reverse the stereo image and historical events stay silent af
   expect(voices).toHaveLength(2)
 })
 
-test('slow frames drop old hits, a crowd shares a bounded channel and the raid cue ends on impact', async () => {
+test('the support pair shares one descending, swelling whistle from first release to impact', async () => {
+  const { context, voices, gains, pans } = device()
+  const sound = battleSound()
+  await sound.enable(context)
+  const run = createRun()
+  run.raid = { x: -12, z: 0, impactTick: 40 }
+  run.tick = 13
+  sound.update(run, home)
+  expect(voices).toHaveLength(0)
+  run.tick = 14
+  sound.update(run, home)
+  expect(voices).toHaveLength(1)
+  const whistle = voices[0]
+  expect(whistle.loop).toBe(true)
+  const start = whistle.playbackRate.value
+  const volume = gains.at(-1)!.setTargetAtTime.mock.calls
+  run.tick = 39 // Skip past the second release as a slow frame might.
+  sound.update(run, { ...home, turn: 2 })
+  expect(voices).toHaveLength(1)
+  expect(pans[0].setTargetAtTime.mock.calls.at(-1)![0]).toBeCloseTo(-pans[0].value)
+  expect(whistle.playbackRate.setTargetAtTime.mock.calls.at(-1)![0]).toBeLessThan(start * .55)
+  expect(volume.at(-1)![0]).toBeGreaterThan(volume[0][0] * 2)
+  run.tick++
+  run.raid = null
+  sound.update(run, home)
+  expect(whistle.stop).toHaveBeenCalledOnce()
+})
+
+test('only exposed sites whistle and late coverage cuts the sound while the aircraft continues', async () => {
+  const { context, voices } = device()
+  const sound = battleSound()
+  await sound.enable(context)
+  const run = createRun()
+  run.air = { impactTick: 200, targets: ['store', 'depot'], covered: ['store'], blackout: true }
+  run.tick = 175
+  sound.update(run, home)
+  expect(voices).toHaveLength(1) // Aircraft engine.
+  run.tick++
+  sound.update(run, home)
+  expect(voices).toHaveLength(2)
+  expect(voices[1].loop).toBe(true)
+  run.tick++
+  run.air.covered.push('depot')
+  sound.update(run, home)
+  expect(voices[1].stop).toHaveBeenCalledOnce()
+  expect(voices[0].stop).not.toHaveBeenCalled()
+  run.tick++
+  sound.update(run, home)
+  expect(voices).toHaveLength(2)
+})
+
+test('overlapping passes share a whistle and resume at the current pitch without replaying the start', async () => {
+  const { context, voices } = device()
+  const sound = battleSound()
+  await sound.enable(context)
+  const run = createRun()
+  run.raid = { x: 8, z: -6, impactTick: 100 }
+  run.air = { impactTick: 105, targets: ['depot', 'store'], covered: [], blackout: false }
+  run.tick = 73
+  sound.update(run, home)
+  run.tick++
+  sound.update(run, home)
+  run.tick = 84
+  sound.update(run, home)
+  expect(voices).toHaveLength(2) // One whistle plus one engine.
+  sound.silence()
+  for (const voice of voices) expect(voice.stop).toHaveBeenCalledOnce()
+  run.tick = 99
+  sound.update(run, home)
+  expect(voices).toHaveLength(4)
+  const whistle = voices.slice(2).find(v => v.buffer === voices[1].buffer)!
+  expect(whistle.playbackRate.value).toBeLessThan(voices[1].playbackRate.value * .55)
+  run.raid = null
+  run.tick++
+  sound.update(run, home)
+  expect(whistle.stop).not.toHaveBeenCalled()
+  run.tick = 105
+  sound.update(run, home)
+  expect(whistle.stop).toHaveBeenCalledOnce()
+  expect(voices).toHaveLength(4)
+})
+
+test('slow frames drop old hits and a crowd shares a bounded channel alongside a support drop', async () => {
   const { context, voices, pans } = device()
   const sound = battleSound()
   await sound.enable(context)
   const run = createRun()
   sound.update(run, home)
   run.events.push(event(1, 1))
-  run.tick = 20
+  run.tick = 34
   run.raid = { x: -12, z: 0, impactTick: 60 }
   sound.update(run, home)
   expect(voices).toHaveLength(1)
   expect(voices[0].loop).toBe(true)
-  for (let i = 1; i < 10; i++) {
+  for (let i = 1; i < 9; i++) {
     run.tick += 3
     Object.assign(context, { currentTime: i * .06 })
     run.events.push(event(i * 2, run.tick), event(i * 2 + 1, run.tick, 'burst'))

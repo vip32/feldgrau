@@ -5,6 +5,9 @@ import { bearing, clamp, pitch, quarter, type View } from './view'
 export const crossing = 4.25
 export const duration = 9.5
 export const supportStaggerSeconds = .35
+// Both the silhouette and its whistle start this many mission seconds before impact.
+export const supportDropSeconds = 1.3
+export const hostileDropSeconds = 1.2
 
 export type Pass = { origin: View; start: number }
 export type Plane = { x: number; y: number; z: number; yaw: number; bank: number; spin: number }

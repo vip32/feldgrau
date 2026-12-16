@@ -384,6 +384,8 @@ flowchart LR
     Tick -->|Air support| Active
     Tick --> Flights["Sample aircraft at release on the mission clock"]
     Flights -->|Falling silhouettes and shadows| Frames
+    Flights -->|Time left to first exposed impact| Whistle["One descending whistle"]
+    Whistle --> Mixer
     Active --> Routes["Highlight occupied approaches"]
     Tick --> Gate["Station condition and capture deadline"]
     Gate --> Sign["Report points lost or seconds left"]
@@ -392,7 +394,7 @@ flowchart LR
     Tick --> History["Timed events with increasing IDs"]
     Active --> Models["Crew and infantry poses"]
     History --> Frames["One reusable effect batch"]
-    History --> Mixer["Only recent unplayed cues"]
+    History -->|Recent unplayed cues| Mixer["Stereo battle mixer"]
 ```
 
 - **Camera and input.** Starting from the original setup view brings the approaches into frame at 88%, clearing the default workshop highlight. An explicit selection or an adjusted camera stays where the player left it. On wide screens the forecast takes the place of the chapter banner. **R** restores the combat framing during play. The air dialog temporarily projects all six roads at 80%, including squads outside a close-up. The previous view returns on close. Dragging still pans. Clicking near a squad takes precedence over selecting the building behind it.
@@ -448,6 +450,7 @@ sequenceDiagram
     end
     opt Exposed site
         Time->>Scene: Sample the release 1.2 seconds before impact
+        Scene->>Scene: Start or update one shared whistle
         Crew-->>Scene: Cancel the drop if the site gains coverage
     end
     Time->>Crew: Impact tick
@@ -466,11 +469,13 @@ Each basic AA crew supplies one response and a mastered one supplies two. The ma
 
 Four vehicle batches and a [shared ground pass](../src/presentation/vehicles.ts) draw original [models](../src/presentation/vehicleModels.ts), shadows, lamps and disturbed snow. [Road motion](../src/presentation/roadMotion.ts) samples both axles and preserves a truck's stopping distance as it reverses. [Wheel marks](../src/presentation/vehicleGround.frag) follow each bend and stay fixed in the snow while the model moves. The six most recent wrecks settle into low hulls between 17 and 29 seconds after impact. Smoke thins over 90 seconds. The last 18 impact records drive craters and temporary fire. Low reduces the number of smoke layers and visible breaths. Reduced motion suppresses breath and retreating snow spray and keeps damage cues still.
 
-The shared aircraft material supports two friendly and two independently timed hostile models. Reduced motion holds beams and hostile poses steady. The mixer uses nine synthesized clips and caps concurrent voices at 17, including four engine loops. A support impact has an explicit source so a burning vehicle or a hostile pass never triggers the friendly flyout.
+The shared aircraft material supports two friendly and two independently timed hostile models. Reduced motion holds beams and hostile poses steady. The [combat mixer](../src/presentation/battleSound.ts) caches 18 synthesized clips. Its channel limits allow up to 19 concurrent voices, including four engine loops and one falling whistle. A support impact has an explicit source so a burning vehicle or a hostile pass never triggers the friendly flyout.
 
 **Air drops.** [Frame generation](../src/presentation/battleFrames.ts) samples the [support pair](../src/presentation/flight.ts) at 1.30 and 0.95 seconds before the shared road impact. Each exposed [hostile flight](../src/presentation/airRaid.ts) releases 1.2 seconds before its own [visible impact](../src/presentation/aftermath.ts) on a roof or at an outpost. Coverage cancels that site's animation immediately. Blackout leaves it visible. The current mission tick determines the position and direction of each silhouette, so replay and pause need no extra state.
 
 The shared effect batch draws the silhouette, pale trail and ground shadow before processing recent combat events. A light rim keeps the shape visible over dark roofs. At impact the existing flash takes over. The simulation owns the original hit count and timing. Reduced motion omits the descent. [Frame tests](../tests/unit/battleFrames.test.ts) cover simultaneous passes, late coverage and visibility at 720p. The [browser test](../tests/browser/mission.spec.ts) freezes weather during an order.
+
+**Drop audio.** The renderer and mixer share [release times](../src/presentation/flight.ts). Each mission tick, the nearest upcoming impact among falling bombs determines the pitch, level and stereo position of one loop. Ties favor friendly support. The loop fades out when the last drop lands or gains coverage. A change of speed follows the mission clock. After a mute or pause the mixer computes the current pitch before fading back in. The earlier hostile siren remains separate. [Mixer tests](../tests/unit/battleSound.test.ts) exercise coverage, overlap and resume.
 
 **Yard debris.** [Crew history](../src/simulation/crew.ts) retains at most two separated infantry drops per wave and up to ten scrap locations as hulls leave the six detailed wreck slots. The [debris renderer](../src/presentation/yardDebris.ts) moves prebuilt geometry in one non-pickable mesh using the yard material. It places packs beside the routes after a one-second delay, keeps low scrap at retired hull sites and leaves timber where a ground post suffered damage. It updates on a new run or a change to the visible set. Replay reconstructs the locations from orders. No debris enters cover, movement or selection.
 

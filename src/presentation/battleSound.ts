@@ -7,6 +7,7 @@ import type { Defeat } from './waveShot'
 import { finaleClip, reactionClip } from './reactionSound'
 import { emergence, forecastColumn, roadPoint } from './roadMotion'
 import { hostilePose } from './airRaid'
+import { hostileDropSeconds, supportDropSeconds } from './flight'
 import { bearing, clamp, quarter, type Point, type View } from './view'
 
 type Engine = Vehicle | 'air'
@@ -78,17 +79,19 @@ function apAccent(context: AudioContext, regular: AudioBuffer) {
   return buffer
 }
 
-// Loop a low, breathy whistle. The remaining mission ticks drive its pitch
-// even when the player changes simulation speed during a pass.
+// A wavering high note with a fainter overtone and a rush of air. Integer
+// cycles meet at the loop seam even when the player changes mission speed.
 function whistle(context: AudioContext) {
   const buffer = context.createBuffer(1, rate, rate)
   const data = buffer.getChannelData(0)
   let air = 0
   for (let i = 0; i < rate; i++) {
-    air += .14 * (Math.random() * 2 - 1 - air)
+    air += .35 * (Math.random() * 2 - 1 - air)
     const a = i * tau / rate
-    const tone = Math.sin(530 * a + .8 * Math.sin(9 * a)) + .44 * Math.sin(1065 * a)
-    data[i] = Math.tanh(.34 * tone + air * Math.min(1, i / 300, (rate - i) / 300))
+    const phase = 830 * a + 1.3 * Math.sin(7 * a) + .36 * Math.sin(19 * a)
+    const tone = Math.sin(phase) + .21 * Math.sin(2 * phase + 5 * a)
+    const breath = air * Math.min(1, i / 300, (rate - i) / 300)
+    data[i] = Math.tanh(.68 * tone + .48 * breath)
   }
   return buffer
 }
@@ -123,13 +126,19 @@ function engine(context: AudioContext) {
   return buffer
 }
 
-const levels = { gun: .22, burst: .19, return: .145, shell: .27, breach: .24, bomb: .44, incoming: .14,
+const levels = { gun: .22, burst: .19, return: .145, shell: .27, breach: .24, bomb: .44, incoming: .21,
   siren: .16, engine: .125, gasp: .23, cry: .26, groan: .22, wail: .38, rasp: .4, crash: .52 }
 const channels = { gun: 0, burst: 0, return: 1, shell: 2, breach: 3, bomb: 4, incoming: 5, siren: 6, engine: 7, gasp: 8, cry: 8, groan: 8,
   wail: 9, rasp: 9, crash: 9 }
 const limits = [4, 3, 2, 1, 1, 1, 1, 4, 1, 1]
 const spacing = [.043, .06, .105, .2, .2, 0, 0, 0, 0, 0]
 const rates = { truck: 1, car: 1.44, tank: .72, air: 2.08 }
+
+function stereoPan(dx: number, dz: number, view: View) {
+  const angle = bearing + view.turn * quarter
+  const across = Math.cos(angle) * dx - Math.sin(angle) * dz
+  return clamp(across * view.zoom / 34, -.86, .86)
+}
 
 function mix(context: AudioContext) {
   // A soft ceiling keeps room for the flyover and speech during crowded waves.
@@ -163,17 +172,15 @@ function mix(context: AudioContext) {
     const voices = active[channel]
     if (voices.size >= limits[channel] || now - last[channel] < spacing[channel]) return
     last[channel] = now
-    const angle = bearing + view.turn * quarter
     const dx = p.x - view.x, dz = p.z - view.z
-    const across = Math.cos(angle) * dx - Math.sin(angle) * dz
     const source = context.createBufferSource()
     const level = context.createGain()
     const stereo = context.createStereoPanner()
     source.buffer = (variant === 'ap' ? apClips.get(cue) : undefined) ?? clips.get(cue)!
     source.loop = cue === 'incoming' || cue === 'engine'
     source.playbackRate.value = (shortCrash ? 1.65 : 1) + .075 * variation
-    stereo.pan.value = clamp(across * view.zoom / 34, -.86, .86)
-    level.gain.value = cue === 'engine' ? 0 : levels[cue] * (1 + variation * .08) / (1 + .013 * Math.hypot(dx, dz))
+    stereo.pan.value = stereoPan(dx, dz, view)
+    level.gain.value = source.loop ? 0 : levels[cue] * (1 + variation * .08) / (1 + .013 * Math.hypot(dx, dz))
     if (shortCrash) level.gain.value *= .65
     source.connect(level).connect(stereo).connect(ceiling)
     const voice = { source, level, stereo, release() {
@@ -193,16 +200,32 @@ function mix(context: AudioContext) {
     return voice
   }
 
-  let warning: Voice | undefined
-  function approach(raid: Run['raid'], tick: number, view: View) {
-    if (!raid) {
-      warning?.release()
-      warning = undefined
+  let falling: Voice | undefined
+  function approach({ raid, air, tick }: Run, view: View) {
+    // Let the next audible impact lead a single whistle, even on a four-plane pass.
+    const friendly = raid ? (raid.impactTick - tick) / ticksPerSecond : Infinity
+    const hostile = air ? (air.impactTick - tick) / ticksPerSecond : Infinity
+    const exposed = air && hostile > 0 && hostile <= hostileDropSeconds
+      ? air.targets.find(id => !air.covered.includes(id)) : undefined
+    const support = friendly > 0 && friendly <= supportDropSeconds && (!exposed || friendly <= hostile)
+    const point = support ? raid : exposed && positions.find(site => site.id === exposed)
+    if (!point) {
+      falling?.release()
+      falling = undefined
       return
     }
-    warning ??= play('incoming', raid, view, 0)
-    const remaining = clamp((raid.impactTick - tick) / ticksPerSecond, 0, 2)
-    warning?.source.playbackRate.setTargetAtTime(.56 + .48 * remaining, context.currentTime, .036)
+    const progress = 1 - (support ? friendly / supportDropSeconds : hostile / hostileDropSeconds)
+    const pitch = 1.62 - 1.1 * progress ** 1.35
+    if (!falling) {
+      falling = play('incoming', point, view, 0)
+      if (!falling) return
+      falling.source.playbackRate.value = pitch
+    }
+    const dx = point.x - view.x, dz = point.z - view.z
+    const volume = levels.incoming * (.26 + .74 * progress) / (1 + .013 * Math.hypot(dx, dz))
+    falling.stereo.pan.setTargetAtTime(stereoPan(dx, dz, view), context.currentTime, .036)
+    falling.level.gain.setTargetAtTime(volume, context.currentTime, .026)
+    falling.source.playbackRate.setTargetAtTime(pitch, context.currentTime, .03)
   }
   const motors = new Map<Engine, Voice>()
   function motor(kind: Engine, at: Point | null, view: View, speed: number, gain = 1) {
@@ -216,10 +239,8 @@ function mix(context: AudioContext) {
     if (!voice) return
     if (!active) motors.set(kind, voice)
     const dx = at.x - view.x, dz = at.z - view.z
-    const angle = bearing + view.turn * quarter
-    const pan = (Math.cos(angle) * dx - Math.sin(angle) * dz) * view.zoom / 34
     const volume = levels.engine * gain / (1 + .043 * Math.hypot(dx, dz))
-    voice.stereo.pan.setTargetAtTime(clamp(pan, -.86, .86), context.currentTime, .036)
+    voice.stereo.pan.setTargetAtTime(stereoPan(dx, dz, view), context.currentTime, .036)
     voice.level.gain.setTargetAtTime(volume, context.currentTime, .074)
     voice.source.playbackRate.setTargetAtTime(rates[kind] * speed, context.currentTime, .092)
   }
@@ -264,7 +285,7 @@ function mix(context: AudioContext) {
     }
   }
   function stop() {
-    warning = undefined
+    falling = undefined
     motors.clear()
     for (const voices of active) for (const voice of voices) voice.release()
     last.fill(-Infinity)
@@ -303,7 +324,7 @@ export function battleSound() {
   function update(run: Run, view: View, calls = true, finish?: Defeat, speaking = false) {
     if (!context || context.state !== 'running' || !mixer) return silence()
     mixer.dialogue(speaking)
-    const { tick, events, raid } = run
+    const { tick, events } = run
     if (previous === run && tick === lastTick) return
     const reset = previous !== run || tick < lastTick
     if (reset) {
@@ -324,7 +345,7 @@ export function battleSound() {
         mixer.play(kind, point, view, Math.sin(id * 19.37), events[i].ap ? 'ap' : undefined)
       }
     }
-    mixer.approach(raid, tick, view)
+    mixer.approach(run, view)
     mixer.traffic(run, view, reset ? tick : lastTick)
     lastTick = tick
     lastEvent = events.at(-1)?.id ?? -1
