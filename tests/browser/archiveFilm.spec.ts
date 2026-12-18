@@ -258,8 +258,20 @@ test('switching files cancels the narrator and closing releases the room', async
   await page.locator('[data-entry="bunker"]').click()
   const mix = await observeMix(page)
   await page.keyboard.press('9')
-  await page.keyboard.press('Enter')
-  await expect.poll(mix).toMatchObject({ starts: 1, sources: 2 })
+  const truck = page.locator('#archive [data-file="truck"]')
+  await expect(truck).toBeFocused()
+  // Hold the first shot while Chromium decodes the real clip. This checks cancellation
+  // independently of the film's 500 ms startup deadline on a busy software renderer.
+  await page.clock.install({ time: 0 })
+  await page.clock.pauseAt(10000)
+  await truck.press('Enter')
+  await expect.poll(async () => {
+    await page.clock.fastForward(40)
+    return page.locator(caption).textContent()
+  }, { intervals: [50] }).toBe(films.truck.beats[0])
+  const playing = [expect.stringMatching(/\/truck(?:-[\w-]+)?\.mp3$/)]
+  await expect.poll(mix).toMatchObject({ starts: 1, sources: 2, playing })
+  await page.clock.resume()
   await page.locator('#archive [data-file="line"]').click()
   await expect.poll(mix).toMatchObject({ starts: 1, sources: 1, playing: [] })
   await expect(page.locator(replay)).toBeVisible()

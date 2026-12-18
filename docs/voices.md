@@ -16,7 +16,9 @@ The [player](../src/presentation/voice.ts) starts muted. It loads a clip on dema
 
 The [combat mixer](../src/presentation/battleSound.ts) synthesizes shots and impacts on the flyover audio context. **Shift+M** controls speech and all effects. During the mandatory radio pause the combat mixer stops. Check the station announcements against late-wave sound separately. They can coincide with a support pass or a cluster of shots. The [mixer tests](../tests/unit/battleSound.test.ts) exercise scheduling and cleanup. They cannot assess intelligibility. The mission prioritizes story lines over optional reports. Optional calls are at least 8.5 seconds apart. A visible cue reduces the battle and music levels even if subtitles are off.
 
-**Falling whistle.** Listen to [both passes](mixed-playtest.md#watch-the-drops) at 1× and 3×. The mixer combines a wavering note, a quieter overtone and a rush of air. The fall gets louder as the pitch drops. Overlapping releases share a single voice. Speech lowers the level along with the rest of the combat mix. Reduced motion keeps the sound cue, and master mute stops it.
+**Stuka dive.** The [combat mixer](../src/presentation/battleSound.ts) synthesizes two slightly detuned tones with a low growl and brighter harmonics in one loop. The pair winds up before the first release and falls away as the aircraft climb. Compare a support order with **G**, which plays the ordinary flyover engines. The hostile warning has its own sound. No external recording is required.
+
+**Falling whistle.** Listen to [both passes](mixed-playtest.md#watch-the-drops) at 1× and 3×. The mixer combines a wavering note, a quieter overtone and a rush of air. The fall gets louder as the pitch drops. Overlapping releases share a single voice. Speech lowers both the siren and whistle along with the rest of the combat mix. Reduced motion keeps the sound cues, and master mute stops them.
 
 ## Music and station ambience
 

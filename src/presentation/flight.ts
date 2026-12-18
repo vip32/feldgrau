@@ -4,7 +4,10 @@ import { bearing, clamp, pitch, quarter, type View } from './view'
 
 export const crossing = 4.25
 export const duration = 9.5
+export const supportLeadSeconds = 2
 export const supportStaggerSeconds = .35
+// The lead Stuka reaches the bottom of its dive this many seconds before impact.
+export const supportPullUpSeconds = 1
 // Both the silhouette and its whistle start this many mission seconds before impact.
 export const supportDropSeconds = 1.3
 export const hostileDropSeconds = 1.2
@@ -62,9 +65,9 @@ export function engineSources(planes: Plane[], view: View) {
  * Offset is in seconds relative to the impact. A second aircraft follows above.
  */
 export function supportFlight(point: { x: number; z: number }, offset: number): Plane[] {
-  if (offset < -2 || offset > 1.25) return []
+  if (offset < -supportLeadSeconds || offset > 1.25) return []
   return [0, 1].map(i => {
-    const t = offset + 1 - i * supportStaggerSeconds
+    const t = offset + supportPullUpSeconds - i * supportStaggerSeconds
     return {
       x: point.x - t * 38,
       y: 13 + 3 * t * t + i * 1.8,

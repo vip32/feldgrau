@@ -60,7 +60,7 @@ test('muted and unavailable devices are silent, and enabling a shared device syn
   expect(await sound.enable(context)).toBe(true)
   expect(await sound.enable(context)).toBe(true)
   expect(voices).toHaveLength(0)
-  expect(clips).toHaveLength(18)
+  expect(clips).toHaveLength(19)
   for (const clip of clips) {
     expect(clip.every(value => Number.isFinite(value) && Math.abs(value) <= 1)).toBe(true)
     expect(clip.some(value => Math.abs(value) > .3)).toBe(true)
@@ -163,6 +163,58 @@ test('camera turns reverse the stereo image and historical events stay silent af
   expect(voices).toHaveLength(2)
 })
 
+test('one Stuka siren winds up with the pair and falls away as the wingman pulls up', async () => {
+  const { context, voices, gains, pans } = device()
+  const sound = battleSound()
+  await sound.enable(context)
+  const run = createRun()
+  run.raid = { x: 0, z: 0, impactTick: 41 }
+  sound.update(run, home)
+  expect(voices).toHaveLength(0)
+  run.tick = 1
+  sound.update(run, home)
+  expect(voices).toHaveLength(1)
+  const siren = voices[0]
+  expect(siren.loop).toBe(true)
+  const pitch = siren.playbackRate.setTargetAtTime.mock.calls
+  const volume = gains.at(-1)!.setTargetAtTime.mock.calls
+  run.tick = 21
+  sound.update(run, home)
+  expect(voices).toHaveLength(2)
+  expect(voices[1].buffer).not.toBe(siren.buffer)
+  expect(pitch[1][0]).toBeGreaterThan(siren.playbackRate.value * 1.8)
+  expect(volume[1][0]).toBeGreaterThan(volume[0][0] * 3)
+  run.tick = 26
+  sound.update(run, home)
+  expect(pans[0].value).toBeGreaterThan(0)
+  expect(pans[0].setTargetAtTime.mock.calls.at(-1)![0]).toBeLessThan(0)
+  expect(pitch[2][0]).toBeLessThan(pitch[1][0])
+  expect(volume[2][0]).toBeLessThan(volume[1][0])
+  run.tick = 28
+  sound.update(run, home)
+  expect(siren.stop).toHaveBeenCalledOnce()
+  expect(voices[1].stop).not.toHaveBeenCalled()
+  expect(voices).toHaveLength(2)
+})
+
+test('muting cuts the dive and rejoining samples its current pitch without a second windup', async () => {
+  const { context, voices } = device()
+  const sound = battleSound()
+  await sound.enable(context)
+  const run = createRun()
+  run.raid = { x: 0, z: 0, impactTick: 40 }
+  sound.update(run, home)
+  sound.silence()
+  expect(voices[0].stop).toHaveBeenCalledOnce()
+  run.tick = 12
+  sound.update(run, home)
+  expect(voices).toHaveLength(2)
+  expect(voices[1].buffer).toBe(voices[0].buffer)
+  expect(voices[1].playbackRate.value).toBeGreaterThan(voices[0].playbackRate.value)
+  sound.update(createRun(), home)
+  expect(voices[1].stop).toHaveBeenCalledOnce()
+})
+
 test('the support pair shares one descending, swelling whistle from first release to impact', async () => {
   const { context, voices, gains, pans } = device()
   const sound = battleSound()
@@ -171,18 +223,18 @@ test('the support pair shares one descending, swelling whistle from first releas
   run.raid = { x: -12, z: 0, impactTick: 40 }
   run.tick = 13
   sound.update(run, home)
-  expect(voices).toHaveLength(0)
+  expect(voices).toHaveLength(1) // Dive siren only.
   run.tick = 14
   sound.update(run, home)
-  expect(voices).toHaveLength(1)
-  const whistle = voices[0]
+  expect(voices).toHaveLength(2)
+  const whistle = voices[1]
   expect(whistle.loop).toBe(true)
   const start = whistle.playbackRate.value
   const volume = gains.at(-1)!.setTargetAtTime.mock.calls
   run.tick = 39 // Skip past the second release as a slow frame might.
   sound.update(run, { ...home, turn: 2 })
-  expect(voices).toHaveLength(1)
-  expect(pans[0].setTargetAtTime.mock.calls.at(-1)![0]).toBeCloseTo(-pans[0].value)
+  expect(voices).toHaveLength(2)
+  expect(pans[1].setTargetAtTime.mock.calls.at(-1)![0]).toBeCloseTo(-pans[1].value)
   expect(whistle.playbackRate.setTargetAtTime.mock.calls.at(-1)![0]).toBeLessThan(start * .55)
   expect(volume.at(-1)![0]).toBeGreaterThan(volume[0][0] * 2)
   run.tick++
@@ -227,14 +279,15 @@ test('overlapping passes share a whistle and resume at the current pitch without
   sound.update(run, home)
   run.tick = 84
   sound.update(run, home)
-  expect(voices).toHaveLength(2) // One whistle plus one engine.
+  expect(voices).toHaveLength(3) // One siren, one hostile engine and one shared whistle.
+  const initial = voices[2]
   sound.silence()
   for (const voice of voices) expect(voice.stop).toHaveBeenCalledOnce()
   run.tick = 99
   sound.update(run, home)
-  expect(voices).toHaveLength(4)
-  const whistle = voices.slice(2).find(v => v.buffer === voices[1].buffer)!
-  expect(whistle.playbackRate.value).toBeLessThan(voices[1].playbackRate.value * .55)
+  expect(voices).toHaveLength(5)
+  const whistle = voices.slice(3).find(v => v.buffer === initial.buffer)!
+  expect(whistle.playbackRate.value).toBeLessThan(initial.playbackRate.value * .55)
   run.raid = null
   run.tick++
   sound.update(run, home)
@@ -242,7 +295,7 @@ test('overlapping passes share a whistle and resume at the current pitch without
   run.tick = 105
   sound.update(run, home)
   expect(whistle.stop).toHaveBeenCalledOnce()
-  expect(voices).toHaveLength(4)
+  expect(voices).toHaveLength(5)
 })
 
 test('slow frames drop old hits and a crowd shares a bounded channel alongside a support drop', async () => {
@@ -255,23 +308,24 @@ test('slow frames drop old hits and a crowd shares a bounded channel alongside a
   run.tick = 34
   run.raid = { x: -12, z: 0, impactTick: 60 }
   sound.update(run, home)
-  expect(voices).toHaveLength(1)
-  expect(voices[0].loop).toBe(true)
+  expect(voices).toHaveLength(2)
+  expect(voices.every(voice => voice.loop)).toBe(true)
   for (let i = 1; i < 9; i++) {
     run.tick += 3
     Object.assign(context, { currentTime: i * .06 })
     run.events.push(event(i * 2, run.tick), event(i * 2 + 1, run.tick, 'burst'))
     sound.update(run, home)
   }
-  expect(voices).toHaveLength(5)
-  const pitch = voices[0].playbackRate.setTargetAtTime.mock.calls
+  expect(voices).toHaveLength(6)
+  const pitch = voices[1].playbackRate.setTargetAtTime.mock.calls
   expect(pitch.at(-1)![0]).toBeLessThan(pitch[0][0])
   run.tick = 60
   run.raid = null
   run.events.push(event(20, run.tick, 'bomb'))
   sound.update(run, home)
   expect(voices[0].stop).toHaveBeenCalledOnce()
-  expect(voices).toHaveLength(6)
+  expect(voices[1].stop).toHaveBeenCalledOnce()
+  expect(voices).toHaveLength(7)
   expect(pans.at(-1)!.value).toBeLessThan(0)
 })
 

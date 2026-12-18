@@ -96,9 +96,9 @@ Start a fresh Soldier game with seed 1942, training off and normal motion. Keep 
 | --- | --- |
 | ![Two falling bombs with short trails above the red circle in the snow](prototype/station-support-drop.jpg) | ![A falling bomb clears the aircraft above the warehouse roof](prototype/station-hostile-drop.jpg) |
 
-- **00:34** — Press **K** and confirm the order with **Enter**. Follow the pale trail below each plane. The second release follows the first by 0.35 seconds. Both meet the same flash inside the circle. Listen for a single whistle that starts with the first drop, grows louder and falls in pitch until the explosion.
+- **00:34** — Press **K** and confirm the order with **Enter**. Listen for the [Stuka siren](voices.md#playback-and-checks) rising as the pair dives. Follow the pale trails. The second release follows the first by 0.35 seconds. The whistle starts at the first release and drops in pitch. The siren should fade as the planes climb, leaving the whistle clear until the shared flash. Repeat at 3× and compare with **G**, which should play only the flyover engines.
 - **05:50** — Watch an exposed crew through the last two seconds of the warning. The bomb reaches the spot where the damage appears. At **08:55** two sites can be marked at once. The earlier siren sounds even for a fully covered pass. Only exposed sites produce a drop and whistle. A blackout keeps both cues and shortens the interruption.
-- **Pause check** — With normal motion, **F** holds the snow and ambient flyover while the combat pass continues. **V** pauses the mission, holds the drop in place and silences the whistle. Resume to hear it continue at the current pitch. Reduced motion keeps the warning and impact cues and omits the falling animation.
+- **Pause check** — With normal motion, **F** holds the snow and ambient flyover while the combat pass continues. Press **V** just after the first drop. Both the siren and whistle should stop, then resume at their current pitches. Reduced motion keeps the warning and impact cues and omits the falling animation.
 
 ## Crew choices and continuity
 

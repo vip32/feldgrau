@@ -7,13 +7,15 @@ import type { Defeat } from './waveShot'
 import { finaleClip, reactionClip } from './reactionSound'
 import { emergence, forecastColumn, roadPoint } from './roadMotion'
 import { hostilePose } from './airRaid'
-import { hostileDropSeconds, supportDropSeconds } from './flight'
+import {
+  hostileDropSeconds, supportDropSeconds, supportFlight, supportLeadSeconds, supportPullUpSeconds, supportStaggerSeconds,
+} from './flight'
 import { bearing, clamp, quarter, type Point, type View } from './view'
 
 type Engine = Vehicle | 'air'
 const reactions = ['cry', 'gasp', 'groan'] as const
 const reactionInterval = 7 // Audio seconds, independent of mission speed.
-type Cue = BattleEvent['kind'] | 'incoming' | 'siren' | 'engine' | 'wail' | 'rasp' | 'crash' | typeof reactions[number]
+type Cue = BattleEvent['kind'] | 'incoming' | 'dive' | 'siren' | 'engine' | 'wail' | 'rasp' | 'crash' | typeof reactions[number]
 const rate = 24000
 const tau = Math.PI * 2
 
@@ -96,6 +98,23 @@ function whistle(context: AudioContext) {
   return buffer
 }
 
+// Two slightly detuned rotors beat against each other. The lower register and
+// rough harmonics leave the thin, descending bomb whistle audible above them.
+function diveSiren(context: AudioContext) {
+  const buffer = context.createBuffer(1, rate, rate)
+  const data = buffer.getChannelData(0)
+  function rotor(phase: number) {
+    return Math.sin(phase) + .42 * Math.sin(2 * phase) + .27 * Math.sin(3 * phase) + .31 * Math.sin(phase / 2)
+  }
+  for (let i = 0; i < rate; i++) {
+    const a = i * tau / rate
+    const lead = rotor(420 * a + .78 * Math.sin(6 * a))
+    const wing = rotor(434 * a + .63 * Math.sin(5 * a))
+    data[i] = Math.tanh(.94 * lead + .56 * wing) * (.92 + .08 * Math.cos(35 * a))
+  }
+  return buffer
+}
+
 function siren(context: AudioContext) {
   const buffer = context.createBuffer(1, rate * 2, rate)
   const data = buffer.getChannelData(0)
@@ -127,11 +146,11 @@ function engine(context: AudioContext) {
 }
 
 const levels = { gun: .22, burst: .19, return: .145, shell: .27, breach: .24, bomb: .44, incoming: .21,
-  siren: .16, engine: .125, gasp: .23, cry: .26, groan: .22, wail: .38, rasp: .4, crash: .52 }
+  siren: .16, dive: .25, engine: .125, gasp: .23, cry: .26, groan: .22, wail: .38, rasp: .4, crash: .52 }
 const channels = { gun: 0, burst: 0, return: 1, shell: 2, breach: 3, bomb: 4, incoming: 5, siren: 6, engine: 7, gasp: 8, cry: 8, groan: 8,
-  wail: 9, rasp: 9, crash: 9 }
-const limits = [4, 3, 2, 1, 1, 1, 1, 4, 1, 1]
-const spacing = [.043, .06, .105, .2, .2, 0, 0, 0, 0, 0]
+  wail: 9, rasp: 9, crash: 9, dive: 10 }
+const limits = [4, 3, 2, 1, 1, 1, 1, 4, 1, 1, 1]
+const spacing = [.043, .06, .105, .2, .2, 0, 0, 0, 0, 0, 0]
 const rates = { truck: 1, car: 1.44, tank: .72, air: 2.08 }
 
 function stereoPan(dx: number, dz: number, view: View) {
@@ -156,7 +175,7 @@ function mix(context: AudioContext) {
   const clips = new Map<Cue, AudioBuffer>()
   for (const cue of Object.keys(levels) as Cue[]) {
     clips.set(cue, cue === 'incoming' ? whistle(context) : cue === 'siren' ? siren(context)
-      : cue === 'engine' ? engine(context)
+      : cue === 'dive' ? diveSiren(context) : cue === 'engine' ? engine(context)
       : cue === 'wail' || cue === 'rasp' || cue === 'crash' ? finaleClip(context, cue)
       : cue === 'gasp' || cue === 'cry' || cue === 'groan' ? reactionClip(context, cue) : percussion(context, cue))
   }
@@ -177,7 +196,7 @@ function mix(context: AudioContext) {
     const level = context.createGain()
     const stereo = context.createStereoPanner()
     source.buffer = (variant === 'ap' ? apClips.get(cue) : undefined) ?? clips.get(cue)!
-    source.loop = cue === 'incoming' || cue === 'engine'
+    source.loop = cue === 'incoming' || cue === 'dive' || cue === 'engine'
     source.playbackRate.value = (shortCrash ? 1.65 : 1) + .075 * variation
     stereo.pan.value = stereoPan(dx, dz, view)
     level.gain.value = source.loop ? 0 : levels[cue] * (1 + variation * .08) / (1 + .013 * Math.hypot(dx, dz))
@@ -200,10 +219,38 @@ function mix(context: AudioContext) {
     return voice
   }
 
-  let falling: Voice | undefined
+  function follow(voice: Voice | undefined, cue: 'dive' | 'incoming', point: Point, view: View, pitch: number, gain: number) {
+    if (!voice) {
+      voice = play(cue, point, view, 0)
+      if (!voice) return
+      voice.source.playbackRate.value = pitch
+    }
+    const dx = point.x - view.x, dz = point.z - view.z
+    const volume = levels[cue] * gain / (1 + .013 * Math.hypot(dx, dz))
+    voice.stereo.pan.setTargetAtTime(stereoPan(dx, dz, view), context.currentTime, .036)
+    voice.level.gain.setTargetAtTime(volume, context.currentTime, .026)
+    voice.source.playbackRate.setTargetAtTime(pitch, context.currentTime, .03)
+    return voice
+  }
+  let diving: Voice | undefined, falling: Voice | undefined
+  function dive(target: Point, remaining: number, view: View) {
+    const [lead, wing] = supportFlight(target, -remaining)
+    const centre = { x: (lead.x + wing.x) / 2, z: (lead.z + wing.z) / 2 }
+    // Wind up to the lead's low point, then peel away as the wingman clears it.
+    const descent = Math.min(1, (supportLeadSeconds - remaining) / (supportLeadSeconds - supportPullUpSeconds))
+    const climb = Math.max(0, (supportPullUpSeconds - remaining) / supportStaggerSeconds)
+    const pitch = .72 + 1.02 * descent ** .85 - .72 * climb ** 1.25
+    diving = follow(diving, 'dive', centre, view, pitch, (.14 + .86 * descent) * (1 - climb))
+  }
   function approach({ raid, air, tick }: Run, view: View) {
-    // Let the next audible impact lead a single whistle, even on a four-plane pass.
     const friendly = raid ? (raid.impactTick - tick) / ticksPerSecond : Infinity
+    if (raid && friendly <= supportLeadSeconds && friendly > supportPullUpSeconds - supportStaggerSeconds) {
+      dive(raid, friendly, view)
+    } else {
+      diving?.release()
+      diving = undefined
+    }
+    // Let the next audible impact lead a single whistle, even on a four-plane pass.
     const hostile = air ? (air.impactTick - tick) / ticksPerSecond : Infinity
     const exposed = air && hostile > 0 && hostile <= hostileDropSeconds
       ? air.targets.find(id => !air.covered.includes(id)) : undefined
@@ -215,17 +262,7 @@ function mix(context: AudioContext) {
       return
     }
     const progress = 1 - (support ? friendly / supportDropSeconds : hostile / hostileDropSeconds)
-    const pitch = 1.62 - 1.1 * progress ** 1.35
-    if (!falling) {
-      falling = play('incoming', point, view, 0)
-      if (!falling) return
-      falling.source.playbackRate.value = pitch
-    }
-    const dx = point.x - view.x, dz = point.z - view.z
-    const volume = levels.incoming * (.26 + .74 * progress) / (1 + .013 * Math.hypot(dx, dz))
-    falling.stereo.pan.setTargetAtTime(stereoPan(dx, dz, view), context.currentTime, .036)
-    falling.level.gain.setTargetAtTime(volume, context.currentTime, .026)
-    falling.source.playbackRate.setTargetAtTime(pitch, context.currentTime, .03)
+    falling = follow(falling, 'incoming', point, view, 1.62 - 1.1 * progress ** 1.35, .26 + .74 * progress)
   }
   const motors = new Map<Engine, Voice>()
   function motor(kind: Engine, at: Point | null, view: View, speed: number, gain = 1) {
@@ -285,6 +322,7 @@ function mix(context: AudioContext) {
     }
   }
   function stop() {
+    diving = undefined
     falling = undefined
     motors.clear()
     for (const voices of active) for (const voice of voices) voice.release()
