@@ -33,6 +33,7 @@ export const objectiveBoard = board(
   + layer(route(attack) + unit('squad', 703, 205) + cross(785, 205) + plan(true), [], breach)
   + layer(cross(245, 307), [], ['wrongRoad']),
   { objective: pin(785, 312), squad: pin(322, 208), upper: pin(179, 113), lower: pin(179, 307) },
+  { objective: pin(785,205), squad: pin(322,113) },
 )
 
 const equipped = approach + route('M27 107C61 109 88 113 122 124') + range(590, 315, 245)
@@ -105,4 +106,5 @@ export const waveBoard = board(
   + layer(crew(-139), [0, 1, 2], ['start', 'running', 'paused'])
   + layer(crew(-64), [], ['aim', 'tooFar', 'held']),
   { leader: pin(666, 63), blocked: pin(260, 76) },
+  { leader: pin(666,157), blocked: pin(260,165) },
 )

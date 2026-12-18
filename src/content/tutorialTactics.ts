@@ -55,7 +55,7 @@ const targets = {
 }
 
 export const strike: Drill = {
-  description: 'Oben rücken mehrere Trupps gemeinsam vor. Unten steht ein einzelner Trupp im Feuer eines Bodenpostens.',
+  description: 'Oben rücken zwei Trupps mit einem Panzer vor. Unten steht ein einzelner Trupp im Feuer eines Bodenpostens.',
   actions: {
     strike: { label: de.air, icon: 'flight', key: 'K' },
     currentCluster: { label: 'Gruppe A · Jetzt', pin: 'A' },
@@ -79,7 +79,7 @@ export const strike: Drill = {
       points: 1, next: { launch: 'miss', ...targets },
     },
     hit: {
-      prompt: 'Treffer nach 2 Sekunden! Überlebende marschieren weiter, feuern aber 3 Sekunden lang nicht.',
+      prompt: 'Treffer nach 2 Sekunden! Der Panzer fährt weiter, kann aber 3 Sekunden lang nicht feuern.',
       points: 0, result: 'success', next: {},
     },
     miss: {

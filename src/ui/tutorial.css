@@ -94,7 +94,6 @@
   color: var(--gold); box-shadow: 0 0 0 3px #02070688, 0 0 1.25em #e98d2980; padding: 0; font-size: 1.18em;
 }
 #bunker #tutorial .map-pins button:is(:hover,:focus-visible) { background: var(--gold); color: #1c211f }
-#tutorial .map-pins kbd { position: absolute; bottom: -.5em; right: -.6em; background:#141a19; padding: .1em .3em }
 #tutorial .lesson-strip {
   position: relative; display: flex; align-items: center; justify-content: space-between;
   height: max(81px, 9.2 * var(--u)); padding: .45em var(--gutter); gap: .7em; border-top: 1px solid var(--line);
@@ -151,3 +150,9 @@
   #tutorial .practice-copy { flex-basis: 100% }
   #tutorial .practice-buttons { max-width: none }
 }
+
+/* An offset badge leaves the unit visible. Its label makes the unit itself clickable. */
+#tutorial .map-pins label {
+  position: absolute; transform: translate(-50%, -50%); width: 12%; height: 23%; cursor: pointer;
+}
+#tutorial .map-pins label:hover + button { outline: 2px solid var(--ivory) }

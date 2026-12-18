@@ -9,7 +9,7 @@ export const placement: Drill = {
     build: { label: de.build, icon: 'build', key: 'Z' },
     left: { label: 'Platz 1', pin: '1' },
     right: { label: 'Platz 2', pin: '2' },
-    confirm: { label: de.newSite + ' · 250 ' + de.currency, icon: 'build' },
+    confirm: { label: de.build + ' · 250 ' + de.currency, icon: 'build' },
   },
   steps: {
     start: {

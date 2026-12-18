@@ -1,18 +1,15 @@
 /** @file German projector labels, practice guidance and playback messages. */
 
 export const tutorialText = {
-  title: 'Ausbildung',
   quick: 'Schnellstart',
-  time: '4 Übungen · 2–3 Min.',
+  time: '4 Übungen · ca. 2–3 Min.',
   fundamentals: 'Grundlagen',
   extra: 'Vertiefung',
-  guide: 'Lehrfilm',
+  initial: 'Ausgangslage',
   single: 'Einzelübung',
   exercise: 'Übung',
-  recognize: 'Erkennen',
   contents: 'Übersicht',
   transcript: 'Filmtext',
-  transcriptClose: 'Filmtext schließen',
   silent: 'Ton nicht verfügbar. Der Filmtext bleibt abrufbar.',
   pause: 'Anhalten',
   resume: 'Fortsetzen',
@@ -31,8 +28,6 @@ export const tutorialText = {
   exit: 'Zurück zum Bunker',
   recognition: 'Frage',
   manual: 'Lehrfilme und Übungen',
-  free: 'Zum Einstieg oder einzeln zum Nachschlagen. Dein Einsatz bleibt unverändert.',
-  practiceOnly: 'Übungswerte',
+  free: 'Übungswerte können abweichen. Dein Einsatz bleibt unverändert.',
   controls: 'Filmsteuerung',
-  playback: 'Wiedergabe',
 } as const

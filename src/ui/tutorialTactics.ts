@@ -77,8 +77,9 @@ function sight(y: number) {
 }
 
 const squad = (x: number, y: number) => unit('squad', x, y, 0, .74)
+const tank = (x: number) => unit('tank', x, 136, 0, .6)
 const wings = (x: number) => squad(x - 64, 136) + squad(x + 64, 136)
-const column = wings(320) + squad(320, 136) + squad(320, 274)
+const column = wings(320) + tank(320) + squad(320, 274)
 const pair = unit('plane', 115, 177, 0, .85, true) + unit('plane', 174, 231, 0, .85, true)
 const preview = ['start', 'aimCluster', 'aimSingle']
 
@@ -109,7 +110,7 @@ function pass(y: number) {
 }
 
 const survivor = `<g class="tm-survivor">
-  ${squad(770, 136)}
+  ${tank(770)}
   <g class="tm-impact">${tag(792, 212, 110, '3 ' + de.seconds)}${cross(731, 212)}</g>
 </g>`
 
@@ -127,7 +128,7 @@ export const strikeBoard = board(
   + layer(`<g class="tm-single">${squad(370, 274)}</g>
     <g class="tm-stopped">${shot(790, 345, 370, 274)}${cross(370, 274)}</g>`, [], ['hit', 'miss'])
   + layer(`<g class="tm-advance"><g class="tm-stricken">${wings(500)}</g>${survivor}</g>` + pass(136), [], ['hit'])
-  + layer(`<g class="tm-advance">${wings(500)}${squad(500, 136)}</g>` + pass(274), [], ['miss'])
+  + layer(`<g class="tm-advance">${wings(500)}${tank(500)}</g>` + pass(274), [], ['miss'])
   + layer(shot(790, 345, 320, 274), [2], preview)
   + post(790, 345, 1, true, -171),
   {

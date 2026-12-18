@@ -90,6 +90,7 @@ export const threatsBoard = board(
   + layer(cross(185, 286), [], ['escorting'])
   + layer(`<g opacity=".45">${tank}</g>` + shot(554, 120, 646, 206) + cross(646, 206) + ring(796, 206, 71), [], ['stopped']),
   { truck: pin(185, 51), infantry: pin(347, 51), car: pin(185, 358), tank: pin(646, 333) },
+  { truck: pin(185,118), infantry: pin(347,128), car: pin(185,294), tank: pin(646,206) },
 )
 
 const crews = post(266, 258, 1, true, -90) + post(634, 258, 2, true, -90)

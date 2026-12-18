@@ -1,6 +1,7 @@
 /** @file Guard point spending, targeting and order sequence on the independent tactics boards. */
 
 import { expect, test } from 'vitest'
+import { unit } from '../../src/ui/tutorialBoard'
 import { choose, type Drill } from '../../src/content/tutorialPractice'
 import { airDefense, reserve, strike } from '../../src/content/tutorialTactics'
 import { airDefenseBoard, strikeBoard, reserveBoard } from '../../src/ui/tutorialTactics'
@@ -77,4 +78,10 @@ test('both air crews, each strike marker and the free reserve site have distinct
   expect(currentCluster[1]).toBeLessThan(currentSingle[1])
   expect(projectedCluster[1]).toBeLessThan(projectedSingle[1])
   expect(reserveBoard.pins.gap[1]).toBeLessThan(50)
+})
+
+test('the example of suppression after a direct hit uses a tank throughout', () => {
+  for (const x of [320, 500, 770]) {
+    expect(strikeBoard.svg.includes(unit('tank', x, 136, 0, .6))).toBe(true)
+  }
 })

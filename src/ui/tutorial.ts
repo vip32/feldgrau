@@ -20,7 +20,7 @@ const symbols = ['routes','build','upgrade','wave','coins','command','settings',
 const number = (id: LessonId) => String(lessonIds.indexOf(id) + 1).padStart(2, '0')
 
 function chapters(ids: readonly LessonId[], pending: boolean) {
-  return ids.filter(id => lessons[id]).map(id =>
+  return ids.map(id =>
     `<button data-lesson="${id}" ${pending ? 'disabled' : ''}>
       <b>${number(id)}</b>${icon(symbols[lessonIds.indexOf(id)])}<span>${films[id].title}</span>${icon('right')}
     </button>`).join('')
@@ -89,9 +89,10 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
     find(focus).scrollIntoView({block:'nearest'})
   }
 
-  function watch() {
+  function watch(replay = false) {
+    if (!replay) at = 'start'
     view('film')
-    const {board,drill} = lessons[id]!
+    const {board,drill} = lessons[id]
     const sequence = quick ? `${text.quick} · ${number(id)} / 04` : `${text.single} · ${number(id)}`
     title.textContent = films[id].title
     host.dataset.current = id
@@ -101,19 +102,19 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
         ${quick ? `<button data-skip-lesson>${text.skip}${icon('right')}</button>` : ''}
       </div>
       <div class="course-stage">
-        <div class="tutorial-map" role="group" aria-label="${drill.description}">
+        <div class="tutorial-map" role="group" aria-label="${text.initial} · ${drill.description}">
           ${board.svg}
           <div class="lesson-leader" aria-hidden="true">${number(id)}</div>
           <div class="map-pins"></div>
         </div>
       </div>
       <div class="lesson-strip"></div>`
-    film = reel(host, id, prefs, () => practice('start'))
+    film = reel(host, id, prefs, () => practice(at))
   }
 
   function practice(step: string) {
     stop()
-    const {board,drill} = lessons[id]!
+    const {board,drill} = lessons[id]
     const state = drill.steps[step]
     const map = find('.tutorial-map')
     at = step
@@ -128,7 +129,10 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
       const shortcut = key ? `<kbd>${key}</kbd>` : ''
       const button = `data-practice="${action}" aria-label="${label}" title="${label}" ${key ? `aria-keyshortcuts="${key}"` : ''}`
       if (position) {
-        pins.push(`<button ${button} style="left:${position[0]}%;top:${position[1]}%">${pin ?? label}${shortcut}</button>`)
+        // The badge and the pictured unit activate one native control.
+        const target = board.targets[action]
+        if (target) pins.push(`<label for="course-${action}" aria-hidden="true" style="left:${target[0]}%;top:${target[1]}%"></label>`)
+        pins.push(`<button id="course-${action}" ${button} style="left:${position[0]}%;top:${position[1]}%">${pin ?? label}</button>`)
       } else {
         controls.push(`<button ${button} class="course-primary">${symbol ? icon(symbol) : ''}${label}${shortcut}</button>`)
       }
@@ -143,13 +147,15 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
     const recognition = id === 'objective' || id === 'threats'
     const status = state.result === 'success' ? text.success : state.result ? text.review : recognition ? text.recognition : text.exercise
     const strip = find('.lesson-strip')
-    strip.innerHTML = `<div class="practice-copy">
-      <div class="practice-status">${status}
+    if (!find('[data-prompt]')) {
+      strip.innerHTML = `<div class="practice-copy"><div class="practice-status"></div>
+        <p role="status" data-prompt></p></div><div class="practice-buttons"></div>`
+    }
+    find('.practice-status').innerHTML = `${status}
       ${state.rm != null ? `<b>${icon('coins')}${money(state.rm)}</b>` : ''}
-      ${state.points != null ? `<b>${icon('command')}${points(state.points)}</b>` : ''}</div>
-      <p role="status" data-prompt></p></div>
-      <div class="practice-buttons">${controls.join('')}
-      <button data-film-replay aria-label="${text.replay}" title="${text.replay}">${icon('film')}</button></div>`
+      ${state.points != null ? `<b>${icon('command')}${points(state.points)}</b>` : ''}`
+    find('.practice-buttons').innerHTML = `${controls.join('')}
+      <button data-film-replay aria-label="${text.replay}" title="${text.replay}">${icon('film')}</button>`
     find('[data-prompt]').textContent = state.prompt
     const focus = find('[data-next]') ?? find('[data-retry]') ?? find('[data-practice="launch"]')
       ?? find('.practice-buttons [data-practice]') ?? find('[data-practice]')
@@ -175,7 +181,7 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
   }
 
   function decide(action: string) {
-    const target = choose(lessons[id]!.drill, at, action)
+    const target = choose(lessons[id].drill, at, action)
     if (target !== at) practice(target)
     else find('[data-practice="launch"]')?.focus({preventScroll:true})
   }
@@ -191,8 +197,9 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
       watch()
     } else if ('index' in key) index(true)
     else if ('exit' in key) dialog.close()
-    else if ('filmReplay' in key) watch()
-    else if ('skipFilm' in key || 'retry' in key) practice('start')
+    else if ('filmReplay' in key) watch(true)
+    else if ('skipFilm' in key) practice(at)
+    else if ('retry' in key) practice('start')
     else if ('next' in key || 'skipLesson' in key) next()
     else if (key.practice) decide(key.practice)
   })
@@ -202,11 +209,15 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
     if (event.key === 'Tab') return
     if (event.repeat) return event.preventDefault()
     const key = event.key.toUpperCase()
-    if (key === 'U' || key === 'M' && event.shiftKey) {
+    // Repeated native cancel events can become non-cancelable in a long-lived dialog.
+    if (key === 'ESCAPE' && host.dataset.view !== 'index') {
+      event.preventDefault()
+      index(true)
+    } else if (key === 'U' || key === 'M' && event.shiftKey) {
       event.preventDefault()
       prefs.toggle(key === 'U' ? 'captions' : 'audio')
     } else if (host.dataset.view === 'practice') {
-      const {drill} = lessons[id]!
+      const {drill} = lessons[id]
       if (id === 'strike' && /^ARROW(LEFT|UP|DOWN|RIGHT)$/.test(key) && find('[data-practice="launch"]')) {
         event.preventDefault()
         return decide(at === 'aimCluster' ? 'projectedSingle' : 'projectedCluster')
@@ -223,6 +234,7 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
     event.preventDefault()
     index(true)
   })
+  dialog.addEventListener('submit', close)
   dialog.addEventListener('close', () => { if (!dialog.open) close() })
   return {
     open(options: Access) {

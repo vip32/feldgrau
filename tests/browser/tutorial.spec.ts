@@ -13,6 +13,11 @@ test('a blocked site stays built until retry', async ({page}) => {
   const host = page.locator('#tutorial')
   await expect(host).toHaveAttribute('data-result', 'retry')
   await expect(host).toHaveAttribute('data-rm', '0')
+  await host.locator('[data-film-replay]').click()
+  await host.locator('[data-film-replay]').click()
+  await host.locator('[data-skip-film]').click()
+  await expect(host).toHaveAttribute('data-result', 'retry')
+  await expect(host).toHaveAttribute('data-rm', '0')
   await host.locator('[data-retry]').click()
   await expect(host).toHaveAttribute('data-rm', '250')
   await pick(page, 'build', 'left', 'right', 'confirm')
@@ -38,4 +43,33 @@ test('the illustration stays mounted at the natural cut', async ({page}) => {
   await expect(page.locator('#tutorial')).toHaveAttribute('data-view','practice')
   await expect(map).toHaveAttribute('data-same','yes')
   expect(await map.boundingBox()).toEqual(bounds)
+})
+
+test('Escape restores the index across repeated visits to different lessons', async ({page}) => {
+  await openIndex(page)
+  for (const id of ['placement','objective','upgrades','wave'] as const) {
+    await practice(page,id)
+    await page.keyboard.press('Escape')
+    await expect(page.locator(`[data-lesson="${id}"]`)).toBeFocused({timeout:2000})
+  }
+})
+
+test('the flag and the illustrated scout respond directly and the status region survives', async ({page}) => {
+  await openIndex(page)
+  const host = page.locator('#tutorial')
+  const map = host.locator('.tutorial-map')
+  async function point(x: number, y: number) {
+    const rect = (await map.boundingBox())!
+    await page.mouse.click(rect.x + x * rect.width / 900, rect.y + y * rect.height / 410)
+  }
+  await practice(page,'objective')
+  await host.locator('[role=status]').evaluate(region => region.setAttribute('data-initial','yes'))
+  await point(785,205)
+  await expect(host).toHaveAttribute('data-step','approaches',{timeout:1500})
+  await expect(host.locator('[role=status]')).toHaveAttribute('data-initial','yes')
+  await page.keyboard.press('Escape')
+  await practice(page,'wave')
+  await pick(page,'start','pause','resume')
+  await point(666,157)
+  await expect(host).toHaveAttribute('data-result','success')
 })
