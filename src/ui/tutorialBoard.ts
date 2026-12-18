@@ -1,6 +1,7 @@
 /** @file Original overhead field drawings shared by the projector and the practice table. */
 
-export type Board = { svg: string, pins: Record<string, readonly [number, number]> }
+type Coordinates = Record<string, readonly [number, number]>
+export type Board = { svg: string, pins: Coordinates, targets: Coordinates }
 
 /** Position an HTML button in percentages on the same 900 by 410 sheet as the artwork. */
 export function pin(x: number, y: number): readonly [number, number] {
@@ -84,11 +85,11 @@ const frame = `<g fill="none" stroke="${paper}" opacity=".55">
 </g>`
 
 /** Assemble trusted local drawing fragments for the one mounted board. The host supplies its text alternative. */
-export function board(content: string, pins: Board['pins']): Board {
+export function board(content: string, pins: Coordinates, targets: Coordinates = {}): Board {
   return {
     svg: `<svg viewBox="0 0 900 410" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke-linejoin="round">
       ${definitions}${survey}${content}${frame}</svg>`,
-    pins,
+    pins, targets,
   }
 }
 

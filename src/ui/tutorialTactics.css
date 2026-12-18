@@ -1,0 +1,44 @@
+/* A still diagram is the default. Only a confirmed practice strike runs a single pass. */
+.tutorial-map .tm-single, .tutorial-map .tm-stricken { opacity: 0 }
+.tutorial-map .tm-drop {
+  transform: translate(calc(var(--dx) * .62), calc(var(--dy) * .62));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutorial-map .tm-pass { animation: tm-stop 2s step-end both }
+  .tutorial-map .tm-pass .tm-move { animation: tm-fly 2s linear both }
+  .tutorial-map .tm-drop { animation: tm-fall 1.5s .5s ease-in both }
+  .tutorial-map .tm-late { animation-duration: 1.15s; animation-delay: .85s }
+  .tutorial-map .tm-advance { animation: tm-march 2s linear both }
+  .tutorial-map .tm-stricken { animation: tm-stop 2s step-end both }
+  .tutorial-map .tm-single { animation: tm-march .56s linear both, tm-stop .56s step-end both; --march: -50px }
+  .tutorial-map .tm-stopped { animation: tm-reveal .56s step-end both }
+  .tutorial-map .tm-impact { animation: tm-reveal 2s step-end both }
+  .tutorial-map .tm-survivor { animation: tm-march 3s 2s linear both; --march: -270px }
+}
+
+@keyframes tm-fly {
+  from { transform: translate(var(--dx), var(--dy)) }
+  to { transform: translate(0, 0) }
+}
+
+@keyframes tm-fall {
+  from { transform: translate(var(--dx), var(--dy)); opacity: 0 }
+  8%, 99% { opacity: 1 }
+  to { transform: translate(0, 0); opacity: 0 }
+}
+
+@keyframes tm-march {
+  from { transform: translateX(var(--march, -180px)) }
+  to { transform: translateX(0) }
+}
+
+@keyframes tm-stop {
+  from { opacity: 1 }
+  to { opacity: 0 }
+}
+
+@keyframes tm-reveal {
+  from { opacity: 0 }
+  to { opacity: 1 }
+}
