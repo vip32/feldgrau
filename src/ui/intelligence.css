@@ -39,7 +39,7 @@
 #air-warning button:enabled:hover { background: #b24936; color: #fff }
 #air-warning kbd { display: block; padding: 1px 4px; margin: 0 .45em 0 0; border: 1px solid currentColor; font: inherit }
 #order .composition { flex-wrap: wrap; font: 500 13px/1.35 var(--mono); color: var(--gold) }
-#briefing .wave-list li { padding-inline: 8px; flex-wrap: wrap }
+#briefing .wave-list li { padding-inline: 8px; gap: 10px; flex-wrap: wrap }
 #briefing .wave-list strong { width: 1.6em; text-align: center; color: var(--red) }
 #briefing .composition { font-size: 12px; gap: .4em }
 #briefing .strength { padding: .3em .65em .8em; font-size: 12px }
@@ -68,7 +68,7 @@
   #air-warning button { font-size: 10px; white-space: nowrap }
   #air-warning kbd { padding: 1px 2px; margin-right: .25em }
 }
-@media (max-width: 730px) {
+@media (max-width: 800px) {
   #briefing .composition { font-size: 10px }
   #briefing .wave-list li { padding-inline: 4px; gap: 4px; font-size: 11px }
 }

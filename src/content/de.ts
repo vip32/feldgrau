@@ -233,7 +233,6 @@ export const de = {
   raidConfirmed: 'Stukas im Anflug',
   reinforcements: 'Baue Außenposten auf A–D. Die nächsten Wellen kommen in größeren Gruppen.',
   line: 'Infanterie',
-  foot: 'Inf.',
   runner: 'Späher',
   guard: 'Stoßtrupp',
   counterfire: 'Nur der Bahnhof verliert Betriebspunkte. Die rote Zahl am Posten zeigt die Dauer eines Ausfalls. Schäden am Posten lassen sich über die Fahne beheben.',

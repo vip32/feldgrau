@@ -2,6 +2,7 @@
 
 import { expect, test, type Page } from '@playwright/test'
 import { de } from '../../src/content/de'
+import { preview } from '../../src/content/escalation'
 import { mission } from '../../src/content/mission'
 
 test.use({ reducedMotion: 'reduce' })
@@ -313,6 +314,7 @@ test('the briefing and order plans show the live station, schedule and prices wi
   await expect(funds).toContainText(String(budget.rm))
   await expect(funds).toContainText(String(budget.commandPoints))
   const balances = await funds.textContent()
+  await expect(page.locator('#forecast [data-threat="infantry"] svg')).toBeVisible()
 
   await page.keyboard.press('b')
   const briefing = page.locator('#briefing')
@@ -325,7 +327,16 @@ test('the briefing and order plans show the live station, schedule and prices wi
   for (const [index, wave] of waves.entries()) {
     await expect(rows.nth(index).locator('time')).toHaveText(clockTime(wave.startSeconds))
     await expect(rows.nth(index).locator('span')).toHaveText(wave.count + ' ' + de.groups)
+    const infantry = rows.nth(index).locator('.composition > :first-child')
+    const count = preview(index + 1).infantry
+    await expect(infantry).toHaveText(String(count))
+    await expect(infantry.locator('svg')).toBeVisible()
+    await expect(infantry).toHaveAccessibleName(new RegExp('^' + count + ' × ' + de.line))
   }
+  await expect(rows.last().locator('[data-threat="infantry"]')).toHaveAttribute('title', [de.line, de.runner, de.guard].join(' · '))
+  // The final wave includes every silhouette. Its total should still fit beside the count.
+  const last = rows.last()
+  expect(await last.evaluate(row => row.querySelector('span')!.offsetTop === row.querySelector('time')!.offsetTop)).toBe(true)
   await expect(briefing.locator('#remaining')).toHaveText(station.initial + ' / ' + station.initial)
   await expect(briefing.locator('[data-play="retry"]')).toBeDisabled()
   await page.keyboard.press('2')

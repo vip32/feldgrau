@@ -64,7 +64,7 @@ Pan, change speed or pause to interrupt. Reduced motion and the camera setting b
 
 ## What changes during the ten waves
 
-Times run from mission start. A slot measures scheduled wave strength. Two slots become a truck or car. Four become a tank. The infantry column counts squads on foot at entry. Each truck adds one or two squads later. Hostile flights have their own schedule on the mission clock.
+Times run from mission start. A slot measures scheduled wave strength. Two slots become a truck or car. Four become a tank. The helmet in the briefing and next-wave preview counts infantry squads on foot at entry. Hover over the helmet for the troop types. Each truck adds one or two squads later. Hostile flights have their own schedule on the mission clock.
 
 | Wave | Start | Infantry | Vehicles and hostile flights | What to watch |
 | --- | --- | ---: | --- | --- |

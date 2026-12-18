@@ -414,7 +414,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Plan["Wave and pack data"] --> Forecast["Briefing and next-wave symbols"]
+    Plan["Wave and pack data"] --> Forecast["Helmet, vehicle and flight symbols in the briefing and forecast"]
     Plan --> Clock["Pack tick, seeded shift and slot offset"]
     Clock -->|Up to five seconds early| Preview["Render and sound only"]
     Clock -->|Due now| Enter["Assign live ID and consume slots"]
