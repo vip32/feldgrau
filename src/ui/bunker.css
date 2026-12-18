@@ -178,6 +178,6 @@
 
 /* The projector remains discoverable while the pointer is over other objects. */
 #bunker .room .print [data-object=projector] strong {
-  display: block; opacity: 1; pointer-events: none; font-size: clamp(11px, 1.65vmin, 18px);
+  display: block; opacity: 1; font-size: clamp(11px, 1.65vmin, 18px);
   border-left: 2px solid var(--gold); padding: 3px 7px; color: var(--gold);
 }

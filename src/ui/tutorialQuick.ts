@@ -10,14 +10,16 @@ const attack = 'M326 113H390C507 113 541 205 663 205H745'
 const breach = ['wrongMarker', 'wrongRoad', 'breach']
 
 function plan(damaged: boolean) {
-  return `<g transform="translate(590 26)" class="tm-print">
-    <path d="M0 0H276V87H0Z" fill="#121e1d" stroke="#beac80" stroke-width="2"/>
+  return `<g transform="translate(540 26)" class="tm-print">
+    <path d="M0 0H326V87H0Z" fill="#121e1d" stroke="#beac80" stroke-width="2"/>
     <path d="M15 15L35 8 55 15 75 8V53L55 60 35 53 15 60ZM35 8V53M55 15V60"
       stroke="#eadfbd" stroke-width="3" fill="none"/>
     <text x="92" y="27" fill="#ffd06e">${mapLabels.plan}</text>
     <text x="92" y="58" fill="#fff2ce">${mapLabels.goal}</text>
-    <path d="M15 74H261" stroke="#85413a" stroke-width="9"/>
-    <path d="M15 74H${damaged ? 161 : 261}" stroke="#fff2ce" stroke-width="9" stroke-dasharray="46 4"/>
+    <rect x="268" y="12" width="44" height="44" rx="4" fill="none" stroke="#ffd06e" stroke-width="3"/>
+    <text class="tm-number" x="290" y="47" text-anchor="middle" fill="#ffd06e">${mapLabels.planKey}</text>
+    <path d="M15 74H311" stroke="#85413a" stroke-width="9"/>
+    <path d="M15 74H${damaged ? 191 : 311}" stroke="#fff2ce" stroke-width="9" stroke-dasharray="56 4"/>
   </g>`
 }
 

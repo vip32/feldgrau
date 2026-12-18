@@ -5,6 +5,7 @@ import type { Drill } from './tutorialPractice'
 
 export const mapLabels = {
   plan: de.briefing,
+  planKey: 'B',
   goal: 'Fahne halten',
   normal: 'Normal',
   ap: 'AP',
@@ -13,10 +14,10 @@ export const mapLabels = {
 }
 
 export const objective: Drill = {
-  description: 'Zwei Straßen treffen an der Fahne zusammen. Ein Pfeil und ein Trupp sind auf der oberen Straße zu sehen.',
+  description: `Im Einsatz öffnet ${mapLabels.planKey} den Einsatzplan. Zwei Straßen treffen an der Fahne zusammen. Ein Pfeil und ein Trupp sind auf der oberen Straße zu sehen.`,
   actions: {
-    objective: { label: 'Fahne', pin: 'A' },
-    squad: { label: 'Trupp', pin: 'B' },
+    objective: { label: 'Fahne', pin: '1' },
+    squad: { label: 'Trupp', pin: '2' },
     upper: { label: 'Obere Straße', pin: '1' },
     lower: { label: 'Untere Straße', pin: '2' },
   },

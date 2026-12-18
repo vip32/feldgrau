@@ -2,6 +2,7 @@
 
 import { expect, test } from '@playwright/test'
 import { lessonIds, type LessonId } from '../../src/content/tutorialFilms'
+import { mapLabels } from '../../src/content/tutorialQuick'
 import { activate, openIndex, practice } from './tutorialDriver'
 
 const paths: Record<LessonId, string[]> = {
@@ -23,6 +24,9 @@ for (const [width,height] of [[640,360],[1280,720],[3840,2160]]) {
     await page.emulateMedia({reducedMotion:'reduce'})
     await openIndex(page)
     const host = page.locator('#tutorial')
+    const quick = host.locator('[data-quick]')
+    await expect(quick).toBeFocused()
+    await expect(quick).toHaveCSS('transition-duration','0s')
     await expect(host.locator('[data-lesson]')).toHaveCount(10)
     await page.keyboard.press('u')
     for (const id of lessonIds) {
@@ -63,9 +67,10 @@ test('discovery, focus and film controls work with captions off and no hover', a
   await page.goto('./#yard')
   await page.locator('[data-entry="bunker"]').click()
   const projector = page.locator('[data-object="projector"]')
-  await expect(projector.locator('strong')).toHaveCSS('opacity','1')
-  await expect(projector.locator('strong')).toBeInViewport({ratio:1})
-  await projector.click()
+  const label = projector.locator('strong')
+  await expect(label).toHaveCSS('opacity','1')
+  await expect(label).toBeInViewport({ratio:1})
+  await label.click({position:{x:12,y:10}})
   await page.keyboard.press('u')
   const host = page.locator('#tutorial')
   await page.keyboard.down('Enter')
@@ -76,6 +81,7 @@ test('discovery, focus and film controls work with captions off and no hover', a
   await host.locator('[data-film-transcript] summary').click()
   await expect(host.locator('[data-film-transcript] p').last()).toBeInViewport({ratio:1})
   await host.locator('[data-skip-film]').click()
+  await expect(host.locator('.tutorial-map svg').getByText(mapLabels.planKey,{exact:true}).filter({visible:true})).toBeInViewport({ratio:1})
   await expect(host.locator('[data-prompt]')).toBeInViewport({ratio:1})
   await page.locator('#bunker dialog form button').click()
   await expect(projector).toBeFocused()

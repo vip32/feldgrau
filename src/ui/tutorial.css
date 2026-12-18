@@ -43,7 +43,7 @@
   padding-bottom: .48em; letter-spacing: .12em; border-bottom: 2px solid;
 }
 #bunker #tutorial .course-pages button {
-  transition: background-color .15s; height: auto; text-align: left; letter-spacing: .03em;
+  height: auto; text-align: left; letter-spacing: .03em;
   font-size: 1.18em; color: inherit; border: none; border-bottom: 1px dashed #37270369;
   display: grid; grid-template-columns: auto auto 1fr auto; gap: .75em; padding-inline: .5em;
 }
