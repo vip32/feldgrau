@@ -65,7 +65,7 @@ The fixed elevated illustration keeps the lamp, table and nine brass markers in 
 | 5 | Telephone | Request supplies through the station order sheet. An unanswered radio call takes priority. |
 | 6 | Desk lamp | Open the shared settings, including the red route switch. |
 | 7 | Letter tray | Read the station master's first letter, then the outcome letter and report after the mission. |
-| 8 | Projector | Return to the title for the film, load the checkpoint or confirm a fresh start. |
+| 8 | Projector | Show instruction and replay in the room without hover. Open [quick start or one of ten lessons](tutorial-review.md). Keep title, load and confirmed restart in a separate row. |
 | 9 | Miniature stand | Inspect the ten unit types. The German crew has one silhouette across its three examples. New discoveries place a miniature on the stand. |
 
 Only the current station is selectable. The wider campaign, additional archives and persistent correspondence remain proposals. The map is a stylized chapter selection screen. Its borders and geography are illustrative.

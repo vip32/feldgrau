@@ -8,6 +8,7 @@
 
 | Question | Where to start |
 | --- | --- |
+| How does practice stay separate from my game? | [Projector lessons](#projector-lessons) |
 | Which code owns each part of the demo? | [Runtime map](#runtime-map) |
 | What sets the timetable, costs and reasons for defeat? | [Mission briefing](#mission-briefing) |
 | What happens between opening the page and seeing the train? | [Startup](#startup), [Chapter entry](#chapter-entry) and [Building the yard](#building-the-yard) |
@@ -75,7 +76,7 @@ flowchart TD
 | --- | --- |
 | [Yard content](../src/content/yard.ts) | Defines the ordered `sites` array, track offsets and yard extent. Each site has an ID, X/Z position, width, depth and height. The renderer and interface refer to the same objects. |
 | [Opening](../src/ui/opening.ts) | Owns title input, the film clock, captions and the introductory sound mix. Shares preferences with controls and returns the destination and screening state. |
-| [Command room](../src/ui/bunker.ts) | Maps eight buttons and the chapter selector to the existing dialogs, the session preview, field post and navigation. [CSS](../src/ui/bunker.css) aligns controls to the two illustrations. |
+| [Command room](../src/ui/bunker.ts) | Maps nine object buttons and the chapter selector to the existing dialogs, the session preview, field post and navigation. [CSS](../src/ui/bunker.css) aligns controls to the two illustrations. |
 | [Chapter file](../src/ui/dossier.ts) | Renders one native dialog from story text, the mission timetable and yard geometry. Opening it during play leaves the underlying briefing open. |
 | [Controls](../src/ui/controls.ts) | Hold the view, viewport size, selection, hover, drag and pending turn. Schedule frames and track weather time, pause state, target lighting and fade progress. Hold the pass origin, mute and caption choices. The workshop starts selected. |
 | [Selection logic](../src/simulation/selection.ts) | `adjacentSite` computes the next or previous site, wrapping at either end. It stores no state. With no selection, moving forward chooses the first site and moving back chooses the last. |
@@ -89,7 +90,8 @@ flowchart TD
 | [Run](../src/simulation/run.ts) | Owns one seed, mission tick, posts, action times, active groups, wave counts, points, money, booking, crew reply, arrival, carriage and outcome. Contains no DOM or Babylon.js calls. |
 | [Session](../src/simulation/session.ts) | Accumulates wall time, reserves paused orders, records accepted commands and constructs or restores the last checkpoint. |
 | [Mission controls](../src/ui/play.ts) | Bind a session to the scheduler, browser storage and dialogs. Update [HUD elements](../src/ui/mission.ts), [order sheets](../src/ui/orders.ts) and [markers](../src/ui/markers.ts) from current or projected state. |
-| [Story screens](../src/ui/story.ts) | Derive the tutorial, radio answers, assignment, journal and letter from the run. A tentative carriage selection lives only in the open dialog. |
+| [Projector](../src/ui/tutorial.ts) | Owns one transient visit with independent films, exercises and replay navigation. |
+| [Story screens](../src/ui/story.ts) | Derive the mission hints, radio answers, assignment, journal and letter from the run. A tentative carriage selection lives only in the open dialog. |
 | [Playback](../src/ui/playback.ts) | Detects crossed milestones. Owns the subtitle timer, speech channel and final shot. A replacement run resets playback. |
 | [Platform](../src/presentation/platform.ts) | Projects committed story state onto the workshop lights, door signs, archive cases, passengers and carriage. |
 | [Combat](../src/simulation/combat.ts) and [rules](../src/simulation/rules.ts) | Resolve movement, player orders, automatic attacks, interruptions and removals. Store short-lived records on the run. |
@@ -199,6 +201,49 @@ flowchart TD
 The [nine objects](art-direction.md#command-bunker) and map pin are native buttons. The [room](prototype/bunker.jpg) and [map](prototype/campaign.jpg) each use a fixed-aspect print with percentage coordinates. Tab follows the digits in the room. A native modal or settings popover takes input priority. Closing the map restores focus to the table. The telephone reuses the order sheet, including reservations while paused. The wall map reads projected balances. The tray uses the same [letter selection](../src/ui/story.ts) as the final report, with a separate opening letter while the outcome is unknown. A projector restart reaches setup only after explicit confirmation. No campaign state is written.
 
 [Panel](../src/ui/panel.ts) reads `feldgrau.settings.routes` separately from the checkpoint. Only `off` disables the red paths. A missing or unreadable value defaults to visible and a failed write preserves the current choice for this page. The viewer attribute hides the approach layer and the red lines on the minimap, dossier and order plans. The gate, warnings, units and selection markers remain. Compact mode still suppresses the yard arrows independently. No path, travel time or station rule changes.
+
+### Projector lessons
+
+The [bunker](../src/ui/bunker.ts) passes three facts to the [projector](../src/ui/tutorial.ts) when object 8 opens. A pending radio choice locks instruction, a finished run changes where quick start ends, and a valid checkpoint exposes the load button. The title, load and confirmed restart buttons still belong to the bunker. The lessons receive no session or command dispatcher.
+
+```mermaid
+flowchart TD
+    Room["Bunker · 8"] --> Index["Index and replay controls"]
+    Index -->|Quick start or chapter| Film["One numbered film"]
+    Film -->|15 seconds or skip film| Table["Same SVG, practice controls"]
+    Table -->|Replay film, retain step| Film
+    Table -->|Retry or repeat| Table
+    Table -->|Single lesson| Index
+    Table -->|Quick start| Next{"More core lessons?"}
+    Film -->|Skip whole lesson| Next
+    Table -->|Skip whole lesson| Next
+    Next -->|Yes| Film
+    Next -->|Finished mission| Index
+    Next -->|Course complete| Choice["More lessons, room or mission"]
+    Choice --> Index
+    Choice --> Room
+    Choice -->|Enter explicitly| Entry["Bunker entry and deployment checks"]
+    Index -->|Existing actions| Replay["Title, load or confirm restart"]
+```
+
+The [catalogue](../src/content/tutorialFilms.ts) defines the sequence and the three lines per chapter. The [registry](../src/ui/tutorialLessons.ts) pairs each ID with an [overhead drawing](../src/ui/tutorialBoard.ts) and [scripted steps](../src/content/tutorialPractice.ts). An allowed action selects a step with an instruction, available choices and optional balances. For example, both sites in 02 lead to a staffed post and zero remaining practice money. Only one has a clear shot. Retry returns to that chapter's initial step. Film replay returns to the interrupted step. Leaving discards the exercise.
+
+```mermaid
+flowchart LR
+    Prefs["Game sound, captions and motion preferences"] --> Reel
+    Reel["Lesson clock in milliseconds"] --> Frame["Five-second beat and progress"]
+    Frame --> Art["SVG layers and current caption"]
+    Reel -->|Audible| Sound["Abortable fetch and decode"]
+    Sound -->|Current offset in seconds| Device["Voice and projector on game audio device"]
+    Reel -->|Cut or skip| Stop["Cancel frame and stop both sources"]
+    Stop --> Drill["Local step and balances"]
+    Buttons["Pointer or keyboard"] --> Drill
+    Drill -->|Step, pins and status| Art
+```
+
+[Playback](../src/ui/tutorialReel.ts) uses elapsed time excluding pauses. Hiding the tab pauses until explicit resume. [Reduced motion](../src/presentation/tutorialFilm.ts) holds each beat's final pose. The [sound adapter](../src/presentation/tutorialSound.ts) aborts fetches and checks the signal again after decoding. A stale decode cannot start a second voice. Muting stops both sources. Unmuting rejoins the current line. The transcript and all decisions remain available without audio. See [production and credits](voices.md#bunker-tutorial).
+
+A single SVG stays in place at the cut. Native buttons use the same 900 × 410 coordinates, with labels covering units offset from their badges. The decision waits without a running game loop. The strike uses a finite [CSS sequence](../src/ui/tutorialTactics.css), or a still result for reduced motion. The existing modal keeps focus and intercepts lesson shortcuts. Escape returns to the caller in the index, then the projector. The game scheduler remains suspended throughout.
 
 ## Building the yard
 
@@ -833,7 +878,8 @@ flowchart TD
 | [Yard remains](../tests/unit/yardDebris.test.ts) and [last minute](../tests/unit/countdown.test.ts) | Bounded scenery history, restart, voice priority, timing and steam pulses. |
 | [Wave camera](../tests/unit/waveShot.test.ts), [mixer](../tests/unit/battleSound.test.ts) and [browser checks](../tests/browser/mission.spec.ts) | Final defeats, breaches, camera return, sound spacing, live hiding, paused settings, crew recovery and exit skip. | Comfort, vocal timbre and the balance between the whistle and aircraft. |
 | [Shot](../tests/unit/openingShot.test.ts) and [audio](../tests/unit/openingSound.test.ts) | Braking and framing at the crossing, a missing audio device, gain changes and release of all three voices. | Speaker balance and perceived pacing. |
-| [Command room checks](../tests/browser/bunker.spec.ts) | Eight object shortcuts, map and card, booking, optional routes, checkpoint protection, blocked storage and reset. The [mission tests](../tests/browser/mission.spec.ts) also cover a menu visit mid-wave and the outcome letter after loss. | Object recognition and legibility across screens. |
+| [Projector checks](tutorial-review.md#checks-on-18-december-2026) | Traverse each lesson, compare mission snapshots and recorder output, decode the voice tracks and check decision layouts at three sizes. |
+| [Command room checks](../tests/browser/bunker.spec.ts) | Object shortcuts, map and card, booking, optional routes, checkpoint protection, blocked storage and reset. The [mission tests](../tests/browser/mission.spec.ts) also cover a menu visit mid-wave and the outcome letter after loss. | Object recognition and legibility across screens. |
 | [Opening paths](../tests/browser/opening.spec.ts) | Both cues across a simulated 9.1-second frame gap, skip and direct entry, media choices, reduced motion, dossier return, preserved booking, invalid slot and confirmed reset. | First-time player comprehension. |
 | [Flight tests](../tests/unit/flight.test.ts) | Replay framing, stereo direction, duration and resolution caps. | Listening quality and aircraft contrast. |
 | [Mission tests](../tests/unit/mission.test.ts) | Schedule validation, starting affordability, invalid values, defeat at the threshold and a simultaneous breach and departure. | Balance after more players try the exercise. |

@@ -68,4 +68,4 @@ npm run build && npm run test:browser -- tutorialVoices
 
 The [generator](../tools/tutorial-voices.mjs) verifies both SHA-256 digests, synthesizes each line separately at length scale 0.98 with 80 ms between sentences, then applies the [unit film filters](#unit-introductions). If a take exceeds 4.3 seconds, shorten its script and run the generator again. Only the MP3 files ship. Building the game and running the [browser audio check](../tests/browser/tutorialVoices.spec.ts) need no synthesis tools.
 
-FFprobe reported mono 64 kbps MP3 at 22,050 Hz and 15.024 seconds including padding for all ten films. FFmpeg decoded speech in all thirty windows with quiet tails and no clipping. A German listener still needs to check pronunciation and delivery and compare the voice with the projector on laptop speakers.
+FFprobe reported mono 64 kbps MP3 at 22,050 Hz and 15.024 seconds including padding for all ten films. FFmpeg decoded speech in all thirty windows with quiet tails and no clipping. The [listening check](tutorial-review.md#german-listening-check) remains open for pronunciation, delivery and the projector balance on laptop speakers.

@@ -37,6 +37,12 @@ For task 4.1 on 12 December 2026, the project's original generated [bunker study
 
 [Room](../prototype/bunker.jpg), [campaign map](../prototype/campaign.jpg), [Continue](../prototype/continue.jpg) and [settings](../prototype/yard-settings.jpg) are 1280 × 720 Chromium captures of the running game. The updated title and dossier captures above show the new entry controls. The lamp and dust effects, chapter focus, German labels and button actions come from the interface.
 
+### Projector drawings · 18 December 2026
+
+The [field drawing library](../../src/ui/tutorialBoard.ts) and [placement study](../../src/ui/tutorialPlacement.ts) use original SVG paths and the game's own control symbols. The [core exercises](../../src/ui/tutorialQuick.ts), [support lessons](../../src/ui/tutorialSupport.ts) and [air and reserve boards](../../src/ui/tutorialTactics.ts) follow the [approved treatment](../superpowers/specs/2026-12-18-bunker-tutorial-design.md). The drawings move from a monochrome reel to a green light table, retaining their overhead geometry. Roads, units, range and movement illustrate individual decisions. They are schematic and have no geographical scale or historical markings. The earlier room capture predates the new projector label.
+
+The [separate review sketch](tutorial-transfer.svg) is an original English-language diagram for the [first-time player check](../tutorial-review.md#first-time-player-check). It changes the road and obstacle to test understanding outside the game.
+
 ## Over the yard and the river
 
 | [06b · Radio message](06b-radio.png) | [12 · Western Campaign](12-river-valley.png) |

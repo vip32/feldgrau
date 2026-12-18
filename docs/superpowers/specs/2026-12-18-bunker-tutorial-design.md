@@ -1,6 +1,6 @@
 # General tutorial in the command bunker
 
-**18 December 2026 · Design approved · [Implementation plan for review](../plans/2026-12-18-bunker-tutorial.md)**
+**18 December 2026 · Design approved · [Implementation record](../plans/2026-12-18-bunker-tutorial.md)**
 
 [Roadmap](../../roadmap.md#current-position) · [Current bunker](../../architecture.md#command-room-and-route-settings) · [Technical design](../../technical-design.md) · [Voice production](../../voices.md#unit-introductions)
 

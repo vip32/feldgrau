@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="376" viewBox="0 0 760 376" role="img" aria-labelledby="title description">
+  <title id="title">Practice review · Two sites and a bend in the road</title>
+  <desc id="description">A squad is on a curved road north of A and B. The dashed circles show each site's reach. A wall stands northeast of the midpoint between the two sites.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#dedaca" stroke-width="1"/>
+    </pattern>
+    <pattern id="bricks" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#343a32"/>
+      <path d="M0 0H16M0 8H16M4 0V8M12 8V16" stroke="#fbf8ee" stroke-width="1.5"/>
+    </pattern>
+    <path id="road" d="M-25 210Q95 204 165 136T311 108Q380 132 443 104T592 67L788 109" fill="none"/>
+  </defs>
+  <rect width="760" height="376" fill="#fcfaf1"/>
+  <rect width="760" height="376" fill="url(#grid)"/>
+  <use href="#road" stroke="#867e69" stroke-width="42"/>
+  <use href="#road" stroke="#e1d8bd" stroke-width="38"/>
+  <use href="#road" stroke="#867e69" stroke-width="2" stroke-dasharray="14 12"/>
+  <g stroke="#3b6253" fill="none" stroke-width="2.5" stroke-dasharray="7 6">
+    <circle cx="180" cy="298" r="290"/>
+    <circle cx="580" cy="298" r="290"/>
+  </g>
+  <rect x="441" y="200" width="98" height="20" transform="rotate(-48 490 210)" fill="url(#bricks)" stroke="#252820" stroke-width="2"/>
+  <g fill="#8b3328" stroke="#fff9ed" stroke-width="2">
+    <path d="M358 103l17 14-17 14-17-14Z"/>
+    <path d="M381 107l17 14-17 14-17-14Z"/>
+    <path d="M404 102l17 14-17 14-17-14Z"/>
+  </g>
+  <g fill="#223f35">
+    <circle cx="180" cy="298" r="26"/>
+    <circle cx="580" cy="298" r="26"/>
+  </g>
+  <g font-family="sans-serif" text-anchor="middle" font-weight="bold">
+    <g fill="#fff" font-size="26">
+      <text x="180" y="307">A</text>
+      <text x="580" y="307">B</text>
+    </g>
+    <g fill="#282d24" font-size="17">
+      <text x="380" y="52">Squad</text>
+      <text x="536" y="234">Wall</text>
+      <text x="380" y="336">Dashed line</text>
+      <text x="380" y="356">= maximum range</text>
+    </g>
+  </g>
+  <rect x="2" y="2" width="756" height="372" fill="none" stroke="#314d40" stroke-width="3"/>
+</svg>

@@ -10,7 +10,11 @@
 
 **Spec** — [Approved general tutorial design](../specs/2026-12-18-bunker-tutorial-design.md) · [Decision 69](../../decisions.md#agreed-direction) · [Roadmap](../../roadmap.md#current-position)
 
-**18 December 2026 · Plan for review · 0 of 10 tasks implemented**
+**18 December 2026 · Approved and implemented · [Human review pending](../../tutorial-review.md#first-time-player-check)**
+
+The ten lessons are available from projector 8. The checkboxes record verified outcomes. Commit titles and intermediate checks below describe the intended sequence. The shared controller for tasks 3, 4 and 8 landed together so a single component owns the transition from film to practice. Task 7 ran in parallel with the drawings. The [review guide](../../tutorial-review.md) covers direct access, replay, the separate placement sketch and repeatable checks.
+
+Review found three details worth preserving. Film replay keeps an interrupted exercise, including spent funds. The player can click the illustrated units as well as their offset badges. A tank demonstrates suppression in 09 because a direct bomb hit would destroy an infantry squad under the current rules.
 
 ## Global Constraints
 
@@ -63,7 +67,7 @@ For each commit, update the checked steps, [progress log](../../roadmap.md#how-t
 
 **Interfaces** — Export the ordered tuple `lessonIds`, `type LessonId = typeof lessonIds[number]`, `films: Record<LessonId, { title: string, beats: readonly [string, string, string] }>` and `filmMs = 15000` from the dependency-free content file. Export `filmFrame(ms: number, reduced: boolean): { beat: 0 | 1 | 2, progress: number } | null` from presentation.
 
-- [ ] **1.1** Write the catalogue and cut tests. Assert three nonempty lines per title and a stable order.
+- [x] **1.1** Write the catalogue and cut tests. Assert three nonempty lines per title and a stable order.
 
 ```ts
 test('the ten films share a fifteen-second clock', () => {
@@ -76,11 +80,11 @@ test('the ten films share a fifteen-second clock', () => {
 })
 ```
 
-- [ ] **1.2** Run `npx vitest run tests/unit/tutorialFilm.test.ts`. Expect missing modules.
-- [ ] **1.3** Write the ten original German introductions from the [lesson table](../specs/2026-12-18-bunker-tutorial-design.md#lesson-content). Pose the problem without giving away the choice. Use the same lines as transcript and captions.
-- [ ] **1.4** Implement three five-second beats. Include the numbered leader inside the first beat. Progress runs from zero to one within a beat. Reduced motion holds each final pose. Return null at the cut.
-- [ ] **1.5** Repeat 1.2 and run `npm run build`. Expect green tests and a clean strict build.
-- [ ] **1.6** Commit with `git commit -m "Define the general course and shared film timing"`.
+- [x] **1.2** Run `npx vitest run tests/unit/tutorialFilm.test.ts`. Expect missing modules.
+- [x] **1.3** Write the ten original German introductions from the [lesson table](../specs/2026-12-18-bunker-tutorial-design.md#lesson-content). Pose the problem without giving away the choice. Use the same lines as transcript and captions.
+- [x] **1.4** Implement three five-second beats. Include the numbered leader inside the first beat. Progress runs from zero to one within a beat. Reduced motion holds each final pose. Return null at the cut.
+- [x] **1.5** Repeat 1.2 and run `npm run build`. Expect green tests and a clean strict build.
+- [x] **1.6** Commit with `git commit -m "Define the general course and shared film timing"`.
 
 ### Task 2 — Prove line of sight with two legal purchases
 
@@ -88,7 +92,7 @@ test('the ten films share a fifteen-second clock', () => {
 
 **Interfaces** — The practice module exports `Drill`, `Step` and `choose(drill: Drill, at: string, action: string): string` returning the next step ID. A drill has `description: string`, `actions: Record<string,{label:string,key?:string}>` and `steps: Record<string, Step>` starting at `start`. A step has `prompt: string`, `next: Record<string,string>` mapping action to step, optional `rm`, `points` and `post` numbers and optional `result: 'success' | 'retry'`. The board module exports `Board = { svg: string, pins: Record<string, readonly [number, number]> }` with percentage coordinates by action ID. Export `placement: Drill` and `placementBoard: Board` from the corresponding group files.
 
-- [ ] **2.1** Test preview, switching, confirmation, repeated input and reset. Verify both sites have distinct pins.
+- [x] **2.1** Test preview, switching, confirmation, repeated input and reset. Verify both sites have distinct pins.
 
 ```ts
 test.each([['left',1,'retry'],['right',2,'success']] as const)('buy %s once', (side,post,result) => {
@@ -102,11 +106,11 @@ test.each([['left',1,'retry'],['right',2,'success']] as const)('buy %s once', (s
 })
 ```
 
-- [ ] **2.2** Run `npx vitest run tests/unit/tutorialPlacement.test.ts`. Expect missing practice definitions.
-- [ ] **2.3** Implement immutable lookup. Ignore unavailable actions. Build opens a two-site preview. Switching is free. Confirm debits 250 practice RM exactly once. Keep the crew in either outcome. Retry re-enters `start`. Reuse the same road, symbols and legend in 03–04 with fresh starting conditions. Use existing [labels](../../../src/content/de.ts) and distinguish occupation from construction.
-- [ ] **2.4** Draw the road, neutral objective, approaching squad, equal reach arcs, two numbered positions and wall on a common SVG viewBox. Expose layers for the beat and step names. Show a clipped dashed line and cross for blocked sight, a tracer only for clear fire. Reserve explanatory text and controls for HTML.
-- [ ] **2.5** Repeat 2.2, then `npm run build`. Expect both purchases to pass with no live session.
-- [ ] **2.6** Commit with `git commit -m "Model two practice sites and illustrate blocked fire"`.
+- [x] **2.2** Run `npx vitest run tests/unit/tutorialPlacement.test.ts`. Expect missing practice definitions.
+- [x] **2.3** Implement immutable lookup. Ignore unavailable actions. Build opens a two-site preview. Switching is free. Confirm debits 250 practice RM exactly once. Keep the crew in either outcome. Retry re-enters `start`. Reuse the same road, symbols and legend in 03–04 with fresh starting conditions. Use existing [labels](../../../src/content/de.ts) and distinguish occupation from construction.
+- [x] **2.4** Draw the road, neutral objective, approaching squad, equal reach arcs, two numbered positions and wall on a common SVG viewBox. Expose layers for the beat and step names. Show a clipped dashed line and cross for blocked sight, a tracer only for clear fire. Reserve explanatory text and controls for HTML.
+- [x] **2.5** Repeat 2.2, then `npm run build`. Expect both purchases to pass with no live session.
+- [x] **2.6** Commit with `git commit -m "Model two practice sites and illustrate blocked fire"`.
 
 ### Task 3 — Make lesson 02 playable at projector 8
 
@@ -114,7 +118,7 @@ test.each([['left',1,'retry'],['right',2,'success']] as const)('buy %s once', (s
 
 **Interfaces** — Register `lessons: Partial<Record<LessonId,{drill:Drill,board:Board}>>` in `tutorialLessons.ts`, initially placement only. Export `tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs)` returning `{open(access: {pending:boolean, finished:boolean}): void, settings(): void, close(): void}`. Export `TutorialPrefs` from `tutorial.ts` and append `prefs` to `bunker`. Its `read()` returns `{audible:boolean, subtitles:boolean, reducedMotion:boolean, device?:AudioContext}` and `toggle(key:'audio'|'captions'): void` delegates to controls.
 
-- [ ] **3.1** In the driver export `openIndex(page: Page): Promise<void>` (`./#yard` → `[data-entry="bunker"]` → **8**), `practice(page: Page, id: LessonId): Promise<void>` (from index, select then skip film) and `pick(page: Page, ...actions: string[]): Promise<void>` (click enabled `[data-practice]` values). Test both purchases, free reselection, repeat, exit and reopen.
+- [x] **3.1** In the driver export `openIndex(page: Page): Promise<void>` (`./#yard` → `[data-entry="bunker"]` → **8**), `practice(page: Page, id: LessonId): Promise<void>` (from index, select then skip film) and `pick(page: Page, ...actions: string[]): Promise<void>` (click enabled `[data-practice]` values). Test both purchases, free reselection, repeat, exit and reopen.
 
 ```ts
 test('a blocked site stays built until retry', async ({page}) => {
@@ -135,13 +139,13 @@ test('a blocked site stays built until retry', async ({page}) => {
 })
 ```
 
-- [ ] **3.2** Run `npm run build && npm run test:browser -- tutorial.spec.ts`. Expect no lesson selector yet.
-- [ ] **3.3** Keep nine targets. Show tutorial and replay in the projector's label and accessible name even on narrow screens without hover. In [bunker.ts](../../../src/ui/bunker.ts) mount `#tutorial` in the shared record with a separate replay section. Show the modal once. Focus the first lesson or quick start. Preserve title, conditional load and confirmed restart. Reserve `data-room` for actual room actions. With pending radio keep replay accessible, explain the wait and block lesson entry.
-- [ ] **3.4** Render registered entries, one active lesson, back, close, pause, resume, replay, transcript and `[data-skip-film]`. Hide replay actions inside lessons. Drive `filmFrame` with a scoped animation frame and elapsed `performance.now()` excluding pauses. Freeze on hide until manual resume. End or skip at the first practice step. No running loop while waiting for input.
-- [ ] **3.5** Mount one SVG per lesson and update beat, progress and step in place. Reuse [control icons](../../../src/ui/icons.ts) with the matching names and shortcuts. Fade the monochrome reel into a dark green grid with ivory lines, gold choices and red threats. Align native buttons to pins. Show the prompt, budget and feedback in text. Retry restores the drill. Respect reduced motion. Keep the whole exercise silent at this milestone. Mark the table as practice and describe each result in one sentence. Leave success visible with repeat and return actions.
-- [ ] **3.6** Handle keyboard input inside the dialog before lobby routing. Consume only active shortcuts, ignore repeats, preserve Tab and native activation. Block yard and bunker shortcuts including **F2** and digits inside lessons. Intercept native dialog cancel during a lesson. First Escape restores index scroll and caller focus, second restores the projector. Remove handlers and cancel frames on every exit including form close, replay, room hide and rapid reopen. Guard late close events by visit identity.
-- [ ] **3.7** Run `npm run build && npm run test:browser -- tutorial.spec.ts bunker.spec.ts`. Expect one unchanged SVG across the automatic cut, a frozen beat on pause and no second activation from held Enter, Space or Escape. Send **F2** and **8** during practice and verify the same step remains. Close and reopen immediately, checking focus and both placements at 640 × 360.
-- [ ] **3.8** Commit with `git commit -m "Open a silent placement exercise on the bunker projector"`.
+- [x] **3.2** Run `npm run build && npm run test:browser -- tutorial.spec.ts`. Expect no lesson selector yet.
+- [x] **3.3** Keep nine targets. Show tutorial and replay in the projector's label and accessible name even on narrow screens without hover. In [bunker.ts](../../../src/ui/bunker.ts) mount `#tutorial` in the shared record with a separate replay section. Show the modal once. Focus the first lesson or quick start. Preserve title, conditional load and confirmed restart. Reserve `data-room` for actual room actions. With pending radio keep replay accessible, explain the wait and block lesson entry.
+- [x] **3.4** Render registered entries, one active lesson, back, close, pause, resume, replay, transcript and `[data-skip-film]`. Hide replay actions inside lessons. Drive `filmFrame` with a scoped animation frame and elapsed `performance.now()` excluding pauses. Freeze on hide until manual resume. End or skip at the first practice step. No running loop while waiting for input.
+- [x] **3.5** Mount one SVG per lesson and update beat, progress and step in place. Reuse [control icons](../../../src/ui/icons.ts) with the matching names and shortcuts. Fade the monochrome reel into a dark green grid with ivory lines, gold choices and red threats. Align native buttons to pins. Show the prompt, budget and feedback in text. Retry restores the drill. Respect reduced motion. Keep the whole exercise silent at this milestone. Mark the table as practice and describe each result in one sentence. Leave success visible with repeat and return actions.
+- [x] **3.6** Handle keyboard input inside the dialog before lobby routing. Consume only active shortcuts, ignore repeats, preserve Tab and native activation. Block yard and bunker shortcuts including **F2** and digits inside lessons. Intercept native dialog cancel during a lesson. First Escape restores index scroll and caller focus, second restores the projector. Remove handlers and cancel frames on every exit including form close, replay, room hide and rapid reopen. Guard late close events by visit identity.
+- [x] **3.7** Run `npm run build && npm run test:browser -- tutorial.spec.ts bunker.spec.ts`. Expect one unchanged SVG across the automatic cut, a frozen beat on pause and no second activation from held Enter, Space or Escape. Send **F2** and **8** during practice and verify the same step remains. Close and reopen immediately, checking focus and both placements at 640 × 360.
+- [x] **3.8** Commit with `git commit -m "Open a silent placement exercise on the bunker projector"`.
 
 ### Task 4 — Complete the four-part quick start
 
@@ -149,7 +153,7 @@ test('a blocked site stays built until retry', async ({page}) => {
 
 **Interfaces** — Export `objective`, `upgrades`, `wave` drills and matching `objectiveBoard`, `upgradesBoard`, `waveBoard`. The controller owns `path: 'quick' | 'single'`. Add `[data-quick]`, `[data-next]`, `[data-skip-lesson]` and `[data-enter-mission]`. Keep `[data-lesson]` for index entries only.
 
-- [ ] **4.1** Test skipping a film versus skipping a whole lesson. Exercise direct entry to 04 separately. Assert a locked AP purchase is inert, a blocked click preserves the burst and repeated keys do nothing.
+- [x] **4.1** Test skipping a film versus skipping a whole lesson. Exercise direct entry to 04 separately. Assert a locked AP purchase is inert, a blocked click preserves the burst and repeated keys do nothing.
 
 ```ts
 test('quick start ends before deployment', async ({page}) => {
@@ -166,13 +170,13 @@ test('quick start ends before deployment', async ({page}) => {
 })
 ```
 
-- [ ] **4.2** Run `npx vitest run tests/unit/tutorialQuick.test.ts` and `npm run build && npm run test:browser -- tutorialQuick`. Expect missing drills and quick entry.
-- [ ] **4.3** Implement 01 as recognition. Identify the defended marker, then one of two roads. Trace the approach and show a breach. Reuse 02 unchanged.
-- [ ] **4.4** For 03 seed one staffed post and 200 practice RM. **X** → select → rapid fire → reopen **X** → select → AP. Debit 100 each. Show double cadence, ordinary infantry and truck hits and automatic AP against tanks and command cars. Mirror the [upgrade sheet](../../../src/ui/orders.ts) and close it after each purchase.
-- [ ] **4.5** For 04 use **V** three times to start, pause and resume. Show automatic fire and hold the final decision. Click the reachable leader or press **I**. Both yield the same free burst, five-second cooldown and defended objective.
-- [ ] **4.6** Group the index into 01–04 and 05–10. Add four-step progress and separate replay, retry, skip and continue controls. After 04 show more lessons, room and explicit entry via `data-room="yard"` on the same button as `data-enter-mission`. This calls the existing `enterYard → prepare('yard')` path. For finished runs return to the replay choices. Direct lessons return to their own index entry. No auto-start or stored completion.
-- [ ] **4.7** Repeat 4.2 with `deployment.spec.ts` added. Expect all green. Complete the four exercises by keyboard and verify no deployment until entry.
-- [ ] **4.8** Commit with `git commit -m "Teach the opening decisions in four linked lessons"`.
+- [x] **4.2** Run `npx vitest run tests/unit/tutorialQuick.test.ts` and `npm run build && npm run test:browser -- tutorialQuick`. Expect missing drills and quick entry.
+- [x] **4.3** Implement 01 as recognition. Identify the defended marker, then one of two roads. Trace the approach and show a breach. Reuse 02 unchanged.
+- [x] **4.4** For 03 seed one staffed post and 200 practice RM. **X** → select → rapid fire → reopen **X** → select → AP. Debit 100 each. Show double cadence, ordinary infantry and truck hits and automatic AP against tanks and command cars. Mirror the [upgrade sheet](../../../src/ui/orders.ts) and close it after each purchase.
+- [x] **4.5** For 04 use **V** three times to start, pause and resume. Show automatic fire and hold the final decision. Click the reachable leader or press **I**. Both yield the same free burst, five-second cooldown and defended objective.
+- [x] **4.6** Group the index into 01–04 and 05–10. Add four-step progress and separate replay, retry, skip and continue controls. After 04 show more lessons, room and explicit entry via `data-room="yard"` on the same button as `data-enter-mission`. This calls the existing `enterYard → prepare('yard')` path. For finished runs return to the replay choices. Direct lessons return to their own index entry. No auto-start or stored completion.
+- [x] **4.7** Repeat 4.2 with `deployment.spec.ts` added. Expect all green. Complete the four exercises by keyboard and verify no deployment until entry.
+- [x] **4.8** Commit with `git commit -m "Teach the opening decisions in four linked lessons"`.
 
 ### Task 5 — Teach resources, threats and repairs
 
@@ -180,7 +184,7 @@ test('quick start ends before deployment', async ({page}) => {
 
 **Interfaces** — Export `supply`, `threats`, `repair` and their `Board` counterparts using task 2's types. In the unit suite add a local `follow(d: Drill, ...actions: string[]): Step` reducing `choose` from `start`.
 
-- [ ] **5.1** Check delayed credit, the difference between recognition and ordering, and automatic recovery versus lasting damage.
+- [x] **5.1** Check delayed credit, the difference between recognition and ordering, and automatic recovery versus lasting damage.
 
 ```ts
 test('practice budgets and capture have independent outcomes', () => {
@@ -192,11 +196,11 @@ test('practice budgets and capture have independent outcomes', () => {
 })
 ```
 
-- [ ] **5.2** Run `npx vitest run tests/unit/tutorialSupport.test.ts`. Expect the support lessons to be absent.
-- [ ] **5.3** In 05 use **L** to spend 150 RM on a delivery. Advance the example to arrival with a labelled time step, keeping the command point. In 06 identify the tank by its capture ring among infantry, an unloading truck and a linked command car. An equipped crew automatically interrupts capture.
-- [ ] **5.4** In 07 compare an automatically recovering crew with a damaged one. **X** → damaged post → repair for 50 RM. Illustrate slower fire and distinguish possible permanent loss and replacement at higher difficulty. No repair charge for a timer.
-- [ ] **5.5** Register the three entries under optional lessons. Add a browser test for each direct visit, its consequence and return focus. Repeat 5.2 and run `npm run build && npm run test:browser -- tutorialSupport`. Expect all three independent successes.
-- [ ] **5.6** Commit with `git commit -m "Illustrate deliveries, capture threats and crew recovery"`.
+- [x] **5.2** Run `npx vitest run tests/unit/tutorialSupport.test.ts`. Expect the support lessons to be absent.
+- [x] **5.3** In 05 use **L** to spend 150 RM on a delivery. Advance the example to arrival with a labelled time step, keeping the command point. In 06 identify the tank by its capture ring among infantry, an unloading truck and a linked command car. An equipped crew automatically interrupts capture.
+- [x] **5.4** In 07 compare an automatically recovering crew with a damaged one. **X** → damaged post → repair for 50 RM. Illustrate slower fire and distinguish possible permanent loss and replacement at higher difficulty. No repair charge for a timer.
+- [x] **5.5** Register the three entries under optional lessons. Add a browser test for each direct visit, its consequence and return focus. Repeat 5.2 and run `npm run build && npm run test:browser -- tutorialSupport`. Expect all three independent successes.
+- [x] **5.6** Commit with `git commit -m "Illustrate deliveries, capture threats and crew recovery"`.
 
 ### Task 6 — Rehearse air defense, Stukas and reserve orders
 
@@ -204,7 +208,7 @@ test('practice budgets and capture have independent outcomes', () => {
 
 **Interfaces** — Export `airDefense`, `strike`, `reserve` drills and matching boards. Require the registry to satisfy `Record<LessonId,{drill:Drill,board:Board}>` now. Expose `data-points` and `data-step` on the lesson host.
 
-- [ ] **6.1** Test the air warning, both marker types, cancelling before confirmation, switching targets with arrows and a second request after arrival. Verify that every point spend is guarded and that a missed strike can be retried.
+- [x] **6.1** Test the air warning, both marker types, cancelling before confirmation, switching targets with arrows and a second request after arrival. Verify that every point spend is guarded and that a missed strike can be retried.
 
 ```ts
 test('both marks lead to one confirmed strike', async ({page}) => {
@@ -223,12 +227,12 @@ test('both marks lead to one confirmed strike', async ({page}) => {
 })
 ```
 
-- [ ] **6.2** Run `npm run build && npm run test:browser -- tutorialTactics`. Expect missing lesson 09.
-- [ ] **6.3** In 08 mark two crews. **X** → healthy unspecialized outpost → AA for 200 RM. Lose ground fire and cover one target. Offer **O** before impact. One point cuts the remaining interruption from six seconds to two.
-- [ ] **6.4** In 09 mirror [support targeting](../../../src/ui/support.ts). **K** suggests the projected cluster. Either marker or the arrows updates selection and focuses launch. Confirm by click or Enter. Show the fixed two-second lead, falling bombs and three-second suppression while survivors move. The alternative target falls before impact. Explain the empty strike and offer retry. Provide a visible cancel action. Escape always returns to the lesson index.
-- [ ] **6.5** In 10 start with an arrived reserve. **L** → different ground site → free move. Show four seconds in transit without fire. Reopen **L** for priority. One point temporarily doubles ground-post cadence. Keep the exact window scenario-dependent.
-- [ ] **6.6** Repeat 6.2 and run `npx vitest run tests/unit/tutorialTactics.test.ts`. Expect all ten entries in order. Traverse the registry to assert every action and destination exists, all states are reachable and every drill has a reachable success.
-- [ ] **6.7** Commit with `git commit -m "Add the air and reserve drills and complete the chapter index"`.
+- [x] **6.2** Run `npm run build && npm run test:browser -- tutorialTactics`. Expect missing lesson 09.
+- [x] **6.3** In 08 mark two crews. **X** → healthy unspecialized outpost → AA for 200 RM. Lose ground fire and cover one target. Offer **O** before impact. One point cuts the remaining interruption from six seconds to two.
+- [x] **6.4** In 09 mirror [support targeting](../../../src/ui/support.ts). **K** suggests the projected cluster. Either marker or the arrows updates selection and focuses launch. Confirm by click or Enter. Show the fixed two-second lead, falling bombs and three-second suppression while survivors move. The alternative target falls before impact. Explain the empty strike and offer retry. Provide a visible cancel action. Escape always returns to the lesson index.
+- [x] **6.5** In 10 start with an arrived reserve. **L** → different ground site → free move. Show four seconds in transit without fire. Reopen **L** for priority. One point temporarily doubles ground-post cadence. Keep the exact window scenario-dependent.
+- [x] **6.6** Repeat 6.2 and run `npx vitest run tests/unit/tutorialTactics.test.ts`. Expect all ten entries in order. Traverse the registry to assert every action and destination exists, all states are reachable and every drill has a reachable success.
+- [x] **6.7** Commit with `git commit -m "Add the air and reserve drills and complete the chapter index"`.
 
 ### Task 7 — Produce and verify ten German introductions
 
@@ -236,12 +240,12 @@ test('both marks lead to one confirmed strike', async ({page}) => {
 
 **Interfaces** — Manual Node 24+ generator `node tools/tutorial-voices.mjs --model "$PIPER_MODEL"` reads the dependency-free catalogue. Use the same ID for clip, transcript and film. CI only reads the final assets.
 
-- [ ] **7.1** In Playwright add `test('three audible cues fit every film')`. Read each file with Node and decode in Chromium using Web Audio. For each decoded clip assert `expect(channels).toBe(1)`, `expect(Math.abs(duration - 15)).toBeLessThan(0.1)` and, on each five-second beat, `expect(speechRms).toBeGreaterThan(0.005)` between 0.5 and 4.8 seconds and `expect(tailRms).toBeLessThan(0.003)` thereafter. Check 22,050 Hz on a matching decoding context.
-- [ ] **7.2** Run `npm run build && npm run test:browser -- tutorialVoices`. Expect missing MP3 files.
-- [ ] **7.3** Obtain the pinned [Thorsten Medium model and adjacent JSON](../../voices.md#source-and-production) outside the repository. Verify `sha256sum "$PIPER_MODEL"` against the documented ONNX hash. Record tool versions. Keep local caches and intermediate WAVs out of Git.
-- [ ] **7.4** Render each line separately with Piper 1.9.1, length scale 0.98 and sentence silence 0.08. Apply the [existing voice filter](../../voices.md#unit-introductions) with FFmpeg. Start speech at 0.5, 5.5 and 10.5 seconds. Reject takes over 4.3 seconds and shorten the text before regenerating. Pad to 15 seconds and encode mono 64 kbps MP3 at 22,050 Hz.
-- [ ] **7.5** Run the generator, repeat 7.2 and check each stream with `ffprobe -v error -show_streams src/voices/tutorial/placement.mp3` substituting each ID. Expect ten passing files. Record source, settings and remaining listening review.
-- [ ] **7.6** Commit with `git commit -m "Produce one timed German narration per general lesson"`.
+- [x] **7.1** In Playwright add `test('three audible cues fit every film')`. Read each file with Node and decode in Chromium using Web Audio. For each decoded clip assert `expect(channels).toBe(1)`, `expect(Math.abs(duration - 15)).toBeLessThan(0.1)` and, on each five-second beat, `expect(speechRms).toBeGreaterThan(0.005)` between 0.5 and 4.8 seconds and `expect(tailRms).toBeLessThan(0.003)` thereafter. Check 22,050 Hz on a matching decoding context.
+- [x] **7.2** Run `npm run build && npm run test:browser -- tutorialVoices`. Expect missing MP3 files.
+- [x] **7.3** Obtain the pinned [Thorsten Medium model and adjacent JSON](../../voices.md#source-and-production) outside the repository. Verify `sha256sum "$PIPER_MODEL"` against the documented ONNX hash. Record tool versions. Keep local caches and intermediate WAVs out of Git.
+- [x] **7.4** Render each line separately with Piper 1.9.1, length scale 0.98 and sentence silence 0.08. Apply the [existing voice filter](../../voices.md#unit-introductions) with FFmpeg. Start speech at 0.5, 5.5 and 10.5 seconds. Reject takes over 4.3 seconds and shorten the text before regenerating. Pad to 15 seconds and encode mono 64 kbps MP3 at 22,050 Hz.
+- [x] **7.5** Run the generator, repeat 7.2 and check each stream with `ffprobe -v error -show_streams src/voices/tutorial/placement.mp3` substituting each ID. Expect ten passing files. Record source, settings and remaining listening review.
+- [x] **7.6** Commit with `git commit -m "Produce one timed German narration per general lesson"`.
 
 ### Task 8 — Synchronize speech, captions and the projector
 
@@ -249,12 +253,12 @@ test('both marks lead to one confirmed strike', async ({page}) => {
 
 **Interfaces** — Export the existing `projector(context: AudioContext): AudioBuffer` helper. Export `tutorialSound()` returning `{play(device: AudioContext, id: LessonId, elapsedMs: () => number): Promise<void>, stop(): void}`. Reject only current failures. The controller handles rejection and reads task 3 preferences when `room.settings()` calls the active tutorial’s `settings()`.
 
-- [ ] **8.1** Test `late decode after replaying the same lesson` using deferred decodes and a stub device. Start twice, release the newer decode at 6100 ms then the older one. Assert `expect(voiceOffsets).toEqual([6.1])`. Stop twice and assert `expect(activeSources.size).toBe(0)`. Test cancellation on pause, exit, change, skip and mute, including before fetch finishes.
-- [ ] **8.2** Run `npx vitest run tests/unit/tutorialSound.test.ts`. Expect missing mixer.
-- [ ] **8.3** Borrow the running context from [engineSound](../../../src/presentation/engineSound.ts). Resolve only the requested URL with Vite's relative template ``new URL(`../voices/tutorial/${id}.mp3`, import.meta.url)``. Fetch with abort, guard each await by play generation, then start one quiet projector loop and one voice at the current offset in seconds. Stop and disconnect both on every transition. Never close the game device.
-- [ ] **8.4** Notify the controller on visibility, mute, audio readiness or failure, captions and motion changes alongside the archive. **Shift+M** and **U** use existing settings. Resume speech at the current offset on unmute. Caption changes leave audio alone. Show one current line, a transcript toggle and readable failure feedback. A rejected request leaves the film clock running.
-- [ ] **8.5** Repeat 8.2 and run `npm run build && npm run test:browser -- tutorialPlayback archiveFilm`. Check zero lesson requests while muted, only the selected clip when enabled, unchanged time after hide/show, manual resume, successful practice after a failed request and silence at the cut. Replay and skip rapidly. Assert no duplicate sources or captions after reopening.
-- [ ] **8.6** Commit with `git commit -m "Synchronize lesson audio and preserve silent playback"`.
+- [x] **8.1** Test `late decode after replaying the same lesson` using deferred decodes and a stub device. Start twice, release the newer decode at 6100 ms then the older one. Assert `expect(voiceOffsets).toEqual([6.1])`. Stop twice and assert `expect(activeSources.size).toBe(0)`. Test cancellation on pause, exit, change, skip and mute, including before fetch finishes.
+- [x] **8.2** Run `npx vitest run tests/unit/tutorialSound.test.ts`. Expect missing mixer.
+- [x] **8.3** Borrow the running context from [engineSound](../../../src/presentation/engineSound.ts). Resolve only the requested URL with Vite's relative template ``new URL(`../voices/tutorial/${id}.mp3`, import.meta.url)``. Fetch with abort, guard each await by play generation, then start one quiet projector loop and one voice at the current offset in seconds. Stop and disconnect both on every transition. Never close the game device.
+- [x] **8.4** Notify the controller on visibility, mute, audio readiness or failure, captions and motion changes alongside the archive. **Shift+M** and **U** use existing settings. Resume speech at the current offset on unmute. Caption changes leave audio alone. Show one current line, a transcript toggle and readable failure feedback. A rejected request leaves the film clock running.
+- [x] **8.5** Repeat 8.2 and run `npm run build && npm run test:browser -- tutorialPlayback archiveFilm`. Check zero lesson requests while muted, only the selected clip when enabled, unchanged time after hide/show, manual resume, successful practice after a failed request and silence at the cut. Replay and skip rapidly. Assert no duplicate sources or captions after reopening.
+- [x] **8.6** Commit with `git commit -m "Synchronize lesson audio and preserve silent playback"`.
 
 ### Task 9 — Prove that practice leaves the mission intact
 
@@ -262,7 +266,7 @@ test('both marks lead to one confirmed strike', async ({page}) => {
 
 **Interfaces** — Add a local `visit(page: Page): Promise<void>` in the journey suite that starts in the room, opens **8**, makes a practice purchase, retries, completes quick start and chooses mission entry. Use skips where the fixture freezes time. Capture `yardState(page)` and raw `feldgrau.stalingrad.` keys for `checkpoint`, `units` and `research` before and after.
 
-- [ ] **9.1** Cover the [paused return sequence](../../../tests/browser/mission.spec.ts), including the undo button. Reuse a live control run without a tutorial to distinguish suspension from exercise effects.
+- [x] **9.1** Cover the [paused return sequence](../../../tests/browser/mission.spec.ts), including the undo button. Reuse a live control run without a tutorial to distinguish suspension from exercise effects.
 
 ```ts
 test('a practice purchase never joins the real queue', async ({page}) => {
@@ -281,11 +285,11 @@ test('a practice purchase never joins the real queue', async ({page}) => {
 })
 ```
 
-- [ ] **9.2** Run `npm run build && npm run test:browser -- tutorialJourney`. Check equality first. If a mismatch appears, isolate the first changed field and reproduce it before editing. Add the remaining cases below even on a clean pass.
-- [ ] **9.3** Compare fresh deployment cancellation, saved games, live **F2** visits, paused orders, blocked storage and completed runs. Assert no implicit load, restart, title transition or clock jump. Verify separate title, conditional load and confirm/cancel restart paths. Use the archive's pending-radio fixture. No lesson or shortcut may bypass the decision.
-- [ ] **9.4** In the recorder suite start an isolated loopback Vite dev instance on a free port with `try/finally` shutdown. Before navigation intercept only outbound HMR `feldgrau:playtest` events in the test page and suppress their writes. Prove a real order produces a sample. After pause settles take a baseline. Exercise the projector before returning and assert `expect(samples).toEqual(baseline)`. Keep production free of hooks and player files untouched.
-- [ ] **9.5** Run `npm run build && npm run test:browser -- tutorialJourney tutorialRecorder bunker.spec.ts archiveJourney`. Expect the same mission data, undo behavior and rewards, no extra recording and no leftover server.
-- [ ] **9.6** Commit with `git commit -m "Verify projector isolation across live and saved missions"`.
+- [x] **9.2** Run `npm run build && npm run test:browser -- tutorialJourney`. Check equality first. If a mismatch appears, isolate the first changed field and reproduce it before editing. Add the remaining cases below even on a clean pass.
+- [x] **9.3** Compare fresh deployment cancellation, saved games, live **F2** visits, paused orders, blocked storage and completed runs. Assert no implicit load, restart, title transition or clock jump. Verify separate title, conditional load and confirm/cancel restart paths. Use the archive's pending-radio fixture. No lesson or shortcut may bypass the decision.
+- [x] **9.4** In the recorder suite start an isolated loopback Vite dev instance on a free port with `try/finally` shutdown. Before navigation intercept only outbound HMR `feldgrau:playtest` events in the test page and suppress their writes. Prove a real order produces a sample. After pause settles take a baseline. Exercise the projector before returning and assert `expect(samples).toEqual(baseline)`. Keep production free of hooks and player files untouched.
+- [x] **9.5** Run `npm run build && npm run test:browser -- tutorialJourney tutorialRecorder bunker.spec.ts archiveJourney`. Expect the same mission data, undo behavior and rewards, no extra recording and no leftover server.
+- [x] **9.6** Commit with `git commit -m "Verify projector isolation across live and saved missions"`.
 
 ### Task 10 — Check readability and learning on a new sketch
 
@@ -293,9 +297,9 @@ test('a practice purchase never joins the real queue', async ({page}) => {
 
 **Interfaces** — Use the task 3 driver and the ten-entry registry. The review record reports tested build, viewport, input method, timing, observations and open human checks. Keep individual identities and raw playtest data private.
 
-- [ ] **10.1** Add `test('current decision fits without scrolling')` for 640 × 360, 1280 × 720 and 3840 × 2160. For every exercise assert `await expect(prompt).toBeInViewport({ratio:1})` and the same for each active choice and confirmation. Check the projector label without hover, button names, visible focus, diagram summaries, scrollable index and transcript, one status announcement per outcome and focus restoration.
-- [ ] **10.2** Run `npm run build && npm run test:browser -- tutorialAccess`. Record any clipped controls, overlap or lost focus by lesson and size.
-- [ ] **10.3** Resolve layout issues with scoped styles and concise copy. Exercise every success and retry by pointer and keyboard, with muted sound, captions off and reduced motion. Check shape cues, instant cuts, no flicker and no slide at handoff. Compare every command with the actual German UI.
+- [x] **10.1** Add `test('current decision fits without scrolling')` for 640 × 360, 1280 × 720 and 3840 × 2160. For every exercise assert `await expect(prompt).toBeInViewport({ratio:1})` and the same for each active choice and confirmation. Check the projector label without hover, button names, visible focus, diagram summaries, scrollable index and transcript, one status announcement per outcome and focus restoration.
+- [x] **10.2** Run `npm run build && npm run test:browser -- tutorialAccess`. Record any clipped controls, overlap or lost focus by lesson and size.
+- [x] **10.3** Resolve layout issues with scoped styles and concise copy. Exercise every success and retry by pointer and keyboard, with muted sound, captions off and reduced motion. Check shape cues, instant cuts, no flicker and no slide at handoff. Compare every command with the actual German UI.
 - [ ] **10.4** Run `npm run check`. Expect all unit, strict build and browser checks to pass. Document projector discovery, chapter access and controls. Show navigation, clock, sound ownership and mission isolation in the architecture diagrams. Check links, artwork records and public file contents.
 - [ ] **10.5** Time a first-time player's unaided 01–04 visit including transitions. Record elapsed time and hesitations against the 120–180 second target. Draw a separate paper sketch with a different road, two sites in range and the wall on the opposite side. Ask where to build and why. Look for an explanation using both reach and sight. Keep this check outside the game.
 - [ ] **10.6** Ask a German listener to check word clarity, cuts and projector balance by lesson and timestamp. Record any retakes and rerun tasks 7–8 checks. Keep unobserved timing, comprehension or pronunciation items open.
