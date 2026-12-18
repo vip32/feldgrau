@@ -1,6 +1,6 @@
 # Bunker navigation and the pause menu
 
-**18 December 2026 · Phase 4.1 follow-up · Proposed design for owner review**
+**18 December 2026 · Phase 4.1 follow-up · Design approved · [Implementation plan](../plans/2026-12-18-bunker-navigation.md)**
 
 [Current navigation](../../architecture.md#chapter-entry) · [Decision log](../../decisions.md#agreed-direction) · [Roadmap](../../roadmap.md#current-position)
 
@@ -19,7 +19,7 @@ The [current room](../../../src/ui/bunker.ts) has nine interactive objects plus 
 | During play | A · A dedicated pause menu. **B** opens the plan and **V** handles tactical pause. | B · Combining the plan and pause under tabs adds reading to a quick interruption. C · A minimal menu sends players elsewhere to find recovery and help. |
 | With a save | **B · Restart is available only in the pause menu.** | A · A second action under Continue saves a trip to the mission, but puts a destructive choice beside the most common action. |
 
-These choices establish the direction. The details below about the film, shortcuts, protected states and focus are design proposals for review. The examples describe controls in English. Player-facing text, accessible names and prompts remain German.
+The owner approved these choices and the routes, safeguards and focus behavior below on 18 December 2026. The examples describe controls in English. Player-facing text, accessible names and prompts remain German.
 
 ## From the title to the station
 
