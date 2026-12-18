@@ -4,7 +4,9 @@
 
 ## Current position
 
-**18 December 2026 · Soldier late waves, local playtests and bunker tutorial**
+**18 December 2026 · Station playtests, bunker tutorial and navigation review**
+
+**Next design review** — [Bunker navigation and the pause menu](superpowers/specs/2026-12-18-bunker-navigation-design.md). The owner chose four labeled objects and a dedicated pause menu as the only place to restart. Review the proposed routes for fresh, saved and finished games before planning implementation. The controls below still describe the playable build.
 
 **Bunker tutorial** — Choose Campaign and press **8** for four quick-start lessons or any of ten independent exercises. The [implementation record](superpowers/plans/2026-12-18-bunker-tutorial.md) covers the films, practice and tests. The next [tutorial review](tutorial-review.md#first-time-player-check) needs a new player for timing and the placement sketch, and a German listener for clarity and sound balance. This follow-up stays within 4.1.
 
@@ -174,6 +176,7 @@ Use the [unit archive guide](unit-archive.md) for a future roster review. Additi
   - [x] Review the [general tutorial design](superpowers/specs/2026-12-18-bunker-tutorial-design.md) as a follow-up to 4.1. Approved on 18 December 2026.
   - [x] Review the [ten-task tutorial plan](superpowers/plans/2026-12-18-bunker-tutorial.md). Approved on 18 December 2026.
   - [x] Build four linked and six optional [projector lessons](architecture.md#projector-lessons) with German narration, independent practice and existing replay actions.
+  - [ ] Review the [navigation design](superpowers/specs/2026-12-18-bunker-navigation-design.md) for the title, bunker, station and pause menu.
   - [ ] Check the quick start with a first-time player, use the [new sketch](concepts/tutorial-transfer.svg) and [review the voice mix](tutorial-review.md#german-listening-check).
 - [ ] **4.2** Add a second short scenario to test a consequence from the pilot. Carry forward one letter, a veteran group and a research unlock. Reset the mission budget.
 - [ ] **4.3** Implement Course of the War. Keep the historical chapter order intact. Mark the first alternate divergence and explain the changed follow-up on the map.
@@ -295,6 +298,7 @@ Use the [unit archive guide](unit-archive.md) for a future roster review. Additi
 | 2026-12-18 | 4.1 Tutorial planning | The owner approved the design. Checked the [ten-task plan](superpowers/plans/2026-12-18-bunker-tutorial.md) against bunker navigation, order sequences and audio playback. All 44 existing unit tests for archive films, speech, playtest recording, armor and combat passed as a baseline. No tutorial code or assets yet. |
 | 2026-12-18 | 4.1 Bunker tutorial | Added [ten projector lessons](tutorial-review.md). All 410 unit and 144 browser tests passed. Rechecked 21 browser cases after adjusting the launcher and plan shortcut. Checks cover spoken windows, linked and direct entry, keyboard retries, practice purchases, saves, queued orders and the local recorder. Compared active controls at 640 × 360, 1280 × 720 and 3840 × 2160. First-time player and listening reviews remain open. No station balance or campaign changes. |
 | 2026-12-18 | 4.1 Tutorial delivery | GitHub skipped Pages after [one browser job timed out](https://github.com/vip32/feldgrau/actions/runs/50325764125). Updated the [workflow](../.github/workflows/checks.yml) to six browser jobs with 25 minutes each. Compared their Playwright test lists with the full suite locally. Each job lists 24 tests and all 144 appear exactly once. Check the [published projector](tutorial-review.md#try-it) after deployment. |
+| 2026-12-18 | 4.1 Navigation design | Compared three bunker layouts and two restart placements. Recorded the owner's choices in [decision 71](decisions.md#agreed-direction) and the [navigation proposal](superpowers/specs/2026-12-18-bunker-navigation-design.md). The game and checkpoint format are unchanged. Design approval remains open. |
 
 ## How to update this plan
 
