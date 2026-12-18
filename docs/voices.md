@@ -51,3 +51,21 @@ We made the recordings on 13 December 2026 using the same pinned model and confi
 The [projector soundtrack](../src/presentation/archiveSound.ts) combines a four-second loop of filtered air, a low motor and a 24 Hz shutter. The original nine-second musical cue layers a sustained low D, a second line from A to B-flat and back, and five felt piano notes. Web Audio generates both layers locally. No recorded music or external sample library is required.
 
 All twelve takes decoded locally, with a signal in all 36 speech windows and quiet space at each cut. A German listener still needs to check pronunciation, delivery and the balance with the music during playback. See the [listening pass](station-review.md#explore-the-collection).
+
+## Bunker tutorial
+
+The [lesson catalogue](../src/content/tutorialFilms.ts) supplies the fictional instructor's thirty lines, captions and transcripts. Each of the [ten recordings](../src/voices/tutorial/) lasts fifteen seconds on the [projector clock](../src/presentation/tutorialFilm.ts). The opening number fits inside the first half-second. The three lines start at 0.5, 5.5 and 10.5 seconds, leaving at least 200 ms of quiet before each cut.
+
+On 18 December 2026 we used Node 26.14.0, Piper TTS 1.9.1, FFmpeg 9.1 and the [same German voice and credits](#source-and-production). To replace the recordings, put the pinned [ONNX model](https://huggingface.co/rhasspy/piper-voices/resolve/5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx) and [adjacent JSON](https://huggingface.co/rhasspy/piper-voices/resolve/5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json) together outside the repository. Set `PIPER_MODEL` to the ONNX path. With Node 24 or newer and `piper`, `ffmpeg` and `ffprobe` on the path, run these commands from the project root.
+
+```sh
+node tools/tutorial-voices.mjs --model "$PIPER_MODEL"
+for clip in src/voices/tutorial/*.mp3; do
+  ffprobe -v error -show_streams "$clip"
+done
+npm run build && npm run test:browser -- tutorialVoices
+```
+
+The [generator](../tools/tutorial-voices.mjs) verifies both SHA-256 digests, synthesizes each line separately at length scale 0.98 with 80 ms between sentences, then applies the [unit film filters](#unit-introductions). If a take exceeds 4.3 seconds, shorten its script and run the generator again. Only the MP3 files ship. Building the game and running the [browser audio check](../tests/browser/tutorialVoices.spec.ts) need no synthesis tools.
+
+FFprobe reported mono 64 kbps MP3 at 22,050 Hz and 15.024 seconds including padding for all ten films. FFmpeg decoded speech in all thirty windows with quiet tails and no clipping. A German listener still needs to check pronunciation and delivery, especially the call over the air warning, and compare the voice with the projector on laptop speakers.
