@@ -132,7 +132,7 @@ For individual steps, run these from the same folder.
 | `npm run benchmark -- low current-wave` | Measure the version 9 station finale on the same camera route. Preserve the earlier fixture for comparisons between releases. |
 | `npm run benchmark -- low archive` | Measure the two largest subjects, switches, plates, film, idle draws and 20 return visits on hardware WebGL 2. See the [laptop measurements](docs/performance/unit-archive.md). |
 
-The [automated workflow](.github/workflows/checks.yml) runs the unit tests and builds once. Four runners split the browser checks against that same build. After all four pass on a push to `main`, the workflow publishes the tested build to [GitHub Pages](docs/architecture.md#build-and-delivery). Pull requests run the checks without publishing.
+The [automated workflow](.github/workflows/checks.yml) runs the unit tests and builds once. Six parallel jobs split the browser checks against that same build. Each has up to 25 minutes. After all six pass on a push to `main`, the workflow publishes the tested build to [GitHub Pages](docs/architecture.md#build-and-delivery). Pull requests run the checks without publishing.
 
 ## From the concept to the playable mission
 
