@@ -626,7 +626,7 @@ flowchart LR
   Disk -->|Read on request| Agent[Local agent]
 ```
 
-The [Vite plugin](../tools/playtest/files.ts) checks the attempt ID and envelope, caps each formatted record at 256 KiB and renames a temporary file into place. It excludes the directory from file serving and hot reload. The game never waits for a write. The production build excludes the observer and sender. See [record fields and limitations](playtesting.md) and the [capture](../tests/unit/playtest.test.ts) and [file tests](../tests/unit/playtestFiles.test.ts).
+The [Vite plugin](../tools/playtest/files.ts) validates the attempt ID, setup, timing and event structure. Only a matching partial attempt can advance. Older updates cannot rewind it, and completed files stay closed across server restarts. The writer caps each formatted record at 256 KiB and renames a temporary file into place. It excludes the directory from file serving and hot reload. The game never waits for a write. The production build excludes the observer and sender. See [record fields and limitations](playtesting.md) and the [capture](../tests/unit/playtest.test.ts) and [file tests](../tests/unit/playtestFiles.test.ts).
 
 ## Checkpoint replay
 

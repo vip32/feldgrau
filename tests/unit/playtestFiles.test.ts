@@ -46,8 +46,35 @@ test('ignore malformed, oversized and path-like messages without writing anywher
   const sample = samples[0]
   for (const input of [null, {}, { ...sample, id: '../target' }, { ...sample, id: [sample.id] },
     { ...sample, format: 7 }, { ...sample, commands: {} }, { ...sample, outcome: 'bad' },
-    { ...sample, commands: ['x'.repeat(256 * 1024)] }]) write(input)
+    { ...sample, instructor: 'x'.repeat(256 * 1024) }]) write(input)
   expect(readdirSync(root)).toEqual([])
+})
+
+test('a malformed update cannot replace a live sample even with its correct ID', () => {
+  const { write, samples, folder } = setup()
+  const first = samples[0]
+  write(first)
+  const file = join(folder, first.id + '.json')
+  for (const invalid of [
+    { id: first.id, format: 1, outcome: 'departed', commands: [], moments: [], waves: [], state: [] },
+    { ...first, seed: undefined }, { ...first, state: [] }, { ...first, ruleVersion: null },
+    { ...first, commands: [{}] }, { ...first, moments: [null] }, { ...first, waves: [{}] },
+    { ...first, seed: 1 }, { ...first, difficulty: 'recruit' }, { ...first, training: true },
+  ]) {
+    write(invalid)
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(first)
+  }
+})
+
+test('stale samples cannot roll a game back or reopen a final result after the server restarts', () => {
+  const { root, write, warn, samples, folder } = setup()
+  const file = join(folder, samples[0].id + '.json')
+  write(samples[1])
+  write(samples[0])
+  expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(samples[1])
+  write(samples.at(-1))
+  playtestWriter(root, warn)(samples[1])
+  expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(samples.at(-1))
 })
 
 test('a blocked folder does not stop future writes or the server', () => {
