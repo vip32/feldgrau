@@ -29,6 +29,7 @@
 - Keep documented history, fictional scenes and alternate outcomes distinct in the [campaign](docs/campaign.md). Identify gameplay attributes as game values. Never invent quotes for real people.
 - Separate simulation from presentation. Mission rules, selection and subtitles must remain usable on laptops. Treat [performance figures](docs/technical-design.md) as targets until measured.
 - For unit or roster changes, read [Maintaining the unit archive](docs/unit-archive.md). Keep one overview card per unit type and compare deployment examples inside it.
+- When asked to review played games, follow [Reviewing local playtests](docs/playtesting.md). Keep the raw files in the ignored `playtest-sessions/` folder. Separate completed attempts, retries and partial runs before comparing results.
 
 ## Maintain the record
 

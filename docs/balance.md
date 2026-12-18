@@ -48,7 +48,22 @@ Run `FELDGRAU_PLAYTEST=1 npx vitest run tests/unit/stationBalance.test.ts --sile
 
 **What the savings buy.** With ordinary rounds the cheaper crews can finish both area upgrades before dusk, so stopping purchases then gives the same results as completing the list. Equipping both roofs works across all 72 schedules at either price. The lower price brings the outposts online sooner and raises the mean by 3.1 points. On seed 1942 it also raises the finish from 50 to 90. Adding AP to B before upgrading C delays area coverage and brings no extra departures in this sample.
 
-**Next review.** Try the [timed opening](station-review.md#try-the-revised-soldier-curve) using the on-screen controls. Check whether the player can discover the two AP upgrades before the first command car and whether that setup leaves enough work during the last three waves. The tower route still has a narrow margin on seed 1942.
+### How soon can the player stop giving orders?
+
+On 18 December 2026 the owner asked whether an opening that always wins makes Soldier too easy. The complete setup includes several purchases during play. To isolate the late game, repeat the version 11 build above with AP on both roofs and stop at 04:55 after adding area fire at B. Leave C at its base role. This removes every player action in the final 5 minutes 35 seconds.
+
+The follow-up used the original 72 schedules and 144 additional seeds given by `900000 - 5579 * i` for `i` from 0 through 143. Use the same purchase order and the three priority times above. The only other action is the scheduled radio reply. These are scripted comparisons, with training off.
+
+| Area upgrades | Priority orders | Departures / 216 | Mean points | Seed 1942 |
+| --- | ---: | ---: | ---: | ---: |
+| B | 0 | 213 | 47.0 | 40 |
+| B | 3 | 216 | 80.2 | 90 |
+| B and C | 0 | 216 | 70.4 | 90 |
+| B and C | 3 | 216 | 87.7 | 100 |
+
+With just B upgraded and no priority orders, 203 runs lost points in wave nine and 210 in wave ten. The train still escaped on 71 of the original 72 schedules and 142 of the extra 144. With only the two AP roofs and no outposts, none of the original 72 survived. Placement matters, but the reliable opening makes later responses mostly a way to improve the score.
+
+**Next review.** Compare [local playtests](playtesting.md) against the [timed opening](station-review.md#try-the-revised-soldier-curve). Look for how often players discover AP, when they stop spending and whether responding to a late breach saves a run. Keep rapid fire at 100 RM. A test of one clearly signaled threat in waves nine or ten is a proposal. Check the tower route as well, since it already has a narrow margin on seed 1942.
 
 ## Eastern post and water tower
 

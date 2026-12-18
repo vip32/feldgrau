@@ -22,6 +22,8 @@ type Checkpoint = {
   packedWaves?: number
 }
 const stepMs = 1000 / ticksPerSecond
+// The same simulation also runs in Node without Vite.
+const development = import.meta.env?.DEV
 
 function validSetup(difficulty: Difficulty, seed: number) {
   return typeof difficulty === 'string' && Object.hasOwn(startingFunds, difficulty)
@@ -89,11 +91,11 @@ export class Session {
     if (this.run.status !== 'holding' || this.run.radio === 'pending') return
     if (this.mode === 'playing') {
       this.mode = 'paused'
-      if (import.meta.env.DEV) this.onPlaytest?.('progress', this.commands)
+      if (development) this.onPlaytest?.('progress', this.commands)
       return
     }
     this.mode = 'playing'
-    if (import.meta.env.DEV) this.onPlaytest?.('play', this.commands)
+    if (development) this.onPlaytest?.('play', this.commands)
     for (const order of this.queue) this.order(order)
     this.clearQueue()
   }
@@ -109,7 +111,7 @@ export class Session {
       if (!issue(this.run, order)) return false
       this.commands.push({ tick: this.run.tick, order: { ...order } })
       this.encounters.committed(order, this.run.tick)
-      if (import.meta.env.DEV && this.mode === 'playing') this.onPlaytest?.('order', this.commands)
+      if (development && this.mode === 'playing') this.onPlaytest?.('order', this.commands)
     }
     return true
   }
@@ -127,7 +129,7 @@ export class Session {
     this.commands.push({ tick: this.run.tick, order: { kind: 'reply', choice } })
     this.mode = 'playing'
     this.checkpoint()
-    if (import.meta.env.DEV) this.onPlaytest?.('order', this.commands)
+    if (development) this.onPlaytest?.('order', this.commands)
     return true
   }
 
@@ -137,7 +139,7 @@ export class Session {
     if (this.planned) this.planned.carriage = cargo
     this.commands.push({ tick: this.run.tick, order: { kind: 'assign', cargo } })
     this.checkpoint()
-    if (import.meta.env.DEV) this.onPlaytest?.('order', this.commands)
+    if (development) this.onPlaytest?.('order', this.commands)
     return true
   }
 
@@ -150,7 +152,7 @@ export class Session {
     const cargo = this.run.carriage
     earlyStart(this.run, this.encounters.record)
     if (cargo !== this.run.carriage) this.checkpoint()
-    if (import.meta.env.DEV) this.onPlaytest?.('order', this.commands)
+    if (development) this.onPlaytest?.('order', this.commands)
     return true
   }
 
@@ -168,7 +170,7 @@ export class Session {
       this.carryMs -= stepMs
       const { cleared, carriage } = this.run
       tick(this.run, this.encounters.record)
-      if (import.meta.env.DEV && this.onPlaytest) {
+      if (development && this.onPlaytest) {
         if (cleared !== this.run.cleared) this.onPlaytest('wave', this.commands)
         else if (this.run.status !== 'holding' || this.run.radio === 'pending' || this.run.tick % (15 * ticksPerSecond) === 0)
           this.onPlaytest('progress', this.commands)
@@ -189,7 +191,7 @@ export class Session {
   retry(): boolean {
     const restored = this.saved && replay(this.saved)
     if (!restored) return false
-    if (import.meta.env.DEV) this.onPlaytest?.('retried', this.commands)
+    if (development) this.onPlaytest?.('retried', this.commands)
     this.clearQueue()
     this.run = restored.run
     this.encounters = restored.encounters
@@ -204,7 +206,7 @@ export class Session {
 
   /** Reset to setup with the same difficulty and scenario seed, no saved progress and normal speed. */
   restart(): void {
-    if (import.meta.env.DEV) this.onPlaytest?.('restarted', this.commands)
+    if (development) this.onPlaytest?.('restarted', this.commands)
     this.clearQueue()
     this.run = createRun(this.run.seed, false, null, this.run.difficulty)
     this.encounters = encounterBuffer()

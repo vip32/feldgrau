@@ -51,6 +51,8 @@ npm run dev
 
 Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Press **Ctrl+C** in the terminal to stop the server. Next time, `npm run dev` starts it again. If the yard fails to load, check that graphics acceleration is enabled in your browser and retry.
 
+Local development automatically saves [playtest records](docs/playtesting.md) in the Git-ignored `playtest-sessions/` folder for later review by an agent. The files stay on this machine until removed. GitHub Pages and the production preview do not record games.
+
 **First camera check.** [Open the local game](http://127.0.0.1:5173/) and choose the single mission on a fresh title. Find the outlined workshop at the lower right. Press **E** to turn the yard, then **Esc** to clear the selection. Click the same workshop again. Repeat until you have seen all four angles. Zoom toward the platform and check whether you can still find the workshop. See the [review guide](docs/decisions.md#what-to-try) for what to look for.
 
 | Action | Controls |

@@ -613,6 +613,21 @@ flowchart LR
 
 **Interface and history.** The scale preference under `feldgrau.settings.scale` changes the edge controls only. It caps at 100% in windows at most 1120 pixels wide or 590 pixels tall. The projection still uses CSS pixels. The [results adapter](../src/ui/refinement.ts) caches one result per completed run. Keys begin with `feldgrau.stalingrad.record.`, followed by `v11.` for fresh games, the difficulty and an optional `.trained` suffix. Versions 9 and 10 retain `v9.` and `v10.` respectively. Version 8 Soldier and Veteran keep `v8.`. Version 8 Recruit and earlier attempts use no version prefix. A blocked write keeps results in memory. Each new attempt also reads the stored record so a higher result already written by another tab survives. Previous and best points, spending, site credits and the incident list are separate from the letter. For a breach or completed capture the combat step records the active wave, lane and actual point deduction. The [report](../src/ui/refinement.ts) draws the same six routes as the plan, highlights the recorded lane and prints its name so the result remains usable without color.
 
+## Local playtest records
+
+Only the loopback development client attaches the [recorder](../src/development/playtest.ts) to the live session after restore. The session reports committed actions and wave boundaries inside the fixed clock so a slow frame can still capture several waves. The recorder copies game values into an independent snapshot. Each retry, restart or ending closes its attempt. Internal replay has no observer.
+
+```mermaid
+flowchart LR
+  Live[Live session] -->|Checkpoint| Store[Browser storage]
+  Live -->|Development only| Record[Attempt snapshot]
+  Record -->|Local Vite socket| Writer[Development server]
+  Writer -->|Replace by attempt ID| Disk[Ignored JSON files]
+  Disk -->|Read on request| Agent[Local agent]
+```
+
+The [Vite plugin](../tools/playtest/files.ts) checks the attempt ID and envelope, caps each formatted record at 256 KiB and renames a temporary file into place. It excludes the directory from file serving and hot reload. The game never waits for a write. The production build excludes the observer and sender. See [record fields and limitations](playtesting.md) and the [capture](../tests/unit/playtest.test.ts) and [file tests](../tests/unit/playtestFiles.test.ts).
+
 ## Checkpoint replay
 
 The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Fresh games write version 11. Before replaying the first order the session maps versions 5–7 to `run.ruleVersion` 7 and keeps versions 8–11 unchanged. Subsequent checkpoints save that rule version. Restart always creates a fresh version 11 run. Versions 8–11 reject legacy transition fields. Versions through 4 use incompatible arrival and reward rules. The saved fields are the format version, difficulty, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.

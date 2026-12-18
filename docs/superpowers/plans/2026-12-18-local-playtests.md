@@ -34,4 +34,4 @@ Local development only. Keep game rules, storage, German controls and the public
 
 ### Task 3 — Verify and document
 
-- [ ] Exercise the real development socket with Chromium. Check a defeat, retry, departure and partial play. Confirm the production output contains no recorder, update the architecture, balance notes and roadmap, and document the folder for future agents. Run `npm test`, `npm run build` and `npm run test:browser`, check links and staged files, then commit and push.
+- [x] Exercise the real development socket with Chromium. Check a defeat, retry, departure and partial play. Confirm the production output contains no recorder, update the architecture, balance notes and roadmap, and document the folder for future agents. Run `npm test`, `npm run build` and `npm run test:browser`, check links and staged files, then commit and push.
