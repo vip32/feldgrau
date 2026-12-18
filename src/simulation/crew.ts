@@ -4,7 +4,7 @@ import { flights } from '../content/escalation'
 import { mission } from '../content/mission'
 import { groupPosition, positions } from '../content/field'
 import { postOrigin } from '../content/post'
-import { rules, ticksPerSecond } from './rules'
+import { latePressure, rules, towerRelief, ticksPerSecond } from './rules'
 import type { Group, Post, Run } from './run'
 
 export const parking = new Map([
@@ -137,18 +137,29 @@ export function cover(run: Run) {
   if (run.ruleVersion >= 9) air.towerCover = air.covered.filter((_, i) => ready[i].id === 'tower')
 }
 
-/** Mark different crews before a raid, settle each once, then retain the flyout for three seconds. */
+/** Mark different crews before a raid, settle each once and keep any earned relief until it expires. */
 export function airStep(run: Run) {
   const flight = flights.find(f => run.tick === (f.seconds - rules.airWarningSeconds) * ticksPerSecond)
   if (flight) {
     const crews = run.posts.filter(post => !post.lost && post.upgrade !== 'aa')
+    if (latePressure(run) && flight.wave >= 9) {
+      // Mark the leading crew first so a single interceptor always protects it.
+      // Choose a second productive site from the runners-up at warning time.
+      crews.sort((a, b) => b.credited - a.credited || (a.id < b.id ? -1 : Number(a.id > b.id)))
+      if (crews[2]?.credited && (run.seed + flight.wave) % 3 === 0) {
+        const second = crews[1]
+        crews[1] = crews[2]
+        crews[2] = second
+      }
+    }
     const targets = crews.slice(0, flight.count).map(post => post.id)
     run.air = { impactTick: flight.seconds * ticksPerSecond, targets, covered: [], blackout: false }
     cover(run)
   }
   const air = run.air
   if (!air) return
-  if (run.tick >= air.impactTick + rules.towerReliefSeconds * ticksPerSecond) run.air = null
+  const duration = air.towerCover?.length ? towerRelief(run) : rules.flyoutSeconds
+  if (run.tick >= air.impactTick + duration * ticksPerSecond) run.air = null
   if (run.tick !== air.impactTick) return
   const ready = responders(run)
   air.targets.forEach((id, i) => {

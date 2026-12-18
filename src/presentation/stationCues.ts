@@ -1,5 +1,6 @@
 /** @file Samples station wear, train preparations and the purely visual winter front from mission time. */
 
+import { platformClear } from './departureShot'
 import { mission } from '../content/mission'
 import { ticksPerSecond, type Run } from '../simulation/run'
 import { clamp } from './view'
@@ -58,7 +59,7 @@ export function stationCues(run: Run, ambient: number, reduced: boolean) {
     signal: lost ? 0 : reduced ? Number(now >= closeAt) : ease(now, closeAt, closeAt + 1),
     door: !open ? 0 : reduced ? Number(now < closeAt) :
       ease(now, mission.story.choiceSeconds, mission.story.choiceSeconds + 3) - ease(now, closeAt, closeAt + 3),
-    pressure: lost ? 0 : pressure * (1 - wear * .08),
+    pressure: lost ? 0 : Math.max(pressure, !reduced && platformClear(run) ? .56 : 0) * (1 - wear * .08),
     abandoned: wear >= 1,
     emergency: wear >= 3 && !lost,
     staff: !lost && toGo > 37,

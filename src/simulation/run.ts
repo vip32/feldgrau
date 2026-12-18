@@ -9,7 +9,7 @@ import { enter, lastPack } from './column'
 import { airStep, cover, dispatch, experience, restoreCrew } from './crew'
 import { fight, volleyTarget } from './combat'
 import type { EncounterSink } from './encounters'
-import { balance, costsFor, rules, startingFunds, stationVersion, type stationVersions, ticksPerSecond } from './rules'
+import { balance, costsFor, prioritySeconds, rules, startingFunds, stationVersion, type stationVersions, ticksPerSecond } from './rules'
 
 export { balance, rules, startingFunds, ticksPerSecond, radius } from './rules'
 
@@ -55,6 +55,7 @@ export type Group = {
   linked?: boolean
   escort?: number
   slowUntil?: number
+  suppressedUntil?: number
   variant: Variant
   facing: number
   lastShot: number
@@ -79,6 +80,7 @@ export type BattleEvent = {
   tick: number
   /** True only when the selected target caused this attack to switch to AP. */
   ap?: true
+  strike?: { hits: number; kills: number; suppressed: number }
   cause?: 'support' | 'raid' | 'wreck'
   kind: 'gun' | 'burst' | 'shell' | 'return' | 'bomb' | 'breach'
   from: Point
@@ -250,7 +252,7 @@ export function issue(run: Run, order: Order): boolean {
     case 'priority':
       if (run.commandPoints < costs.priorityPoints || run.priorityUntil > run.tick) return false
       run.commandPoints -= costs.priorityPoints
-      run.priorityUntil = run.tick + rules.prioritySeconds * ticksPerSecond
+      run.priorityUntil = run.tick + prioritySeconds(run) * ticksPerSecond
       return true
     case 'delivery':
       if (run.delivery !== 'open' || run.tick >= delivery.bookingClosesSeconds * ticksPerSecond) return false

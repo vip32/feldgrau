@@ -1,5 +1,6 @@
 /** @file Converts recent game events into a bounded batch of temporary lights, trails and impact particles. */
 
+import { blastRadius } from '../simulation/rules'
 import { rules, ticksPerSecond, type BattleEvent, type Run } from '../simulation/run'
 import { groupPosition, positions } from '../content/field'
 import { deckHeight } from '../content/post'
@@ -63,7 +64,7 @@ export function battleFrames() {
     const { raid, air, tick } = run
     if (raid) {
       const left = (raid.impactTick - tick) / ticksPerSecond
-      emit(ring, raid.x, .09, raid.z, rules.bombRadius * 1.035, red, .92, reduced ? 0 : 1 - left / rules.raidDelay)
+      emit(ring, raid.x, .09, raid.z, blastRadius(run) * 1.035, red, .92, reduced ? 0 : 1 - left / rules.raidDelay)
       if (!reduced && left > 0) {
         const road = { x: raid.x, y: 0, z: raid.z }
         for (let i = 0; i < 2; i++) {

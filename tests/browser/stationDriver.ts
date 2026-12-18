@@ -154,6 +154,7 @@ export async function journey(browser: Browser, visits: boolean) {
     if (visits) await visit(page)
     await issue('priority')
     await at(450)
+    await issue('build', 'grid4')
     await at(510)
     for (const second of [520, 534]) {
       await at(second)

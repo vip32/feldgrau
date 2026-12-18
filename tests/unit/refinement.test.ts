@@ -71,7 +71,8 @@ test('the first pack matches the advance warning and seed changes give bounded, 
       const warning = incomingLanes(run)
       expect(warning.length).toBeGreaterThan(0)
       for (let pack = 0; pack < wave.count / wave.pack; pack++) {
-        const planned = start + pack * wave.intervalSeconds * hz
+        const compression = index === 9 ? Math.max(0, pack - 4) * .5 : 0
+        const planned = start + (pack * wave.intervalSeconds - compression) * hz
         const target = run.spawned + wave.pack
         const deadline = planned + (wave.intervalSeconds - 1) * hz
         while (run.spawned < target && run.tick < deadline) {

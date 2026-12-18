@@ -3,7 +3,7 @@
 import { mission } from '../content/mission'
 import { ticksPerSecond } from '../simulation/run'
 import { yardSound } from '../presentation/yardSound'
-import { departureView } from '../presentation/departureShot'
+import { departureView, platformClear, platformView } from '../presentation/departureShot'
 import { playback } from './playback'
 import { sites, type Site } from '../content/yard'
 import { adjacentSite } from '../simulation/selection'
@@ -77,6 +77,8 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   let focusWave = true
   let cinema = true
   let music = true
+  let platformStart: number | null = null
+  let platformDismissed = false
   let shot: { point: Point; ms: number; speed: number; obscured: boolean } | null = null
   ui.motion(reducedMotion, focusWave, cinema)
   ui.sound(false)
@@ -257,6 +259,8 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       prior = null
       skipped = false
       previousMissionTime = -1
+      platformStart = null
+      platformDismissed = false
       lastRun = run
     }
     if (mode === 'ready') {
@@ -333,9 +337,18 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       if (shot.ms > 0 && camera === view) shot = null
       dirty = true
     }
+    // Give the last defeat its own shot. A manual pan, zoom or turn takes the camera back.
+    const ready = platformClear(run) && cinema && !reducedMotion && !platformDismissed
+    if (ready && !shot && !transition && !drag && !game.aiming()) {
+      const time = game.session.presentationTick / ticksPerSecond
+      platformStart ??= time
+      camera = platformView(view, time - platformStart, mission.departureSeconds - time)
+      dirty = true
+    } else platformStart = null
+    if (dirty) overlay.toggleAttribute('data-platform', platformStart !== null)
     // The wave ending is known only after sync has published this frame's discoveries.
     if (shot) discoveries.flush(true)
-    if (dirty) overlay.toggleAttribute('data-finale', !!shot)
+    if (dirty) overlay.toggleAttribute('data-finale', !!shot || platformStart !== null)
     game.update(camera, size, selected, dirty)
     // Sample falls, smoke and impacts between the fixed 20 Hz simulation steps.
     const picture = shot ? { ...run, tick: game.session.presentationTick } : run
@@ -401,6 +414,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     requestDraw()
   })
   function move(next: View) {
+    if (platformStart !== null) platformDismissed = true
     shot = null
     transition = null
     view = next
@@ -419,6 +433,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     else move(site ? reveal(view, size, site) : view)
   }
   function turn(direction: number) {
+    if (platformStart !== null) platformDismissed = true
     const target = transition?.to ?? view
     let to = { ...target, turn: target.turn + direction }
     if (selected && !overlay.hidden) to = reveal(to, size, selected)

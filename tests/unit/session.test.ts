@@ -12,12 +12,13 @@ const capacity = { kind: 'capacity', id: 'store' } as const
 const booking = { kind: 'delivery' } as const
 const priority = { kind: 'priority' } as const
 const openingCash = budget.rm - 2 * (costs.occupy + costs.capacity) - costs.delivery
-const reinforcementCost = costs.build + costs.range + costs.ap
+const reinforcementCost = 2 * costs.build + costs.range + costs.ap
 
 function reinforce(session: Session) {
   expect(session.order({ kind: 'build', id: 'grid3' })).toBe(true)
   expect(session.order({ kind: 'range', id: 'grid3' })).toBe(true)
   expect(session.order({ kind: 'ap', id: 'depot' })).toBe(true)
+  expect(session.order({ kind: 'build', id: 'grid4' })).toBe(true)
 }
 
 function prepared(seed = 1942) {

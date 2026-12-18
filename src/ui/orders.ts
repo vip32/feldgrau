@@ -3,7 +3,7 @@
 import { refinement as extra } from '../content/refinement'
 import { difficultyText, historyPanel } from './refinement'
 import { experience } from '../simulation/crew'
-import { costsFor } from '../simulation/rules'
+import { costsFor, damageDelay, prioritySeconds, towerRelief } from '../simulation/rules'
 import { endurance } from '../simulation/combat'
 import { story as text } from '../content/story'
 import { aftermath, apReminder, workshopState } from './story'
@@ -91,7 +91,7 @@ function requests(run: Run, id: string) {
     <h3>${state} · ${de.spaces} ${open ? delivery.spaces : 0} / ${delivery.spaces}</h3>
     ${choice('delivery', run.rm, open ? '' : state, '+' + money(rules.deliveryReward) + ' · ' + clock(run.arrivalSeconds))}
     ${choice('priorityPoints', run.commandPoints, remaining > 0 ? de.active + ' · ' + clock(remaining) : '',
-      de.boost + ' ' + rules.prioritySeconds + ' ' + de.seconds)}
+      de.boost + ' ' + prioritySeconds(run) + ' ' + de.seconds)}
     ${run.commandPoints < mission.budget.commandPoints ?
       `<p>${de.refill} ${clock(rules.rechargeSeconds - (run.tick/ticksPerSecond) % rules.rechargeSeconds)}</p>` : ''}
     </section><section>
@@ -106,7 +106,7 @@ function requests(run: Run, id: string) {
 function siteBenefit(run: Run, id: string, post?: Post) {
   if (run.ruleVersion < 9) return ''
   if (id === 'tower' && (!post?.upgrade || post.upgrade === 'aa')) {
-    return `<small class="site-benefit">${de.pressurePause} · ${rules.towerReliefSeconds} ${de.seconds}<br>${de.towerBenefit}</small>`
+    return `<small class="site-benefit">${de.pressurePause} · ${towerRelief(run)} ${de.seconds}<br>${de.towerBenefit}</small>`
   }
   if (id !== 'grid4' || post?.upgrade === 'aa') return ''
   const capacity = endurance(run, post ?? { id, ...experience(run, id) })
@@ -168,7 +168,7 @@ function placement(run: Run, id: string, sheet: 'build' | 'upgrade', apQueued: b
       ${post ? crew(post, run) : ''}</div>
     <div>
       <h3>${siteName(id)} <em>${state}</em></h3>
-      ${upgrade && post?.damaged && !post.lost ? choice('repair', run.rm, '', extra.reduced + ' ' + extra.restore) : ''}
+      ${upgrade && post?.damaged && !post.lost ? choice('repair', run.rm, '', extra.reduced(Math.round((damageDelay(run) - 1) * 100)) + ' ' + extra.restore) : ''}
       ${upgrade ? specialization(run, id, post, apQueued)
         : choice(cell ? 'build' : 'occupy', run.rm, locked ? text.untilDusk : post ? de.occupied : '', cell ? de.fortified : de.automatic)}
       ${post && !upgrade ? `<button class="switch" data-sheet="upgrade">${icon('upgrade')}${de.upgrade}</button>` : ''}

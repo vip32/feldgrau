@@ -2,11 +2,11 @@
 
 [Play](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Measured balance](balance.md) · [Roadmap](roadmap.md#station-refinement) · [Runtime](architecture.md#station-refinement)
 
-**16 December 2026.** This is a review of the existing Stalingrad station. The next campaign mission stays on hold. The timetable, damage and bonuses are game values. The people and letters are fictional.
+**18 December 2026.** This is a review of the existing Stalingrad station. The next campaign mission stays on hold. The timetable, damage and bonuses are game values. The people and letters are fictional.
 
 ## Start a comparison
 
-On a fresh run, choose a difficulty before entering the station. The same choice appears before a first telephone booking in the bunker. A confirmed choice becomes the default in this browser. Continue and retry retain the checkpoint's difficulty and balance. Version 11 can resume versions 5–10. Restart to use the 100 RM rapid-fire price.
+On a fresh run, choose a difficulty before entering the station. The same choice appears before a first telephone booking in the bunker. A confirmed choice becomes the default in this browser. Continue and retry retain the checkpoint's difficulty and balance. Version 12 resumes versions 5–11. Restart for the revised closing waves.
 
 [![Deployment with three budgets on a short display](prototype/station-deployment.png)](prototype/station-deployment.png)
 
@@ -25,7 +25,7 @@ Try **Soldier, 1942**, with training off. Give the warehouse and freight shed th
 | 02:35–02:40 | Look through the east factory for the first truck. Its lights and engine emerge before its full outline. |
 | 02:40–04:34 | The first truck leaves tracks. Answer the radio at 03:35. Hold for the crew to see the spare workshop open at dusk. Watch for the first escort at 04:34. |
 | 04:56–05:30 | Check the warehouse for lasting damage. With neither AP nor orders, watch the gate for breaches. Compare repairing immediately with saving for outpost C and air cover at the tower. |
-| 05:32–05:53 | After choosing AA on the tower, look for a covered crew during the warning. At 05:50 its pressure holds for three seconds. Compare the same wave with AA on a ground post. |
+| 05:32–05:59 | After choosing AA on the tower, look for a covered crew during the warning. At 05:50 its pressure holds for nine seconds on Soldier. Compare the same wave with AA on a ground post. |
 | 06:30–07:30 | Seed 1942 offers 50 RM for keeping wave seven out of the gate. The first squall peaks as the last carriage becomes available. |
 | 09:30–10:30 | The last squall builds, the platform clears and the snow thins again. Listen for a low double beat between groups. Check steam at 09:45 and 10:08, the signal at 10:00, the whistle at 10:15, the short platform warning at 10:21 and the final steam release at 10:25. Turn off music and repeat to check speech and steam alone. |
 
@@ -42,7 +42,7 @@ Start a fresh Soldier attempt on seed 1942 with training off. The following [two
 | 04:55 | When freight arrives, **Z** build C and **X** add area fire at B. | 0 |
 | 07:15 | **X** add area fire at C. Let passengers board by default. | 100 |
 
-In Chromium this left 90 station points at 10:30. Spending on B and C as soon as possible without AP left 20. Try a second run with only the warehouse equipped. Press **L** and choose priority in waves five, nine and ten. Watch the approaches and crew warnings to choose the moment. The report lists breaches and remaining station points.
+On seed 1942 the automated build at first affordability left 70 station points. The [browser run](balance.md#fresh-browser-games) with later purchases left 60. Without AP the first-affordable build lost. Try a second run with only the warehouse equipped. Press **L** and choose priority in waves five, nine and ten. Watch the approaches and crew warnings to choose the moment. The report lists breaches and remaining station points.
 
 To test the reminder, leave AP unbought until 04:00–04:30. Use the guide to open the suggested post. In tactical pause, buy AP, check the reserved 100 RM and undo. Commit it on resume. Listen for a heavier pulse when that crew switches to an armored target, then its ordinary sound as infantry reach it. Compare another crew with the same role. Check the last upgrade is still available at dusk.
 

@@ -14,8 +14,8 @@
 2. Use **Z** to occupy the warehouse and freight shed. Give each the rapid specialization with **X**. Use **L** to book the local train before 03:30. The two 100 RM upgrades, crews and booking cost 650 RM. Keep the remaining 200 RM in reserve for this tower walkthrough or try the [two-roof AP opening](station-review.md#try-the-revised-soldier-curve). **V** starts or pauses. **J** cycles speeds. **N** pays 20 RM for skipping a gap on a fresh Soldier attempt.
 3. At 03:35 answer the radio. Both replies deliver booked cargo before dusk. Only holding the service opens the spare workshop. The reply never changes the departure deadline. Try **L** for a priority order when wave five puts pressure on both roofs.
 4. At 05:30, with five wave rewards and the freight, spend 500 RM on outpost C and its area upgrade. For air cover spend another 350 RM on the water tower and AA. The original 200 RM remains available. Choosing a role is permanent. A–D can also host AA. **O** spends one command point during a warning to shorten any uncovered interruptions.
-5. Spend the wave-six reward at 06:30 on AP at the freight shed. Press **C** from 07:30 to choose the last carriage. A second tower response costs 200 RM and competes with the reserve for funds. At 09:30 the waiting passengers board by default. Try the reserve at C with **L** before the final rush. Save points for priority during waves nine and ten. See the [timed comparisons](balance.md#two-roofs-with-b-and-c) if the station falls.
-6. Click a group or press **I** for a free directed burst every five seconds. A blocked click leaves the order available. The shortcut picks the most urgent group in clear view. **K** opens the friendly support preview. Move with the arrows and confirm with **Enter**, or cancel with **Esc**. Friendly support, priority, the radio delay and blackouts draw from the same three points. One recharges each minute.
+5. Spend the wave-six reward at 06:30 on AP at the freight shed. Add B at 07:30 for extra ground fire. Press **C** from then to choose the last carriage. A second tower response costs 200 RM and competes with the reserve for funds. At 09:30 the waiting passengers board by default. Try the reserve at C with **L** before the final rush. Save points for priority during waves nine and ten. On fresh Soldier games each order from dusk lasts eight seconds. See the [timed comparisons](balance.md#two-roofs-with-b-and-c) if the station falls.
+6. Click a group or press **I** for a free directed burst every five seconds. A blocked click leaves the order available. The shortcut picks the most urgent group in clear view. **K** opens the friendly support preview. On a fresh attempt, red shows current positions and gold predicts two seconds ahead. The sight starts on the largest projected cluster. Click either mark or move with the arrows and confirm with **Enter**, or cancel with **Esc**. Friendly support, priority, the radio delay and blackouts draw from the same three points. One recharges each minute.
 7. For a closer look, **Q** and **E** turn the view, **+** and **−** zoom, and **R** restores the combat framing. The workshop blocks C’s view of part of the eastern road. Check the [gold coverage on the plan](station-review.md#read-the-yard) before spending. Vehicle badges and the minimap stay visible from above.
 
 ## Follow the approaches
@@ -50,7 +50,7 @@ The station starts at 100. A loss that takes it to zero stops the train immediat
 
 **Sound and camera.** Switch on sound with **Shift+M**. In settings, expand sound and subtitles to disable combat cries. Switch to camera and scenes to disable the wave zoom and slowdown. Check that the first group closes. Try the time and weather controls, then replay the flyover from the shortcuts beside or below the groups.
 
-**Compare the new sites.** Start fresh and select D with **Z**. It can take ten pressure marks before interruption, compared with seven at A–C. A veteran adds one. Try AA on the water tower. Its covered crews hold their current pressure for three seconds after a successful response. At 08:55 watch for two relief timers if you bought the second response. An ordinary AA post prevents the interruption without granting this extra time.
+**Compare the new sites.** Start fresh and select D with **Z**. It can take ten pressure marks before interruption, compared with seven at A–C. A veteran adds one. Try AA on the water tower. Its covered crews hold their current pressure for nine seconds on fresh Soldier games and three on Recruit and Veteran. At 08:55 watch for two relief timers if you bought the second response. An ordinary AA post prevents the interruption without granting this extra time.
 
 **Read a post.** Hover for the action and price. Open the post to see pressure. The red strip fills as a crew comes under fire. A red number counts down to automatic recovery in mission seconds. Ground pressure costs two seconds. An uncovered raid costs six, or two with a blackout. The relief upgrade absorbs one ground interruption per wave. The mobile reserve stays available once parked. Scorch marks are cosmetic. [Five interruptions in one wave](balance.md#crew-rules) can cause lasting damage or a later crew loss. Only breaches and completed captures reduce station points.
 
@@ -62,7 +62,7 @@ Pan, change speed or pause to interrupt. Reduced motion and the camera setting b
 | --- | --- |
 | ![Elevated view past the workshop roof with the wave reward highlighted](prototype/yard-clear.jpg) | ![Two aircraft cross the yard as the train leaves at dusk](prototype/yard-departure.jpg) |
 
-**Hear the train.** Survive until 10:30 with sound on. A whistle precedes the closing pass. The wheel rhythm quickens as the wagons leave. **Esc**, **V** or the report button skips the ten-second scene. Reduced motion goes directly to the letter.
+**Hear the train.** After the last threat clears, let the camera settle on the train or pan to interrupt. Survive until 10:30 with sound on. A whistle precedes the closing pass. The wheel rhythm quickens as the wagons leave. **Esc**, **V** or the report button skips the ten-second scene. Reduced motion goes directly to the letter.
 
 ## What changes during the ten waves
 
@@ -79,7 +79,7 @@ Times run from mission start. A slot measures scheduled wave strength. Two slots
 | 7 | 06:30 | 28 | 1 tank | The archive request has 15 seconds of its own before the tank appears. |
 | 8 | 07:30 | 30 | 2 trucks, 1 car | The carriage decision opens while familiar groups return. |
 | 9 | 08:30 | 34 | 2 cars, 1 truck, 2 flights | Two different crews are marked at 08:37. The pass resolves at 08:55. |
-| 10 | 09:30 | 37 | 1 car, 1 tank, 1 truck, 2 flights | Warning at 09:32. The tank arrives with the pass at 09:50. The truck joins on the opposite road at 09:55. |
+| 10 | 09:30 | 37 | 1 car, 1 tank, 1 truck, 2 flights | Warning at 09:32. The tank arrives with the pass at 09:50. The truck joins on the opposite road at 09:54.5 on fresh Soldier games and 09:55 otherwise. |
 
 [![The first command car with its linked escort in the afternoon](prototype/mixed-escort.jpg)](prototype/mixed-escort.jpg)
 
@@ -91,6 +91,8 @@ Times run from mission start. A slot measures scheduled wave strength. Two slots
 [![Two protected crews during a raid while a friendly support order is pending](prototype/mixed-raid.jpg)](prototype/mixed-raid.jpg)
 
 ### Watch the drops
+
+On fresh games the blast covers ten metres at the confirmed point. Watch the tally for direct defeats and surviving groups held under fire. Survivors keep moving and cannot shoot for three seconds. An early ground defeat may leave the point empty.
 
 Start a fresh Soldier game with seed 1942, training off and normal motion. Keep the starting view at 1× speed. Enable sound with **Shift+M**.
 

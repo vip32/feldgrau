@@ -6,7 +6,7 @@ import { formations, passengerCount } from '../content/escalation'
 import { members } from '../presentation/archivePeople'
 import type { Selection } from '../presentation/archiveSubject'
 import { endurance } from '../simulation/combat'
-import { costsFor } from '../simulation/rules'
+import { costsFor, towerRelief } from '../simulation/rules'
 import { balance, rules, type Run, type Difficulty } from '../simulation/run'
 import { clock, money } from './mission'
 
@@ -28,7 +28,7 @@ export function facts(run: Run, choice: Selection): Sheet {
       add(text.cost, money(price + (mastered ? costs.master : 0)))
       if (upgrade === 'aa') {
         add(text.cover, mastered ? 2 : 1)
-        if (id === 'tower' && run.ruleVersion >= 9) add(text.relief, seconds(rules.towerReliefSeconds))
+        if (id === 'tower' && run.ruleVersion >= 9) add(text.relief, seconds(towerRelief(run)))
       } else {
         add(archiveText.endurance, endurance(run, { id: sheet.site, veteran: false }))
         add(text.size, members(choice))

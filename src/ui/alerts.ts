@@ -3,6 +3,7 @@
 import { refinement as text } from '../content/refinement'
 import { de } from '../content/de'
 import { mission } from '../content/mission'
+import { towerRelief } from '../simulation/rules'
 import { rules, ticksPerSecond, type Run } from '../simulation/run'
 import { composition, silhouette } from './forecast'
 import { clock, points } from './mission'
@@ -29,7 +30,7 @@ export function alerts(overlay: HTMLElement) {
       const covered = air.covered.includes(id)
       const seconds = Math.ceil(delay + Math.min(0, eta))
       const relief = eta <= 0 && air.towerCover?.includes(id)
-      const action = relief ? de.pressurePause + ' ' + Math.ceil(rules.towerReliefSeconds + eta) + ' ' + de.seconds :
+      const action = relief ? de.pressurePause + ' ' + Math.ceil(towerRelief(run) + eta) + ' ' + de.seconds :
         covered ? eta > 0 ? de.covered : de.intercepted :
         seconds > 0 ? de.exposed + ' ' + seconds + ' ' + de.seconds : de.back
       return `<p data-site="${id}" data-coverage="${covered ? 'covered' : 'exposed'}">${siteName(id)} <b>${action}</b></p>`

@@ -14,7 +14,17 @@
 .roads polyline { stroke: #ffe4c488; stroke-width: 1.5; stroke-dasharray: 4 5 }
 .roads circle { fill: #b63222; stroke: #ffefbf; stroke-width: 1.5 }
 .roads ellipse { fill: #dc402431; stroke-width: 2; stroke-dasharray: 10 5 }
-.roads path { stroke-width: 2.5 }
+.roads .sight { stroke-width: 2.5 }
+.roads .lead { stroke: #ffe099; stroke-width: 2; stroke-dasharray: 4 3 }
+.roads .estimate { fill: #ffda7c; stroke: #422817; stroke-width: 1.5 }
+.roads circle.vehicle { fill: #d35d2c; stroke-width: 2px }
+.roads circle.selected { stroke: #fff; stroke-width: 3; fill: #f04c29 }
+#strike-result {
+  position: absolute; z-index: 3; pointer-events: none; transform: translate(-50%,-100%);
+  padding: 5px 9px; color: #ffe6aa; background: #171813ed; border-left: 3px solid #d05538;
+  font: 600 clamp(11px,1vw,15px)/1.35 var(--mono); white-space: nowrap;
+}
+#groups i[data-suppressed] { outline: 2px dashed #ffdd87; outline-offset: 2px }
 .air-legend, #air-order footer {
   position: absolute; left: 50%; transform: translateX(-50%); background: #121b1ef5;
   border: 1px solid var(--edge); max-width: 96vw; width: max-content; text-align: center;
@@ -99,4 +109,3 @@
   position: absolute; left: calc(50% - 13px); top: calc(100% - 7px); width: 26px; height: 14px;
   border: 2px dashed #ffc98b; border-radius: 50%; background: #983b2566; box-shadow: 0 0 3px #291a17;
 }
-.roads circle.vehicle { fill: #d35d2c; stroke-width: 2px }

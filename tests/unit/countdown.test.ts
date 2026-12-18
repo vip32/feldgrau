@@ -3,6 +3,8 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { mission } from '../../src/content/mission'
 import { lines } from '../../src/content/voice'
+import { platformClear, platformView } from '../../src/presentation/departureShot'
+import { home } from '../../src/presentation/view'
 import { countdown, stationCues } from '../../src/presentation/stationCues'
 import { platformCue, scoreLevel } from '../../src/presentation/yardSound'
 import { createRun, ticksPerSecond } from '../../src/simulation/run'
@@ -81,4 +83,33 @@ test('the last call plays once at 3×, captions work muted, and a restored check
   expect(media.speaking()).toBe(false)
   expect(play).toHaveBeenCalledTimes(2)
   expect(vi.getTimerCount()).toBe(0)
+})
+
+test('only a secured platform cues the locomotive, even when the last wave ends early', () => {
+  const run = createRun()
+  run.tick = tickAt(11)
+  const before = stationCues(run, 0, false).pressure
+  const volume = scoreLevel(run, false, false)
+  expect(platformClear(run)).toBe(false)
+  run.cleared = mission.waves.length
+  run.raid = { x: 0, z: 0, impactTick: run.tick + 1 }
+  expect(platformClear(run)).toBe(false)
+  run.raid = null
+  run.air = { targets: [], covered: [], blackout: false, impactTick: run.tick + 2 }
+  expect(platformClear(run)).toBe(false)
+  run.air = null
+  expect(platformClear(run)).toBe(true)
+  expect(stationCues(run, 0, false).pressure).toBeGreaterThan(before)
+  expect(scoreLevel(run, false, false)).toBeGreaterThan(volume)
+  expect(stationCues(run, 0, true).pressure).toBe(0)
+  expect(platformView(home, 0, 11)).toBe(home)
+  const view = platformView(home, 4, 7)
+  expect(view.x).toBeLessThan(-5)
+  expect(view.zoom).toBeGreaterThan(home.zoom)
+  expect(platformView(home, 10, 0)).toEqual(home)
+  expect(run.tick).toBe(tickAt(11))
+  run.status = 'stationLost'
+  expect(platformClear(run)).toBe(false)
+  run.status = 'departed'
+  expect(platformClear(run)).toBe(false)
 })

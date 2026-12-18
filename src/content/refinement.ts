@@ -33,7 +33,9 @@ export const refinement = {
   missed: 'Verpasst',
   damaged: 'Beschädigt',
   lost: 'Verwaist',
-  reduced: 'Bis zur Reparatur dauert jeder Einsatz 20 % länger.',
+  /** Describe the current firing penalty as a percentage of the undamaged interval. */
+  reduced: (percent: number) => `Bis zur Reparatur dauert das Nachladen ${percent} % länger.`,
+  latePressure: 'Ab Welle 6 laden beschädigte Posten 40 % länger nach. Späte Luftangriffe treffen vor allem erfolgreiche Posten.',
   vacant: 'Keine Besatzung. Eine neue übernimmt die Aufgabe ohne Erfahrung.',
   restore: 'Stellt die volle Leistung wieder her. Erfahrung bleibt erhalten.',
   losses: 'Besatzungen verloren',

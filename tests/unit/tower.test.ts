@@ -14,6 +14,9 @@ function warning() {
   for (const id of ['grid4', 'grid2', 'grid1']) expect(issue(run, { kind: 'build', id })).toBe(true)
   expect(issue(run, { kind: 'aa', id: 'grid1' })).toBe(true)
   expect(issue(run, { kind: 'occupy', id: 'tower' })).toBe(true)
+  // The crews with the most credited hits lead the late warning.
+  run.posts[0].credited = 2
+  run.posts[1].credited = 1
   run.tick = (flights[1].seconds - rules.airWarningSeconds) * hz
   airStep(run)
   return run
@@ -42,7 +45,7 @@ test('D withstands extra pressure while normal ground posts and crew experience 
   expect(east.disabledUntil).toBe(run.tick + rules.rallySeconds * hz)
 })
 
-test('the tower takes the first slot even when bought last and pauses only new pressure through the flyout', () => {
+test('the tower takes the first slot even when bought last and pauses only new pressure through the relief window', () => {
   const run = warning()
   const [east] = run.posts
   expect(run.air?.covered).toEqual(['grid4'])
@@ -80,7 +83,7 @@ test('a late upgrade previews both covered crews, while an ordinary site gives n
   expect(run.air?.towerCover).toEqual(['grid4', 'grid2'])
   run.tick = run.air!.impactTick
   airStep(run)
-  expect(run.posts.map(post => post.credited)).toEqual([0, 0, 0, 2])
+  expect(run.posts.map(post => post.credited)).toEqual([2, 1, 0, 2])
 })
 
 test('a version 8 checkpoint keeps the original D and tower rules through later saves', () => {

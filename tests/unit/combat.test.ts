@@ -109,6 +109,7 @@ test('large mixed waves and more than 64 inputs replay at the final checkpoint',
       game.order({ kind: 'build', id: 'grid3' })
       game.order({ kind: 'range', id: 'grid3' })
       expect(game.order({ kind: 'ap', id: 'depot' })).toBe(true)
+      expect(game.order({ kind: 'build', id: 'grid4' })).toBe(true)
     }
     const choice = volleyTarget(run)
     if (choice) game.order({ kind: 'volley', group: choice.group })

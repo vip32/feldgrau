@@ -12,7 +12,7 @@ FELDGRAU follows the Second World War from a German perspective. Players make de
 
 **[Development plan and progress](docs/roadmap.md)** · [Next step](docs/roadmap.md#current-position) · [Architecture and diagrams](docs/architecture.md) · [Completed work](docs/roadmap.md#progress-log)
 
-**Station playtest · 16 December 2026** · Choose the difficulty before deployment. Press **B** before your first order to set a repeatable seed. Try Soldier with seed **1942**, watch the warehouse in wave five and decide whether to spend 50 RM on repairs. From wave six, more guards join the approaches. Try a priority order with **L** when several crews are under pressure. [See the station changes](docs/station-review.md) and [compare the tested openings](docs/balance.md).
+**Station playtest · 18 December 2026** · Choose the difficulty before deployment. Press **B** before your first order to set a repeatable seed. Try Soldier with seed **1942**, watch the warehouse in wave five and decide whether to spend 50 RM on repairs. From wave six, more guards join the approaches. Try a priority order with **L** when several crews are under pressure. [See the station changes](docs/station-review.md) and [compare the tested openings](docs/balance.md).
 
 **The command bunker** · The [title screen](docs/prototype/title.jpg) opens on every visit. With a valid save, **Enter** selects [Continue](docs/prototype/continue.jpg) and restores tactical pause. With a fresh start, **Enter** plays the arrival under two Stukas and **Esc** opens the [chapter dossier](docs/prototype/dossier.jpg). You can watch the film again without touching the save. Restart requires confirmation.
 
@@ -36,9 +36,9 @@ Choose Campaign to visit the [command bunker](docs/prototype/bunker.jpg). Press 
 
 **Try the new roles.** Look for headlights before the first truck enters at 02:40. The command car joins at 04:34. Use **X** at the water tower or a ground post to choose AA before the first hostile pass at 05:50. From dusk each role can buy a final upgrade. **L** dispatches a mobile reserve after wave three. A tank joins the infantry at 06:45. Watch for the capture ring at the station.
 
-**Play for departure.** Follow the left guide to occupy the warehouse, choose a specialization and book the local delivery before 03:30. Reinforce the approaches as the waves grow. Answer the radio at 03:35. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after the first nine waves and at story decisions. Version 11 continues versions 5–10 with their original balance. Restart to use the [lower rapid-fire price](docs/balance.md#two-roofs-with-b-and-c). Training remains separate. Winning unlocks optional training and a returning veteran in **B** during setup.
+**Play for departure.** Follow the left guide to occupy the warehouse, choose a specialization and book the local delivery before 03:30. Reinforce the approaches as the waves grow. Answer the radio at 03:35. From 07:30, press **C** to choose who gets the last carriage. The game saves locally after the first nine waves and at story decisions. Version 12 continues versions 5–11 with their original balance. Start fresh for [Soldier’s late waves](docs/balance.md#late-pressure-on-soldier). Training remains separate. Winning unlocks optional training and a returning veteran in **B** during setup.
 
-**Read the last wave.** On a fresh attempt, **Z** explains the trade-off at D and the water tower. During the last minute, listen for a change in the score and the final platform call at 10:21. After the letter, expand the service record. Each loss of station points names the wave and approach and shows the route on a small map.
+**Read the last wave.** On a fresh attempt, **Z** explains the trade-off at D and the water tower. The last two raids mark productive crews. Repair damage, watch the tower relief timer and listen for the platform call at 10:21. When the yard is clear, the camera moves to the train. Pan or turn to take it back. After the letter, expand the service record. Each loss of station points names the wave and approach and shows the route on a small map.
 
 ## Run the demo locally
 
@@ -68,12 +68,12 @@ Local development automatically saves [playtest records](docs/playtesting.md) in
 | Open the mission briefing | **Esc**, **B** or the objective at the top right. The clock stops. **Esc** goes back one screen. |
 | Pause and return to the bunker | Choose the bunker button in the briefing footer. During setup it takes you straight there. Once the mission starts, confirm to leave it paused in this tab. The last checkpoint stays unchanged. Return to the yard and press **V** to resume. |
 | Build and upgrade | **Z** and **X** or the first two order buttons. Use **Tab** and **Enter** to choose and confirm. The plan shows buildings 1–4, prepared grid sites A–D and coverage. **Esc** cancels a preview. |
-| Book cargo or spend a command point | **L**, the third order button or the train clock. Delivery is due at 04:55 or 05:25. A priority order doubles post activity for 12 seconds. |
+| Book cargo or spend a command point | **L**, the third order button or the train clock. Delivery is due at 04:55 or 05:25. Priority doubles post activity for 12 seconds, or eight seconds from 05:30 on fresh Soldier games. |
 | Start, pause and resume | **V** or the main button under the budget. Paused orders reserve resources until you resume. Undo cancels the last reservation. |
 | Change speed | Press **J** or click the multiplier by the mission clock to cycle through 1×, 2×, 3× and 0.5×. |
 | Answer the radio | **Tab** and **Enter** choose a reply. **G** skips the aircraft. The clock stays stopped until you reply. |
 | Direct a burst | Click a squad or press **I** to let a crew choose. Repeat after five mission seconds. |
-| Call the Stukas | **K**, then click a squad or use the arrow keys. Confirm with **Enter** for one command point. Watch [two bombs fall](docs/mixed-playtest.md#watch-the-drops) toward the same fixed marker. |
+| Call the Stukas | **K** suggests a cluster. Red marks current positions and gold predicts impact in two seconds. Click either marker or use the arrow keys. Confirm with **Enter** for one command point. Watch [two bombs fall](docs/mixed-playtest.md#watch-the-drops) toward the same fixed marker. |
 | React to an air warning | **O** spends one point on a blackout for exposed crews. AA automatically covers one flight per raid, or two with the final upgrade. |
 | Move the reserve | **L**, select A–D and confirm. First call costs 200 RM, subsequent moves are free. |
 | Assign the last carriage | **C** or the left guide during waves eight and nine. Review both outcomes and confirm. Without an order the waiting passengers board at 09:30. |

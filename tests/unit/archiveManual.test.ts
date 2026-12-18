@@ -64,7 +64,7 @@ test('the eastern post and tower follow the restored attempt until a fresh start
   expect(restored.saved).toBe(game.saved)
   restored.restart()
   expect(facts(restored.run, east).rows).toContainEqual({ label: archiveText.endurance, value: 10 })
-  expect(facts(restored.run, tower).rows).toContainEqual({ label: text.relief, value: '3 ' + text.seconds })
+  expect(facts(restored.run, tower).rows).toContainEqual({ label: text.relief, value: '9 ' + text.seconds })
 })
 
 test('a portrait keeps the whole crew price and roster, and truck passengers depend on the stop', () => {

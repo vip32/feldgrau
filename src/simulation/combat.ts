@@ -6,7 +6,7 @@ import { postOrigin, reserveHeight } from '../content/post'
 import { credit, interrupt, leaveDebris, scar } from './crew'
 import { dismount } from './column'
 import type { EncounterSink } from './encounters'
-import { balance, radius, rules, ticksPerSecond } from './rules'
+import { balance, blastRadius, damageDelay, radius, rules, ticksPerSecond } from './rules'
 import { clearView, groupHeight } from './sight'
 import type { BattleEvent, Group, Post, Run } from './run'
 
@@ -96,13 +96,47 @@ export function volleyTarget(run: Run, id?: number): Run['volley'] {
   return choice === 'blocked' ? null : choice
 }
 
+/**
+ * Aim two mission seconds ahead along the actual road, including an existing slowdown.
+ * Save the fixed point, so a later hit, dismount or death cannot retarget the pass.
+ */
+export function strikeTarget(run: Run, group: Group) {
+  const { lane, progress } = group
+  if (run.ruleVersion < 12) return { kind: 'raid', lane, progress } as const
+  const lead = rules.raidDelay * ticksPerSecond
+  const slowEnd = Math.min(run.tick + lead, group.slowUntil ?? run.tick)
+  // Movement skips even ticks while slowed, including the last tick of the effect.
+  const skipped = Math.max(0, Math.floor(slowEnd / 2) - Math.floor(run.tick / 2))
+  const stop = group.vehicle === 'truck' ? rules.truckStop : 1
+  const aim = Math.min(stop, progress + (lead - skipped) / group.travelTicks)
+  return { kind: 'raid', lane, progress: aim } as const
+}
+
+/** Suggest the first sight covering the largest predicted cluster, or index zero on older or empty runs. */
+export function suggestedStrike(run: Run) {
+  if (run.ruleVersion < 12) return 0
+  const points = run.groups.map(group => groupPosition(strikeTarget(run, group)))
+  const reach = blastRadius(run) ** 2
+  let best = 0
+  let most = 0
+  for (const [i, point] of points.entries()) {
+    let count = 0
+    for (const other of points) if (distance(point, other) <= reach) count++
+    if (count > most) {
+      most = count
+      best = i
+    }
+  }
+  return best
+}
+
 // Resolve in stable placement order. Faster squads can overtake the front line.
 function defend(run: Run, post: Post, points: Location[]) {
   if (post.lost || post.upgrade === 'aa') return
   const heavy = post.upgrade === 'range'
   const rapid = post.upgrade === 'capacity'
   const delay = rules.actionSeconds * ticksPerSecond * (heavy ? 2 : rapid ? .5 : 1)
-  const cadence = delay * (post.damaged ? rules.damageDelay : 1) / (run.priorityUntil > run.tick ? 2 : 1)
+  const cadence = delay * (post.damaged ? damageDelay(run) : 1) / (run.priorityUntil > run.tick ? 2 : 1)
   const due = post.lastAction + cadence
   if (post.disabledUntil > run.tick || run.tick < due) return
   const site = sites.get(post.id)!
@@ -142,7 +176,7 @@ function defend(run: Run, post: Post, points: Location[]) {
 // Shots from the attackers build pressure. The temporary interruption is a
 // gameplay state on the post, so no scenery or building geometry is destroyed.
 function respond(run: Run, group: Group, at: Location) {
-  if (group.vehicle === 'truck') return
+  if (group.vehicle === 'truck' || (group.suppressedUntil ?? 0) > run.tick) return
   const age = run.tick - group.entered
   const guard = group.variant === 'guard' || group.vehicle === 'tank'
   if (age < 12 + group.id % 13 || run.tick - group.lastShot < (guard ? 36 : 55)) return
@@ -259,10 +293,20 @@ export function fight(run: Run, sink?: EncounterSink) {
   if (run.raid && run.raid.impactTick <= run.tick) {
     const { x, z } = run.raid
     scar(run, run.raid)
-    emit(run, 'bomb', { x, y: 13, z }, { x, y: 0, z }, 'support')
-    run.groups.forEach((g, i) => {
-      if (g.health && distance(points[i], { x, z }) <= rules.bombRadius ** 2) damage(run, g, 14)
+    const event = emit(run, 'bomb', { x, y: 13, z }, { x, y: 0, z }, 'support')
+    const result = { hits: 0, kills: 0, suppressed: 0 }
+    const reach = blastRadius(run) ** 2
+    run.groups.forEach((group, i) => {
+      if (!group.health || distance(points[i], event.to) > reach) return
+      result.hits++
+      damage(run, group, 14)
+      if (!group.health) result.kills++
+      else if (run.ruleVersion >= 12 && group.vehicle !== 'truck') {
+        group.suppressedUntil = run.tick + rules.suppressionSeconds * ticksPerSecond
+        result.suppressed++
+      }
     })
+    event.strike = result
     run.raid = null
   }
   for (const post of run.posts) defend(run, post, points)

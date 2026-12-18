@@ -1,6 +1,7 @@
 /** @file Mixes station weather, footsteps, distant echoes, locomotive sounds and the three-part score. */
 
 import { emergence, forecastColumn, roadPoint } from './roadMotion'
+import { platformClear } from './departureShot'
 import { mission } from '../content/mission'
 import { ticksPerSecond, type Run } from '../simulation/run'
 import { countdown, snowFront } from './stationCues'
@@ -73,7 +74,8 @@ export function scoreLevel(run: Run, speaking: boolean, departing: boolean) {
     // under the last rush of steam before the departure theme enters.
     const build = 1 - remaining / countdown.boarding
     const fade = clamp((remaining - 1) / (countdown.release - 1), 0, 1)
-    return (.14 + .18 * build) * fade * voice
+    const lift = platformClear(run) ? .075 : 0
+    return (.14 + .18 * build + lift) * fade * voice
   }
   const tension = clamp((t - mission.story.duskSeconds) / 210, 0, 1)
   const playing = run.groups.length > 0

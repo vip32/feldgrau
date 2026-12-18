@@ -4,7 +4,8 @@ import { de } from '../content/de'
 import { groupPosition, routes } from '../content/field'
 import { pitch, project, scale, type Size, type View } from '../presentation/view'
 import { rules, ticksPerSecond, type Run } from '../simulation/run'
-import { volleyChoice, volleyTarget } from '../simulation/combat'
+import { blastRadius } from '../simulation/rules'
+import { strikeTarget, suggestedStrike, volleyChoice, volleyTarget } from '../simulation/combat'
 import type { Session } from '../simulation/session'
 import { clock, points } from './mission'
 import { icon } from './icons'
@@ -21,14 +22,17 @@ export function support(overlay: HTMLElement, session: Session, committed: (noti
   const dialog = document.createElement('dialog')
   dialog.id = 'air-order'
   dialog.setAttribute('aria-labelledby', 'air-title')
-  dialog.innerHTML = `<svg class="roads" aria-hidden="true"><g></g><ellipse/><path/></svg>
+  dialog.innerHTML = `<svg class="roads" aria-hidden="true"><g></g><ellipse/><path class="lead"/><path class="sight"/></svg>
     <div class="air-legend"><h2 id="air-title">${icon('flight')}${de.airTitle} · ${price}</h2>
       <p>${de.airInstructions}</p></div>
     <footer><button data-back>${de.cancel}</button>
       <div><button data-cycle="-1" aria-label="${de.previousTarget}">${icon('left')}</button>
       <output></output><button data-cycle="1" aria-label="${de.nextTarget}">${icon('right')}</button></div>
       <button data-launch>${de.launch}</button></footer>`
-  overlay.append(dialog)
+  const receipt = document.createElement('output')
+  receipt.id = 'strike-result'
+  receipt.hidden = true
+  overlay.append(dialog, receipt)
   const map = dialog.querySelector<SVGSVGElement>('.roads')!
   const output = dialog.querySelector('output')!
   const launch = dialog.querySelector<HTMLButtonElement>('[data-launch]')!
@@ -76,17 +80,21 @@ export function support(overlay: HTMLElement, session: Session, committed: (noti
   }
 
   function preview(index: number) {
-    const groups = session.preview.groups
+    const run = session.preview
+    const groups = run.groups
     chosen = (index + groups.length) % groups.length
     const squad = groups[chosen]
-    const point = project(view, size, groupPosition(squad))
-    const r = scale(view, size) * rules.bombRadius
+    const from = project(view, size, groupPosition(squad))
+    const point = project(view, size, groupPosition(strikeTarget(run, squad)))
+    const r = scale(view, size) * blastRadius(run)
+    map.querySelector('.lead')!.setAttribute('d', `M${from.x},${from.y}L${point.x},${point.y}`)
+    map.querySelectorAll('circle').forEach((dot, i) => dot.classList.toggle('selected', i === chosen))
     const ring = map.querySelector('ellipse')!
     ring.setAttribute('cx', String(point.x))
     ring.setAttribute('cy', String(point.y))
     ring.setAttribute('rx', String(r))
     ring.setAttribute('ry', String(r * Math.sin(pitch)))
-    map.querySelector('path')!.setAttribute('d', `M${point.x-13},${point.y}h26m-13,-13v26`)
+    map.querySelector('.sight')!.setAttribute('d', `M${point.x-13},${point.y}h26m-13,-13v26`)
     output.value = de[squad.vehicle ?? squad.variant] + ' · ' + (chosen + 1) + '/' + groups.length
   }
 
@@ -96,14 +104,17 @@ export function support(overlay: HTMLElement, session: Session, committed: (noti
       return [x, y].join(',')
     }).join(' ')}"/>`).join('') + session.preview.groups.map(g => {
       const p = project(view, size, groupPosition(g))
-      return `<circle cx="${p.x}" cy="${p.y}" r="${g.vehicle ? 9 : 6}"${g.vehicle ? ' class="vehicle"' : ''}/>`
+      const aim = project(view, size, groupPosition(strikeTarget(session.preview, g)))
+      const ghost = session.preview.ruleVersion >= 12 ? `<path class="estimate" d="M${aim.x},${aim.y-4}l4,4 -4,4 -4,-4Z"/>` : ''
+      return ghost + `<circle cx="${p.x}" cy="${p.y}" r="${g.vehicle ? 9 : 6}"${g.vehicle ? ' class="vehicle"' : ''}/>`
     }).join('')
     preview(chosen)
   }
 
   function open() {
     if (button.disabled || dialog.open || !session.preview.groups.length) return
-    chosen = 0
+    chosen = suggestedStrike(session.preview)
+    dialog.querySelector('p')!.textContent = session.preview.ruleVersion >= 12 ? de.leadInstructions : de.airInstructions
     dialog.showModal()
     paint()
     launch.focus()
@@ -122,19 +133,21 @@ export function support(overlay: HTMLElement, session: Session, committed: (noti
   map.addEventListener('click', event => {
     let best = Infinity
     session.preview.groups.forEach((g, i) => {
-      const p = project(view, size, groupPosition(g))
-      const distance = Math.hypot(event.clientX - p.x, event.clientY - p.y)
-      if (distance < best) {
-        best = distance
-        chosen = i
+      for (const target of [g, strikeTarget(session.preview, g)]) {
+        const p = project(view, size, groupPosition(target))
+        const distance = Math.hypot(event.clientX - p.x, event.clientY - p.y)
+        if (distance < best) {
+          best = distance
+          chosen = i
+        }
       }
     })
     preview(chosen)
     launch.focus()
   })
   launch.onclick = () => {
-    const { lane, progress } = session.preview.groups[chosen]
-    if (session.order({ kind: 'raid', lane, progress })) {
+    const run = session.preview
+    if (session.order(strikeTarget(run, run.groups[chosen]))) {
       committed(session.mode === 'paused' ? de.raidQueued : de.raidConfirmed)
       dialog.close()
     }
@@ -143,6 +156,16 @@ export function support(overlay: HTMLElement, session: Session, committed: (noti
     view = camera
     size = screen
     if (dialog.open) paint()
+    const hit = run.events.find(event => event.strike)
+    receipt.hidden = !hit?.strike || run.status !== 'holding'
+    if (hit?.strike) {
+      const { hits, kills, suppressed } = hit.strike
+      const result = de.strikeReport(hits, kills, suppressed)
+      if (receipt.value !== result) receipt.value = result
+      const spot = project(view, size, hit.to, 4)
+      receipt.style.left = `clamp(min(13em, 50%), ${spot.x}px, max(100% - 13em, 50%))`
+      receipt.style.top = `clamp(3em, ${spot.y}px, 98%)`
+    }
     const cooling = run.raidReady > run.tick
     const empty = !run.groups.length
     const blocked = !volleyTarget(run)

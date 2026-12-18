@@ -217,6 +217,10 @@ export const de = {
   air: 'Stuka',
   airTitle: 'Luftangriff',
   airInstructions: 'Klick oder Pfeiltasten · Zeit angehalten · Einschlag nach 2 Sek.',
+  leadInstructions: 'Klick oder Pfeiltasten · Rot: jetzt · Gold: in 2 Sek. · Zeit angehalten',
+  /** Report only the direct effect of the blast, before any follow-up shots. */
+  strikeReport: (hits: number, kills: number, suppressed: number) => !hits ? 'Stuka · Ziel verfehlt' :
+    `Stuka · ${kills} ausgeschaltet` + (suppressed ? ` · ${suppressed} niedergehalten` : ''),
   launch: 'Angriff bestätigen',
   previousTarget: 'Voriges Ziel',
   nextTarget: 'Nächstes Ziel',

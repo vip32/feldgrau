@@ -4,7 +4,7 @@ import { formations, passengerCount, slots, stagger, type Vehicle } from '../con
 import { routes } from '../content/field'
 import { mission } from '../content/mission'
 import type { EncounterSink } from './encounters'
-import { balance, rules, ticksPerSecond } from './rules'
+import { balance, latePressure, rules, ticksPerSecond } from './rules'
 import type { Group, Run, Variant } from './run'
 
 const entries = mission.waves.flatMap((wave, w) =>
@@ -15,6 +15,8 @@ const entries = mission.waves.flatMap((wave, w) =>
     const vehicle: Vehicle | undefined = formations[w + 1]?.[pack]
     return {
       tick: (wave.startSeconds + pack * wave.intervalSeconds) * ticksPerSecond,
+      // Only the four packs following the last tank close up, from five seconds to 4.5.
+      advance: w === 9 ? Math.max(0, pack - 4) * .5 * ticksPerSecond : 0,
       delay: !vehicle && rhythm?.packs.includes(pack) ? Math.round(rhythm.seconds[offset] * ticksPerSecond) : 0,
       wave: w, pack, index, offset, vehicle, health: wave.health, last: index === wave.count - 1,
       flexible: w > 0 && !vehicle && pack > 0 && pack < wave.count / wave.pack - 1,
@@ -38,7 +40,8 @@ function arrivalTick(run: Run, entry: Entry) {
   const { wave, flexible, tick, delay } = entry
   // Shift the whole pack with the seed, preserving its internal spacing.
   const drift = !flexible || seed === 1942 ? 0 : variation(seed, entry) % (ticksPerSecond * 2 + 1) - ticksPerSecond
-  return tick + drift + (wave < packedWaves ? 0 : delay)
+  const advance = entry.advance && latePressure(run) ? entry.advance : 0
+  return tick - advance + drift + (wave < packedWaves ? 0 : delay)
 }
 
 function laneFor(seed: number, entry: Entry) {

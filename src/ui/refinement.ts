@@ -4,7 +4,7 @@ import { refinement as text } from '../content/refinement'
 import { de } from '../content/de'
 import { routes, station } from '../content/field'
 import { balance, rules, startingFunds, ticksPerSecond, type Difficulty, type Run } from '../simulation/run'
-import { stationVersion } from '../simulation/rules'
+import { latePressure, stationVersion } from '../simulation/rules'
 import type { Session } from '../simulation/session'
 import { levels, rememberDifficulty } from './deployment'
 import { clock, money } from './mission'
@@ -13,7 +13,8 @@ import './refinement.css'
 const scoreKey = 'feldgrau.stalingrad.record.'
 
 /** Describe the crew consequences for a setup choice or a post on its saved rules. */
-export function difficultyText(difficulty: Difficulty, ruleVersion: number) {
+export function difficultyText(difficulty: Difficulty, ruleVersion: Run['ruleVersion']) {
+  if (latePressure({ difficulty, ruleVersion })) return text.level.soldier + ' ' + text.latePressure
   return difficulty === 'veteran' && ruleVersion >= 10
     ? text.veteranPressure(rules.damageThreshold, rules.lateVeteranThreshold) : text.level[difficulty]
 }

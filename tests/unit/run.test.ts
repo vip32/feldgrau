@@ -219,6 +219,8 @@ test('only a decision during waves eight or nine can displace the passenger defa
   advance(run, story.duskSeconds)
   expect(issue(run, { kind: 'build', id: 'grid3' })).toBe(true)
   expect(issue(run, { kind: 'range', id: 'grid3' })).toBe(true)
+  expect(issue(run, { kind: 'ap', id: 'depot' })).toBe(true)
+  expect(issue(run, { kind: 'build', id: 'grid4' })).toBe(true)
   advance(run, story.choiceSeconds - step)
   expect(assign(run, 'archive')).toBe(false)
   tick(run)
@@ -242,7 +244,7 @@ test('only a decision during waves eight or nine can displace the passenger defa
   }
 })
 
-test.each(['store', 'depot'])('a specialized %s and two outposts can hold through departure without electricians', id => {
+test.each(['store', 'depot'])('a specialized %s with two outposts and the mobile reserve can hold through departure without electricians', id => {
   const run = createRun()
   expect(issue(run, { kind: 'occupy', id })).toBe(true)
   expect(issue(run, { kind: 'capacity', id })).toBe(true)
@@ -257,9 +259,13 @@ test.each(['store', 'depot'])('a specialized %s and two outposts can hold throug
   expect(issue(run, { kind: 'build', id: 'grid3' })).toBe(true)
   expect(issue(run, { kind: 'capacity', id: 'grid3' })).toBe(true)
   for (const wave of waves.slice(5)) {
+    for (const crew of run.posts) if (crew.damaged) expect(issue(run, { kind: 'repair', id: crew.id })).toBe(true)
     if (wave === waves[6]) {
       advance(run, wave.startSeconds)
       expect(issue(run, { kind: 'ap', id })).toBe(true)
+    }
+    if (wave.startSeconds === story.choiceSeconds) {
+      expect(issue(run, { kind: 'reserve', id: 'grid4' })).toBe(true)
     }
     if (wave.startSeconds >= 510) {
       advance(run, wave.startSeconds + 10)

@@ -362,7 +362,7 @@ stateDiagram-v2
 
 - **Placement.** The [site plan](../src/ui/orders.ts) shows candidate positions and the cost before commitment. Only an available building can be occupied. The spare workshop requires the electricians and dusk. Only a prepared grid cell accepts construction. Both reject duplicate posts. A first upgrade chooses one permanent role. After dusk a specialized crew can buy its role’s final upgrade once.
 - **Pause.** During setup or play, valid orders apply directly. Paused orders run against a copy, so the next price check sees the reserved funds. The HUD and markers display that projection. The 3D scene stays at the last committed tick. Undo rebuilds the projection without the last order. Resuming applies the queue once, in order.
-- **Delivery.** Booking before 03:30 consumes 150 RM and the only space. On arrival a reservation adds 350 RM once. Unbooked space expires at 03:30. The electricians can still ride with the crew. Priority consumes one command point, doubles post activity for 12 seconds and cannot overlap itself. Points recharge once a minute up to three.
+- **Delivery.** Booking before 03:30 consumes 150 RM and the only space. On arrival a reservation adds 350 RM once. Unbooked space expires at 03:30. The electricians can still ride with the crew. Priority consumes one command point, doubles post activity and cannot overlap itself. The accepted order locks a duration of 12 seconds, or eight seconds on version 12 Soldier from 05:30. Points recharge once a minute up to three.
 - **Early start.** Only a gap before a wave is eligible. The confirmation reads the projected booking and warns before an unreserved delivery expires or the carriage defaults. On confirmation, the session commits queued orders, discards the fractional remainder and awards 20 RM on fresh Soldier and Veteran attempts, or 50 RM on Recruit and older attempts. It processes all intervening ticks, including deadlines, before the next wave begins.
 
 ## Rail yard combat
@@ -390,6 +390,10 @@ flowchart LR
     AP --> Active["Live groups, pressure, recovery and falls"]
     Normal --> Active
     Tick -->|Air support| Active
+    Preview["Project groups two seconds ahead"] --> Suggest["Suggest the largest cluster"]
+    Suggest -->|Player confirms| Fixed["Store lane and progress"]
+    Fixed --> Active
+    Active -->|Blast| Tally["Direct defeats and suppressed survivors"]
     Tick --> Flights["Sample aircraft on the mission clock"]
     Flights -->|Falling silhouettes and shadows| Frames
     Flights -->|Ordered dive and pull-up| Dive["One rising Stuka siren"]
@@ -410,6 +414,7 @@ flowchart LR
 - **Camera and input.** Starting from the original setup view brings the approaches into frame at 88%, clearing the default workshop highlight. An explicit selection or an adjusted camera stays where the player left it. On wide screens the forecast takes the place of the chapter banner. **R** restores the combat framing during play. The air dialog temporarily projects all six roads at 80%, including squads outside a close-up. The previous view returns on close. Dragging still pans. Clicking near a squad takes precedence over selecting the building behind it.
 - **Ground cover.** The [yard](../src/content/yard.ts) supplies the four building footprints and the same factory positions used by the scene. The [visibility check](../src/simulation/sight.ts) treats each as a solid box. After the radius check it clips the segment from a [post](../src/content/post.ts) or [parked reserve](../src/simulation/crew.ts) to the group's reference height against each box. The host building is exempt. Touching a wall counts as blocked. A high position can see past a lower roof. Camera rotation, fog, graphics settings, the train and small props cannot change the result.
 - **Orders and preview.** The [order map](../src/ui/coverage.ts) projects the same boxes and height limits into SVG masks over the current and proposed range discs. [Combat](../src/simulation/combat.ts) skips obstructed candidates, including on return fire. A blocked click explains the obstruction. The next step checks the reserved group again after movement and returns the cooldown if the view or range was lost. A ground area effect checks visibility from the impact to each nearby group. Air orders and interceptions are independent.
+- **Support preview.** The [sight](../src/ui/support.ts) calls [combat](../src/simulation/combat.ts) to project each live group two seconds along its road. The prediction includes known slow ticks, the truck stop and the gate. Version 12 suggests the earliest target covering the most projected positions within ten metres. Players can select a current or projected marker. Only confirmation spends a point. The order stores a fixed lane and progress for undo and replay. No later event can steer the bombs. The blast deals 14 game damage. Surviving armed groups keep moving and cannot shoot for three seconds. The support event carries the direct result to the HUD before the crews act. Older games retain the original point, nine-metre blast and no suppression.
 - **Ground upgrades.** An accepted `ap` order attaches to one specialized position, survives replacement and leaves mastery available. [Combat](../src/simulation/combat.ts) checks reach and cover before preferring AP. A directed burst keeps the selected group and prefers a ready equipped crew. Only a direct AP event carries `BattleEvent.ap`. The [battle mixer](../src/presentation/battleSound.ts) adds a short low pulse to the existing sample within the same voice limit. Regular and legacy cues keep their buffers. [Armor tests](../tests/unit/armor.test.ts) cover mixed primary and neighboring hits, reserve attacks and support.
 - **Return fire.** Hits add pressure to a nearby active crew. Four marks interrupt a roof post and seven interrupt an ordinary ground post. Since version 9, D withstands ten marks. [Endurance](../src/simulation/combat.ts) supplies the same threshold to combat, the site preview and the pressure bar. A veteran adds one to the threshold. A relief crew absorbs the first ground interruption in each wave. Ground interruptions last two seconds. [Post markers](../src/ui/markers.ts) show the remaining whole seconds, rounded up from `disabledUntil`. The [crew sheet](../src/ui/orders.ts) reads the same tick and pressure threshold. Repeated interruptions can damage a crew on Soldier and Veteran. On Veteran a damaged crew can be lost in a later wave. A shot toward the station without a nearby post is a visual cue. Breaches and completed captures cost station points. Clearing the last pack pays once and clears residual pressure.
 - **The station entrance.** The [railway](../src/presentation/railway.ts) places static striped posts, lamps and a crossing at the common [route endpoint](../src/content/field.ts). [The station overlay](../src/ui/station.ts) projects all six SVG paths with one transform and filters them by active lanes. It draws the destination ring, raises the sign for approaching vehicles, reads the capture deadline and accumulates observed losses over a five-second window. A replacement run clears the loss display. The overview diamond uses the same coordinates. These marks ignore pointer events. [The playtest guide](mixed-playtest.md#follow-the-approaches) explains the loss rules.
@@ -452,6 +457,9 @@ sequenceDiagram
     participant HUD as Alerts and markers
     participant Scene as Scene and mixer
     Time->>Crew: 18 seconds before impact
+    opt Soldier version 12 in waves nine and ten
+        Crew->>Crew: Rank ground crews by credits and select the pair
+    end
     Crew->>HUD: Mark distinct ground sites and preview AA coverage
     Crew->>Scene: Start warning and siren
     opt Orders before impact
@@ -467,15 +475,18 @@ sequenceDiagram
     alt Covered site
         Crew->>Scene: Bank away and credit the crew
         opt Covered by the tower from version 9
-            Crew->>HUD: Count down three seconds without new pressure
+            Crew->>HUD: Count down nine seconds on fresh Soldier, three otherwise
         end
     else Exposed site
         Crew->>Scene: Retain a scar and interrupt for six or two seconds
     end
-    Time->>Crew: End flyout after three seconds
+    Time->>Scene: End flyout after three seconds
+    Time->>Crew: Clear the alert when relief ends
 ```
 
-Each basic AA crew supplies one response and a mastered one supplies two. The marked locations stay fixed. Upgrades change coverage before impact. From version 9 the tower responds first. The [coverage preview](../src/simulation/crew.ts) records its subset of covered sites in `air.towerCover` and freezes this list on impact. The combat step still records a return event but adds no pressure at those sites until the flight clears 60 ticks later. This does not cancel damage, cooldowns or existing pressure. A blackout shortens every uncovered interruption in that raid. None of the flights deduct station points. The clock, pause queue and checkpoint replay use the same rules.
+On version 12 Soldier, the last two warnings rank eligible crews by cumulative credits, breaking ties by site ID. The first target is the leader. When the seed plus wave number is divisible by three, a third crew with positive credit replaces the runner-up. The first raid and other rulesets use deployment order.
+
+Each basic AA crew supplies one response and a mastered one supplies two. The marked locations stay fixed. Upgrades change coverage before impact. From version 9 the tower responds first. The [coverage preview](../src/simulation/crew.ts) records its subset of covered sites in `air.towerCover` and freezes this list on impact. The combat step still records a return event but adds no pressure at those sites while relief lasts. The [aircraft](../src/presentation/airRaid.ts) leaves after 60 ticks. The simulation retains a successful tower response for 180 ticks on version 12 Soldier and 60 ticks otherwise. This does not cancel damage, cooldowns or existing pressure. A blackout shortens every uncovered interruption in that raid. None of the flights deduct station points. The clock, pause queue and checkpoint replay use the same rules.
 
 Four vehicle batches and a [shared ground pass](../src/presentation/vehicles.ts) draw original [models](../src/presentation/vehicleModels.ts), shadows, lamps and disturbed snow. [Road motion](../src/presentation/roadMotion.ts) samples both axles and preserves a truck's stopping distance as it reverses. [Wheel marks](../src/presentation/vehicleGround.frag) follow each bend and stay fixed in the snow while the model moves. The six most recent wrecks settle into low hulls between 17 and 29 seconds after impact. Smoke thins over 90 seconds. The last 18 impact records drive craters and temporary fire. Low reduces the number of smoke layers and visible breaths. Reduced motion suppresses breath and retreating snow spray and keeps damage cues still.
 
@@ -575,8 +586,8 @@ flowchart LR
     Run --> Curve["Difficulty and checkpoint version"]
     Curve --> Roles["Guard mix, area damage and early reward"]
     Roles --> Arrival
-    Curve --> Check["Version 11 for fresh games, 7 to 10 for older attempts"]
-    Check --> Prices["Rapid fire costs 100 RM in version 11, otherwise 200 RM"]
+    Curve --> Check["Version 12 for fresh games, 7 to 11 for older attempts"]
+    Check --> Prices["Rapid fire costs 100 RM from version 11, otherwise 200 RM"]
     Prices --> Orders["Briefing, orders, paused preview and archive"]
     Prices --> Run
     Curve --> Armor["Ordinary resistance or AP"]
@@ -584,12 +595,18 @@ flowchart LR
     Curve -->|Veteran wave six onward| Crew
     Curve --> Sites["D endurance and tower relief"]
     Sites --> Crew
+    Curve -->|Soldier from version 12| Late["Closing pack intervals and paired raids"]
+    Late --> Run
+    Late -->|From dusk| Timing["40% damage penalty and eight-second priority"]
+    Timing --> Crew
     Run --> Traces["Packs, scrap and post damage"]
     Traces --> Scene
     Check -->|validate and replay| Session
     Run --> Cues["Station condition and train clock"]
     Cues --> Scene["Lights, boarding and winter front"]
     Cues --> Mix["Station mixer"]
+    Cues -->|All threats resolved| Platform["Platform shot and music lift"]
+    Platform -->|Clock reaches departure| Train["Existing departure and flyover"]
     Screen["Yard dialogs and settings"] -->|Hold mission time| Mix
     Mix -->|Play and dialogs| Weather["Wind, steam and distant echoes"]
     Weather -->|Occasional steam release before 09:30| Horn["Long whistle or short pair"]
@@ -609,17 +626,21 @@ flowchart LR
 
 **Difficulty.** [Station rules](../src/simulation/rules.ts) select one set of values for the whole attempt. Recruit and games restored from versions 5–7 retain the original economy and role mix. Version 9 adds the site bonuses on every difficulty. Soldier and Veteran from version 8 onward use the [revised values](balance.md#fresh-soldier-and-veteran-games). From wave six the column planner gives a second role slot to guards only where it would otherwise produce a regular squad. Both the fog preview and admission call the same planner. The upgrade sheet and combat read the same area damage. The early-start confirmation, notice and reward also share one value.
 
+**Closing pressure.** On version 12 Soldier, the four packs after the 09:50 tank each close the gap by half a second. The planner subtracts 10, 20, 30 and 40 ticks from their original times before applying seeded drift and individual stagger. Admission and the fog preview share these times. From 05:30 a damaged crew adds 40% to the interval on its next attack. Repair restores the base interval. The opening, other difficulties and previous versions retain 20%. See the [pressure checks](../tests/unit/latePressure.test.ts), [order tests](../tests/unit/supportOrders.test.ts) and [balance comparison](balance.md#how-soon-can-the-player-stop-giving-orders).
+
 **Orders and replay.** [The briefing](../src/ui/refinement.ts) applies a difficulty and seed only before the first order. [The session](../src/simulation/session.ts) rejects changes once commands exist. [The column planner](../src/simulation/column.ts) derives a stable value per pack. The first pack also drives the seven-second route highlight. No renderer or sound generator consumes simulation randomness. [Crew rules](../src/simulation/crew.ts) count interruptions within a wave. The fifth damages a crew on Soldier or Veteran. On Veteran from version 10 onward, the fourth is sufficient from wave six onward. Only Veteran can lose an unrepaired crew in a later wave. [The balance table](balance.md) covers the costs and cash flow. The briefing, order sheet, archive totals and simulation use the same rapid-fire price from `costsFor(run)`. The paused preview replays queued orders on a copy. Only a resumed order debits the committed run.
 
 **Presentation.** [Station cues](../src/presentation/stationCues.ts) reconstruct wear at 75, 50, 25 and zero, night, storm intensity, boiler pulses, door and signal from the live run. The two squalls peak at 07:33–07:46 and 09:33–09:40. Station workers and boarding figures share a dynamic batch with the signal, pennant and moving wires. It stays outside the pick list and baked shadows. The late platform walk shows passengers or a porter. The signal changes at 10:00 and the shutter closes by 10:03. Reduced motion removes flicker and camera moves. The [departure view](../src/presentation/departureShot.ts) follows one of two ten-second paths. Failure uses a 4.2-second hold on the stopped train. Neither path advances the run.
 
 **Sound.** [Playback](../src/ui/playback.ts) prioritizes decisions and station announcements over crew events. At 09:30 the automatic choice uses a combined passenger and countdown line. The [station mixer](../src/presentation/yardSound.ts) shares the aircraft device. It pans short effects relative to the camera, schedules wind from the winter front and loads score tracks on demand. At 09:00 it can preload the 20-second countdown loop. From 09:30 this replaces the yard music and the mixer can preload the departure theme. The score continues between groups, then fades from 10:25. The shared timetable drives vents at 09:45, 10:08 and 10:25, a signal at 10:00, a whistle at 10:15 and a platform warning at 10:21. Only an active draw may start a decoded track. Speech lowers the score and combat bus. Hiding the tab, returning to the bunker or muting stops the sources. The [music and voice notes](voices.md) document production and tests.
 
+**Clear platform.** [The end shot](../src/presentation/departureShot.ts) requires ten cleared waves, a surviving station and no live groups, pending support or hostile raid. After the last combat shot, [controls](../src/ui/controls.ts) ease the elevated view toward the locomotive and return to the player’s framing over the last three seconds. A pan or turn dismisses it. Reduced motion and the camera preference bypass the move. Steam and the existing countdown score rise while the platform is clear. No orders, time or save data depend on this shot. The departure and escort still start at 10:30.
+
 **Dialog ambience.** [Mission controls](../src/ui/play.ts) use the same dialog and popover check for clock suspension and [audio selection](../src/ui/controls.ts). Opening a sheet requests a frame even if the weather is frozen. The mixer keeps the existing wind loop, fades the score and stops footsteps and timed signals. A single 400 ms timer samples the audio clock for gusts, steam and distant echoes while the mission tick stays fixed. It never requests a draw or advances the simulation. The report retains wind alone. Resuming play or silencing the station clears the timer.
 
 **Waiting train.** The mixer uses the existing steam schedule in both modes. The first release is ordinary steam. After 18 audio seconds a release can use one of two [synthesized whistles](../src/presentation/trainSound.ts) cached on first use. The mixer alternates calls, pans them from the engine and waits 60–80 audio seconds before the next eligible release. Muting and resuming cannot shorten the interval. The mixer fades an active call when speech begins, the radio awaits a reply, the clock reaches 09:30 or the mission ends. Whistles require no extra timers or saved state.
 
-**Interface and history.** The scale preference under `feldgrau.settings.scale` changes the edge controls only. It caps at 100% in windows at most 1120 pixels wide or 590 pixels tall. The projection still uses CSS pixels. The [results adapter](../src/ui/refinement.ts) caches one result per completed run. Keys begin with `feldgrau.stalingrad.record.`, followed by `v11.` for fresh games, the difficulty and an optional `.trained` suffix. Versions 9 and 10 retain `v9.` and `v10.` respectively. Version 8 Soldier and Veteran keep `v8.`. Version 8 Recruit and earlier attempts use no version prefix. A blocked write keeps results in memory. Each new attempt also reads the stored record so a higher result already written by another tab survives. Previous and best points, spending, site credits and the incident list are separate from the letter. For a breach or completed capture the combat step records the active wave, lane and actual point deduction. The [report](../src/ui/refinement.ts) draws the same six routes as the plan, highlights the recorded lane and prints its name so the result remains usable without color.
+**Interface and history.** The scale preference under `feldgrau.settings.scale` changes the edge controls only. It caps at 100% in windows at most 1120 pixels wide or 590 pixels tall. The projection still uses CSS pixels. The [results adapter](../src/ui/refinement.ts) caches one result per completed run. Keys begin with `feldgrau.stalingrad.record.`, followed by `v12.` for fresh games, the difficulty and an optional `.trained` suffix. Versions 9–11 retain their own prefixes. Version 8 Soldier and Veteran keep `v8.`. Version 8 Recruit and earlier attempts use no version prefix. A blocked write keeps results in memory. Each new attempt also reads the stored record so a higher result already written by another tab survives. Previous and best points, spending, site credits and the incident list are separate from the letter. For a breach or completed capture the combat step records the active wave, lane and actual point deduction. The [report](../src/ui/refinement.ts) draws the same six routes as the plan, highlights the recorded lane and prints its name so the result remains usable without color.
 
 ## Local playtest records
 
@@ -638,7 +659,7 @@ The [Vite plugin](../tools/playtest/files.ts) validates the attempt ID, setup, t
 
 ## Checkpoint replay
 
-The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Fresh games write version 11. Before replaying the first order the session maps versions 5–7 to `run.ruleVersion` 7 and keeps versions 8–11 unchanged. Subsequent checkpoints save that rule version. Restart always creates a fresh version 11 run. Versions 8–11 reject legacy transition fields. Versions through 4 use incompatible arrival and reward rules. The saved fields are the format version, difficulty, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.
+The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Fresh games write version 12. Before replaying the first order the session maps versions 5–7 to `run.ruleVersion` 7 and keeps versions 8–12 unchanged. Subsequent checkpoints save that rule version. Restart always creates a fresh version 12 run. Versions 8–12 reject legacy transition fields. Versions through 4 use incompatible arrival and reward rules. The saved fields are the format version, difficulty, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.
 
 ```mermaid
 sequenceDiagram

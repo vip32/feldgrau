@@ -165,6 +165,7 @@ export function battleMarkers(overlay: HTMLElement) {
       const bar = groups.children[i] as HTMLElement
       bar.style.transform = transform(p)
       bar.style.setProperty('--health', g.health / g.maxHealth * 100 + '%')
+      bar.toggleAttribute('data-suppressed', (g.suppressedUntil ?? 0) > run.tick)
       bar.toggleAttribute('data-intact', !g.vehicle && g.health === g.maxHealth &&
         Math.abs(pointer.x - p.x) + Math.abs(pointer.y - p.y - 9) > 31)
       if (g.vehicle) {

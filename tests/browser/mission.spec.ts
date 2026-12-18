@@ -50,7 +50,7 @@ async function enterByTab(page: Page, selector: string) {
 }
 
 // All story runs use 3×. Reissue only the orders after the restored checkpoint.
-async function finishAtTripleSpeed(page: Page, from: number) {
+async function finishAtTripleSpeed(page: Page, from: number, checkPlatform = false) {
   for (const second of [528, 595, 609]) {
     if (second < from) continue
     await advance(page, (second - from) * 1000 / 3)
@@ -58,6 +58,16 @@ async function finishAtTripleSpeed(page: Page, from: number) {
     await page.keyboard.press('l')
     await enterByTab(page, '[data-issue="priority"]')
     from = second
+  }
+  if (checkPlatform) {
+    await expect(page.locator('#overlay')).not.toHaveAttribute('data-platform', '')
+    await advance(page, (627 - from) * 1000 / 3)
+    await expect(page.locator('#elapsed')).toHaveText(clock(627))
+    await expect(page.locator('#overlay')).toHaveAttribute('data-platform', '')
+    await expect(page.locator('#finish')).toBeHidden()
+    await page.keyboard.press('q')
+    await expect(page.locator('#overlay')).not.toHaveAttribute('data-platform', '')
+    from = 627
   }
   await advance(page, (departureSeconds - from + 1) * 1000 / 3)
 }
@@ -521,19 +531,32 @@ test('a ground crew takes direct orders and a confirmed support pass spends one 
   await page.keyboard.press('k')
   const aim = page.locator('#air-order')
   await expect(aim).toBeVisible()
+  await expect(aim.locator('p')).toHaveText(de.leadInstructions)
+  await expect(aim.locator('.estimate')).toHaveCount(3)
+  const lead = aim.locator('.lead')
+  await expect.poll(() => lead.evaluate(path => (path as SVGPathElement).getTotalLength())).toBeGreaterThan(10)
+  const first = await lead.getAttribute('d')
   await page.keyboard.press('ArrowRight')
   await expect(aim.locator('output')).toContainText('2/3')
+  await expect(lead).not.toHaveAttribute('d', first!)
   await advance(page, 9000)
   await expect(page.locator('#elapsed')).toHaveText(clock(waves[0].startSeconds))
   await page.keyboard.press('Escape')
   await expect(page.locator('#points')).toHaveText(points(budget.commandPoints))
   await page.locator('#support').click()
+  // The crews finish the first target before the bombs land. Pick a different road.
+  const projected = (await aim.locator('.estimate').nth(1).boundingBox())!
+  await page.mouse.click(projected.x + projected.width / 2, projected.y + projected.height / 2)
+  await expect(aim.locator('output')).toContainText('2/3')
   await aim.locator('[data-launch]').click()
   await expect(page.locator('#support')).toBeDisabled()
   await expect(page.locator('#support small')).toHaveText(de.incoming)
   await expect(page.locator('#points')).toHaveText(points(budget.commandPoints - rules.raidPoints))
   await advance(page, rules.raidDelay * 1000)
   await expect(page.locator('#support small')).toHaveText(clock(rules.raidCooldown - rules.raidDelay))
+  await expect(page.locator('#strike-result')).toHaveText(de.strikeReport(1, 1, 0))
+  await advance(page, 3000)
+  await expect(page.locator('#strike-result')).toBeHidden()
 })
 
 test.describe('decision and recovery paths', () => {
@@ -568,10 +591,10 @@ test.describe('decision and recovery paths', () => {
     session.order({ kind: 'occupy', id: 'tower' })
     session.order({ kind: 'aa', id: 'tower' })
     // Keep the gate standing through the full countdown without giving the crews AP.
-    session.advance(78_000 / session.speed)
+    session.advance(60_000 / session.speed)
+    expect(session.order({ kind: 'build', id: 'grid4' })).toBe(true)
+    session.advance(18_000 / session.speed)
     expect(session.order({ kind: 'priority' })).toBe(true)
-    session.advance(42_000 / session.speed)
-    expect(session.order({ kind: 'master', id: 'tower' })).toBe(true)
     protectNinthWave(session)
     session.advance(40_000 / session.speed)
     expect(session.order({ kind: 'reserve', id: 'grid3' })).toBe(true)
@@ -783,6 +806,9 @@ test.describe('decision and recovery paths', () => {
         await enterByTab(page, '[data-issue="ap"]')
         await advance(page, (story.choiceSeconds - story.archiveSeconds) * 1000 / session.speed)
         await expect(page.locator('#guide')).toContainText(text.due)
+        await page.keyboard.press('z')
+        await enterByTab(page, '[data-site-choice="grid4"]')
+        await enterByTab(page, '[data-issue="build"]')
         await page.keyboard.press('c')
         await expect(page.locator('[data-confirm]')).toBeDisabled()
         await expect(page.locator('[data-cargo="archive"]')).toContainText(text.filesResult)
@@ -810,7 +836,7 @@ test.describe('decision and recovery paths', () => {
         }
         await finishAtTripleSpeed(page, story.choiceSeconds)
         const report = page.locator('#outcome[data-status="departed"]')
-        const funds = money(openingCash + rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - costs.build - costs.range - costs.reserve - costs.ap - (useWorkshop ? costs.occupy : 0))
+        const funds = money(openingCash + rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - 2 * costs.build - costs.range - costs.reserve - costs.ap - (useWorkshop ? costs.occupy : 0))
         await expect(report).toContainText(de.departedReason)
         await expect(page.locator('#money')).toHaveText(funds)
         await expect(page.locator('#letter')).toContainText(reply === 'hold' ? text.fromCrew : text.withoutCrew)
@@ -849,6 +875,7 @@ test.describe('decision and recovery paths', () => {
     expect(session.order({ kind: 'range', id: 'grid3' })).toBe(true)
     expect(session.order({ kind: 'reserve', id: 'grid2' })).toBe(true)
     expect(session.order({ kind: 'ap', id: 'depot' })).toBe(true)
+    expect(session.order({ kind: 'build', id: 'grid4' })).toBe(true)
     protectNinthWave(session)
     session.advance((story.defaultSeconds - 1 - session.run.tick / ticksPerSecond) * 1000 / session.speed)
     await restore(page, session)
@@ -913,7 +940,12 @@ test('mixed waves stay legible while muted at 3× and a victory unlocks optional
   await choose('ap')
   await jump(20)
   await expect(page.locator('#groups [data-vehicle="tank"]')).toBeVisible()
-  await jump(115)
+  await jump(40)
+  await expect(page.locator('#elapsed')).toHaveText(clock(450))
+  await page.keyboard.press('z')
+  await page.locator('[data-site-choice="grid2"]').click()
+  await choose('build')
+  await jump(75)
   await expect(warning.locator('[data-coverage="covered"]')).toHaveCount(1)
   await expect(warning.locator('[data-coverage="exposed"]')).toHaveCount(1)
   await page.keyboard.press('v')
@@ -927,7 +959,7 @@ test('mixed waves stay legible while muted at 3× and a victory unlocks optional
   await choose('priority')
   await play(page)
   await jump(10)
-  const crew = page.locator('#flags [data-position="depot"]')
+  const crew = page.locator('#flags [data-coverage="exposed"]')
   await expect(crew).toHaveText('2s')
   await expect(crew).toHaveAccessibleName(new RegExp(de.recovery))
   await crew.click()
@@ -979,6 +1011,7 @@ test('the last train and flyover share the exit and stop on skip', async ({ page
   session.order({ kind: 'range', id: 'grid3' })
   session.order({ kind: 'reserve', id: 'grid2' })
   expect(session.order({ kind: 'ap', id: 'depot' })).toBe(true)
+  expect(session.order({ kind: 'build', id: 'grid4' })).toBe(true)
   protectNinthWave(session)
   session.advance((story.defaultSeconds - session.run.tick / ticksPerSecond) * 1000 / session.speed)
   await restore(page, session)
@@ -987,7 +1020,7 @@ test('the last train and flyover share the exit and stop on skip', async ({ page
   await expect(page.locator('[data-action="audio"]')).toHaveAttribute('aria-pressed', 'true')
   await play(page)
   await page.keyboard.press('Tab')
-  await finishAtTripleSpeed(page, story.defaultSeconds)
+  await finishAtTripleSpeed(page, story.defaultSeconds, true)
   const overlay = page.locator('#overlay')
   await expect(overlay).toHaveAttribute('data-status', 'departed')
   await expect(overlay).toHaveAttribute('data-flight', 'passing')

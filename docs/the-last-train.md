@@ -20,6 +20,10 @@ The water tower stands at the upper left. A railway cuts diagonally through the 
 >
 > “Track two is still open. One carriage is left. We need your decision before departure.”
 
+### Closing the yard
+
+On a fresh Soldier game the two late raids threaten the busiest positions. As the final tank arrives the attackers close ranks. The [balance notes](balance.md#late-pressure-on-soldier) give the timings. Once every threat clears, the elevated camera settles on the locomotive. Steam and music bridge the wait until the scheduled departure and escort. The player can interrupt the camera move without changing the timetable.
+
 ## Historical setting
 
 In December 1942 the German Sixth Army under [Friedrich Paulus](https://www.dhm.de/lemo/biografie/friedrich-paulus) was already encircled at Stalingrad. The station is fictional. The train moves to a second gathering point within the scene. The story must avoid implying that scheduled supplies could arrive from outside or that this journey offered a historical escape from the encirclement. The [German Historical Museum's account of Stalingrad](https://www.dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/schlacht-um-stalingrad-194243) provides context for the debrief. The [United States Holocaust Memorial Museum](https://encyclopedia.ushmm.org/content/en/timeline-event/holocaust/1942-1945/german-defeat-at-stalingrad) documents the German defeat in February 1943.
