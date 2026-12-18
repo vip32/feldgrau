@@ -7,10 +7,10 @@ import { Session } from '../../src/simulation/session'
 
 type Trial = {
   difficulty?: Difficulty
-  legacy?: boolean
+  version?: 9 | 10
   area?: boolean
   stopAtDusk?: boolean
-  ap?: 'store' | 'depot' | 'all'
+  ap?: 'store' | 'depot' | 'both' | 'all'
   tower?: boolean
   response?: 'occasional' | 'active'
 }
@@ -20,13 +20,13 @@ const responses = { occasional: [294, 532, 598], active: [294, 408, 475, 528, 59
 function play(seed: number, trial: Trial) {
   const session = new Session(null, trial.difficulty, seed)
   const run = session.run
-  if (trial.legacy) run.ruleVersion = 9
+  if (trial.version) run.ruleVersion = trial.version
   const queue: Order[] = []
   const roofs = ['store', 'depot']
   const sites = trial.tower ? ['grid3'] : ['grid2', 'grid3']
   for (const id of roofs) queue.push({ kind: 'occupy', id }, { kind: trial.area ? 'range' : 'capacity', id })
   queue.push({ kind: 'delivery' })
-  for (const id of roofs) if (trial.ap === id || trial.ap === 'all') queue.push({ kind: 'ap', id })
+  for (const id of roofs) if (trial.ap === id || trial.ap === 'both' || trial.ap === 'all') queue.push({ kind: 'ap', id })
   for (const id of sites) queue.push({ kind: 'build', id })
   for (const id of sites) {
     queue.push({ kind: 'range', id })
@@ -55,12 +55,17 @@ function play(seed: number, trial: Trial) {
 }
 
 const cases = {
-  previous: { legacy: true, stopAtDusk: true },
+  previous: { version: 9, stopAtDusk: true },
+  preArmorFinished: { version: 9 },
+  oldPrice: { version: 10, stopAtDusk: true },
+  oldFinish: { version: 10 },
+  previousBoth: { version: 10, ap: 'both' },
   recruit: { difficulty: 'recruit', stopAtDusk: true },
   unattended: { stopAtDusk: true },
   earlyAP: { stopAtDusk: true, ap: 'store' },
   ordinary: {},
   one: { ap: 'store' },
+  both: { ap: 'both' },
   all: { ap: 'all' },
   area: { ap: 'store', area: true },
   occasional: { ap: 'store', response: 'occasional' },
@@ -73,16 +78,21 @@ const cases = {
 // checks departures, perfect results and mean points over all 72 schedules.
 const expected = {
   previous: { scores: [20, 10, 50, 70, 50, 30], wins: 63, perfect: 0, mean: 35.4 },
-  recruit: { scores: [60, 80, 60, 80, 60, 70], wins: 72, perfect: 0, mean: 62.2 },
-  unattended: { scores: [0, 0, 0, 0, 0, 0], wins: 2, perfect: 0, mean: 0.4 },
-  earlyAP: { scores: [0, 0, 0, 60, 0, 30], wins: 41, perfect: 0, mean: 18.6 },
-  ordinary: { scores: [10, 0, 50, 0, 0, 0], wins: 35, perfect: 0, mean: 11.3 },
-  one: { scores: [50, 60, 90, 90, 80, 60], wins: 69, perfect: 0, mean: 51.8 },
-  all: { scores: [60, 30, 60, 80, 50, 50], wins: 71, perfect: 0, mean: 53.2 },
+  preArmorFinished: { scores: [60, 80, 90, 100, 80, 60], wins: 72, perfect: 3, mean: 74.3 },
+  oldPrice: { scores: [0, 0, 0, 0, 0, 0], wins: 2, perfect: 0, mean: 0.4 },
+  oldFinish: { scores: [10, 0, 50, 0, 0, 0], wins: 35, perfect: 0, mean: 11.3 },
+  previousBoth: { scores: [50, 60, 90, 90, 70, 70], wins: 72, perfect: 1, mean: 68.3 },
+  recruit: { scores: [60, 80, 60, 80, 60, 70], wins: 72, perfect: 0, mean: 62.5 },
+  unattended: { scores: [20, 0, 50, 0, 0, 0], wins: 43, perfect: 0, mean: 15.4 },
+  earlyAP: { scores: [0, 0, 90, 90, 0, 30], wins: 51, perfect: 0, mean: 31 },
+  ordinary: { scores: [20, 0, 50, 0, 0, 0], wins: 43, perfect: 0, mean: 15.4 },
+  one: { scores: [40, 60, 90, 90, 80, 60], wins: 70, perfect: 0, mean: 51.5 },
+  both: { scores: [90, 60, 90, 100, 70, 70], wins: 72, perfect: 4, mean: 71.4 },
+  all: { scores: [90, 70, 90, 80, 70, 70], wins: 72, perfect: 2, mean: 70.1 },
   area: { scores: [0, 40, 60, 20, 20, 30], wins: 43, perfect: 0, mean: 14.9 },
-  occasional: { scores: [90, 90, 90, 100, 100, 80], wins: 72, perfect: 20, mean: 88.9 },
-  tower: { scores: [10, 50, 90, 70, 40, 70], wins: 69, perfect: 4, mean: 49.3 },
-  veteran: { scores: [90, 20, 90, 100, 0, 0], wins: 37, perfect: 4, mean: 37.1 },
+  occasional: { scores: [90, 90, 90, 100, 100, 80], wins: 72, perfect: 21, mean: 89.2 },
+  tower: { scores: [10, 50, 90, 70, 40, 50], wins: 69, perfect: 4, mean: 49.7 },
+  veteran: { scores: [90, 20, 90, 100, 0, 20], wins: 47, perfect: 8, mean: 50.1 },
   active: { scores: [100, 100, 100, 100, 100, 100], wins: 72, perfect: 71, mean: 99.9 },
 }
 

@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { flights } from '../../src/content/escalation'
 import { endurance, fight } from '../../src/simulation/combat'
 import { airStep } from '../../src/simulation/crew'
+import { stationVersion } from '../../src/simulation/rules'
 import { createRun, issue, rules, ticksPerSecond as hz, type Run } from '../../src/simulation/run'
 import { Session } from '../../src/simulation/session'
 
@@ -112,5 +113,5 @@ test('a version 8 checkpoint keeps the original D and tower rules through later 
   expect(restored.run.air?.covered).toHaveLength(2)
   expect(restored.run.air?.towerCover).toBeUndefined()
   restored.restart()
-  expect(restored.run.ruleVersion).toBe(10)
+  expect(restored.run.ruleVersion).toBe(stationVersion)
 })

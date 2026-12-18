@@ -6,7 +6,7 @@
 
 ## Start a comparison
 
-On a fresh run, choose a difficulty before entering the station. The same choice appears before a first telephone booking in the bunker. A confirmed choice becomes the default in this browser. Continue and retry retain the checkpoint's difficulty and balance. Version 10 can resume versions 5–9. Restart for the armor rules.
+On a fresh run, choose a difficulty before entering the station. The same choice appears before a first telephone booking in the bunker. A confirmed choice becomes the default in this browser. Continue and retry retain the checkpoint's difficulty and balance. Version 11 can resume versions 5–10. Restart to use the 100 RM rapid-fire price.
 
 [![Deployment with three budgets on a short display](prototype/station-deployment.png)](prototype/station-deployment.png)
 
@@ -31,9 +31,20 @@ Try **Soldier, 1942**, with training off. Give the warehouse and freight shed th
 
 ### Try the revised Soldier curve
 
-Try the [two roofs and B+C](balance.md#two-roofs-with-b-and-c) on seed 1942 with training off. After booking freight, buy AP for the warehouse, build B then C and add area roles in that order. On the first attempt let the crews act alone. On the second, press **L** and choose priority in waves five, nine and ten. Watch the approaches and crew warnings to choose the moment. The report lists breaches and remaining station points.
+Start a fresh Soldier attempt on seed 1942 with training off. The following [two roofs and B+C](balance.md#two-roofs-with-b-and-c) run used no early starts, manual attacks, support, priority orders or repairs. Use the funds as a cue if the clock differs.
 
-During 04:00–04:30, use the guide to open the suggested post. In tactical pause, buy AP, check the reserved 100 RM and undo. Commit it on resume. Listen for a heavier pulse when that crew switches to an armored target, then its ordinary sound as infantry reach it. Compare another crew with the same role. Check the last upgrade is still available at dusk.
+| Mission time | Order | RM left |
+| --- | --- | ---: |
+| Setup | **Z** staff the warehouse and freight shed. **X** choose rapid fire on each. **L** book the delivery. | 200 |
+| Setup | **X** add AP to each roof. Start with **V**. | 0 |
+| 03:22 | **Z** build outpost B after wave three. | 50 |
+| 03:35 | Keep the local train on schedule. | 50 |
+| 04:55 | When freight arrives, **Z** build C and **X** add area fire at B. | 0 |
+| 07:15 | **X** add area fire at C. Let passengers board by default. | 100 |
+
+In Chromium this left 90 station points at 10:30. Spending on B and C as soon as possible without AP left 20. Try a second run with only the warehouse equipped. Press **L** and choose priority in waves five, nine and ten. Watch the approaches and crew warnings to choose the moment. The report lists breaches and remaining station points.
+
+To test the reminder, leave AP unbought until 04:00–04:30. Use the guide to open the suggested post. In tactical pause, buy AP, check the reserved 100 RM and undo. Commit it on resume. Listen for a heavier pulse when that crew switches to an armored target, then its ordinary sound as infantry reach it. Compare another crew with the same role. Check the last upgrade is still available at dusk.
 
 [![The warehouse upgrade sheet with AP and the separate final upgrade](prototype/station-ap.png)](prototype/station-ap.png)
 

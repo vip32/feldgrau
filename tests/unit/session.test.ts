@@ -11,6 +11,7 @@ const store = { kind: 'occupy', id: 'store' } as const
 const capacity = { kind: 'capacity', id: 'store' } as const
 const booking = { kind: 'delivery' } as const
 const priority = { kind: 'priority' } as const
+const openingCash = budget.rm - 2 * (costs.occupy + costs.capacity) - costs.delivery
 const reinforcementCost = costs.build + costs.range + costs.ap
 
 function reinforce(session: Session) {
@@ -52,6 +53,38 @@ function reload(session: Session) {
   return restored
 }
 
+test.each(['recruit', 'soldier', 'veteran'] as const)('rapid fire costs exactly 100 RM on a fresh %s attempt', difficulty => {
+  const game = new Session(null, difficulty)
+  expect(game.order(store)).toBe(true)
+  game.run.rm = 99
+  expect(game.order(capacity)).toBe(false)
+  game.run.rm = 100
+  expect(game.order(capacity)).toBe(true)
+  expect(game.run).toMatchObject({ rm: 0, spent: costs.occupy + 100 })
+})
+
+test('a version 10 save keeps both rapid-fire prices through the next save, then restart uses the new price', () => {
+  const game = new Session()
+  game.run.ruleVersion = 10
+  expect(game.order(store)).toBe(true)
+  expect(game.order(capacity)).toBe(true)
+  expect(game.order({ kind: 'occupy', id: 'depot' })).toBe(true)
+  game.toggle()
+  advanceTo(game, 60)
+  const restored = new Session(game.saved)
+  expect(restored.run).toMatchObject({ ruleVersion: 10, spent: 500 })
+  expect(restored.order({ kind: 'capacity', id: 'depot' })).toBe(true)
+  expect(restored.preview.rm).toBe(restored.run.rm - 200)
+  restored.toggle()
+  advanceTo(restored, 140)
+  const next = new Session(restored.saved)
+  expect(next.run).toMatchObject({ ruleVersion: 10, spent: 700 })
+  next.restart()
+  expect(next.order(store)).toBe(true)
+  expect(next.order(capacity)).toBe(true)
+  expect(next.run).toMatchObject({ ruleVersion: stationVersion, spent: 250 })
+})
+
 test('identical timed orders at 30 and 60 fps produce the same victory, checkpoints and balances', () => {
   const orders = new Map<number, Order>([
     [0, store], [1, capacity], [5, { kind: 'occupy', id: 'depot' }],
@@ -82,8 +115,7 @@ test('identical timed orders at 30 and 60 fps produce the same victory, checkpoi
   expect(result.saves).toHaveLength(waves.length - 1 + 3)
   expect(result.run.status).toBe('departed')
   expect(result.run.tick).toBe(departureSeconds * ticksPerSecond)
-  expect(result.run.rm).toBe(budget.rm - 2 * (costs.occupy + costs.capacity)
-    - costs.delivery - reinforcementCost + waves.length * rules.waveReward + rules.deliveryReward + rules.bonusReward)
+  expect(result.run.rm).toBe(openingCash - reinforcementCost + waves.length * rules.waveReward + rules.deliveryReward + rules.bonusReward)
 })
 
 test('setup and pause stop the clock, preserving fractions across speeds and invalid elapsed times', () => {
@@ -116,7 +148,8 @@ test('pause reserves resources in order and undo releases only the latest reserv
     expect(game.order(order)).toBe(true)
     expect(game.order(order)).toBe(false)
   }
-  expect(game.order({ kind: 'occupy', id: 'depot' })).toBe(false)
+  expect(game.preview.rm).toBe(200)
+  expect(game.order({ kind: 'build', id: 'grid2' })).toBe(false)
   expect(game.queue).toHaveLength(4)
   expect(game.run).toEqual(createRun())
   expect(game.preview.posts).toHaveLength(2)
@@ -179,7 +212,7 @@ test('an early start flushes the queue before the booking cutoff and stops at th
   expect(game.mode).toBe('playing')
   expect(game.queue).toHaveLength(0)
   expect(game.run.delivery).toBe('booked')
-  expect(game.run.rm).toBe(3 * rules.waveReward + 2 * balance(game.run).earlyReward)
+  expect(game.run.rm).toBe(openingCash + 3 * rules.waveReward + 2 * balance(game.run).earlyReward)
   expect(game.early()).toBe(false)
   game.advance(departureSeconds * 1000)
   expect(game.run.tick).toBe(story.radioSeconds * ticksPerSecond)
@@ -278,7 +311,7 @@ for (const reply of ['schedule', 'hold'] as const) {
         advanceTo(run, departureSeconds)
         expect(run.run).toMatchObject({
           status: 'departed', radio: reply, carriage: cargo, defaulted: false,
-          delivery: 'arrived', rm: rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - reinforcementCost - costs.reserve,
+          delivery: 'arrived', rm: openingCash + rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - reinforcementCost - costs.reserve,
         })
       }
       expect(after.run).toEqual(session.run)
@@ -313,7 +346,7 @@ test('the automatic choice and an early jump to wave ten both leave a recoverabl
     priorities(after, 595, 609)
     advanceTo(after, departureSeconds)
     expect(after.run.status).toBe('departed')
-    expect(after.run.rm).toBe(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - reinforcementCost + (skip ? balance(after.run).earlyReward : 0))
+    expect(after.run.rm).toBe(openingCash + rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - reinforcementCost + (skip ? balance(after.run).earlyReward : 0))
   }
 })
 

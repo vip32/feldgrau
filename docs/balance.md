@@ -1,10 +1,12 @@
 # The Last Train · station balance
 
-**16 December 2026 · Fresh station attempts use version 10.** Start a fresh attempt with training off. Continue keeps the balance of an existing game. The ten waves, prices, crew effects and timetables are fictional game values. The [mission](the-last-train.md) still ends at 10:30.
+**18 December 2026 · Fresh station attempts use version 11.** Start a fresh attempt with training off. Continue keeps the balance of an existing game. The ten waves, prices, crew effects and timetables are fictional game values. The [mission](the-last-train.md) still ends at 10:30.
 
 ## Armor and station difficulty
 
-The owner could set up two roofs, add B and C, then leave the late waves to the crews. The new rules leave waves one through four intact. They give players a spending decision before the first command car, a reason to return to the upgrade sheet and a stronger incentive to repair on Veteran. No extra raid, faster arrival or added health is needed.
+The owner found Soldier much harder after the version 10 armor change. The same two roofs and outposts B and C, fully upgraded for ordinary attacks, fell from 72 departures to 35 across 72 schedules. Stopping purchases at dusk left the last area upgrade unbought and dropped departures to two.
+
+Version 11 cuts rapid fire from **200 to 100 RM per crew** on every difficulty. Two rooftop crews with rapid fire cost 500 RM. Freight costs 150 RM. The remaining 200 RM on Soldier covers AP on both roofs before wave one. Players can also spend those savings on an earlier outpost. Enemy health, attack timing, armor, AP prices and starting funds stay the same.
 
 At 04:00 the guide can open the upgrade sheet for a staffed position. A rapid or area role can add AP for **100 RM per position**. It remains through repair, replacement and the final upgrade. AA and the reserve have no AP slot. For a selected group, the automatic attack and a manual burst use the same factors.
 
@@ -18,7 +20,7 @@ All percentages are relative to the role's base game damage. Equipped positions 
 
 ### Two roofs with B and C
 
-Run `FELDGRAU_PLAYTEST=1 npx vitest run tests/unit/stationBalance.test.ts --silent=false` in Bash. The [script](../tests/unit/stationBalance.test.ts) checks six scores per case in the regular test suite. The extended mode checks all 864 runs, using seeds 1942–1965 and 34001–34048 for every row. Training is off. Defeats count as zero. Perfect means departing with all 100 points. These results measure scripted play. Human win rates are unknown.
+Run `FELDGRAU_PLAYTEST=1 npx vitest run tests/unit/stationBalance.test.ts --silent=false` in Bash. The [script](../tests/unit/stationBalance.test.ts) checks six scores per case in the regular test suite. The extended mode checks all 1,224 runs, using seeds 1942–1965 and 34001–34048 for every row. Unmarked rows use version 11. Training is off. Defeats count as zero. Perfect means departing with all 100 points. These results measure scripted play. Human win rates are unknown.
 
 - **Build.** Staff the warehouse and freight shed with rapid crews, book freight, keep the timetable and let passengers board by default. Buy the selected roof AP next, then B, C and their area upgrades in order. Buy at the first affordable whole second. For all four positions, add AP to each outpost immediately after its specialization. The tower case uses C and its area upgrade, then the tower and AA.
 - **Stop at dusk.** Make no purchases from 05:30 onward. In the other rows, finish the purchase list. No row uses an early start, reserve, manual burst or support flight.
@@ -27,29 +29,36 @@ Run `FELDGRAU_PLAYTEST=1 npx vitest run tests/unit/stationBalance.test.ts --sile
 | Difficulty and orders | AP | Departures / 72 | Perfect | Mean points | Seed 1942 |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Soldier v9, stop at dusk | Unavailable | 63 | 0 | 35.4 | 20 |
-| Recruit, stop at dusk | None | 72 | 0 | 62.2 | 60 |
-| Soldier, stop at dusk | None | 2 | 0 | 0.4 | 0 |
-| Soldier, stop at dusk | Warehouse | 41 | 0 | 18.6 | 0 |
-| Soldier, complete build | None | 35 | 0 | 11.3 | 10 |
-| Soldier, complete build | Warehouse | 69 | 0 | 51.8 | 50 |
-| Soldier, complete build | All four | 71 | 0 | 53.2 | 60 |
+| Soldier v9, complete build | Unavailable | 72 | 3 | 74.3 | 60 |
+| Soldier v10, stop at dusk | None | 2 | 0 | 0.4 | 0 |
+| Soldier v10, complete build | None | 35 | 0 | 11.3 | 10 |
+| Soldier v10, complete build | Both roofs | 72 | 1 | 68.3 | 50 |
+| Recruit, stop at dusk | None | 72 | 0 | 62.5 | 60 |
+| Soldier, stop at dusk | None | 43 | 0 | 15.4 | 20 |
+| Soldier, stop at dusk | Warehouse | 51 | 0 | 31.0 | 0 |
+| Soldier, complete build | None | 43 | 0 | 15.4 | 20 |
+| Soldier, complete build | Warehouse | 70 | 0 | 51.5 | 40 |
+| Soldier, complete build | Both roofs | 72 | 4 | 71.4 | 90 |
+| Soldier, complete build | All four | 72 | 2 | 70.1 | 90 |
 | Soldier, area roles on both roofs | Warehouse | 43 | 0 | 14.9 | 0 |
-| Soldier, occasional orders | Warehouse | 72 | 20 | 88.9 | 90 |
-| Soldier, C and tower with occasional orders | Freight shed | 69 | 4 | 49.3 | 10 |
-| Veteran, occasional orders | Warehouse | 37 | 4 | 37.1 | 90 |
+| Soldier, occasional orders | Warehouse | 72 | 21 | 89.2 | 90 |
+| Soldier, C and tower with occasional orders | Freight shed | 69 | 4 | 49.7 | 10 |
+| Veteran, occasional orders | Warehouse | 47 | 8 | 50.1 | 90 |
 | Veteran, active response | Warehouse | 72 | 71 | 99.9 | 100 |
 
-**Interpretation.** Stopping purchases before dusk makes ordinary attacks a risky choice on Soldier. Finishing both outposts and equipping just the warehouse gave 69 departures. The additional 300 RM for three more upgrades gained two departures. With one AP crew, three priority orders improved mean points by 37.1. Veteran rewards active responses, although the precisely timed script still reached a perfect result on 71 schedules. The tower route was viable but ended with just ten points on seed 1942. Review that margin and how clearly the guide explains AP on a first playthrough.
+**What the savings buy.** With ordinary rounds the cheaper crews can finish both area upgrades before dusk, so stopping purchases then gives the same results as completing the list. Equipping both roofs works across all 72 schedules at either price. The lower price brings the outposts online sooner and raises the mean by 3.1 points. On seed 1942 it also raises the finish from 50 to 90. Adding AP to B before upgrading C delays area coverage and brings no extra departures in this sample.
+
+**Next review.** Try the [timed opening](station-review.md#try-the-revised-soldier-curve) using the on-screen controls. Check whether the player can discover the two AP upgrades before the first command car and whether that setup leaves enough work during the last three waves. The tower route still has a narrow margin on seed 1942.
 
 ## Eastern post and water tower
 
-Version 9 introduced these changes for all difficulties. They carry over to version 10. The plan in **Z** names the two eastern approaches and warns about the west. D now withstands ten pressure marks before interruption. A–C still withstand seven and roofs four. Veteran crews add one at every site. Increasing D's reach alone did little in the trial. The workshop still blocked its view.
+Version 9 introduced these changes for all difficulties. They remain in effect through version 11. The plan in **Z** names the two eastern approaches and warns about the west. D now withstands ten pressure marks before interruption. A–C still withstand seven and roofs four. Veteran crews add one at every site. Increasing D's reach alone did little in the trial. The workshop still blocked its view.
 
 The water tower takes the first response even if a ground AA crew was bought earlier. Crews covered by the tower gain three seconds without new pressure from the moment of interception. The alert counts down this interval. A second tower response extends the benefit to a second crew. Existing pressure, downtime, lasting damage and repair prices remain unchanged. Other AA posts retain normal coverage. No extra command or purchase is required.
 
 ## Fresh Soldier and Veteran games
 
-Version 9 retains the following changes from version 8. The player found Soldier too forgiving. In the previous build a four-area opening finished all 24 test runs with an undamaged station. Starting every wave early also supplied 500 RM, enough for a new outpost and an area upgrade. Three changes make the late waves depend more on decisions during play.
+Versions 9–11 retain the following changes from version 8. The player found Soldier too forgiving. In the previous build a four-area opening finished all 24 test runs with an undamaged station. Starting every wave early also supplied 500 RM, enough for a new outpost and an area upgrade. Three changes make the late waves depend more on decisions during play.
 
 - From wave six, some regular squads become guards. The previous guard and runner slots stay intact. The same 274 slots enter on the same roads at the same times. The five-second fog preview uses the new mix. Health and movement for each role stay fixed.
 - An area action removes two points per affected group, down from three. The radius, cover checks, upgrade costs and mastery effects stay fixed.
@@ -91,7 +100,7 @@ Qualifying interruptions are full pressure bars and uncovered air interruptions.
 
 ## Reproduce the balance check
 
-The tables below record earlier versions through version 9. Their regression tests retain the saved rules. For fresh games use the [version 10 comparison](#two-roofs-with-b-and-c).
+The tables below record earlier versions through version 9. Their regression tests retain the saved rules. For fresh games use the [version 11 comparison](#two-roofs-with-b-and-c).
 
 Run `npx vitest run tests/unit/approach.test.ts tests/unit/tower.test.ts tests/unit/refinement.test.ts tests/unit/escalation.test.ts tests/unit/sight.test.ts` from the [project root](../README.md#run-the-demo-locally). The [simulation checks](../tests/unit/refinement.test.ts) exercise the same session orders as the browser. The [escalation tests](../tests/unit/escalation.test.ts) also cover air warnings, veterans, vehicle timings and reserve moves.
 
@@ -140,7 +149,7 @@ Try the [current three-order run](#two-roofs-with-b-and-c) at normal speed witho
 
 ## Replays and records
 
-[Session](../src/simulation/session.ts) accepts a saved checkpoint, difficulty and unsigned 32-bit seed. A valid checkpoint supplies its own settings. The briefing offers seeds 1–999999. Calling `configure(difficulty, seed)` succeeds only in an empty setup. Restart preserves the difficulty and seed. Fresh attempts save version 10. Version 9 attempts retain full ordinary damage, the earlier Veteran threshold and no AP purchases. Version 8 attempts keep version 8 and its original site rules. Version 5–7 attempts retain their original balance through departure and save as version 7 on the next checkpoint. Under the [existing migration rules](architecture.md#checkpoint-replay), cover begins on resuming a version 5 checkpoint and staggered arrivals begin on the next unstarted wave for versions 5 and 6. The compatibility check replayed 3,442 version 7 checkpoints from 288 attempts and 846 version 8 checkpoints from 72 attempts. Fresh games keep separate records on all difficulties. Recruit shared its original record through version 8.
+[Session](../src/simulation/session.ts) accepts a saved checkpoint, difficulty and unsigned 32-bit seed. A valid checkpoint supplies its own settings. The briefing offers seeds 1–999999. Calling `configure(difficulty, seed)` succeeds only in an empty setup. Restart preserves the difficulty and seed. Fresh attempts save version 11. Versions 5–10 keep the 200 RM rapid role through departure. Version 10 keeps the same armor and AP rules as version 11. Version 9 attempts retain full ordinary damage, the earlier Veteran threshold and no AP purchases. Version 8 attempts keep version 8 and its original site rules. Version 5–7 attempts retain their original balance through departure and save as version 7 on the next checkpoint. Under the [existing migration rules](architecture.md#checkpoint-replay), cover begins on resuming a version 5 checkpoint and staggered arrivals begin on the next unstarted wave for versions 5 and 6. The compatibility check replayed 3,442 version 7 checkpoints from 288 attempts and 846 version 8 checkpoints from 72 attempts. Fresh games keep separate records on all difficulties. Recruit shared its original record through version 8.
 
 The [arrival planner](../src/simulation/column.ts) derives a stable value for each pack. Seed 1942 keeps the authored order. Other seeds shift approaches, vary squad roles and move intermediate infantry packs by up to one second. The seed leaves opening, closing and vehicle pack times fixed. The warning uses `incomingLanes(run)` so it predicts the same first pack that enters the yard.
 

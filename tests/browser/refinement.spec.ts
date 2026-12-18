@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { mission } from '../../src/content/mission'
 import { de } from '../../src/content/de'
 import { refinement } from '../../src/content/refinement'
+import { stationVersion } from '../../src/simulation/rules'
 import { rules, startingFunds } from '../../src/simulation/run'
 import { Session } from '../../src/simulation/session'
 import { money } from '../../src/ui/mission'
@@ -129,7 +130,10 @@ test('the approaching pack warning respects the route switch and a stranded trai
   await page.locator('[data-entry="direct"]').click()
   await page.locator('#deployment [data-deploy]').click()
   // Keep the previous rules' best score intact and out of the new comparison.
-  await page.evaluate(() => localStorage.setItem('feldgrau.stalingrad.record.soldier', JSON.stringify({ last: 90, best: 100 })))
+  await page.evaluate(() => {
+    localStorage.setItem('feldgrau.stalingrad.record.soldier', JSON.stringify({ last: 90, best: 100 }))
+    localStorage.setItem('feldgrau.stalingrad.record.v10.soldier', JSON.stringify({ last: 60, best: 80 }))
+  })
   await page.keyboard.press('v')
   await advance(page, 24500)
   const incoming = page.locator('#approaches [data-incoming]').first()
@@ -149,9 +153,9 @@ test('the approaching pack warning respects the route switch and a stranded trai
   await page.locator('.service-record summary').click()
   await expect(page.locator('.service-record li').first()).toContainText(refinement.moments.breach)
   await expect(page.locator('.service-record')).toContainText(refinement.best + ' 0')
-  const records = await page.evaluate(() => ['soldier', 'v10.soldier'].map(key =>
-    JSON.parse(localStorage.getItem('feldgrau.stalingrad.record.' + key)!)))
-  expect(records).toEqual([{ last: 90, best: 100 }, { last: 0, best: 0 }])
+  const records = await page.evaluate(version => ['soldier', 'v10.soldier', 'v' + version + '.soldier'].map(key =>
+    JSON.parse(localStorage.getItem('feldgrau.stalingrad.record.' + key)!)), stationVersion)
+  expect(records).toEqual([{ last: 90, best: 100 }, { last: 60, best: 80 }, { last: 0, best: 0 }])
   await page.keyboard.press('Escape')
   await page.locator('#finish').click()
   await expect(page.locator('.service-record')).toContainText(refinement.previous + ' —')

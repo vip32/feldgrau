@@ -3,6 +3,7 @@
 import { refinement as extra } from '../content/refinement'
 import { difficultyText, historyPanel } from './refinement'
 import { experience } from '../simulation/crew'
+import { costsFor } from '../simulation/rules'
 import { endurance } from '../simulation/combat'
 import { story as text } from '../content/story'
 import { aftermath, apReminder, workshopState } from './story'
@@ -144,7 +145,7 @@ function specialization(run: Run, id: string, post: Post | undefined, apQueued: 
   const locked = run.tick < mission.story.duskSeconds * ticksPerSecond
   const gate = post?.mastered ? de.fixed : locked ? de.atDusk + ' · ' + clock(mission.story.duskSeconds) : ''
   return `<div class="branches${role ? ' fixed' : ''}">
-    ${choice('capacity', run.rm, reason, de.capacityEffect)}
+    ${choice('capacity', run.rm, reason, de.capacityEffect, de.capacity, costsFor(run).capacity)}
     ${choice('range', run.rm, reason, balance(run).areaDamage + ' ' + de.rangeEffect + ' · ' + radius({id,upgrade:null}) + ' → ' + radius({id,upgrade:'range'}))}
     ${eligible ? choice('aa', run.rm, reason || (post?.damaged ? extra.damaged : run.volley?.post === id ? de.volleyQueued : ''),
       de.aaEffect + (post?.experience ? ' ' + de.aaReset : '')) : `<small>${de.aaSites}</small>`}

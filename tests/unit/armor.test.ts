@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { mission } from '../../src/content/mission'
 import { currentWave } from '../../tools/benchmark/currentWave.mjs'
 import { interrupt } from '../../src/simulation/crew'
+import { stationVersion } from '../../src/simulation/rules'
 import { createRun, issue, tick, ticksPerSecond, type Group } from '../../src/simulation/run'
 import { Session } from '../../src/simulation/session'
 
@@ -74,7 +75,7 @@ test('queued AP reserves once, undo refunds and replay preserves that crew only'
   game.advance(60_000)
   expect(game.saved).toBeTruthy()
   const replay = new Session(game.saved)
-  expect(replay.run.ruleVersion).toBe(10)
+  expect(replay.run.ruleVersion).toBe(stationVersion)
   expect(replay.run.posts[0].ap).toBe(true)
   expect(replay.run.posts[1].ap).toBeFalsy()
   expect(replay.run.rm).toBe(game.run.rm)
@@ -93,7 +94,7 @@ test('a ninth-version checkpoint keeps its damage, rejects AP and upgrades only 
   expect(legacy.groups[0].health).toBe(79)
   expect(issue(legacy, ap)).toBe(false)
   game.restart()
-  expect(game.run.ruleVersion).toBe(10)
+  expect(game.run.ruleVersion).toBe(stationVersion)
 })
 
 test.each(['capacity', 'range'] as const)('%s switches automatically and marks only armored shots for sound', role => {

@@ -6,6 +6,7 @@ import { formations, passengerCount } from '../content/escalation'
 import { members } from '../presentation/archivePeople'
 import type { Selection } from '../presentation/archiveSubject'
 import { endurance } from '../simulation/combat'
+import { costsFor } from '../simulation/rules'
 import { balance, rules, type Run, type Difficulty } from '../simulation/run'
 import { clock, money } from './mission'
 
@@ -16,7 +17,8 @@ const points = (amount: number) => '−' + amount + ' ' + text.points
 /** Describe a new crew at a named sample site, or show the selected mobile role's game values. */
 export function facts(run: Run, choice: Selection): Sheet {
   const { id, upgrade, mastered } = choice
-  const { costs, station, story } = mission
+  const { station, story } = mission
+  const costs = costsFor(run)
   const sheet: Sheet = { difficulty: run.difficulty, rows: [] }
   const add = (label: string, value: string | number) => sheet.rows.push({ label, value })
   switch (id) {

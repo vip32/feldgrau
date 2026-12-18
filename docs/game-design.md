@@ -18,7 +18,7 @@ On the station map, each squad has five visible members and one shared health ba
 
 On fresh Soldier and Veteran runs the regular squads give way to more guards from wave six. The arrival schedule and the timetable of vehicles remain the same on all difficulties. The [station balance report](balance.md) covers the early-start economy, area upgrades and what the player can gain by intervening.
 
-At the station a rapid or area position can buy [AP](balance.md#armor-and-station-difficulty) for 100 RM. Its crew automatically switches between ordinary attacks and AP according to the group it selects. The new equipment belongs to that position. It keeps its original role and final upgrade. This choice adds no unit type to the archive.
+At the station a rapid role costs 100 RM on a fresh attempt. A rapid or area position can also buy [AP](balance.md#armor-and-station-difficulty) for 100 RM. Its crew automatically switches between ordinary attacks and AP according to the group it selects. The new equipment belongs to that position. It keeps its original role and final upgrade. This choice adds no unit type to the archive.
 
 A truck carries passengers, a command car strengthens one escort and a tank starts a timed capture. Familiar squads keep coming as each vehicle joins. Air warnings name the crews at risk. An optional blackout shortens their interruptions. The mobile reserve moves between A–D in four seconds, including to a vacant cell. Victory unlocks optional training and the return of a veteran on a replay.
 

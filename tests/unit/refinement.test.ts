@@ -312,7 +312,7 @@ test('a version 7 area build keeps its original rewards and area damage until re
   expect(balance(resumed.run)).toEqual({ earlyReward: 20, areaDamage: 2, reinforced: true })
   resumed.toggle()
   advanceTo(resumed, 60)
-  expect(JSON.parse(resumed.saved!).version).toBe(10)
+  expect(JSON.parse(resumed.saved!).version).toBe(stationVersion)
 })
 
 test('depot AP, timely orders and repairs bring a Veteran crew and its train through the final wave', () => {

@@ -5,7 +5,8 @@ import { travelSeconds } from './mission'
 import type { Post, Run } from './run'
 
 // A replay keeps the rule set it started with, including future checkpoints.
-export const stationVersion = 10
+export const stationVersion = 11
+export const stationVersions = [7, 8, 9, 10, stationVersion] as const
 export const ticksPerSecond = 20
 export const startingFunds = { recruit: 1000, soldier: mission.budget.rm, veteran: 750 } as const
 export const rules = {
@@ -24,6 +25,13 @@ export const rules = {
 
 const current = { earlyReward: 20, areaDamage: 2, reinforced: true } as const
 const original = { earlyReward: 50, areaDamage: 3, reinforced: false } as const
+
+const priorCosts = { ...mission.costs, capacity: 200 } as const
+
+/** Return the prices used for orders, previews and replay throughout this attempt. */
+export function costsFor(run: Pick<Run, 'ruleVersion'>) {
+  return run.ruleVersion < 11 ? priorCosts : mission.costs
+}
 
 /** Return station values for this attempt. Recruit and continued older games keep the initial curve. */
 export function balance(run: Pick<Run, 'difficulty' | 'ruleVersion'>) {

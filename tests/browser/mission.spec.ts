@@ -11,6 +11,7 @@ import { clock, money, points } from '../../src/ui/mission'
 import { advance, prepared, restore } from './stationDriver'
 
 const { budget, costs, station, waves, departureSeconds, delivery, story } = mission
+const openingCash = budget.rm - 2 * (costs.occupy + costs.capacity) - costs.delivery
 const toggle = '[data-play="toggle"]'
 const slot = 'feldgrau.stalingrad.checkpoint'
 
@@ -77,7 +78,7 @@ async function keyboardSetup(page: Page) {
   }
   await page.keyboard.press('l')
   await enterByTab(page, '[data-issue="delivery"]')
-  await expect(page.locator('#money')).toHaveText(money(0))
+  await expect(page.locator('#money')).toHaveText(money(openingCash))
   await page.keyboard.press('j')
   await page.keyboard.press('j')
 }
@@ -100,6 +101,7 @@ test('the three guide steps prepare an original site, specialization and a singl
   for (const [label, order] of [[text.build, 'occupy'], [text.upgrade, 'capacity'], [text.book, 'delivery']]) {
     await expect(guide).toContainText(label)
     await guide.click()
+    if (order === 'capacity') await expect(page.locator('[data-issue="capacity"] b')).toHaveText(money(100))
     await page.locator('[data-issue="' + order + '"]').click()
   }
   await expect(page.locator('#flags [data-position="store"]')).toHaveAttribute('data-state', 'capacity')
@@ -725,7 +727,7 @@ test.describe('decision and recovery paths', () => {
         }
         await finishAtTripleSpeed(page, story.choiceSeconds)
         const report = page.locator('#outcome[data-status="departed"]')
-        const funds = money(rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - costs.build - costs.range - costs.reserve - costs.ap - (useWorkshop ? costs.occupy : 0))
+        const funds = money(openingCash + rules.deliveryReward + rules.bonusReward + waves.length * rules.waveReward - costs.build - costs.range - costs.reserve - costs.ap - (useWorkshop ? costs.occupy : 0))
         await expect(report).toContainText(de.departedReason)
         await expect(page.locator('#money')).toHaveText(funds)
         await expect(page.locator('#letter')).toContainText(reply === 'hold' ? text.fromCrew : text.withoutCrew)
@@ -822,7 +824,7 @@ test('mixed waves stay legible while muted at 3× and a victory unlocks optional
   await expect(warning).toBeHidden()
   await jump(40 - rules.towerReliefSeconds)
   await expect(page.locator('#elapsed')).toHaveText(clock(390))
-  await expect(page.locator('#money')).toHaveText(money(rules.waveReward))
+  await expect(page.locator('#money')).toHaveText(money(openingCash + rules.waveReward))
   await page.keyboard.press('x')
   await page.locator('[data-site-choice="depot"]').click()
   await choose('ap')

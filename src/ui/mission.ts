@@ -29,7 +29,7 @@ export const money = (value: number) => value + ' ' + de.currency
 export const points = (value: number) => value + ' ' + de.pointUnit
 const prices = {
   build: [[de.occupy, money(costs.occupy)], [de.newSite, money(costs.build)], [de.repair, money(costs.repair)], [de.replace, money(costs.replace)]],
-  upgrade: [[de.capacity, money(costs.capacity)], [de.range, money(costs.range)],
+  upgrade: [[de.capacity, '<span data-rapid-price></span>'], [de.range, money(costs.range)],
     [de.aa, money(costs.aa)], [de.master, money(costs.master)]],
   request: [[de.delivery, money(costs.delivery)], [de.priority, points(costs.priorityPoints)],
     [de.reserve, money(costs.reserve)], [de.blackout, points(rules.blackoutPoints)]],

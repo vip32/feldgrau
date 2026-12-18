@@ -8,6 +8,7 @@ import { sites, type Site } from '../content/yard'
 import type { Size, View } from '../presentation/view'
 import { balance, nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
 import { Session } from '../simulation/session'
+import { costsFor } from '../simulation/rules'
 import type { discovery } from './discovery'
 import type { ArchiveFile } from '../content/archive'
 import type { archive } from './archive'
@@ -251,6 +252,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     const key = [run.ruleVersion, run.bonus, run.bonusWave, run.radio, run.carriage, run.delivery, seconds >= run.arrivalSeconds,
       seconds >= mission.story.duskSeconds, seconds >= mission.story.archiveSeconds].join('/')
     if (key !== journalKey) {
+      get('[data-rapid-price]').textContent = money(costsFor(run).capacity)
       briefing.querySelectorAll<HTMLElement>('[data-ap]').forEach(item => item.hidden = run.ruleVersion < 10)
       get('#schedule').innerHTML = schedule(run.arrivalSeconds)
       get('#journal').innerHTML = journal(run)

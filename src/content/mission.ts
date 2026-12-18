@@ -19,7 +19,7 @@ export const mission = {
   ],
   budget: { rm: 850, commandPoints: 3 },
   costs: {
-    occupy: 150, build: 250, capacity: 200, range: 250, aa: 200, master: 200, ap: 100,
+    occupy: 150, build: 250, capacity: 100, range: 250, aa: 200, master: 200, ap: 100,
     reserve: 200, delivery: 150, priorityPoints: 1, repair: 50, replace: 100,
   },
   delivery: { bookingClosesSeconds: 210, arrivalSeconds: 295, spaces: 1 },

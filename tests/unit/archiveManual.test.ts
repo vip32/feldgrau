@@ -70,7 +70,8 @@ test('the eastern post and tower follow the restored attempt until a fresh start
 test('a portrait keeps the whole crew price and roster, and truck passengers depend on the stop', () => {
   const run = createRun()
   const choice = { id: 'outpost', member: 2, upgrade: 'capacity', mastered: true } as const
-  expect(facts(run, choice).rows).toContainEqual({ label: text.cost, value: '650 ' + de.currency })
+  expect(facts(run, choice).rows).toContainEqual({ label: text.cost, value: '550 ' + de.currency })
+  expect(facts({ ...run, ruleVersion: 10 }, choice).rows).toContainEqual({ label: text.cost, value: '650 ' + de.currency })
   expect(facts(run, choice).rows).toContainEqual({ label: text.size, value: 3 })
   expect(facts(run, configurations('truck')[0]).rows).toEqual([
     { label: text.first, value: 3 }, { label: text.stop, value: '2 ' + text.passengers },

@@ -6,6 +6,7 @@ import { emergence, forecastColumn, roadPoint } from '../../src/presentation/roa
 import { march, squadSize, walker } from '../../src/presentation/squadMotion'
 import { enter, lastPack } from '../../src/simulation/column'
 import { createRun, ticksPerSecond as hz } from '../../src/simulation/run'
+import { stationVersion } from '../../src/simulation/rules'
 import { Session } from '../../src/simulation/session'
 
 test('five seconds of distant movement consume no slots and lead smoothly into live squads', () => {
@@ -64,8 +65,9 @@ test.each([1942, 1948])('every forecast matches its real admission, including es
   expect(run.spawned).toBe(mission.waves.reduce((total, wave) => total + wave.count, 0))
 })
 
-function opening() {
+function opening(version: 7 | typeof stationVersion = stationVersion) {
   const game = new Session()
+  game.run.ruleVersion = version
   for (const id of ['store', 'depot']) {
     game.order({ kind: 'occupy', id })
     game.order({ kind: 'capacity', id })
@@ -102,8 +104,7 @@ test('the Soldier opening keeps the second-wave road busy and preserves its clos
 })
 
 test('an old mid-wave radio save keeps its active pack clock and adopts staggering on subsequent waves', () => {
-  const old = opening()
-  old.run.ruleVersion = 7
+  const old = opening(7)
   old.run.packedWaves = 4
   old.advance(215_000)
   const save = JSON.parse(old.saved!)

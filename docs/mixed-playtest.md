@@ -11,9 +11,9 @@
 ## Play a first game
 
 1. Choose the single mission on a fresh title and confirm Soldier. Continue returns to a checkpoint and skips setup. Open **B** before the first order for the timetable, difficulty and seed. The upcoming wave also appears on the left. Press **Shift+M** for the optional sound mix. The warning, exposed posts and countdown work when muted.
-2. Use **Z** to occupy the warehouse and freight shed. Give each the rapid specialization with **X**. Use **L** to book the local train before 03:30. This spends the starting 850 RM. **V** starts or pauses. **J** cycles speeds. **N** pays 20 RM for skipping a gap on a fresh Soldier attempt.
+2. Use **Z** to occupy the warehouse and freight shed. Give each the rapid specialization with **X**. Use **L** to book the local train before 03:30. The two 100 RM upgrades, crews and booking cost 650 RM. Keep the remaining 200 RM in reserve for this tower walkthrough or try the [two-roof AP opening](station-review.md#try-the-revised-soldier-curve). **V** starts or pauses. **J** cycles speeds. **N** pays 20 RM for skipping a gap on a fresh Soldier attempt.
 3. At 03:35 answer the radio. Both replies deliver booked cargo before dusk. Only holding the service opens the spare workshop. The reply never changes the departure deadline. Try **L** for a priority order when wave five puts pressure on both roofs.
-4. At 05:30, with five wave rewards and the freight, spend 500 RM on outpost C and its area upgrade. For air cover spend the remaining 350 RM on the water tower and AA. Choosing a role is permanent. A–D can also host AA. **O** spends one command point during a warning to shorten any uncovered interruptions.
+4. At 05:30, with five wave rewards and the freight, spend 500 RM on outpost C and its area upgrade. For air cover spend another 350 RM on the water tower and AA. The original 200 RM remains available. Choosing a role is permanent. A–D can also host AA. **O** spends one command point during a warning to shorten any uncovered interruptions.
 5. Spend the wave-six reward at 06:30 on AP at the freight shed. Press **C** from 07:30 to choose the last carriage. A second tower response costs 200 RM and competes with the reserve for funds. At 09:30 the waiting passengers board by default. Try the reserve at C with **L** before the final rush. Save points for priority during waves nine and ten. See the [timed comparisons](balance.md#two-roofs-with-b-and-c) if the station falls.
 6. Click a group or press **I** for a free directed burst every five seconds. A blocked click leaves the order available. The shortcut picks the most urgent group in clear view. **K** opens the friendly support preview. Move with the arrows and confirm with **Enter**, or cancel with **Esc**. Friendly support, priority, the radio delay and blackouts draw from the same three points. One recharges each minute.
 7. For a closer look, **Q** and **E** turn the view, **+** and **−** zoom, and **R** restores the combat framing. The workshop blocks C’s view of part of the eastern road. Check the [gold coverage on the plan](station-review.md#read-the-yard) before spending. Vehicle badges and the minimap stay visible from above.
@@ -104,7 +104,7 @@ Start a fresh Soldier game with seed 1942, training off and normal motion. Keep 
 
 | Site role | Specialization | Final upgrade from 05:30 for 200 RM |
 | --- | --- | --- |
-| Rapid | 200 RM | A relief crew absorbs the first ground interruption in each wave. |
+| Rapid | 100 RM | A relief crew absorbs the first ground interruption in each wave. |
 | Area | 250 RM | The first hit slows a moving vehicle for three seconds. This happens once per vehicle. The capture timer stays fixed. |
 | AA at the tower or A–D | 200 RM | Two searchlights and two automatic responses per raid. An AA post gives up its ground action. |
 

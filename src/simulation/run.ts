@@ -9,7 +9,7 @@ import { enter, lastPack } from './column'
 import { airStep, cover, dispatch, experience, restoreCrew } from './crew'
 import { fight, volleyTarget } from './combat'
 import type { EncounterSink } from './encounters'
-import { balance, rules, startingFunds, stationVersion, ticksPerSecond } from './rules'
+import { balance, costsFor, rules, startingFunds, stationVersion, type stationVersions, ticksPerSecond } from './rules'
 
 export { balance, rules, startingFunds, ticksPerSecond, radius } from './rules'
 
@@ -96,7 +96,7 @@ export type Run = {
   /** Number of waves to replay on a pre-stagger checkpoint’s original timetable. */
   packedWaves?: number
   /** Versions 5 and 6 migrate to 7, keeping their recorded cover and timetable boundaries. */
-  ruleVersion: 7 | 8 | 9 | typeof stationVersion
+  ruleVersion: typeof stationVersions[number]
   seed: number
   difficulty: Difficulty
   bonusWave: number
@@ -149,7 +149,7 @@ export type Run = {
   priorityUntil: number
 }
 
-const { costs, budget, station, waves, delivery, story } = mission
+const { budget, station, waves, delivery, story } = mission
 // A new post is ready on its first tick even with the longest action interval.
 const initialAction = -2 * rules.actionSeconds * ticksPerSecond
 
@@ -200,6 +200,7 @@ export function assign(run: Run, cargo: Carriage): boolean {
 /** Apply one order immediately. Return false on rejection without changing the run or its balances. */
 export function issue(run: Run, order: Order): boolean {
   if (run.status !== 'holding' || run.radio === 'pending') return false
+  const costs = costsFor(run)
   switch (order.kind) {
     case 'reserve': return dispatch(run, order.id)
     case 'repair':

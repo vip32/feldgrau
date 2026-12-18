@@ -22,6 +22,7 @@ function opening(version: Run['ruleVersion'] = stationVersion) {
 
 function dusk(priority = false, version?: Run['ruleVersion']) {
   const game = opening(version)
+  const openingCash = game.run.rm
   game.advance(215000)
   game.reply('schedule')
   if (priority) {
@@ -29,7 +30,7 @@ function dusk(priority = false, version?: Run['ruleVersion']) {
     expect(game.order({ kind: 'priority' })).toBe(true)
   }
   game.advance(330000 - game.run.tick * 1000 / hz)
-  expect(game.run).toMatchObject({ tick: 330 * hz, rm: 850, cleared: 5 })
+  expect(game.run).toMatchObject({ tick: 330 * hz, rm: openingCash + 5 * rules.waveReward + rules.deliveryReward, cleared: 5 })
   game.order({ kind: 'build', id: 'grid3' })
   game.order({ kind: 'range', id: 'grid3' })
   return game

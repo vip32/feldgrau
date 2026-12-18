@@ -3,10 +3,29 @@
 import { expect, test } from '@playwright/test'
 import { de } from '../../src/content/de'
 import { mission } from '../../src/content/mission'
+import { Session } from '../../src/simulation/session'
 import { money } from '../../src/ui/mission'
 import { prepared, restore } from './stationDriver'
 
 test.use({ reducedMotion: 'reduce', viewport: { width: 1280, height: 720 } })
+
+test('continuing a version 10 attempt quotes and reserves the original rapid-fire price', async ({ page }) => {
+  const game = new Session()
+  game.run.ruleVersion = 10
+  game.order({ kind: 'occupy', id: 'store' })
+  game.toggle()
+  game.advance(65_000)
+  await restore(page, game)
+  await page.keyboard.press('b')
+  await expect(page.locator('#briefing [data-rapid-price]')).toHaveText(money(200))
+  await page.keyboard.press('Escape')
+  await page.locator('#flags [data-position="store"]').click()
+  const rapid = page.locator('[data-issue="capacity"]')
+  await expect(rapid.locator('b')).toHaveText(money(200))
+  await rapid.click()
+  const saved = new Session(game.saved)
+  await expect(page.locator('#money')).toHaveText(money(saved.run.rm - 200))
+})
 
 test('the wave five guide opens AP for a roof, reserving its price until play resumes', async ({ page }) => {
   const session = prepared()
@@ -17,6 +36,7 @@ test('the wave five guide opens AP for a roof, reserving its price until play re
   await restore(page, session)
 
   await page.keyboard.press('b')
+  await expect(page.locator('#briefing [data-rapid-price]')).toHaveText(money(100))
   await expect(page.locator('#briefing .costs').getByText(de.ap, { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
 
