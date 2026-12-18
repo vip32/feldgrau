@@ -83,7 +83,7 @@ test('discovery, focus and film controls work with captions off and no hover', a
   await host.locator('[data-skip-film]').click()
   await expect(host.locator('.tutorial-map svg').getByText(mapLabels.planKey,{exact:true}).filter({visible:true})).toBeInViewport({ratio:1})
   await expect(host.locator('[data-prompt]')).toBeInViewport({ratio:1})
-  await page.locator('#bunker dialog form button').click()
+  await page.locator('#bunker dialog[data-course] form button').click()
   await expect(projector).toBeFocused()
 })
 
@@ -123,7 +123,7 @@ test('a late native close event cannot end the next visit', async ({page}) => {
   await openIndex(page)
   await page.locator('#tutorial [data-quick]').click()
   await page.evaluate(() => {
-    document.querySelector<HTMLButtonElement>('#bunker dialog form button')!.click()
+    document.querySelector<HTMLButtonElement>('#bunker dialog[data-course] form button')!.click()
     document.querySelector<HTMLButtonElement>('[data-object="projector"]')!.click()
   })
   const host = page.locator('#tutorial')

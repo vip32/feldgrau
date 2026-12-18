@@ -10,7 +10,9 @@ A fictional ten-wave pilot for the browser. The prices and timings are provision
 
 ## Playable opening
 
-The [title screen](prototype/title.jpg) leads into an [eight-second arrival](prototype/arrival.jpg) in the 3D yard. The locomotive rolls to a stop while two Stukas cross overhead. The train, the platform announcement and the journey are fictional. The [chapter dossier](prototype/dossier.jpg) gives historical context beside a sketch, the objective and times taken from the ten-wave timetable. Read the [entry controls](../README.md#run-the-demo-locally) to play, skip or revisit it. The opening consumes no mission time.
+From a fresh title, enter the [command bunker](art-direction.md#command-bunker), choose the gold map table and confirm a difficulty. During the [eight-second arrival](prototype/arrival.jpg), the locomotive rolls to a stop while two Stukas cross overhead. **Esc** skips to setup at 00:00. Reduced motion skips automatically. The train, platform announcement and journey are fictional.
+
+The filing cabinet (**4**) holds the chapter sketch, objective and timetable alongside the historical note. A replay returns to that page and consumes no mission time. The [title](prototype/title.jpg) and [chapter dossier](prototype/dossier.jpg) captures show earlier controls. See the [current shortcuts](../README.md#run-the-demo-locally).
 
 ## What the player should see immediately
 
@@ -39,7 +41,7 @@ In December 1942 the German Sixth Army under [Friedrich Paulus](https://www.dhm.
 | Waves 8–9 | Assign the last carriage to people or files. Show both consequences before the player commits. | The platform reflects the selected cargo. Two hostile flights mark crews in wave nine. |
 | Wave 10 | Survive the two-flight pass and [mixed finale](mixed-playtest.md) with a tank and truck on opposite roads. | The countdown ends. The train leaves. A report and a letter reflect the decision. |
 
-**Station replay.** Confirm the [difficulty](station-review.md) before deployment. Use the briefing to change the seed before the first order. From 04:00 the guide can suggest a [100 RM AP upgrade](balance.md#armor-and-station-difficulty) before the first command car. The run selects a secondary freight opportunity on one wave between four and eight. Holding every approach during that wave earns 50 RM. A missed bonus leaves the scheduled delivery intact. Damage to a crew and damage to the station have separate consequences.
+**Station replay.** Confirm the [difficulty](station-review.md) before deployment. Open the tactical plan with **B** to change the seed before the first order. From 04:00 the guide can suggest a [100 RM AP upgrade](balance.md#armor-and-station-difficulty) before the first command car. The run selects a secondary freight opportunity on one wave between four and eight. Holding every approach during that wave earns 50 RM. A missed bonus leaves the scheduled delivery intact. Damage to a crew and damage to the station have separate consequences.
 
 **Primary objective.** Keep the station operational through the 10:30 departure. The attackers follow six approaches to the [gate](mixed-playtest.md#follow-the-approaches) beside the train. A squad or command car crossing the gate costs ten of the initial hundred points. An eight-second tank capture costs twenty. Zero ends the mission immediately, including on the departure tick. The carriage options produce different secondary outcomes. If the player makes no choice, the playtest defaults to taking the waiting passengers.
 

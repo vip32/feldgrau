@@ -18,7 +18,7 @@ function readAward() {
   return null
 }
 
-/** Mount the opt-in briefing control and return hooks for HUD updates, result and restart sheets. */
+/** Mount the opt-in briefing control and return hooks for HUD updates and the result sheet. */
 export function research(briefing: HTMLElement, session: Session, redraw: () => void) {
   let award = readAward()
   let temporary = false
@@ -60,12 +60,11 @@ export function research(briefing: HTMLElement, session: Session, redraw: () => 
   })
 
   function sheet(kind: string, detail: HTMLElement) {
-    if (kind !== 'result' && kind !== 'restart') return
+    if (kind !== 'result') return
     update()
     if (!award) return
-    const won = kind === 'result' && session.run.status === 'departed'
-    const placement = won ? '.debrief' : 'footer'
-    detail.querySelector(placement)!.insertAdjacentHTML('beforebegin',
+    const won = session.run.status === 'departed'
+    detail.querySelector('.debrief')!.insertAdjacentHTML('beforebegin',
       `<aside class="training"><strong>${won ? text.award : text.title}</strong> · ${text.where}
         ${won ? bonus(award.site) : ''} ${temporary ? text.temporary : ''}</aside>`)
   }

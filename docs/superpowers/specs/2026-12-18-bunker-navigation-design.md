@@ -8,7 +8,7 @@
 
 A new player should see where to start from the room itself. A returning player should be able to continue in one action from the title. During a wave, checking the timetable, queuing orders and leaving the game are three different intentions. Give each a predictable control. Closing a screen returns the player to the place they opened it.
 
-The [current room](../../../src/ui/bunker.ts) has nine interactive objects plus separate forward and back controls. The map and radio can both open the same briefing. The projector and briefing both offer recovery actions. From the room, Escape can even send someone into deployment. The owner likes the illustrated room and wants fewer competing routes.
+The [previous room](../../prototype/bunker.jpg) had nine interactive objects plus separate forward and back controls. The map and radio both opened the same briefing. The projector and briefing both offered recovery actions. From the room, Escape could even send someone into deployment. The owner likes the illustrated room and wants fewer competing routes.
 
 ## Approaches
 

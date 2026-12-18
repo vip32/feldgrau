@@ -1,5 +1,7 @@
 /** @file Builds the yard overlay and projects building outlines over the 3D scene. */
 
+import { pauseMarkup } from './pause'
+import { navigation } from '../content/navigation'
 import { de } from '../content/de'
 import { sites, type Site } from '../content/yard'
 import { bearing, quarter, project, type View, type Size } from '../presentation/view'
@@ -17,7 +19,7 @@ const actions = {
   time: ['dusk', 'T'], freeze: ['freeze', 'F'],
   flight: ['flight', 'G'], audio: ['silent', de.soundKey], captions: ['captions', 'U'],
 } as const
-export type Action = keyof typeof actions | 'briefing' | 'confirmLeave' | 'zoomReset' | 'focus'
+export type Action = keyof typeof actions | 'briefing' | 'menu' | 'closeSettings' | 'zoomReset' | 'focus'
 
 function button(action: keyof typeof actions, key = false) {
   const [name, shortcut] = actions[action]
@@ -87,12 +89,14 @@ export function panel(overlay: HTMLElement) {
     ${missionDisplay()}
     <div class="tools">
       <div class="plate actions">
-        <button popovertarget="settings" title="${de.settings} (,)" aria-label="${de.settings}">${icon('settings')}</button>
+        <button data-action="menu" aria-haspopup="dialog" aria-controls="pause" aria-keyshortcuts="Escape"
+          title="${navigation.menu} (Esc)" aria-label="${navigation.menu}">${icon('menu')}</button>
       </div>
     </div>
-    <div id="settings" popover role="group" aria-labelledby="settings-title">
+    ${pauseMarkup()}
+    <dialog id="settings" aria-labelledby="settings-title">
       <header><h2 id="settings-title">${de.settings}</h2>
-        <button popovertarget="settings" popovertargetaction="hide" aria-label="${de.close}">${icon('close')}</button>
+        <button data-action="closeSettings" aria-label="${de.close}">${icon('close')}</button>
       </header>
       <div class="topics">
         ${settingsGroup('sound', 'audio', `
@@ -106,13 +110,12 @@ export function panel(overlay: HTMLElement) {
             <select id="hud-scale">${[80,90,100,110].map(n => `<option value="${n}">${n} %</option>`).join('')}</select>
           </label>
           ${option('routes', true)}`)}
-        ${settingsGroup('weather', 'dusk', option('time') + option('freeze'))}
+        ${settingsGroup('weather', 'dusk', option('time') + option('freeze') + option('flight'))}
         ${settingsGroup('camera', 'camera', `
-          ${option('focusWave', true)}${option('cinema', true)}
+          ${option('focusWave', true)}${option('cinema', true)}${option('photo')}
           <small hidden>${de.motionOff}</small>`)}
       </div>
-      <footer>${option('bunker')}${option('flight')}${option('photo')}${option('help')}</footer>
-    </div>
+    </dialog>
     <div id="sound-error" role="status" hidden>${de.noAudio}</div>
     <div class="map-area">
       <div class="plate overview" title="${de.overview} (M)">${mapDrawing}</div>
@@ -152,7 +155,9 @@ export function panel(overlay: HTMLElement) {
   `
   const get = <T extends Element = HTMLElement>(selector: string) => overlay.querySelector<T>(selector)!
   const dialog = get<HTMLDialogElement>('#help')
-  const settings = get('#settings')
+  const settings = get<HTMLDialogElement>('#settings')
+  const pause = get<HTMLDialogElement>('#pause')
+  const confirmation = get<HTMLDialogElement>('#confirmation')
   // Keep the selected topic in view on short displays. Reopen at the compact list.
   for (const menu of [dialog, settings]) {
     for (const section of menu.querySelectorAll('details')) {
@@ -271,5 +276,5 @@ export function panel(overlay: HTMLElement) {
     hover.setAttribute('points', hovered && hovered !== site ? silhouette(hovered, view, size) : '')
     renderMap(view, size, site)
   }
-  return { render, dialog, order, briefing, map, atmosphere, sound, toggle, toggleRoutes, motion, radio, quality, settings }
+  return { render, pause, confirmation, dialog, order, briefing, map, atmosphere, sound, toggle, toggleRoutes, motion, radio, quality, settings }
 }

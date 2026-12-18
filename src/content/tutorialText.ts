@@ -23,7 +23,7 @@ export const tutorialText = {
   next: 'Weiter',
   finished: 'Schnellstart beendet',
   takeaway: 'Prüfe vor jedem Einsatz das Ziel, die Anmarschwege und das Schussfeld. Welche Mittel bereitstehen, steht im Einsatzplan.',
-  enter: 'Zum Einsatz',
+  enter: 'Zum Bahnhof',
   more: 'Weitere Übungen',
   exit: 'Zurück zum Bunker',
   recognition: 'Frage',

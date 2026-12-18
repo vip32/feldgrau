@@ -29,7 +29,7 @@
 #bunker dialog[data-course] .course-primary:is(:hover,:focus-visible) { background: #ffe6bc }
 #bunker dialog[data-course] .course-primary kbd { color: inherit; border: 1px solid; padding: 1px 4px }
 #tutorial { height: 100%; display: grid; grid-template-rows: auto minmax(0,1fr) auto; font-size: var(--type) }
-#tutorial[data-view="index"] { grid-template-rows: minmax(0,1fr) auto }
+#tutorial[data-view="index"] { grid-template-rows: minmax(0,1fr) }
 #tutorial .course-catalog, #tutorial .course-end {
   color: #312e26; overflow: auto; padding: var(--gutter);
   background: repeating-linear-gradient(115deg,#53360a06 0 1px,transparent 1px 4px),
@@ -59,13 +59,15 @@
 #bunker #tutorial .course-pages [data-quick]:is(:focus-visible,:hover) { background: #99372c; color: #fff3d4 }
 #tutorial [data-quick] small { display: block; font: 500 .56em var(--mono); margin-top: .42em }
 #tutorial .course-note { color: #514534; font-size: .9em; margin: 0 }
-#tutorial .course-replay, #tutorial .course-nav, #tutorial .film-buttons, #tutorial .practice-buttons,
-#tutorial .course-end > div, #tutorial .course-replay strong, #tutorial .practice-status, #tutorial .practice-status b {
+#tutorial .course-pages button:disabled { opacity: .7; cursor: not-allowed }
+#tutorial .course-catalog:has([data-quick]:disabled) .course-note {
+  order: -1; color: #fff3d4; background: #79251e; padding: .5em .8em;
+}
+#tutorial .course-nav, #tutorial .film-buttons, #tutorial .practice-buttons,
+#tutorial .course-end > div, #tutorial .practice-status, #tutorial .practice-status b {
   display: flex; gap: calc(.68 * var(--u)); align-items: center;
 }
-#tutorial .course-replay, #tutorial .course-nav { padding: calc(.84 * var(--u)) var(--gutter) }
-#tutorial .course-replay strong { margin-right: auto; letter-spacing: .1em; text-transform: uppercase; color: var(--gold) }
-#tutorial .course-replay strong svg { width: 1.4em }
+#tutorial .course-nav { padding: calc(.84 * var(--u)) var(--gutter) }
 #tutorial .course-nav { justify-content: space-between; background-color: #141817; border-bottom: 1px solid #c1ac814f }
 #tutorial .course-nav span { font: 500 1em var(--mono); color: var(--gold); text-transform: uppercase; letter-spacing: .06em }
 #tutorial .course-stage {
@@ -135,7 +137,6 @@
   #tutorial .course-catalog { gap: 6px }
   #tutorial .course-pages { gap: 14px }
   #tutorial .course-pages section { grid-template-rows: auto repeat(6,minmax(32px,1fr)) }
-  #tutorial .course-replay strong { font-size: .9em }
   #tutorial .lesson-strip { height: 86px; gap: .5em }
   #tutorial .practice-copy p, #tutorial .film-line, #tutorial .course-note { font-size: 12px; line-height: 1.22 }
   #tutorial .film-line small:not([hidden]) { font-size: 11px }
@@ -144,8 +145,8 @@
 }
 @media (max-width: 550px) {
   #tutorial .course-pages { grid-template-columns: 1fr }
-  #tutorial .course-replay strong, #tutorial .course-nav span { display: none }
-  #tutorial .course-replay, #tutorial .lesson-strip, #tutorial .course-end > div { flex-wrap: wrap; justify-content: center }
+  #tutorial .course-nav span { display: none }
+  #tutorial .lesson-strip, #tutorial .course-end > div { flex-wrap: wrap; justify-content: center }
   #tutorial .lesson-strip { height: 160px }
   #tutorial .practice-copy { flex-basis: 100% }
   #tutorial .practice-buttons { max-width: none }

@@ -1,15 +1,16 @@
-/** @file Renders the illustrated chapter file and a briefing for the current yard mission. */
+/** @file Present the chapter, current situation and field post without changing the mission. */
 
 import { story } from '../content/story'
-import { archiveText } from '../content/archive'
-import type { OpenArchive } from './archive'
+import { ticksPerSecond } from '../simulation/run'
+import type { Session } from '../simulation/session'
 import { de } from '../content/de'
 import { dossierText as text } from '../content/dossier'
 import { routes } from '../content/field'
 import { mission } from '../content/mission'
 import { sites, tracks } from '../content/yard'
 import { icon } from './icons'
-import { clock, money } from './mission'
+import { clock, money, points } from './mission'
+import { letter } from './story'
 import './dossier.css'
 
 // Use the same orientation as the build plan, with north at the top.
@@ -38,8 +39,7 @@ function yardSketch() {
   </svg>`
 }
 
-/** Return the chapter spread, optionally including the archive link for in-game callers. */
-export function dossierContent(inMission: boolean, arrival: number = mission.delivery.arrivalSeconds, withArchive = false): string {
+function chapter(arrival: number) {
   const { waves, costs, delivery, departureSeconds } = mission
   const times = [
     [clock(waves[0].startSeconds), text.firstWave],
@@ -59,7 +59,7 @@ export function dossierContent(inMission: boolean, arrival: number = mission.del
     <section class="dispatch-sheet">
       <header>
         <div><small>${de.city} · ${text.date}</small>
-          <h2 id="dossier-title">${de.chapter}</h2></div>
+          <h2>${de.chapter}</h2></div>
         <span>${text.chapter}</span>
       </header>
       <small>${text.fiction} · ${waves.length} ${de.waves}</small>
@@ -73,35 +73,89 @@ export function dossierContent(inMission: boolean, arrival: number = mission.del
         <span>${de.occupy} <b>${money(costs.occupy)}</b></span>
         <span>${text.book} <b>${money(costs.delivery)}</b></span>
       </div>
-      ${inMission ? '' : `<p>${text.prepare} ${text.start}</p>`}
+      <p>${text.prepare} ${text.start}</p>
+      <details>
+        <summary>${text.campaign}</summary>
+        <div class="campaign" role="img" aria-label="${text.location}"></div>
+      </details>
+      <button data-replay>${icon('film')}${text.replay}</button>
     </section>
-  </div>
-  <footer>
-    ${withArchive ? `<button data-archive aria-haspopup="dialog" aria-controls="archive">${icon('folder')}${archiveText.title}</button>` : ''}
-    ${inMission ? '' : `<button data-entry="title">${icon('left')}${text.back}</button>`}
-    <button data-entry="enter">${inMission ? de.close : de.bunker}${icon('right')}</button>
-  </footer>`
+  </div>`
 }
 
-/**
- * Open the chapter file above the title or the paused briefing. Only the
- * pre-mission confirmation enters the bunker. Escape returns to the caller.
- */
-export function showDossier(enterMission?: () => void, arrival?: number, openArchive?: OpenArchive) {
+function situation(session: Session) {
+  const run = session.preview
+  const facts = [
+    [de.elapsed, clock(Math.floor(run.tick / ticksPerSecond)) + ' / ' + clock(mission.departureSeconds)],
+    [de.condition, run.station + ' / ' + mission.station.initial],
+    [de.waves, run.cleared + ' / ' + mission.waves.length],
+    [de.delivery, de.deliveryState[run.delivery]],
+    [de.money, money(run.rm) + ' · ' + points(run.commandPoints)],
+  ]
+  return `<section class="dispatch-sheet">
+    <small>${text.fiction} · ${de.city} · ${text.date}</small>
+    <h3>${de.chapter}</h3>
+    <dl>${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
+  </section>`
+}
+
+/** Open the suspended session's field files. Replay returns to the same chapter and scroll position. */
+export function showFieldFiles(session: Session, replay: () => Promise<void>): void {
   const dialog = document.querySelector<HTMLDialogElement>('#dossier')!
-  dialog.innerHTML = dossierContent(!enterMission, arrival, !!openArchive)
-  dialog.returnValue = ''
-  dialog.onclick = event => {
-    const button = (event.target as Element).closest<HTMLButtonElement>('button')
-    if (button?.hasAttribute('data-archive')) openArchive?.(button)
-    else if (button?.dataset.entry) dialog.close(button.dataset.entry)
+  const tabs = dialog.querySelector<HTMLElement>('[role="tablist"]')!
+  const pages = dialog.querySelector<HTMLElement>('.file-pages')!
+  const close = dialog.querySelector<HTMLButtonElement>('form button')!
+  dialog.querySelector('#dossier-title')!.textContent = text.title
+  close.ariaLabel = de.close
+  close.innerHTML = icon('close')
+  const files = [
+    ['chapter', text.chapter, chapter(session.run.arrivalSeconds)],
+    ['situation', text.situation, situation(session)],
+    ['mail', story.letter, letter(session.run)],
+  ]
+  tabs.innerHTML = files.map(([key, name]) =>
+    `<button role="tab" data-tab="${key}" id="tab-${key}" aria-controls="file-${key}">${name}</button>`).join('')
+  pages.innerHTML = files.map(([key, , content]) =>
+    `<section role="tabpanel" tabindex="0" id="file-${key}" aria-labelledby="tab-${key}">${content}</section>`).join('')
+
+  const buttons = [...tabs.querySelectorAll('button')]
+  function select(index: number) {
+    buttons.forEach((button, i) => {
+      button.ariaSelected = String(i === index)
+      button.tabIndex = i === index ? 0 : -1
+      pages.children[i].toggleAttribute('hidden', i !== index)
+    })
+    dialog.scrollTop = 0
+    buttons[index].focus({ preventScroll: true })
   }
-  dialog.onclose = () => {
-    if (dialog.returnValue === 'enter') enterMission?.()
-    dialog.replaceChildren()
-    dialog.onclose = null
+  buttons.forEach((button, index) => {
+    button.onclick = () => select(index)
+    button.onkeydown = event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      const count = buttons.length
+      switch (event.key) {
+        case 'ArrowLeft': select((index + count - 1) % count); break
+        case 'ArrowRight': select((index + 1) % count); break
+        case 'Home': select(0); break
+        case 'End': select(count - 1); break
+        default: return
+      }
+      event.preventDefault()
+    }
+  })
+
+  const watch = pages.querySelector<HTMLButtonElement>('[data-replay]')!
+  watch.onclick = async () => {
+    const scroll = dialog.scrollTop
+    dialog.close()
+    try {
+      await replay()
+    } finally {
+      dialog.showModal()
+      watch.focus({ preventScroll: true })
+      dialog.scrollTop = scroll
+    }
   }
   dialog.showModal()
-  dialog.querySelector<HTMLButtonElement>('[data-entry="enter"]')!.focus({ preventScroll: true })
-  dialog.scrollTop = 0
+  select(0)
 }

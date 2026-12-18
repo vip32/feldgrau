@@ -1,6 +1,7 @@
 /** @file Exercises the yard, mission briefing, camera, weather, selection and startup errors in Chromium. */
 
 import { expect, test, type Page } from '@playwright/test'
+import { deployFresh } from './stationDriver'
 import { de } from '../../src/content/de'
 import { preview } from '../../src/content/escalation'
 import { mission } from '../../src/content/mission'
@@ -9,8 +10,7 @@ test.use({ reducedMotion: 'reduce' })
 
 async function openYard(page: Page) {
   await page.goto('./#yard')
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   await expect(page.locator('#status')).toBeHidden()
   await expect(page.locator('#object')).toHaveText(de.buildings.workshop)
   await expect(page.locator('#selected')).toBeInViewport({ ratio: 1 })
@@ -115,7 +115,7 @@ test('reduced motion starts at dusk and lets players resume snow and steam', asy
   await expect(time).toContainText(de.dusk)
   await expect(freeze).toHaveAttribute('aria-label', de.resume + ' (F)')
 
-  await page.getByRole('button', { name: de.settings }).click()
+  await page.keyboard.press(',')
   await page.getByText(de.settingsGroups.weather, { exact: true }).click()
   await time.click()
   await expect(time).toHaveAttribute('aria-pressed', 'false')
@@ -216,7 +216,8 @@ test('help captures shortcuts and photo mode hides the interface while keeping c
   await expect(dialog).toBeHidden()
   await expect(page.locator('[data-action="time"]')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('[data-action="freeze"]')).toHaveAttribute('aria-label', de.resume + ' (F)')
-  await page.getByRole('button', { name: de.settings }).click()
+  await page.keyboard.press(',')
+  await page.getByText(de.settingsGroups.camera, {exact:true}).click()
   await page.getByRole('button', { name: de.photo }).click()
   await expect(page.locator('#overlay')).toBeHidden()
   await expect(page.locator('#yard')).toBeVisible()
@@ -264,7 +265,7 @@ test('help groups shortcuts one topic at a time and keeps the last topic in view
 test('settings opens one group at a time and keeps yard actions accessible on a short screen', async ({ page }) => {
   await openYard(page)
   await page.setViewportSize({ width: 640, height: 360 })
-  const menu = page.getByRole('group', { name: de.settings })
+  const menu = page.getByRole('dialog', { name: de.settings })
   const headings = menu.locator('summary')
   const expanded = menu.locator('details[open]')
   await page.keyboard.press(',')
@@ -281,7 +282,8 @@ test('settings opens one group at a time and keeps yard actions accessible on a 
   await expect(menu.locator('[data-action="audio"]')).toBeHidden()
   await expect(menu.getByText(de.motionOff)).toBeInViewport({ ratio: 1 })
   await expect(menu.locator('header')).toBeInViewport({ ratio: 1 })
-  await expect(menu.locator('footer')).toBeInViewport({ ratio: 1 })
+  await expect(menu.locator('footer')).toHaveCount(0)
+  await expect(menu.locator('[data-action="photo"]')).toBeInViewport({ ratio:1 })
   await page.keyboard.press('Space')
   await expect(expanded).toHaveCount(0)
   await page.keyboard.press('Space')
@@ -291,7 +293,9 @@ test('settings opens one group at a time and keeps yard actions accessible on a 
   await page.keyboard.press(',')
   await expect(headings.first()).toBeFocused()
   await expect(expanded).toHaveCount(0)
-  await menu.getByRole('button', { name: de.help }).click()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await page.locator('#pause [data-pause="controls"]').click()
   await expect(menu).toBeHidden()
   await expect(page.getByRole('dialog', { name: de.help })).toBeVisible()
 })
@@ -338,7 +342,7 @@ test('the briefing and order plans show the live station, schedule and prices wi
   const last = rows.last()
   expect(await last.evaluate(row => row.querySelector('span')!.offsetTop === row.querySelector('time')!.offsetTop)).toBe(true)
   await expect(briefing.locator('#remaining')).toHaveText(station.initial + ' / ' + station.initial)
-  await expect(briefing.locator('[data-play="retry"]')).toBeDisabled()
+  await expect(briefing.locator('[data-play="retry"]')).toHaveCount(0)
   await page.keyboard.press('2')
   await page.keyboard.press('Escape')
   await expect(briefing).toBeHidden()
@@ -376,7 +380,7 @@ test('the muted mission HUD leaves the objective, clock and workshop clear on Lo
   const points = page.locator('.funds').getByLabel(de.points, { exact: false })
   await points.focus()
   await expect(points.locator('small')).toBeVisible()
-  await page.getByRole('button', { name: de.settings }).click()
+  await page.keyboard.press(',')
   await page.getByText(de.settingsGroups.display, { exact: true }).click()
   await page.locator('#quality').selectOption('low')
   await expect(page.locator('#settings')).toBeHidden()

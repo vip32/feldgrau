@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 import { lessonIds } from '../../src/content/tutorialFilms'
 import { activate, openIndex, practice, pick } from './tutorialDriver'
 
-test('quick start ends before deployment and cancelling returns to the room', async ({page}) => {
+test('Cancelling deployment returns to the quick-start finish', async ({page}) => {
   await openIndex(page)
   const host = page.locator('#tutorial')
   await host.locator('[data-quick]').click()
@@ -16,8 +16,16 @@ test('quick start ends before deployment and cancelling returns to the room', as
   await host.locator('[data-enter-mission]').click()
   await expect(page.locator('#deployment')).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page.locator('#bunker .room')).toBeVisible()
+  await expect(host).toHaveAttribute('data-view', 'finish')
+  await expect(host.locator('[data-enter-mission]')).toBeFocused()
+  await expect(host.locator('[data-room]')).toHaveCount(0)
+  await host.locator('[data-enter-mission]').click()
+  await page.locator('#deployment [data-deploy]').click()
+  await expect(host).toHaveCount(0)
   await expect(page.locator('#bunker dialog')).toBeHidden()
+  await expect(page.locator('#opening')).toHaveAttribute('data-stage', 'film')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#yard')).toBeFocused()
 })
 
 test('all four lessons work using only the keyboard after entry', async ({page}) => {

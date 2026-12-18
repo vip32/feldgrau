@@ -2,13 +2,14 @@
 
 [Open the demo](https://vip32.github.io/feldgrau/) · [Local setup](../README.md#run-the-demo-locally) · [Technical design](technical-design.md) · [Roadmap](roadmap.md)
 
-**Station refinement after 4.1 · 18 December 2026.** The [ten-wave pilot](pilot-review.md) with [mixed waves](mixed-playtest.md) runs entirely in the browser. GitHub Pages serves the files. A player can retry from the latest local checkpoint without an account or a game server. Campaign progression remains a proposal.
+**Station navigation · Phase 4.1 · 18 December 2026.** The [ten-wave pilot](pilot-review.md) with [mixed waves](mixed-playtest.md) runs entirely in the browser. GitHub Pages serves the files. A player can retry from the latest local checkpoint without an account or a game server. Campaign progression remains a proposal.
 
-**Start with the workshop.** [Open the game](https://vip32.github.io/feldgrau/), choose the single mission on a fresh title, confirm Soldier, press **1** to select the workshop and **E** to turn the yard. The building stays in the same place in the world. The camera moves and the interface draws a new outline. Follow that action through the code below.
+**Start with the workshop.** On a fresh [local game](../README.md#run-the-demo-locally), press **Enter** at the train title and **1** at the bunker map table. Confirm Soldier and watch the train arrive or skip with **Esc**. In the yard, **1** selects the workshop and **E** turns the camera. The building stays in place and the interface draws a new outline. Follow that action through the code below.
 
 | Question | Where to start |
 | --- | --- |
 | How does practice stay separate from my game? | [Projector lessons](#projector-lessons) |
+| What does Escape do during a wave or a radio call? | [Pause and input priority](#pause-and-input-priority) |
 | Which code owns each part of the demo? | [Runtime map](#runtime-map) |
 | What sets the timetable, costs and reasons for defeat? | [Mission briefing](#mission-briefing) |
 | What happens between opening the page and seeing the train? | [Startup](#startup), [Chapter entry](#chapter-entry) and [Building the yard](#building-the-yard) |
@@ -29,18 +30,17 @@ Arrows show where data and commands travel. The scene and overlay share a view. 
 flowchart TD
     Sites["Yard data"] --> Rules["Selection order"]
     Sites --> Scene["Babylon.js scene"]
-    Input["Pointer and keyboard"] --> Opening["Title and optional film"]
-    Opening --> Bunker["Command room and chapter map"]
-    Bunker -->|Read orders and results| Session
-    Bunker -->|Open shared sheets| Panel
-    Bunker --> File
-    Panel <-->|Route preference| Storage
+    Input["Pointer and keyboard"] --> Controls["Controls and view state"]
+    Controls <-->|Title choice and film result| Opening["Train title and arrival"]
+    Controls <-->|Map action and quick visit| Bunker["Command bunker"]
+    Bunker --> File["Field files"]
+    Bunker --> Projector["Practice only"]
+    Bunker --> Archive["Unit archive"]
+    File -->|Replay arrival| Controls
+    Panel <-->|Route and scale preferences| Storage
     Opening -->|Arrival and elevated view| Scene
     Opening -->|Film time| Flight
     Opening -->|Wheel rhythm| Sound
-    Opening --> File["Chapter dossier"]
-    Input --> Controls["Controls and view state"]
-    Controls -->|Briefing| File
     Rules -->|Next site| Controls
     Controls -->|View, weather time, preset and dusk| Scene
     Controls --> Flight["Flight poses"]
@@ -52,20 +52,27 @@ flowchart TD
     Mission["Mission, packs and flight schedule"] --> Run["Fixed-step rules"]
     Run -->|Victory| Training["Local training award"]
     Training -->|Opt in before start| Session
-    Panel -->|Orders| Session["Session"]
-    Controls -->|Elapsed time| Session
+    Panel -->|Orders| Play["Play adapter"]
+    Controls -->|Frame updates| Play
+    Controls -->|Deployment| Session["One live session"]
+    Play -->|Active time and commands| Session
     Session --> Run
     Run -->|Squads, posts and recent effects| Scene
     Run -->|New event IDs| Sound
     Run -->|Confirmed support pass| Flight
-    Run -->|Projected orders and balances| Panel
-    Session <-->|Validated checkpoint| Storage["Browser storage"]
+    Session -->|Projected orders and balances| Panel
+    Session -->|Projected situation| File
+    Play <-->|Single checkpoint| Storage["Browser storage"]
     Text["German labels and topics"] --> Panel
-    Panel --> Help["Help dialog with six topics"]
+    Panel --> Pause["Pause menu"]
+    Pause -->|Confirmed recovery| Play
+    Panel --> Plan["Tactical plan"]
+    Plan -->|Named threat| Archive
+    Panel --> Help["Controls with seven topics"]
     Panel --> Settings["Shared settings with four topics"]
     Help --> Topics["One open topic per menu"]
     Settings --> Topics
-    Settings -->|In the yard| Actions["Bunker, flyover, photo and help"]
+    Settings -->|In the yard| Actions["Flyover and photo mode"]
     Scene --> Canvas["WebGL 2 canvas"]
     Panel --> Overlay["HTML and SVG overlay"]
 ```
@@ -75,10 +82,11 @@ flowchart TD
 | Owner | Responsibility and lifetime |
 | --- | --- |
 | [Yard content](../src/content/yard.ts) | Defines the ordered `sites` array, track offsets and yard extent. Each site has an ID, X/Z position, width, depth and height. The renderer and interface refer to the same objects. |
-| [Opening](../src/ui/opening.ts) | Owns title input, the film clock, captions and the introductory sound mix. Shares preferences with controls and returns the destination and screening state. |
-| [Command room](../src/ui/bunker.ts) | Maps nine object buttons and the chapter selector to the existing dialogs, the session preview, field post and navigation. [CSS](../src/ui/bunker.css) aligns controls to the two illustrations. |
-| [Chapter file](../src/ui/dossier.ts) | Renders one native dialog from story text, the mission timetable and yard geometry. Opening it during play leaves the underlying briefing open. |
-| [Controls](../src/ui/controls.ts) | Hold the view, viewport size, selection, hover, drag and pending turn. Schedule frames and track weather time, pause state, target lighting and fade progress. Hold the pass origin, mute and caption choices. The workshop starts selected. |
+| [Opening](../src/ui/opening.ts) | Returns a title choice or a film result. Owns the arrival clock, captions, sound mix and temporary listeners. |
+| [Command room](../src/ui/bunker.ts) | Binds four objects and their shortcuts. Refreshes the table label, radio restrictions and unread miniature from the session and collection on each visit. |
+| [Field files](../src/ui/dossier.ts) | Renders three tabs from the chapter, session and letter. Restores the chapter after voluntary replay. |
+| [Controls](../src/ui/controls.ts) | Coordinates input, screen transitions and focus. Keeps deployment and quick-visit flags for the page. Schedules frames and owns the camera, selection, hover, drag, weather, lighting, flyover, mute and caption choices. The workshop starts selected. |
+| [Pause](../src/ui/pause.ts) and [deployment](../src/ui/deployment.ts) | Keep the caller mounted while the player decides. Pause owns the confirmation sequence and temporary restart choice. Deployment supplies the difficulty sheet and preference helpers. |
 | [Selection logic](../src/simulation/selection.ts) | `adjacentSite` computes the next or previous site, wrapping at either end. It stores no state. With no selection, moving forward chooses the first site and moving back chooses the last. |
 | [Mission content](../src/content/mission.ts) | Defines the station points, cost per breach, departure deadline, wave timings, delivery, starting balances and prices. The module checks the definition once at load time. |
 | [Wave mix](../src/content/escalation.ts) and [arrivals](../src/simulation/column.ts) | Expand timetable slots into infantry and vehicles, keep passenger arrivals distinct and expose a shared forecast. |
@@ -88,9 +96,10 @@ flowchart TD
 | [Mission rules](../src/simulation/mission.ts) | Define the TypeScript contract and validate the timetable and game values. A pure function returns the objective status for one time and condition reading. |
 | [Field](../src/content/field.ts) | Combines building footprints with four prepared grid sites. Interpolates group positions on the same lanes used in the plan and scene. |
 | [Run](../src/simulation/run.ts) | Owns one seed, mission tick, posts, action times, active groups, wave counts, points, money, booking, crew reply, arrival, carriage and outcome. Contains no DOM or Babylon.js calls. |
-| [Session](../src/simulation/session.ts) | Accumulates wall time, reserves paused orders, records accepted commands and constructs or restores the last checkpoint. |
-| [Mission controls](../src/ui/play.ts) | Bind a session to the scheduler, browser storage and dialogs. Update [HUD elements](../src/ui/mission.ts), [order sheets](../src/ui/orders.ts) and [markers](../src/ui/markers.ts) from current or projected state. |
-| [Projector](../src/ui/tutorial.ts) | Owns one transient visit with independent films, exercises and replay navigation. |
+| [Session](../src/simulation/session.ts) | Owns the committed run, mode, speed, fractional time, command log, queue, projected run and in-memory checkpoint. Validates replay before replacing a run. |
+| [Mission controls](../src/ui/play.ts) | Advance the session during active play, submit orders, apply confirmed recovery and persist checkpoint changes. Keep compact mode and each layout's map choice. Update [HUD elements](../src/ui/mission.ts), [order sheets](../src/ui/orders.ts) and [markers](../src/ui/markers.ts) from current or projected state. |
+| [Projector](../src/ui/tutorial.ts) | Owns lesson films, exercise steps and practice funds for one visit. Calls the map's entry function only on explicit selection. |
+| [Archive](../src/ui/archive.ts) | Keeps the caller, scroll position, inspection resources and playback state during a visit. [Discovery](../src/ui/discovery.ts) feeds the separate [collection](../src/ui/collection.ts). |
 | [Story screens](../src/ui/story.ts) | Derive the mission hints, radio answers, assignment, journal and letter from the run. A tentative carriage selection lives only in the open dialog. |
 | [Playback](../src/ui/playback.ts) | Detects crossed milestones. Owns the subtitle timer, speech channel and final shot. A replacement run resets playback. |
 | [Platform](../src/presentation/platform.ts) | Projects committed story state onto the workshop lights, door signs, archive cases, passengers and carriage. |
@@ -102,17 +111,17 @@ flowchart TD
 | [View calculations](../src/presentation/view.ts) | Convert between world and screen coordinates. Pan, zoom and reveal return new views. These functions run without Babylon.js or a browser. |
 | [Scene](../src/presentation/scene.ts) | Owns the engine, camera, meshes, textures, materials and mesh-to-site mapping. Caches the view, weather time and lighting of the last draw. |
 | [Weather](../src/presentation/weather.ts) | Builds a transparent mesh and its shader material at startup. The scene supplies elapsed seconds, lighting and scale. The GPU computes the current position of each flake and puff. |
-| [Interface](../src/ui/panel.ts) | Updates the atmosphere buttons and caches the previous site to avoid rebuilding its label and icon each frame. The [play adapter](../src/ui/play.ts) distinguishes a hidden live overlay from paused photo mode. The settings popover and help dialog suspend the clock. |
+| [Interface](../src/ui/panel.ts) | Mounts the HUD and shared dialogs before play attaches clock listeners. Caches the previous site, updates atmosphere buttons and applies the route and scale preferences. |
 
 The [German resource](../src/content/de.ts) maps English keys such as `de.buildings.workshop` to player-facing text. [Icons](../src/ui/icons.ts) use the same site IDs. A translated label can change without changing a selection or test. [CSS](../src/ui/style.css) handles the layout, keyboard focus, pointer feedback and locally bundled fonts.
 
-The [panel](../src/ui/panel.ts) builds help from `de.directions` and [settings](prototype/yard-settings.jpg) from `de.settingsGroups`. Each menu groups native `details` elements under its own name. Opening a topic closes the previous one and scrolls the active section into view. Closing the menu collapses the topic. The controls stay mounted, so switching topics preserves current values.
+The [panel](../src/ui/panel.ts) builds seven Controls topics from `de.directions` and four Settings groups from `de.settingsGroups`. Both are native dialogs. Each groups native `details` elements under its own name. Opening a topic closes the previous one and scrolls the active section into view. Closing the dialog collapses the topic. The controls stay mounted, so switching topics preserves current values.
 
-The title, desk lamp and yard share the same four settings headings. The first takes focus when the menu opens. Only the topic list scrolls. In the yard, four shortcuts stay visible below it or in a right column on short landscape screens. The [yard tests](../tests/browser/yard.spec.ts) check keyboard and pointer access at 640 × 360.
+The train title, bunker (**6**), yard (**Comma**) and Pause share Settings. Sound takes focus first. The graphics and display group includes quality, interface scale and route visibility. Changing quality closes Settings. In the yard, Weather offers a flyover (**G**) and Camera offers photo mode (**P**). Choosing either dismisses Settings and any parent Pause menu to show the yard. These two actions are hidden in the lobby and during a mandatory call or result. The [yard tests](../tests/browser/yard.spec.ts) check keyboard and pointer access at 640 × 360.
 
 ## Startup
 
-[The page](../index.html) provides a full-window canvas, an empty overlay, a chapter dialog and a loading status. [The entry point](../src/main.ts) sets the title and accessible canvas label, then waits for `makeYard`.
+[The page](../index.html) provides a full-window canvas, an empty overlay, a field files dialog and a loading status. [The entry point](../src/main.ts) sets the title and accessible canvas label, then waits for `makeYard`.
 
 ```mermaid
 sequenceDiagram
@@ -128,88 +137,134 @@ sequenceDiagram
         Yard->>Yard: Build the yard and compile its materials
         Yard-->>Main: Return scene operations
         Main->>Main: Open one session and validate the local slot
+        opt Loopback development with Vite
+            Main->>Main: Attach recorder after replay
+        end
         Main->>Page: Hide loading status
         Main->>UI: Connect the same session, canvas and overlay
+        UI->>UI: Mount dialogs, play adapter, archive and bunker
         UI->>Yard: Resize drawing buffer
-        UI->>Page: Show title and focus Continue if available
-        opt Player visits command room
-            UI->>Page: Show room with mission clock suspended
+        UI->>Page: Show train title with the yard suspended
+        alt Valid checkpoint
+            UI->>Page: Focus Continue with restored time
+        else Fresh or invalid slot
+            UI->>Page: Focus Enter bunker
         end
-        Page-->>UI: Enter the yard
-        UI->>Page: Focus canvas and request first yard frame
     else Initialization fails
         Yard-->>Main: Reject startup
         Main->>Page: Show error and retry button
     end
 ```
 
-The renderer exposes five operations. `setQuality` replaces the snow and depth textures and updates the particle budget. `resize` updates the drawing buffer and invalidates the last frame. `render` takes the view, viewport size, weather time in seconds, a dusk value from 0 to 1 the current aircraft poses, the run and an optional train offset and speed. `pick` translates a screen position to a site or `null`. `onRestore` registers a callback for WebGL context restoration.
+The [renderer](../src/presentation/scene.ts) exposes six operations. `setQuality` replaces the snow and depth textures and updates the particle budget. `resize` updates the drawing buffer and invalidates the last frame. `render` takes the view, viewport size, weather time in seconds, a dusk value from 0 to 1, the current aircraft poses, the run and optional train and motion inputs. `pick` translates a screen position to a site or `null`. `onRestore` registers a callback for WebGL context restoration. `createArchiveScene` creates a temporary inspection scene on the same engine.
 
 **Two recovery paths.** A startup exception produces an English console diagnostic and a German retry button that reloads the page. After successful startup, a restored graphics context uses the same resize handler as a window resize. It recalculates the viewport and requests a fresh frame. The input listeners are installed once per page.
 
 ## Chapter entry
 
-[Startup](../src/main.ts) validates the checkpoint once. Every path, including legacy `#yard` links, opens the [title](prototype/title.jpg). With a valid save, [Continue](prototype/continue.jpg) has focus and shows the mission time. It returns to tactical pause or to the unanswered radio call. A broken slot leaves fresh setup available and shows a notice in the yard. Blocked storage permits in-memory play.
+[Startup](../src/main.ts) calls `openSession()` once. Every launch, including a legacy `#yard` link, shows the train title. With no unfinished deployment, Enter bunker has focus. Otherwise Continue has focus and shows whole seconds from the current run. Escape on the bare title does nothing. An invalid slot leaves fresh deployment available and triggers a notice in the yard. Blocked storage permits in-memory play.
 
 ```mermaid
 flowchart TD
-    Start["Page load and checkpoint validation"] --> Title["Title"]
-    Title -->|Watch| Film["Eight visible seconds"]
-    Title -->|Escape or reduced motion| File["Chapter file"]
-    Film -->|End or skip| File
-    File -->|Back| Title
-    File -->|Confirm| Room["Command bunker"]
-    Title <-->|Campaign or return| Room
-    Room -->|Map table| Map["Chapter VI"]
-    Map -->|Pin or chapter card| Plan["Shared briefing"]
-    Room -->|Radio| Plan
-    Title -->|Continue| Yard["Enter current yard"]
-    Title -->|Single mission| Gate{"Fresh setup?"}
-    Gate -->|Yes| Choice["Difficulty and starting funds"]
-    Gate -->|No| Yard
-    Choice -->|Confirm| Yard
-    Choice -->|Cancel| Origin["Return to title or bunker"]
-    Title -->|Restart| Confirm{"Discard progress?"}
-    Confirm -->|Cancel| Title
-    Confirm -->|Confirm| Fresh["Clear checkpoint and reset"]
-    Fresh --> Gate
-    Film -->|Skip to station| Gate
-    Plan -->|Station| Gate
-    Room -->|Station| Gate
-    Yard -->|F2 or settings| Room
-    Yard -->|Escape or B| Brief["Mission plan in the yard"]
-    Brief -->|Close| Yard
-    Brief -->|Bunker during setup or after result| Room
-    Brief -->|Bunker during play or pause| Leave{"Pause and return?"}
-    Leave -->|Cancel| Brief
-    Leave -->|Confirm and keep tactical pause| Room
-    Yard -->|Pending call| Call["Wait for explicit reply"]
+    Title["Train title"] -->|Enter bunker| Room["Command bunker"]
+    Room -->|Esc| Title
+    Unobstructed["Unobstructed yard"] -->|F2| Room
+    Room -->|F2 during quick visit only| Unobstructed
+    Room -->|1| Map{"One table action"}
+    Map -->|Start| Level["Objective and difficulty"]
+    Level -->|Cancel| Room
+    Level -->|Deploy| Film["Eight visible seconds of arrival"]
+    Film -->|End, skip or reduced motion| Setup["Deployed setup at 00:00"]
+    Title -->|Continue| Current["Same session in this tab"]
+    Map -->|Continue| Current
+    Current -->|Ready| Setup
+    Current -->|Playing or paused| Yard["Yard in prior mode"]
+    Current -->|Pending call| Call["Unanswered radio"]
+    Map -->|View report| Report["Frozen result"]
+    Room -->|8| Course["Projector lessons"]
+    Room -->|9| Stand["Unit archive"]
+    Room -->|4| Files["Field files"]
+    Files -->|Replay chapter| Replay["Isolated arrival"]
+    Replay -->|End or skip| Files
+    Files -->|Close| Room
 ```
 
-- **Deployment.** [The controller](../src/ui/controls.ts) prompts once per fresh attempt. [The dialog](../src/ui/deployment.ts) reads the three budgets from the simulation. Confirmation applies `Session.configure` and stores a validated preference at `feldgrau.stalingrad.difficulty`. Missing or inaccessible storage defaults to Soldier. The first bunker telephone booking also passes through the dialog, then opens requests in the room. A return from the yard, a retry and a restored checkpoint all keep the existing setup. The briefing updates the preference only after a successful change.
-- **One canvas.** The [opening controller](../src/ui/opening.ts) makes the yard inert and draws the [arrival](prototype/arrival.jpg) on its existing WebGL context. It samples visible time at up to about 30 frames per second. A frame advances at most half a second. If a render stalls longer, the shot stretches and the mixer restarts at the new film time so a single gap cannot consume an entire caption or pass. Hiding the tab stops playback and resets the time reference. Reduced motion skips the shot, including when enabled mid-film. The controller releases its listeners, frame callback and sound device before mission input starts. An isolated fresh run supplies film scenery. The active mission keeps its original tick.
-- **Movement.** The [shot](../src/presentation/openingShot.ts) brings the locomotive 20 metres to its parked position under constant braking over 7.5 seconds. The elevated camera eases from 185% to 100%. The two Stukas follow the shared flight path, fixed to the framing at 4.25 seconds. Watching the complete shot starts the yard at dusk and suppresses a duplicate automatic pass. **G** remains available.
+[The controller](../src/ui/controls.ts) uses `mapAction()` to label the table. A terminal result takes precedence. Otherwise `needsDeployment` distinguishes a new station from an accepted setup. Both can have `session.mode === 'ready'`, zero elapsed seconds, no orders and no checkpoint. Returning to the title in this tab always keeps the current run, even if its checkpoint is older. Reloading starts from the [validated slot](#checkpoint-replay) in tactical pause or at the pending call. A completed run's report lives only in this tab.
+
+- **Deployment.** [The difficulty sheet](../src/ui/deployment.ts) reads starting funds from the simulation. Recruit, Soldier and Veteran start with 1,000, 850 and 750 RM. Missing or invalid preferences default to Soldier. Cancel restores the initiating button. On acceptance, `enterStation()` applies `Session.configure`, remembers the level under `feldgrau.stalingrad.difficulty`, clears the deployment flag and closes the room before the arrival. Continue bypasses both the sheet and the film.
+- **Yard entry.** `showYard()` clears the quick visit and lobby, reactivates the canvas, calls `discoveries.enter()`, refreshes the HUD and resets both time references before focusing the yard. The report route then opens the existing result. On a fresh setup, purchases and bookings are available at 00:00.
+- **One canvas.** [The opening controller](../src/ui/opening.ts) draws the arrival on the yard's WebGL context using an isolated fresh run. It samples visible time at up to about 30 frames per second. A frame advances at most half a second. A longer stall stretches the shot and restarts the mixer at the new film time. Hiding the tab stops playback and resets the time reference. **Esc** or reduced motion skips playback, including a preference change mid-film. The controller releases listeners, frame callback and sound device before returning.
+- **Movement.** The [shot](../src/presentation/openingShot.ts) brings the locomotive 20 metres to its parked position under constant braking over 7.5 seconds. The elevated camera eases from 185% to 100%. The two Stukas follow the shared flight path, fixed to the framing at 4.25 seconds. Only natural completion on fresh deployment settles dusk and suppresses a duplicate automatic pass. **G** remains available.
 - **Audio and captions.** Sound starts muted. The [opening mixer](../src/presentation/openingSound.ts) synthesizes paired wheel impacts spaced by distance travelled, adds steam and lowers the train volume under the two engines at the crossing. Muting or hiding the tab releases the voices. On resumption the wheel track uses the current film time. [Station announcements](../src/content/opening.ts) share their text with two [spoken cues](voices.md). Both preferences carry into the yard for this visit.
-- **Dossier.** The [static spread](prototype/dossier.jpg) separates [historical and fictional text](../src/content/dossier.ts). Its plan uses the yard's building footprints, tracks and approach routes. Costs and all four times come from the mission definition. Escape returns to the title, the cabinet or the briefing that opened the file. The latter path preserves the session, selection and pending orders.
+
+**Current captures.** Compare the [four labeled objects](prototype/navigation-room.jpg) and the [Pause menu](prototype/navigation-pause.jpg) over the live station.
+
+**Historical captures.** The [title](prototype/title.jpg), [Continue](prototype/continue.jpg), [arrival](prototype/arrival.jpg), [bunker](prototype/bunker.jpg), [chapter map](prototype/campaign.jpg), [dossier](prototype/dossier.jpg), [briefing](prototype/pilot-journal.jpg) and [settings](prototype/yard-settings.jpg) show earlier controls. The [navigation design](superpowers/specs/2026-12-18-bunker-navigation-design.md) records the changes.
 
 ### Command room and route settings
 
-[Controls](../src/ui/controls.ts) mounts the panel, [play adapter](../src/ui/play.ts) and [bunker](../src/ui/bunker.ts) once. The overlay's `data-lobby` attribute identifies the title or command room. It hides the yard controls, leaves the shared dialogs and settings available, and suspends the simulation. The canvas is inert. Entering either screen stops mission sounds and clears both time references. The yard scheduler returns early, so the optional film alone can draw on the canvas. Returning starts with a fresh timestamp. Quick visits through **F2** or settings preserve the existing play mode.
+The overlay's `data-lobby` attribute identifies the title, bunker or arrival film. Entering any of them makes the canvas inert, hides yard controls, stops mission sound and clears the frame and mission time references. The scheduler yields to the [archive](#inspection-surface) when active and otherwise skips yard updates in the lobby. The arrival film owns a separate frame callback.
 
-**Esc** and **B** open the same [mission plan](../src/ui/mission.ts) from the yard. An open dialog, support targeting, photo mode or an ending keeps its own Escape behavior. During play or tactical pause the bunker button opens a [confirmation](../src/ui/orders.ts) above the plan with Cancel focused. Cancel or Escape returns to the same button. Confirm pauses a running session before closing both dialogs and entering the room. A paused session keeps its queued orders. Neither path writes a new checkpoint. Setup and completed missions skip confirmation. The plan opened from the bunker shows the station button instead.
+[The bunker](../src/ui/bunker.ts) places four permanently labelled buttons over the [illustration](art-direction.md#command-bunker). [CSS](../src/ui/bunker.css) positions the controls, light and dust. Each shortcut belongs to its button independently of tab order. The table takes focus on entry. **6** opens Settings at upper right. The lower-left button or **Esc** returns to the title from the bare room.
 
-The [nine objects](art-direction.md#command-bunker) and map pin are native buttons. The [room](prototype/bunker.jpg) and [map](prototype/campaign.jpg) each use a fixed-aspect print with percentage coordinates. Tab follows the digits in the room. A native modal or settings popover takes input priority. Closing the map restores focus to the table. The telephone reuses the order sheet, including reservations while paused. The wall map reads projected balances. The tray uses the same [letter selection](../src/ui/story.ts) as the final report, with a separate opening letter while the outcome is unknown. A projector restart reaches setup only after explicit confirmation. No campaign state is written.
+| Object | Action |
+| --- | --- |
+| **1** · Map table | Start, Continue or View report, selected by the current session and deployment flag. Orders stay in the yard, including **L** for supplies. |
+| **8** · Projector | Open [Quick start or an individual lesson](#projector-lessons). |
+| **9** · Model stand | Open the [unit archive](#unit-archive). Its miniature signals an unread discovery. |
+| **4** · Filing cabinet | Open [field files](../src/ui/dossier.ts). Left and right cycle tabs. Home and End select the first and last. |
 
-[Panel](../src/ui/panel.ts) reads `feldgrau.settings.routes` separately from the checkpoint. Only `off` disables the red paths. A missing or unreadable value defaults to visible and a failed write preserves the current choice for this page. The viewer attribute hides the approach layer and the red lines on the minimap, dossier and order plans. The gate, warnings, units and selection markers remain. Compact mode still suppresses the yard arrows independently. No path, travel time or station rule changes.
+The chapter tab separates [historical context and fiction](../src/content/dossier.ts), draws the yard from building footprints, tracks and routes, and uses the committed arrival time in the timetable. The optional campaign map is an illustration. Situation reads `session.preview`, so a reserved booking or purchase affects the displayed balance. Mail calls [`letter(session.run)`](../src/ui/story.ts) for the opening dispatch or the result letter.
 
-### Projector lessons
+Chapter replay temporarily closes the file and hides the room. `replayArrival()` awaits the same arrival film, then restores the bunker. Finishing and skipping both reopen the chapter at the same scroll position with Replay focused. Neither path enters the station, discovers the aircraft pair, changes the live camera or lighting, or reschedules the next flyover.
 
-The [bunker](../src/ui/bunker.ts) passes three facts to the [projector](../src/ui/tutorial.ts) when object 8 opens. A pending radio choice locks instruction, a finished run changes where quick start ends, and a valid checkpoint exposes the load button. The title, load and confirmed restart buttons still belong to the bunker. The lessons receive no session or command dispatcher.
+[Panel](../src/ui/panel.ts) reads `feldgrau.settings.routes` separately from the checkpoint. Only `off` disables the red paths. A missing or unreadable value defaults to visible and a failed write preserves the current choice for this page. The viewer attribute hides the approach layer and the red lines on the minimap, chapter sketch and order plans. The gate, warnings, units and selection markers remain. Compact mode still suppresses the yard arrows independently. No path, travel time or station rule changes.
+
+### Pause and input priority
+
+[The controller](../src/ui/controls.ts) routes shortcuts to the active screen first. Native inputs keep typing and selection keys. A capture listener stops repeated Enter, Space and Escape before a held key reaches a newly focused control. The title, arrival, course and archive handle their own input. Room shortcuts require a visible room with no open dialog. In the yard, Escape has one effect per press.
 
 ```mermaid
 flowchart TD
-    Room["Bunker · 8"] --> Index["Index and replay controls"]
-    Index -->|Quick start or chapter| Film["One numbered film"]
+    Esc["Escape in the yard"] --> Top{"What owns input?"}
+    Top -->|Child dialog or order| Back["Close one level and restore caller"]
+    Top -->|Aim or photo| Cancel["Cancel aim or exit photo mode"]
+    Top -->|Ending in progress| Report["Show report once"]
+    Top -->|Open report| Frozen["Inspect frozen yard"]
+    Top -->|Unanswered call| Pause["Pause over caller"]
+    Top -->|Full or compact yard| Pause
+    Top -->|Pause| Resume["Return to yard, pending call or report"]
+    Report -->|Menu| Pause
+    Frozen -->|Esc| Pause
+    Pause -->|Resume or Esc| Resume
+    Pause -->|Leave running or paused mission| Warn["Confirm bunker return"]
+    Warn -->|Cancel| Pause
+    Warn -->|Confirm| Room["Bunker with mission tactically paused"]
+```
+
+| Input in the unobstructed yard | Effect on the live session |
+| --- | --- |
+| **Esc** or Menu | Suspend the clock and focus Resume. Closing Pause restores the previous mode, speed, selection, queue and HUD layout. |
+| **B** or objective | Suspend for the [tactical plan](#mission-briefing). Closing returns directly to the yard. |
+| **V** or time control | Start, enter tactical pause or commit the queue and resume. This changes the simulation mode. |
+| **F2** | Suspend for a quick visit with the current mode intact. A second **F2** in the bare room returns only during this visit. Returning to the title clears the shortcut. |
+
+[Pause](../src/ui/pause.ts) shows the current mission time, then Resume, Tactical plan, Settings, Controls, Load checkpoint, Restart mission and Return to bunker. The plan, Settings and Controls open above Pause. Closing one returns focus to its button. From the yard, **Comma** opens Settings and **H** or **?** opens Controls directly. The menu uses [localized labels](../src/content/navigation.ts) and keeps `data-pause` choices separate from `data-play` commands. A busy flag guards pending choices and each warning focuses Cancel. The confirmation form rejects the second click of a double-click on Load. It settles the decision during submission, before the next key can reach a different screen.
+
+- **Return to bunker.** Setup and finished attempts leave directly. During play or tactical pause, a warning explains that progress stays in this tab. Confirming calls `game.command('toggle')` only for a running mission. A paused queue stays reserved. Continue returns in tactical pause. Neither route writes a checkpoint.
+- **Mandatory radio.** Escape or Menu keeps `#transmission` open under Pause. The controller handles Escape before a browser can force the underlying dialog closed after repeated cancellations. Settings, Controls and confirmed Restart remain available. Plan, Load and Return to bunker are disabled. Resume restores the same unanswered call. Only a reply commits the choice. A player entering the room from the title with a saved call can read the field files, but practice and unit inspection are locked.
+- **Result.** [Playback](../src/ui/playback.ts) calls `showReport()` once on completion or skip. The report offers direct bunker return and Menu. Pause leaves the report mounted, preserving focus and scroll on return. From the frozen yard, Resume calls `game.openReport()` to reopen the report. The ending, score and award remain tied to the same run.
+- **Recovery.** Only Pause initiates [Load or Restart](#checkpoint-replay). The caller stays mounted through cancelled choices and failed loads.
+
+### Projector lessons
+
+The [bunker](../src/ui/bunker.ts) gives the [projector](../src/ui/tutorial.ts) two access flags, shared media preferences and the table's `enterStation()` callback. A pending call disables the lessons and puts focus on Close. A completed mission sends Quick start back to the index. The course has no session, order dispatcher or checkpoint controls.
+
+```mermaid
+flowchart TD
+    Room["Bunker · 8"] --> Index["Four linked lessons or ten individual entries"]
+    Index -->|Close| Room
+    Index -->|Choose a lesson or Quick start| Film["One numbered film"]
     Film -->|15 seconds or skip film| Table["Same SVG, practice controls"]
     Table -->|Replay film, retain step| Film
     Table -->|Retry or repeat| Table
@@ -218,13 +273,17 @@ flowchart TD
     Film -->|Skip whole lesson| Next
     Table -->|Skip whole lesson| Next
     Next -->|Yes| Film
-    Next -->|Finished mission| Index
-    Next -->|Course complete| Choice["More lessons, room or mission"]
-    Choice --> Index
-    Choice --> Room
-    Choice -->|Enter explicitly| Entry["Bunker entry and deployment checks"]
-    Index -->|Existing actions| Replay["Title, load or confirm restart"]
+    Next -->|No, mission finished| Index
+    Next -->|No, mission unfinished| Choice["Quick start complete"]
+    Choice -->|More lessons| Index
+    Choice -->|Return| Room
+    Choice -->|Enter fresh station| Level["Choose difficulty"]
+    Level -->|Cancel| Choice
+    Level -->|Accept| Setup["Arrival and setup"]
+    Choice -->|Continue| Current["Existing deployment"]
 ```
+
+The finish screen stays mounted under the difficulty sheet. Cancelling restores the station button there. Accepting closes the course before playback. Selecting an existing deployment returns directly to its previous mode.
 
 The [catalogue](../src/content/tutorialFilms.ts) defines the sequence and the three lines per chapter. The [registry](../src/ui/tutorialLessons.ts) pairs each ID with an [overhead drawing](../src/ui/tutorialBoard.ts) and [scripted steps](../src/content/tutorialPractice.ts). An allowed action selects a step with an instruction, available choices and optional balances. For example, both sites in 02 lead to a staffed post and zero remaining practice money. Only one has a clear shot. Retry returns to that chapter's initial step. Film replay returns to the interrupted step. Leaving discards the exercise.
 
@@ -288,7 +347,7 @@ flowchart TD
 2. **Prepare the lighting.** [Shadow baking](../src/presentation/shadows.ts) projects the model triangles into a square texture (2048 × 2048 on High). Red stores the highest surface seen from above. Green stores the height along the light direction. Blue and alpha store the same pair for the moving train in its own coordinates. Heights use twelfths of a metre, so a byte can represent up to 21.25 m. Camera turns reuse this texture.
 3. **Paint the ground.** [Snow generation](../src/presentation/snow.ts) draws a second texture at the same resolution in yard coordinates. Rails and building footprints guide the wear patterns. This texture stays fixed as flakes fall.
 4. **Group the scenery.** The railway, district and ground each form one fixed mesh excluded from picking. The workshop, store, depot and tower each get a separate selectable mesh. The depot's platform belongs to its mesh. The moving locomotive, tender and two wagons share an eighth mesh excluded from picking. All eight use one material.
-5. **Draw solid surfaces.** The [vertex shader](../src/presentation/yard.vert) projects vertices through the camera. The [fragment shader](../src/presentation/yard.frag) combines the material code and baked textures with weathered plaster, wood grain, snow cover and steel reflections. It lights surfaces near the lamps, brazier and headlamp. The 3D scenery is procedural. The title and dossier use [optimized illustrations](concepts/README.md#opening-assets).
+5. **Draw solid surfaces.** The [vertex shader](../src/presentation/yard.vert) projects vertices through the camera. The [fragment shader](../src/presentation/yard.frag) combines the material code and baked textures with weathered plaster, wood grain, snow cover and steel reflections. It lights surfaces near the lamps, brazier and headlamp. The 3D scenery is procedural. The title and field files use [optimized illustrations](concepts/README.md#opening-assets).
 6. **Blend the atmosphere.** A transparent mesh carries snow, steam and light haze. It tests against the depth of the solid scenery so the roof can hide a flake behind it. The mesh never writes to the depth buffer or intercepts a click.
 
 **Mission models.** The [defense renderer](../src/presentation/defenses.ts) prepares snow-capped foundations and base, rapid, area and AA crews with optional final upgrades. A roof deck uses the building height. A free-standing outpost rests on the snow. Both the renderer and simulation use [common offsets](../src/content/post.ts) for the crew and effects. The station staff stay on the platform while workers clear the approaches at the first wave. Five cases mark a booked arrival. Dynamic models stay out of picking and the static shadow bake.
@@ -333,7 +392,7 @@ These are presentation controls. A future mission can drive lighting from simula
 
 ## The flyover and mission preview
 
-When the film is skipped, a yard pass starts after 2.8 seconds of weather time. **G** restarts it from the current view and resumes the weather. The [route](../src/presentation/flight.ts) takes 9.5 seconds, with a crossing at 4.25 seconds. Each pass stores its initial view. Panning or rotating during the pass changes the player's view and the stereo image while the pair continues along its course. **F** also holds the radio cue. With reduced motion enabled at startup the pair is already paused overhead.
+Skipping the arrival on fresh deployment with normal motion leaves a yard pass scheduled at 2.8 seconds of weather time. **G** restarts it from the current view and resumes the weather. The [route](../src/presentation/flight.ts) takes 9.5 seconds, with a crossing at 4.25 seconds. Each pass stores its initial view. Panning or rotating during the pass changes the player's view and the stereo image while the pair continues along its course. **F** also holds the radio cue. With reduced motion enabled at startup the pair is already paused overhead.
 
 ```mermaid
 flowchart LR
@@ -354,9 +413,13 @@ flowchart LR
 
 ## Mission briefing
 
-Press **B** or select the objective to open the [briefing](prototype/pilot-journal.jpg). The [mission definition](../src/content/mission.ts) supplies the costs and ten wave schedules. The [validator](../src/simulation/mission.ts) checks whole values, positive wave sizes and intervals, a working initial station, ordered entries and a viable delivery window before WebGL startup.
+[The controller](../src/ui/controls.ts) uses `openPlan()` for **B**, the objective strip, the forecast, relevant guide prompts and Pause. It refreshes the [tactical plan](../src/ui/mission.ts), opens `#briefing` and scrolls to the top. The objective, ten wave compositions, timetable and journal come first. The live readout tracks station points, elapsed time, wave and delivery. Setup controls follow the ledger. Difficulty and seed lock after the first order. Earned [training](../src/ui/research.ts) stays selectable throughout setup.
 
-[The station rule](../src/simulation/mission.ts) runs after the losses for that tick. A breach at the exact departure deadline can still cause defeat. The first terminal result stops the clock. Loss opens the report immediately. Success plays the departure before showing it.
+Threats and costs expand independently. Only named threats link to the [archive](#unit-archive). Closing it restores the same row, then closing the plan returns to its own caller. The HUD refreshes prices and AP visibility for the active rules even when Costs is collapsed. Orders, deployment and recovery have their own screens.
+
+The [mission definition](../src/content/mission.ts) supplies the costs and schedules. The [validator](../src/simulation/mission.ts) checks whole values, positive wave sizes and intervals, a working initial station, ordered entries and a viable delivery window before WebGL startup.
+
+[The station rule](../src/simulation/mission.ts) runs after the losses for that tick. A breach at the exact departure deadline can still cause defeat. The first terminal result stops the clock. Both outcomes have a skippable sequence before the report.
 
 ```mermaid
 flowchart TD
@@ -376,37 +439,36 @@ flowchart TD
     Deadline -->|No| Holding["Wait for next tick"]
     Win --> Exit["Skippable departure"]
     Exit --> Result["Localized report and letter"]
-    Loss --> Result
+    Loss --> Hold["Skippable shot of the stranded train"]
+    Hold --> Result
 ```
 
 ## Playing a mission
 
 The [arrival scheduler](../src/simulation/column.ts) expands each wave into timed packs. [Selected infantry packs](../src/content/escalation.ts) have per-slot offsets in seconds. A seeded shift moves the whole pack. The five-second forecast and live admissions share the same tick, role, vehicle slot cost and lane calculation. A preview has negative progress and a placeholder ID of zero. It stays outside the run, targeting, collision rules, HUD, rewards and replay log. The renderer recomputes it after a time jump. Calling a wave early advances straight to its first admission. The unsigned seed, wave and index rotate entries across six distinct roads. The [route sampler](../src/content/field.ts) measures each segment and interpolates by distance. Each squad reaches the station in the time assigned to its role regardless of the path length. The site plan, minimap, renderer and player orders share that sampler. The [combat guide](mixed-playtest.md) lists the fictional game values.
 
-[The session](../src/simulation/session.ts) multiplies positive elapsed milliseconds by speed and keeps fractional ticks across frames and speed changes. A long visible frame can run several steps. The title, bunker, hidden tab, photo mode, open dialog or open settings panel resets the elapsed-time reference. **F** controls weather and ambient flights independently of the clock. **V** applies a tactical pause. The rendering loop can keep drawing snow without advancing the mission.
+[The session](../src/simulation/session.ts) multiplies active elapsed milliseconds by speed and keeps fractional ticks across frames and speed changes. A long visible frame can run several steps. [Play](../src/ui/play.ts) advances only a playing, ongoing mission with a visible page and overlay, no lobby, no open overlay dialog and no archive. It clears the elapsed-time reference while suspended and on dialog close or visibility change. The first active frame establishes a fresh timestamp. **F** controls weather and ambient flights independently.
+
+The diagram tracks simulation transitions. Opening [Pause](#pause-and-input-priority), reading the plan and making an F2 visit leave the mode unchanged. An unanswered radio call also uses paused mode and requires an explicit reply. A terminal status blocks further ticks.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Setup
     Setup --> Running: Start or confirm early wave
-    Running --> Running: Toggle compact controls with Tab
-    Running --> Running: M toggles navigation in the current layout
-    Running --> Paused: Tactical pause
-    Paused --> Running: Apply queued orders and resume
+    Running --> TacticalPause: V or confirmed bunker return
+    TacticalPause --> Running: Resume or confirm early wave and commit queue
     Running --> Running: Resolve wave and save between waves
     Running --> Radio: Save pending reply
     Radio --> Running: Confirm once and save
     Running --> Running: Commit carriage or apply passenger default
-    Running --> Report: Departure or loss
-    Report --> Paused: Retry from checkpoint
-    Report --> Setup: Confirm restart
-    [*] --> Paused: Restore verified checkpoint
-    Running --> Setup: Confirm restart
-    Paused --> Setup: Confirm restart
+    Running --> Finished: Departure or loss
+    Finished --> [*]
+    [*] --> TacticalPause: Restore verified checkpoint
+    [*] --> Radio: Restore unanswered call
 ```
 
 - **Placement.** The [site plan](../src/ui/orders.ts) shows candidate positions and the cost before commitment. Only an available building can be occupied. The spare workshop requires the electricians and dusk. Only a prepared grid cell accepts construction. Both reject duplicate posts. A first upgrade chooses one permanent role. After dusk a specialized crew can buy its role’s final upgrade once.
-- **Pause.** During setup or play, valid orders apply directly. Paused orders run against a copy, so the next price check sees the reserved funds. The HUD and markers display that projection. The 3D scene stays at the last committed tick. Undo rebuilds the projection without the last order. Resuming applies the queue once, in order.
+- **Tactical pause.** During setup or play, valid orders apply directly. Paused orders run against a copy, so the next price check sees the reserved funds. The HUD, markers, order sheets and situation tab read `session.preview`. The 3D scene stays at the last committed tick. Undo rebuilds the projection without the last order. Resuming applies the queue once, in order.
 - **Delivery.** Booking before 03:30 consumes 150 RM and the only space. On arrival a reservation adds 350 RM once. Unbooked space expires at 03:30. The electricians can still ride with the crew. Priority consumes one command point, doubles post activity and cannot overlap itself. The accepted order locks a duration of 12 seconds, or eight seconds on version 12 Soldier from 05:30. Points recharge once a minute up to three.
 - **Early start.** Only a gap before a wave is eligible. The confirmation reads the projected booking and warns before an unreserved delivery expires or the carriage defaults. On confirmation, the session commits queued orders, discards the fractional remainder and awards 20 RM on fresh Soldier and Veteran attempts, or 50 RM on Recruit and older attempts. It processes all intervening ticks, including deadlines, before the next wave begins.
 
@@ -472,7 +534,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Plan["Wave and pack data"] --> Forecast["Helmet, vehicle and flight symbols in the briefing and forecast"]
+    Plan["Wave and pack data"] --> Forecast["Helmet, vehicle and flight symbols in the plan and forecast"]
     Plan --> Clock["Pack tick, seeded shift and slot offset"]
     Clock -->|Up to five seconds early| Preview["Render and sound only"]
     Clock -->|Due now| Enter["Assign live ID and consume slots"]
@@ -575,7 +637,7 @@ flowchart TD
 ```
 
 - **Camera and sound.** [Controls](../src/ui/controls.ts) remember the prior view, frame the workshop and start a pass. Skipping the flight leaves the question open. A reply restores the prior selection and camera. The two aircraft, [speech player](../src/presentation/voice.ts) and optional captions have no authority over the simulation. The game keeps both costs and consequences visible with captions off. A single local MP3 plays at a time. Muting or hiding the tab interrupts it.
-- **World state.** Starting the clock sets afternoon lighting. Dusk begins at 05:30. Seven window circuits light in sequence on the crew branch. The [platform](../src/presentation/platform.ts) reads the run on each draw, so a replay restores the correct props without replaying prior announcements. The dispatch and briefing also explain the current state. The [marker layer](../src/ui/markers.ts) reserves room for the clock and its notices at every rotation.
+- **World state.** Starting the clock sets afternoon lighting. Dusk begins at 05:30. Seven window circuits light in sequence on the crew branch. The [platform](../src/presentation/platform.ts) reads the run on each draw, so a replay restores the correct props without replaying prior announcements. The dispatch and tactical plan also explain the current state. The [marker layer](../src/ui/markers.ts) reserves room for the clock and its notices at every rotation.
 - **Assignment and report.** Previewing either cargo pauses time. Confirmation writes the order once. At 09:30 a still-open carriage defaults to passengers. Failure at any time leaves the train in place. On success the [departure shot](../src/presentation/departureShot.ts) accelerates the train along its track for ten visible seconds. Matching lights and steam move with it. Reduced motion and skip show the final frame immediately. Opening the report again only renders the frozen result.
 
 ## Wave and departure cues
@@ -621,7 +683,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    Setup["Briefing, seed and difficulty"] --> Session["Session and accepted orders"]
+    Setup["Deployment, tactical plan and seed"] --> Session["Session and accepted orders"]
     Session --> Run["Run at 20 Hz"]
     Run --> Crew["Pressure and interruptions per wave"]
     Crew --> Cost["Damage, repair or replacement"]
@@ -633,7 +695,7 @@ flowchart LR
     Roles --> Arrival
     Curve --> Check["Version 12 for fresh games, 7 to 11 for older attempts"]
     Check --> Prices["Rapid fire costs 100 RM from version 11, otherwise 200 RM"]
-    Prices --> Orders["Briefing, orders, paused preview and archive"]
+    Prices --> Orders["Tactical plan, orders, paused preview and archive"]
     Prices --> Run
     Curve --> Armor["Ordinary resistance or AP"]
     Armor --> Run
@@ -673,7 +735,7 @@ flowchart LR
 
 **Closing pressure.** On version 12 Soldier, the four packs after the 09:50 tank each close the gap by half a second. The planner subtracts 10, 20, 30 and 40 ticks from their original times before applying seeded drift and individual stagger. Admission and the fog preview share these times. From 05:30 a damaged crew adds 40% to the interval on its next attack. Repair restores the base interval. The opening, other difficulties and previous versions retain 20%. See the [pressure checks](../tests/unit/latePressure.test.ts), [order tests](../tests/unit/supportOrders.test.ts) and [balance comparison](balance.md#how-soon-can-the-player-stop-giving-orders).
 
-**Orders and replay.** [The briefing](../src/ui/refinement.ts) applies a difficulty and seed only before the first order. [The session](../src/simulation/session.ts) rejects changes once commands exist. [The column planner](../src/simulation/column.ts) derives a stable value per pack. The first pack also drives the seven-second route highlight. No renderer or sound generator consumes simulation randomness. [Crew rules](../src/simulation/crew.ts) count interruptions within a wave. The fifth damages a crew on Soldier or Veteran. On Veteran from version 10 onward, the fourth is sufficient from wave six onward. Only Veteran can lose an unrepaired crew in a later wave. [The balance table](balance.md) covers the costs and cash flow. The briefing, order sheet, archive totals and simulation use the same rapid-fire price from `costsFor(run)`. The paused preview replays queued orders on a copy. Only a resumed order debits the committed run.
+**Orders and replay.** [The tactical plan](../src/ui/refinement.ts) applies a difficulty and seed only before the first order. [The session](../src/simulation/session.ts) rejects changes once commands exist. [The column planner](../src/simulation/column.ts) derives a stable value per pack. The first pack also drives the seven-second route highlight. No renderer or sound generator consumes simulation randomness. [Crew rules](../src/simulation/crew.ts) count interruptions within a wave. The fifth damages a crew on Soldier or Veteran. On Veteran from version 10 onward, the fourth is sufficient from wave six onward. Only Veteran can lose an unrepaired crew in a later wave. [The balance table](balance.md) covers the costs and cash flow. The plan, order sheet, archive totals and simulation use the same rapid-fire price from `costsFor(run)`. The paused preview replays queued orders on a copy. Only a resumed order debits the committed run.
 
 **Presentation.** [Station cues](../src/presentation/stationCues.ts) reconstruct wear at 75, 50, 25 and zero, night, storm intensity, boiler pulses, door and signal from the live run. The two squalls peak at 07:33–07:46 and 09:33–09:40. Station workers and boarding figures share a dynamic batch with the signal, pennant and moving wires. It stays outside the pick list and baked shadows. The late platform walk shows passengers or a porter. The signal changes at 10:00 and the shutter closes by 10:03. Reduced motion removes flicker and camera moves. The [departure view](../src/presentation/departureShot.ts) follows one of two ten-second paths. Failure uses a 4.2-second hold on the stopped train. Neither path advances the run.
 
@@ -681,7 +743,7 @@ flowchart LR
 
 **Clear platform.** [The end shot](../src/presentation/departureShot.ts) requires ten cleared waves, a surviving station and no live groups, pending support or hostile raid. After the last combat shot, [controls](../src/ui/controls.ts) ease the elevated view toward the locomotive and return to the player’s framing over the last three seconds. A pan or turn dismisses it. Reduced motion and the camera preference bypass the move. Steam and the existing countdown score rise while the platform is clear. No orders, time or save data depend on this shot. The departure and escort still start at 10:30.
 
-**Dialog ambience.** [Mission controls](../src/ui/play.ts) use the same dialog and popover check for clock suspension and [audio selection](../src/ui/controls.ts). Opening a sheet requests a frame even if the weather is frozen. The mixer keeps the existing wind loop, fades the score and stops footsteps and timed signals. A single 400 ms timer samples the audio clock for gusts, steam and distant echoes while the mission tick stays fixed. It never requests a draw or advances the simulation. The report retains wind alone. Resuming play or silencing the station clears the timer.
+**Dialog ambience.** [Mission controls](../src/ui/play.ts) use the same open-dialog check for clock suspension and [audio selection](../src/ui/controls.ts). Opening a sheet requests a frame even if the weather is frozen. The mixer keeps the existing wind loop, fades the score and stops footsteps and timed signals. A single 400 ms timer samples the audio clock for gusts, steam and distant echoes while the mission tick stays fixed. It never requests a draw or advances the simulation. The report retains wind alone. Resuming play or silencing the station clears the timer.
 
 **Waiting train.** The mixer uses the existing steam schedule in both modes. The first release is ordinary steam. After 18 audio seconds a release can use one of two [synthesized whistles](../src/presentation/trainSound.ts) cached on first use. The mixer alternates calls, pans them from the engine and waits 60–80 audio seconds before the next eligible release. Muting and resuming cannot shorten the interval. The mixer fades an active call when speech begins, the radio awaits a reply, the clock reaches 09:30 or the mission ends. Whistles require no extra timers or saved state.
 
@@ -689,22 +751,57 @@ flowchart LR
 
 ## Local playtest records
 
-Only the loopback development client attaches the [recorder](../src/development/playtest.ts) to the live session after restore. The session reports committed actions and wave boundaries inside the fixed clock so a slow frame can still capture several waves. The recorder copies game values into an independent snapshot. Each retry, restart or ending closes its attempt. Internal replay has no observer.
+Only the loopback development client attaches the [recorder](../src/development/playtest.ts) to the live session after startup replay. It copies committed game values into independent snapshots. Wave events come from inside the fixed clock so a slow frame can capture several waves. Internal replays, lesson exercises and film runs have no observer.
 
 ```mermaid
-flowchart LR
-  Live[Live session] -->|Checkpoint| Store[Browser storage]
-  Live -->|Development only| Record[Attempt snapshot]
-  Record -->|Local Vite socket| Writer[Development server]
-  Writer -->|Replace by attempt ID| Disk[Ignored JSON files]
-  Disk -->|Read on request| Agent[Local agent]
+flowchart TD
+    Live["Live session"] -->|Checkpoint via play| Store["Browser storage"]
+    Live -->|Development observer| Event{"Session event"}
+    Event -->|Play, committed order, progress or wave| Snapshot["Start or update one attempt"]
+    Snapshot -->|Ongoing| Partial["Partial record"]
+    Snapshot -->|Terminal| Result["Departed or station lost"]
+    Event -->|Successful Load or confirmed Restart| Active{"Recording active?"}
+    Active -->|Yes| Recovery["Close old attempt as retried or restarted"]
+    Active -->|No| Ignore["No sample"]
+    Partial --> Writer["Local Vite socket and writer"]
+    Result --> Writer
+    Recovery --> Writer
+    Writer -->|Replace by attempt ID| Disk["Ignored JSON files"]
+    Disk -->|Read on request| Agent["Local agent"]
 ```
+
+Menu visits, cancellations and failed loads send no sample. Confirming a return to the bunker while playing produces ordinary pause progress. A successful Load or confirmed Restart closes an active recording exactly once, before the session replaces the run. Recovery before any recorded action or after a result creates no extra attempt. A reply to a restored call can start a recording before the first manual resume.
 
 The [Vite plugin](../tools/playtest/files.ts) validates the attempt ID, setup, timing and event structure. Only a matching partial attempt can advance. Older updates cannot rewind it, and completed files stay closed across server restarts. The writer caps each formatted record at 256 KiB and renames a temporary file into place. It excludes the directory from file serving and hot reload. The game never waits for a write. The production build excludes the observer and sender. See [record fields and limitations](playtesting.md) and the [capture](../tests/unit/playtest.test.ts) and [file tests](../tests/unit/playtestFiles.test.ts).
 
 ## Checkpoint replay
 
-The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor. Fresh games write version 12. Before replaying the first order the session maps versions 5–7 to `run.ruleVersion` 7 and keeps versions 8–12 unchanged. Subsequent checkpoints save that rule version. Restart always creates a fresh version 12 run. Versions 8–12 reject legacy transition fields. Versions through 4 use incompatible arrival and reward rules. The saved fields are the format version, difficulty, seed, optional training flag and veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock. Reloading a valid save and retrying from the briefing or report both restore tactical pause. A pending call reopens immediately. Only an explicit answer releases it. Replay happens once on startup.
+The [browser adapter](../src/ui/play.ts) stores one JSON string under `feldgrau.stalingrad.checkpoint` in the current origin's local storage. The [session](../src/simulation/session.ts) saves after the 100 RM reward for each of waves one through nine, at the radio pause, immediately after the reply and on assignment or default. The newest checkpoint replaces its predecessor.
+
+**Continue** uses the run already in memory. **Load checkpoint** in [Pause](../src/ui/pause.ts) uses `session.saved`. The menu displays the live time and the checkpoint's own tick converted to whole seconds. A missing checkpoint or pending call disables Load and gives a reason. Reading the times requires no storage access or replay.
+
+```mermaid
+flowchart TD
+    Pause["Pause over yard, call or result"] -->|Load when available| Load["Warn about progress since saved time and all reservations"]
+    Load -->|Cancel| Pause
+    Load -->|Confirm| Retry{"Session.retry succeeds?"}
+    Retry -->|No| Error["Keep caller, run and queue. Show error in Pause"]
+    Retry -->|Yes| Restore["Replace run and clear queue"]
+    Restore --> Paused["Tactical pause or unanswered call"]
+    Pause -->|Restart| Level["Choose difficulty, current level selected"]
+    Level -->|Cancel| Pause
+    Level -->|Next| Warning["Confirm discarding attempt and checkpoint"]
+    Warning -->|Cancel| Level
+    Warning -->|Confirm| Fresh["Restart once, configure level and retain seed"]
+    Fresh --> Clear["Clear in-memory slot and attempt storage removal"]
+    Clear --> Setup["Setup at 00:00, normal speed, training off"]
+```
+
+- **Load.** `loadCheckpoint()` asks `Session.retry()` to validate the in-memory string before changing the attempt. On failure the attempt stays intact and Pause shows a localized error. Success restores the saved rules, seed, difficulty, speed, training and radio state. `discoveries.restored()` silently merges validated encounters.
+- **Restart.** The proposed level stays local to the menu until the second confirmation. `restartMission()` retains the seed, calls `Session.restart()` once, then applies `Session.configure(level, seed)` under current rules and remembers that level. Setup opens directly without the arrival. The queue is empty. The collection, records, earned training and independent preferences survive.
+- **Shared return.** Successful recovery dismisses stale report and radio dialogs, refreshes the full HUD, resets elapsed time and returns focus to the yard. The next frame detects the replacement run, resets playback and opens a pending call when required. Restart also restores the setup camera and workshop selection.
+
+**Replay format.** Fresh games write version 12. Before replaying the first order the session maps versions 5–7 to `run.ruleVersion` 7 and keeps versions 8–12 unchanged. Subsequent checkpoints save that rule version. Versions 8–12 reject legacy transition fields. Versions through 4 use incompatible arrival and reward rules. The record includes version, difficulty, seed, training flag and optional veteran site, completed wave, tick, speed and ordered commands with their issue ticks. Early starts, replies and explicit assignments are commands. The passenger default follows from the clock.
 
 ```mermaid
 sequenceDiagram
@@ -715,9 +812,13 @@ sequenceDiagram
     Rules-->>Session: Wave rewarded or story boundary reached
     Session-->>UI: New serialized checkpoint
     UI->>Store: Replace single slot
-    UI->>Store: Read on reload
-    Store-->>UI: Candidate checkpoint
-    UI->>Session: Validate and replay
+    alt Page startup
+        UI->>Store: Read once
+        Store-->>UI: Candidate checkpoint
+        UI->>Session: Construct with candidate
+    else Confirmed Load
+        UI->>Session: Retry the in-memory checkpoint
+    end
     Session->>Rules: Recreate from rule version, difficulty, seed and training choice
     opt Migrated timetable
         Session->>Rules: Keep simultaneous arrivals for previously started waves
@@ -729,9 +830,9 @@ sequenceDiagram
     Session->>Rules: Replay remaining timed orders with cover
     Rules-->>Session: Regenerated checkpoint
     alt Exact match
-        Session-->>UI: Hold the restored run in tactical pause and offer Continue
+        Session-->>UI: Restore paused run for title Continue or immediate return after Load
     else Invalid or incompatible
-        Session-->>UI: Offer fresh setup on the title
+        Session-->>UI: Start fresh on launch or leave current attempt intact on failed Load
     end
 ```
 
@@ -739,9 +840,9 @@ A version 5 restore reconstructs the recorded portion with the original distance
 
 Replay is bounded to 32,768 characters, 320 commands including direct bursts and repeated reserve moves and the 10:30 mission duration. It validates the version, clock, difficulty, seed, speed and order history, then requires an exact match to the regenerated checkpoint. Balances, groups and rewards are reconstructed. No arrival callback or reward is repeated on load. This is a consistency check, with no tamper protection. Bump the version if a rules, map or save change makes a replay incompatible.
 
-A blocked write leaves retry available in memory and shows a warning. A confirmed restart clears the slot when storage is writable. Different browsers, profiles and origins have separate slots. Campaign saves, export, general migration and offline recovery are future work.
+A blocked write leaves Load available in memory and shows a warning. A confirmed restart clears the in-memory checkpoint and removes the stored slot, including any invalid candidate. If removal fails, Load stays disabled in the new setup and a separate warning explains that reloading may bring back the old checkpoint. A subsequent confirmed restart tries removal again. Successful removal or the next successful checkpoint write clears the warning. Different browsers, profiles and origins have separate slots. Campaign saves, export, general migration and offline recovery are future work.
 
-The [training adapter](../src/ui/research.ts) writes a separate versioned award under `feldgrau.stalingrad.research` after a successful departure. It records the site of the most experienced veteran ground crew, or null if none qualified. The briefing offers the bonus before the clock starts. Switching it on or off recomputes initial experience for existing crews. New posts use the same calculation. The active checkpoint contains a snapshot of the choice, so a later award cannot alter a retry. Restart clears checkpoint progress and leaves training available but off. Blocked storage retains the award in memory for this page.
+The [training adapter](../src/ui/research.ts) writes a separate versioned award under `feldgrau.stalingrad.research` after a successful departure. It records the site of the most experienced veteran ground crew, or null if none qualified. The tactical plan offers the bonus before the clock starts. Switching it on or off recomputes initial experience for existing crews. New posts use the same calculation. The active checkpoint contains a snapshot of the choice, so a later award cannot alter a retry. Restart clears checkpoint progress and leaves training available but off. Blocked storage retains the award in memory for this page.
 
 ## Graphics presets
 
@@ -776,10 +877,10 @@ sequenceDiagram
 ```
 
 - **Pointer.** The canvas captures a press. Moving at least four CSS pixels starts a pan. Releasing after a drag leaves the selection alone. On a click, Babylon.js checks the selectable meshes and a miss clears the selection. Hover uses the same picking operation.
-- **Keyboard and buttons.** Keys **1–4** index directly into `sites`. The previous and next buttons call `adjacentSite`. All paths converge on `showSite`. Keep the original site references because cycling and the selection counter use `sites.indexOf`.
+- **Keyboard and buttons.** Yard keys **1–4** index directly into `sites`. **0** clears the selection. The previous and next buttons call `adjacentSite`. All paths converge on `showSite`. Keep the original site references because cycling and the selection counter use `sites.indexOf`.
 - **Outline.** The panel projects approximate foundation, eave and roof corners and joins their outermost points into an SVG polygon. The outline stays visible through intervening scenery. Clicking still tests the 3D mesh, so an empty corner inside the outline can miss.
 - **Navigation.** [Controls](../src/ui/controls.ts) handles **Shift+M** for sound before dispatching **M** to [the HUD](../src/ui/play.ts). The HUD keeps one visibility choice per layout for this page session. CSS chooses the initial full layout based on available space. Compact play starts with navigation hidden. The first press checks actual map visibility so a short screen can reveal it. The `data-navigation` attribute controls the minimap, compass and camera buttons together. The underlying camera, mission clock and saved commands do not change.
-- **Modes.** During play **Tab** toggles the compact layout with `data-minimal`. The overlay stays interactive for unit clicks, flags, reserve placement and quick orders. The gate sign, urgent alerts and enabled captions remain. **Esc** restores the panels and opens the plan. **P** alone hides the whole overlay and stops the clock for photography. Both modes allow camera movement. The radio decision and both endings always restore the live overlay. The settings popover opens from the sliders or comma key. Setup, tactical pause, settings and modal dialogs retain keyboard navigation.
+- **Modes.** During play **Tab** toggles the compact layout with `data-minimal`. The overlay stays interactive for unit clicks, flags, reserve placement and quick orders. The gate sign, urgent alerts and enabled captions remain. **Esc** opens Pause in either layout. **P** hides the entire overlay and suspends the clock for photography. **P** or **Esc** returns from photo mode to the prior layout. Both layouts support camera movement. Radio decisions, endings and successful recovery restore the full HUD.
 
 ## Camera coordinates
 
@@ -805,8 +906,11 @@ The [controls](../src/ui/controls.ts) share a single pending `requestAnimationFr
 ```mermaid
 flowchart TD
     Event["Input, resize, restore or tab shown"] --> Queue["Request one frame"]
-    Queue --> Location{"Title or bunker open?"}
-    Location -->|Yes| Menu["Refresh open sheets on demand and stop"]
+    Queue --> Viewer{"Archive open?"}
+    Viewer -->|Yes| Inspection["Draw inspection if needed"]
+    Inspection -->|More frames needed| Queue
+    Viewer -->|No| Location{"Title, bunker or arrival open?"}
+    Location -->|Yes| Menu["Refresh bunker if visible and stop yard work"]
     Location -->|No| Due{"Playing, input, turn or 32 ms elapsed?"}
     Due -->|No| Queue
     Due -->|Yes| Step["Advance camera, weather and active mission ticks"]
@@ -826,14 +930,17 @@ flowchart TD
 
 ### Measuring camera movement
 
-The [benchmark runner](../tools/benchmark/run.mjs) uses Playwright to load the production files from disk, choose the single mission and check the WebGL renderer and drawing buffer. It runs separately from GitHub Actions. It selects the named preset, waits for dusk and starts a fresh pass for each lap. The report counts frames within the pass, including approach and departure outside the visible frame. Untimed screenshots restart the pass after framing and pause near the crossing. The [camera route](../tools/benchmark/camera.mjs) sends ordinary keyboard and wheel events to the game. It checks the projected workshop outline after each draw and reads the compass to detect the end of each animated turn.
+The [benchmark runner](../tools/benchmark/run.mjs) uses Playwright to load the production files from disk. The camera and archive routes share [`deployFresh`](../tools/benchmark/entry.mjs). From the loaded title it enters the bunker, selects the map table and deploys. It skips only a visible film and waits for a focused canvas in ready mode outside the lobby. The runner then selects the named preset and checks the WebGL renderer and drawing buffer. These measurements run separately from GitHub Actions.
+
+The camera route waits for dusk and starts a fresh pass for each lap. The report counts frames within the pass, including approach and departure outside the visible frame. Untimed screenshots restart the pass after framing and pause near the crossing. The [camera route](../tools/benchmark/camera.mjs) sends ordinary keyboard and wheel events to the game. It checks the projected workshop outline after each draw and reads the compass to detect the end of each animated turn.
 
 ```mermaid
 flowchart TD
     Browser{"Visible browser?"} -->|Yes| Empty["Measure empty page"]
     Browser -->|No| Build["Load local build"]
     Empty --> Build
-    Build --> Check["Select preset and check GPU and resolution"]
+    Build --> Entry["Train title, bunker, map table and deployment"]
+    Entry -->|Yard focused in setup| Check["Select preset and check GPU and resolution"]
     Check --> Warm["Wait for dusk and run one warm-up lap"]
     Warm --> Laps["Three timed laps with flyovers"]
     Laps --> Stats["Pool frame intervals by bearing and overall"]
@@ -863,7 +970,7 @@ flowchart TD
 ```
 
 - **Development.** [The npm scripts](../package.json) run Vite at `127.0.0.1:5173`. The [lockfile](../package-lock.json) pins the dependency tree. [TypeScript](../tsconfig.json) checks the source, tests and tool configurations in strict mode with ES2022 as the target.
-- **Production.** `npm run build` runs `tsc --noEmit`, then [Vite](../vite.config.ts) writes `dist/`. It separates Babylon.js into a cacheable chunk, imports the shader source as text and packages the favicon, two WebP illustrations, styles and fonts. The dependency report and both font licenses go under `dist/licenses/`.
+- **Production.** `npm run build` runs `tsc --noEmit`, then [Vite](../vite.config.ts) writes `dist/`. It separates Babylon.js into a cacheable chunk, imports the shader source as text and packages the favicon, WebP illustrations, styles and fonts. The dependency report and both font licenses go under `dist/licenses/`.
 - **Paths.** A relative asset base of `./` supports both the local root and [the Pages project path](https://vip32.github.io/feldgrau/). The [Playwright configuration](../playwright.config.ts) starts a separate preview at `127.0.0.1:4173/feldgrau/`. Leave port 4173 free while testing.
 - **Continuous integration.** The [GitHub Actions workflow](../.github/workflows/checks.yml) runs the same stages as the local `npm run check`. The first job runs the unit tests and builds once. It [uploads](https://github.com/actions/upload-artifact) the production directory as `station-build`. Each of six parallel Linux jobs [downloads](https://github.com/actions/download-artifact) the same directory and runs one Playwright shard with one Chromium worker. Each browser job has 25 minutes including setup. Playwright splits the suite by test count, so jobs with long mission scenarios can take more time. To reproduce the first shard locally after a build, run `npm run test:browser -- --fully-parallel --shard=1/6 --reporter=list`. Add `--list` to inspect the assignment without running tests.
 - **Publication.** Any failed shard stops publication. Only a successful push to `main` can start the deploy job. It gets Pages and identity-token write permissions in the `github-pages` environment and packages the same build for Pages without recompiling.
@@ -878,9 +985,11 @@ flowchart TD
 | [Yard remains](../tests/unit/yardDebris.test.ts) and [last minute](../tests/unit/countdown.test.ts) | Bounded scenery history, restart, voice priority, timing and steam pulses. |
 | [Wave camera](../tests/unit/waveShot.test.ts), [mixer](../tests/unit/battleSound.test.ts) and [browser checks](../tests/browser/mission.spec.ts) | Final defeats, breaches, camera return, sound spacing, live hiding, paused settings, crew recovery and exit skip. | Comfort, vocal timbre and the balance between the whistle and aircraft. |
 | [Shot](../tests/unit/openingShot.test.ts) and [audio](../tests/unit/openingSound.test.ts) | Braking and framing at the crossing, a missing audio device, gain changes and release of all three voices. | Speaker balance and perceived pacing. |
-| [Projector checks](tutorial-review.md#checks-on-18-december-2026) | Traverse each lesson, compare mission snapshots and recorder output, decode the voice tracks and check decision layouts at three sizes. |
-| [Command room checks](../tests/browser/bunker.spec.ts) | Object shortcuts, map and card, booking, optional routes, checkpoint protection, blocked storage and reset. The [mission tests](../tests/browser/mission.spec.ts) also cover a menu visit mid-wave and the outcome letter after loss. | Object recognition and legibility across screens. |
-| [Opening paths](../tests/browser/opening.spec.ts) | Both cues across a simulated 9.1-second frame gap, skip and direct entry, media choices, reduced motion, dossier return, preserved booking, invalid slot and confirmed reset. | First-time player comprehension. |
+| [Projector checks](tutorial-review.md#checks-on-18-december-2026) and [Quick start](../tests/browser/tutorialQuick.spec.ts) | Traverse each lesson, compare mission snapshots, decode voice tracks, check three sizes and restore the finish button on deployment cancellation. | First-time timing and a German listener's review. |
+| [Command room](../tests/browser/bunker.spec.ts) | Four persistent labels, mouse and keyboard access at 640 × 360, 1280 × 720 and 3840 × 2160, focus return, field tabs, bookings, route visibility and unavailable storage. | Object recognition on a first visit. |
+| [Opening paths](../tests/browser/opening.spec.ts) | Untouched setup at zero, cancel, Continue, both cues across a simulated 9.1-second frame gap, hidden tab, media choices, reduced motion, completed and skipped chapter replay, invalid slot and confirmed reset. | Ease of finding deployment. |
+| [Pause](../tests/browser/pause.spec.ts) and [mission](../tests/browser/mission.spec.ts) | Nested focus, held keys, hidden tab, 3× timing, full and compact layouts, quick and confirmed bunker visits, queued orders, pending call, saved time, two-stage restart and failed deletion. | Whether a new player distinguishes the menu from tactical pause. |
+| [Development recorder](../tests/browser/tutorialRecorder.spec.ts) | A temporary Vite server omits the file writer. Intercepted socket samples compare attempt ID, tick, order count and outcome through visits, cancellation, a rejected load and confirmed recovery before, during and after play. | Review actual attempts separately under the [playtest procedure](playtesting.md). |
 | [Flight tests](../tests/unit/flight.test.ts) | Replay framing, stereo direction, duration and resolution caps. | Listening quality and aircraft contrast. |
 | [Mission tests](../tests/unit/mission.test.ts) | Schedule validation, starting affordability, invalid values, defeat at the threshold and a simultaneous breach and departure. | Balance after more players try the exercise. |
 | [Mission display tests](../tests/browser/yard.spec.ts) | Starting balances, wave and train times, prices, unchanged selection, two lines of muted text, command point label, unavailable audio and Low clearance at maximum zoom. | Independent usability testing. |
@@ -892,7 +1001,7 @@ flowchart TD
 | [Run](../tests/unit/run.test.ts) and [session](../tests/unit/session.test.ts) | Timed orders at 30 and 60 fps, placement, upgrades, lane seeds, bookings, both endings, replay, queued orders, undo, speed changes and invalid saves. | Results on other rules versions. |
 | [Collection](../tests/unit/collection.test.ts) and [encounters](../tests/unit/encounters.test.ts) | Ordered discovery, local persistence, storage failure, validated history, undo and triple speed. | Recognition during a busy wave. |
 | [Archive](../tests/browser/archive.spec.ts), [3D](../tests/browser/archiveScene.spec.ts), [manual](../tests/browser/archiveManual.spec.ts) and [films](../tests/browser/archiveFilm.spec.ts) | Modal return, active WebGL pixels, failed shader recovery, three changed projections, timed captions, stills, skip and cancellation. | Hands and faces, mix, pace and pronunciation. |
-| [Archive journey](../tests/browser/archiveJourney.spec.ts) | Compare checkpoints, outcome and ordered IDs in two Soldier missions. Check the context, temporary scene and browser listeners over 20 cycles. | Comfort on physical touchscreens and other GPU drivers. |
+| [Archive journey](../tests/browser/archiveJourney.spec.ts) and [station driver](../tests/browser/stationDriver.ts) | Compare uninterrupted Soldier play with Pause → plan → threat and F2 → stand, files and projector visits during setup, queued orders and live play. Seed 1942 with training off must yield identical checkpoint strings at 12 boundaries, all 12 encounters in order and departure at 100 station points. Check one context, temporary scene and listeners over 20 cycles. | Comfort on physical touchscreens and other GPU drivers. |
 | [Browser playthroughs](../tests/browser/mission.spec.ts) | Stereo output and mute in paused dialogs, independent map and audio shortcuts, compact controls, station losses and tank clearance at 640 × 360, browser storage, reserved grid site, direct burst, cancelled and confirmed support, four branch combinations, a mixed finale, optional training after restart, keyboard navigation, zero points, default, defeat, retry and reloads around decisions. Advance the clock in controlled increments while Chromium draws ordinary frames. | Sustained hardware frame rate and campaign progression. |
 | [Platform](../tests/unit/platform.test.ts) and [speech](../tests/unit/voice.test.ts) | Sign, light and cargo state, train movement, local clip inventory and mute behaviour. | Visual legibility and German listening quality. |
 | [Full-wave runner](../tools/benchmark/wave.mjs) | Replays a verified save through wave ten with audio, a friendly support call and a hostile two-flight pass in four directions at both zoom limits. Records page cadence and WebGL draw intervals separately. See the [procedure](pilot-review.md#repeat-the-measurement). | Monitor scan-out and GPU memory consumption. |
@@ -901,7 +1010,7 @@ flowchart TD
 
 By default the browser suite uses headless Chromium with software rendering. On Linux, `FELDGRAU_TEST_CHROMIUM` can select an installed Chromium executable and hardware OpenGL for local checks. The benchmark verifies hardware separately. Most tests use reduced motion. The default viewport is 1280 × 720 and the scaled laptop case uses 1024 × 640 at 125% scaling. The animated yard test starts with normal motion at 640 × 360 to limit work on software WebGL. It takes still captures before and after a burst of motion, so screenshot timing does not compete with continuous scene updates. The test counts a pixel as changed if any RGB channel moves by more than four levels out of 255. This allows for rounding in the compositor. No pixels may exceed the threshold while paused. After playback, more than 1% of the pixels must change in each sample. Failure screenshots go to `test-results/`. The workflow tests a local copy of the build. After publication, open the public URL to check the live site.
 
-[Station benchmark routes](performance/unit-archive.md) use the same production directory and graphics checks. The legacy wave and [current fixture](../tools/benchmark/currentWave.mjs) restore separate checkpoints. The [archive route](../tools/benchmark/archive.mjs) seeds its own disposable profile and counts actual model renders. The production game contains no benchmark menu or test clock.
+[Station benchmark routes](performance/unit-archive.md) use the same production directory and graphics checks. The [wave route](../tools/benchmark/wave.mjs) uses title Continue for the version 7 and [version 9](../tools/benchmark/currentWave.mjs) fixtures. These timings describe those saved rules. The [archive route](../tools/benchmark/archive.mjs) seeds its own disposable profile, opens the stand via **F2** and **9** and counts actual model renders. The production game contains no benchmark menu or test clock.
 
 ## Change guide
 
@@ -914,6 +1023,7 @@ By default the browser suite uses headless Chromium with software rendering. On 
 | Change steam, snow or haze | Start with the [particle sources](../src/presentation/weather.ts) and [motion shader](../src/presentation/weather.vert). | Check depth against the train and roofs at every bearing. Repeat at both zoom limits, with weather frozen and running. |
 | Move a person | Edit the poses and locations in [winter figures](../src/presentation/figures.ts). | Check boot height against the platform and snow, clearance from freight and coat silhouettes at 720p. |
 | Adjust the pilot | Edit the [schedule](../src/content/mission.ts), [mixed formations](../src/content/escalation.ts), [lanes](../src/content/field.ts) or [rules](../src/simulation/run.ts), review the [save version](../src/simulation/session.ts) and update the [playtest notes](combat-review.md). | Run the mission tests and inspect **B**, both results, all three order sheets and the two different train times. |
+| Change entry, Pause or recovery | Trace [controls](../src/ui/controls.ts), [bunker](../src/ui/bunker.ts) and [Pause](../src/ui/pause.ts) into [play](../src/ui/play.ts). | Compare current and saved time, cancellation, radio and report return, both HUD layouts, recorder events and both fresh entry helpers. |
 | Change the interface | Follow [controls](../src/ui/controls.ts) into the [panel](../src/ui/panel.ts) and [styles](../src/ui/style.css). | Exercise keyboard focus, reduced motion, narrow windows and photo mode. Keep German strings in content and developer material in English. |
 
 ## Unit archive
@@ -924,16 +1034,21 @@ The owner approved the [station design](superpowers/specs/2026-12-13-unit-archiv
 
 ```mermaid
 flowchart TD
-    Entry["Display table, chapter file or briefing"] --> Ready{"Radio reply pending?"}
-    Ready -->|Yes| Wait["Explain why files are unavailable"]
-    Ready -->|No| Viewer["Archive controller and return state"]
-    Viewer --> Index["Silhouettes and discovered files"]
-    Index -->|Open discovered file| Inspector["Desk, film and manual"]
+    Stand["Bunker model stand · 9"] --> Ready{"Radio reply pending?"}
+    Ready -->|Yes| Wait["Explain why inspection is unavailable"]
+    Ready -->|No| Index["Index with highlighted file"]
+    Plan["Tactical plan · named threat"] --> Known{"Discovered?"}
+    Known -->|No| Index
+    Known -->|Yes| Inspector["Desk, film and manual"]
+    Index -->|Open discovered file| Inspector
     Inspector --> Scene["Temporary Babylon.js scene on the existing engine"]
-    Viewer -->|Close| Restore["Restore caller and prior pause state"]
+    Index -->|Close| Restore["Restore stand or expanded threat row"]
+    Inspector -->|Close| Restore
+    Restore -->|Plan opened from Pause| Parent["Closing the plan returns to Pause"]
 
     Live["Committed orders and mission events"] --> Discover["Collect first encounters"]
-    Replay["Replay candidates"] -->|Validated mission entered| Discover
+    Entry["Station entry"] -->|Friendly pair| Discover
+    Replay["Validated history"] -->|Station entry or successful Load| Discover
     Discover --> Collection["Separate local collection with in-memory fallback"]
     Collection --> Types["Group twelve encounters into ten unit types"]
     Types --> Index
@@ -946,13 +1061,13 @@ flowchart TD
 
 A temporary replay can gather the same evidence, but only a successful byte-for-byte reconstruction exposes it through `takeRestored()`. Current events go through `drainEncounters()`. Each drain consumes its own list once. Collection writes never enter the command log.
 
-[Discovery](../src/ui/discovery.ts) adds the friendly pair on station entry, then silently merges validated history. The collection maps each encounter to a unit type before the HUD groups new files by tick. The first crew encounter produces one notice, even if several placements commit together. The browser remembers new entries even when the reduced HUD, story decision, lobby or closing sequence suppresses the overlay. Replaying a title scene has no effect on the collection.
+[Discovery](../src/ui/discovery.ts) adds the friendly pair on station entry, then silently merges validated history. A successful Load merges the restored history directly. Screening the arrival from the field files leaves discovery untouched. The collection maps each encounter to a unit type before the HUD groups new files by tick. The first crew encounter produces one notice, even if several placements commit together. The browser remembers new entries even when the reduced HUD, story decision, lobby or closing sequence suppresses the overlay.
 
 **One crew file.** The version 1 record retains each actual placement category in encounter order. The collection groups the discovered, read and viewed lists independently. A read or watched mark on any previously discovered crew example applies to the shared file. New marks use the first encountered example. Opening another example never adds a placement. Existing profiles need no storage rewrite.
 
-The [modal viewer](../src/ui/archive.ts) keeps the stand, cabinet or briefing in place below the native dialog. A general link highlights a file. A briefing link to a known role opens it directly. The strip changes its highlight without loading a model or consuming the unread marker. Pointer hover leaves the strip in place. Arrow keys move between files and the mouse wheel scrolls the strip on small screens.
+The [modal viewer](../src/ui/archive.ts) opens from the stand or a named threat in the tactical plan. The stand highlights the collection's suggested file. A threat link opens a discovered subject directly or highlights its locked silhouette. Moving the highlight never loads a model or consumes an unread marker. Pointer hover leaves the strip in place. Arrow keys move between files and the mouse wheel scrolls the strip on small screens.
 
-[Controls](../src/ui/controls.ts) give an unanswered story transmission priority. The stand, cabinet and briefing show that the player must answer the radio before opening a file. While the viewer is open they skip the mission and room branches of the existing frame loop, silence battlefield audio and block their shortcuts. Closing restores focus, scrolling, the camera transition and its prior clock. The mission never receives a pause command, so the existing speed, paused orders and undo remain intact.
+A pending transmission blocks the stand and the viewer independently. During inspection [controls](../src/ui/controls.ts) silence the battlefield and give the viewer the frame loop and shortcuts. Escape first skips an active introduction or manual demonstration. Closing disposes the inspection and restores focus to the stand or the exact threat button with the plan still expanded at its prior scroll position. The parent Pause dialog, if present, stays mounted. The controller compensates the camera turn for elapsed inspection time and resets both clocks. Speed, paused orders and undo remain intact.
 
 ### Inspection surface
 
@@ -962,8 +1077,8 @@ The index needs just HTML and SVG. The first deliberate inspection imports the [
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Index : General link
-    [*] --> Loading : Known file
+    [*] --> Index : Stand or locked threat
+    [*] --> Loading : Discovered threat
     Index --> Loading : Open
     Loading --> Inspect : Current load draws
     Loading --> Readable : Renderer unavailable
@@ -1002,7 +1117,7 @@ flowchart LR
 
 ### Three-shot introductions
 
-The [collection](../src/ui/collection.ts) tracks discovery, reading and viewing separately. Finishing or deliberately skipping a film marks it viewed. Hiding the page or switching files interrupts it without changing that flag. The stand highlights unread discoveries. Moving the highlight never reads a file. Deliberate inspection opens the dossier, and the first visit can play its introduction. Reduced motion starts with the transcript. The three stills use the same poses and captions as the timed film.
+The [collection](../src/ui/collection.ts) tracks discovery, reading and viewing separately. Finishing or deliberately skipping a film marks it viewed. Hiding the page or switching files interrupts it without changing that flag. The stand highlights unread discoveries. Moving the highlight never reads a file. Deliberate inspection opens the file, and the first visit can play its introduction. Reduced motion starts with the transcript. The three stills use the same poses and captions as the timed film.
 
 The [shot list](../src/presentation/archiveFilm.ts) supplies one sample of an elevated camera at a time. A cold light replaces the desk lamp for the projection. Every three seconds it cuts to the next angle. The [localized script](../src/content/archiveFilms.ts) supplies the transcript and captions. The [sound player](../src/presentation/archiveSound.ts) owns the room, music and one reusable narrator per visit. A blocked or interrupted clip leaves the player able to read, retry and leave.
 
@@ -1029,4 +1144,4 @@ The file-switch test holds the first shot on Playwright's clock while the browse
 
 ## Planned mission architecture
 
-The [technical design](technical-design.md#proposed-mission-architecture) covers graphics budgets, proposed IndexedDB campaign saves and offline play. The [next phase](roadmap.md#phase-4) introduces a second mission and persistent campaign state.
+The [technical design](technical-design.md#proposed-mission-architecture) covers graphics budgets, proposed IndexedDB campaign saves and offline play. The [remaining Phase 4 tasks](roadmap.md#phase-4) are on hold for station review. A second mission and persistent campaign state remain proposals.

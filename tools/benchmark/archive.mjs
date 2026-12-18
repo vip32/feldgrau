@@ -1,5 +1,6 @@
 /** @file Measure the production viewer on a disposable complete collection. */
 
+import { deployFresh } from './entry.mjs'
 import { localBuild } from './wave.mjs'
 import { verifyCache } from './guards.mjs'
 import { summarize } from './stats.mjs'
@@ -198,8 +199,7 @@ export async function benchmarkArchive(browser, assets, viewport, configure) {
     for (const cache of ['cold', 'warm']) {
       const base = 'http://127.0.0.1:' + server.address().port + '/feldgrau/'
       await page.goto(base + '?cache=' + cache)
-      await page.locator('[data-entry="direct"]').click()
-      await page.locator('#deployment [data-deploy]').click()
+      await deployFresh(page)
       const device = await configure(page)
       if (graphics && device.renderer !== graphics.renderer) throw new Error('Renderer changed between runs')
       graphics = device

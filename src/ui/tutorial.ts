@@ -4,8 +4,6 @@ import { films, lessonIds, type LessonId } from '../content/tutorialFilms'
 import { choose } from '../content/tutorialPractice'
 import { tutorialText as text } from '../content/tutorialText'
 import { bunkerText } from '../content/bunker'
-import { openingText } from '../content/opening'
-import { de } from '../content/de'
 import { icon } from './icons'
 import { money, points } from './mission'
 import { lessons } from './tutorialLessons'
@@ -14,7 +12,7 @@ import './tutorial.css'
 import './tutorialMap.css'
 
 export type { TutorialPrefs }
-type Access = { pending: boolean, finished: boolean, saved: boolean }
+type Access = { pending: boolean, finished: boolean }
 
 const symbols = ['routes','build','upgrade','wave','coins','command','settings','flight','home','request'] as const
 const number = (id: LessonId) => String(lessonIds.indexOf(id) + 1).padStart(2, '0')
@@ -27,8 +25,9 @@ function chapters(ids: readonly LessonId[], pending: boolean) {
 }
 
 /** Attach one controller to the existing native record. Each visit owns its own film and practice state. */
-export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
+export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs, enterStation: () => Promise<void>) {
   const title = dialog.querySelector<HTMLElement>('#record-heading')!
+  const dismiss = dialog.querySelector<HTMLButtonElement>('form button')!
   const record = dialog.querySelector<HTMLElement>('.record')!
   const host = document.createElement('section')
   host.id = 'tutorial'
@@ -77,16 +76,12 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
         </section>
       </div>
       <p class="course-note">${access.pending ? bunkerText.waiting : text.free}</p>
-    </div>
-    <div class="course-replay"><strong>${icon('film')}${bunkerText.replay}</strong>
-      <button data-room="title">${openingText.titleScreen}</button>
-      ${access.saved ? `<button data-room="retry">${de.load}</button>` : ''}
-      <button data-room="restart">${de.restart}</button>
     </div>`
     find('.course-catalog').scrollTop = scroll
-    const focus = access.pending ? '[data-room="title"]' : back && !quick ? `[data-lesson="${id}"]` : '[data-quick]'
-    find(focus).focus({preventScroll:true})
-    find(focus).scrollIntoView({block:'nearest'})
+    const focus = access.pending ? dismiss : find(back && !quick ? `[data-lesson="${id}"]` : '[data-quick]')
+    if (!dialog.open) dialog.showModal()
+    focus.focus({ preventScroll: true })
+    focus.scrollIntoView({ block: 'nearest' })
   }
 
   function watch(replay = false) {
@@ -175,7 +170,7 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
       <p>${text.takeaway}</p><div>
       <button data-index>${text.more}</button>
       <button data-exit>${text.exit}</button>
-      <button class="course-primary" data-enter-mission data-room="yard">${text.enter}${icon('right')}</button>
+      <button class="course-primary" data-enter-mission>${text.enter}${icon('right')}</button>
       </div></div>`
     find('[data-index]').focus()
   }
@@ -197,6 +192,7 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
       watch()
     } else if ('index' in key) index(true)
     else if ('exit' in key) dialog.close()
+    else if ('enterMission' in key) void enterStation()
     else if ('filmReplay' in key) watch(true)
     else if ('skipFilm' in key) practice(at)
     else if ('retry' in key) practice('start')
@@ -238,12 +234,12 @@ export function tutorial(dialog: HTMLDialogElement, prefs: TutorialPrefs) {
   dialog.addEventListener('close', () => { if (!dialog.open) close() })
   return {
     open(options: Access) {
+      if (host.isConnected) close()
       access = options
+      dialog.ariaDescription = access.pending ? bunkerText.waiting : null
       dialog.dataset.course = ''
       record.replaceChildren(host)
       index()
-      dialog.showModal()
-      find(access.pending ? '[data-room="title"]' : '[data-quick]').focus()
     },
     settings: (failed = false) => film?.settings(failed),
     close,

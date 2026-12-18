@@ -45,12 +45,10 @@
 #briefing .strength { padding: .3em .65em .8em; font-size: 12px }
 #briefing .recognition {
   display: grid; grid-template-columns: repeat(2,1fr); gap: 9px 22px;
-  margin: 0 var(--gutter) 16px; border-bottom: 1px solid var(--rule); padding-bottom: 16px;
+  margin: 0 var(--gutter) 12px;
 }
-#briefing .recognition h3 { grid-column: 1/-1 }
 #briefing .recognition p { position: relative; margin: 0; padding-left: 32px; font-size: 13px }
 #briefing .recognition svg { position: absolute; left: 0; width: 24px; color: var(--red) }
-#briefing .recognition strong { font: 600 14px 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--red) }
 @media (max-width: 1040px) {
   #operations { width: 210px }
 }

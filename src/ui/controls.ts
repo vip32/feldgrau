@@ -13,10 +13,10 @@ import { play, type openSession } from './play'
 import { openCollection } from './collection'
 import { discovery } from './discovery'
 import { archive } from './archive'
-import { opening } from './opening'
+import { arrivalFilm, titleScreen } from './opening'
 import { deployment, preferredDifficulty, rememberDifficulty } from './deployment'
 import { bunker } from './bunker'
-import { showDossier } from './dossier'
+import { bindPause } from './pause'
 import { panel, type Action } from './panel'
 import { mapHeight, mapWidth } from './map'
 import { crossing, duration, engineSources, formation, supportFlight, type Pass } from '../presentation/flight'
@@ -50,8 +50,6 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   })
   const game = play(overlay, requestDraw, state, discoveries, viewer)
   const media = playback(overlay, requestDraw, game.openReport)
-  ui.briefing.querySelector('[data-entry="dossier"]')!.addEventListener('click', () =>
-    showDossier(undefined, game.session.run.arrivalSeconds, viewer.open))
   const size = { width: canvas.clientWidth, height: canvas.clientHeight }
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let selected: Site | null = sites[0]
@@ -97,7 +95,11 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   }
   updateSky()
 
-  const room = bunker(overlay, ui, game, enterYard, title, () => prepare('requests'), viewer.open, collection, {
+  let quickVisit = false
+  const room = bunker(overlay, ui, game, {
+    mapAction, enterStation, title, replay: replayArrival,
+    quickReturn: () => { if (quickVisit) showYard() },
+  }, viewer.open, collection, {
     read: () => ({ audible, subtitles, reducedMotion, device: sound.context() }),
     toggle: action,
   })
@@ -130,7 +132,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     }
   }
 
-  function suspend(screen: 'title' | 'bunker' | 'deployment') {
+  function suspend(screen: 'title' | 'bunker' | 'film') {
     overlay.dataset.lobby = screen
     canvas.inert = true
     previousTime = null
@@ -139,74 +141,86 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     silenceYard()
   }
 
-  // The bunker telephone can spend the starting budget before the player visits the yard.
-  async function prepare(destination: 'yard' | 'requests') {
-    if (needsDeployment) {
-      const inRoom = overlay.dataset.lobby === 'bunker'
-      if (!inRoom) suspend('deployment')
+  function mapAction() {
+    if (game.session.run.status !== 'holding') return 'report'
+    return needsDeployment ? 'start' : 'continue'
+  }
+
+  const menu = {
+    settings: ui.settings, audible: () => audible, subtitles: () => subtitles, toggle: action,
+  }
+
+  async function replayArrival() {
+    suspend('film')
+    try { await arrivalFilm(canvas, yard, menu) } finally { suspend('bunker') }
+  }
+
+  async function enterStation() {
+    const destination = mapAction()
+    if (destination === 'start') {
       const { session } = game
-      const level = await deployment(session.run.difficulty, destination)
-      if (!level || !session.configure(level, session.run.seed)) {
-        if (!inRoom) void title()
-        return
-      }
+      const level = await deployment(session.run.difficulty, 'start')
+      if (!level || !session.configure(level, session.run.seed)) return
       rememberDifficulty(level)
       needsDeployment = false
-      game.refresh()
+      room.hide()
+      suspend('film')
+      if (await arrivalFilm(canvas, yard, menu) === 'completed') {
+        // Only a full first viewing replaces the scheduled pair over the yard.
+        pass = { origin: view, start: seconds - duration }
+        phase = Number(dusk)
+        updateSky()
+      }
     }
-    if (destination === 'requests') return game.requests()
-    room.hide()
-    delete overlay.dataset.lobby
-    discoveries.enter()
-    canvas.inert = false
-    canvas.focus({ preventScroll: true })
+    showYard()
+    if (destination === 'report') game.openReport()
+  }
+
+  function focusYard() {
     previousTime = null
     game.resetClock()
+    canvas.focus({ preventScroll: true })
   }
 
-  function enterYard() {
-    void prepare('yard')
+  function showYard() {
+    quickVisit = false
+    room.hide()
+    delete overlay.dataset.lobby
+    canvas.inert = false
+    discoveries.enter()
+    game.refresh()
+    focusYard()
   }
 
-  function headquarters() {
+  function headquarters(quick = false) {
+    quickVisit = quick
     ui.order.close()
-    ui.briefing.close()
     suspend('bunker')
     room.show()
   }
 
   async function title() {
+    quickVisit = false
     room.hide()
     suspend('title')
-    const { run, mode } = game.session
-    const started = mode !== 'ready' || run.posts.length || run.delivery !== 'open' || run.reserve || run.training
-    const entry = await opening(canvas, yard, {
-      elapsed: started ? Math.floor(run.tick / ticksPerSecond) : undefined,
-      arrival: run.arrivalSeconds, settings: ui.settings, order: ui.order,
-      audible: () => audible, subtitles: () => subtitles,
-      toggle: action, restart: () => game.command('restart'),
-    })
-    // A full screening already showed the pair. Keep replay available with G.
-    if (entry.watched && mode === 'ready') {
-      pass = { origin: view, start: seconds - duration }
-      phase = Number(dusk)
-      updateSky()
-    }
-    if (entry.destination === 'bunker') headquarters()
-    else enterYard()
+    const elapsed = mapAction() === 'continue' ? Math.floor(game.session.run.tick / ticksPerSecond) : undefined
+    const entry = await titleScreen(canvas, { ...menu, elapsed })
+    if (entry === 'bunker') headquarters()
+    else showYard()
   }
 
-  ui.order.addEventListener('close', () => {
-    if (ui.order.returnValue === 'reset') {
-      needsDeployment = true
-      // The title resolves its own opening promise after the restart dialog closes.
-      if (overlay.dataset.lobby !== 'title') enterYard()
-    } else if (overlay.dataset.lobby === 'bunker' && ui.order.returnValue === 'retry') enterYard()
-  })
-  ui.briefing.querySelector('[data-enter-yard]')!.addEventListener('click', () => {
-    ui.briefing.close()
-    enterYard()
-  })
+  function openPlan() {
+    game.refresh()
+    ui.briefing.showModal()
+    ui.briefing.scrollTop = 0
+  }
+
+  const pauseMenu = bindPause(ui, game, openPlan, headquarters, focusYard)
+  const transmission = overlay.querySelector<HTMLDialogElement>('#transmission')!
+  transmission.oncancel = event => {
+    event.preventDefault()
+    pauseMenu()
+  }
 
   // Camera input gets the next available frame. Weather alone runs at most
   // about 30 times per second and leaves the DOM and picking state alone.
@@ -220,10 +234,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       return
     }
     if (overlay.dataset.lobby) {
-      if (overlay.dataset.lobby === 'bunker') {
-        room.refresh()
-        if (ui.briefing.open) game.refresh()
-      }
+      if (overlay.dataset.lobby === 'bunker') room.refresh()
       return
     }
     const frameMs = previousTime === null ? 0 : Math.max(0, time - previousTime)
@@ -414,8 +425,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     const key = ui.quality.value
     if (!Object.hasOwn(presets, key)) return
     yard.setQuality(key as Quality, size)
-    ui.settings.hidePopover()
-    if (!overlay.dataset.lobby) canvas.focus()
+    ui.settings.close()
     requestDraw()
   })
   function move(next: View) {
@@ -494,20 +504,15 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     else requestDraw()
   }
   function action(key: Action) {
-    if (ui.settings.matches(':popover-open') && ['help','photo','flight'].includes(key)) ui.settings.hidePopover()
+    if (ui.settings.open && (key === 'photo' || key === 'flight')) {
+      ui.settings.close()
+      ui.pause.close()
+      focusYard()
+    }
     switch (key) {
-      case 'bunker':
-        if (ui.briefing.open && game.session.mode !== 'ready' && game.session.run.status === 'holding') {
-          game.command('leave')
-          break
-        }
-        if (ui.settings.matches(':popover-open')) ui.settings.hidePopover()
-        headquarters()
-        break
-      case 'confirmLeave':
-        if (game.session.mode === 'playing') game.command('toggle')
-        headquarters()
-        break
+      case 'menu': pauseMenu(); break
+      case 'closeSettings': ui.settings.close(); break
+      case 'bunker': headquarters(); break
       case 'routes': ui.toggleRoutes(); break
       case 'music':
         music = !music
@@ -556,11 +561,11 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
         updateSky()
         requestDraw()
         break
-      case 'briefing': ui.briefing.showModal(); break
+      case 'briefing': openPlan(); break
       case 'help': ui.dialog.showModal(); break
       case 'close': ui.dialog.close(); break
       case 'photo':
-        game.display(overlay.hidden ? 'play' : 'photo')
+        game.display(overlay.hidden ? game.watching() ? 'watch' : 'play' : 'photo')
         canvas.focus()
         highlight(null)
         requestDraw()
@@ -570,10 +575,11 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
 
   overlay.addEventListener('click', event => {
     if (viewer.active()) return
+    if ((event.target as Element).closest('[data-instruct="briefing"]')) return openPlan()
     const target = (event.target as Element).closest<HTMLButtonElement>('[data-action]')
     if (target) {
       action(target.dataset.action as Action)
-      if (event.detail && !ui.settings.matches(':popover-open') && !ui.dialog.open && !ui.briefing.open) canvas.focus()
+      if (event.detail && !target.closest('dialog') && !game.dialogOpen() && !overlay.dataset.lobby) canvas.focus()
     }
   })
   ui.map.addEventListener('pointerdown', event => {
@@ -584,7 +590,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     move({ ...settle(), x: clamp(x, -limit, limit), z: clamp(z, -limit, limit) })
     canvas.focus()
   })
-  for (const dialog of [ui.dialog, ui.order, ui.briefing]) dialog.addEventListener('click', e => {
+  for (const dialog of [ui.dialog, ui.order, ui.briefing, ui.settings]) dialog.addEventListener('click', e => {
     if (e.target !== dialog) return
     const { left, right, top, bottom } = dialog.getBoundingClientRect()
     if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) dialog.close()
@@ -637,71 +643,76 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
 
   const bindings: Record<string, Action> = {
     q: 'rotateLeft', e: 'rotateRight', '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut',
-    r: 'reset', home: 'reset', ' ': 'focus', p: 'photo', b: 'briefing', escape: 'briefing', h: 'help', '?': 'help',
+    r: 'reset', home: 'reset', ' ': 'focus', p: 'photo', b: 'briefing', escape: 'menu', h: 'help', '?': 'help',
     t: 'time', f: 'freeze', g: 'flight', u: 'captions',
   }
   const steps: Record<string, [number, number]> = {
     arrowup: [0,-1], w: [0,-1], arrowdown: [0,1], s: [0,1],
     arrowleft: [-1,0], a: [-1,0], arrowright: [1,0], d: [1,0],
   }
+  // Stop held activation keys before a newly focused child can handle the same press.
   window.addEventListener('keydown', e => {
-    // Holding Enter or Escape must not activate a newly focused file or its caller.
-    if (e.repeat && ['Enter', ' ', 'Escape'].includes(e.key) &&
-      (viewer.active() || ui.briefing.open || overlay.dataset.lobby)) {
+    if (e.repeat && ['Enter', ' ', 'Escape'].includes(e.key)) {
       e.preventDefault()
+      e.stopPropagation()
+    }
+  }, true)
+
+  window.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || drag) return
+    const key = e.key.toLowerCase()
+    const input = e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement
+    const master = key === 'm' && e.shiftKey
+    const deploymentOpen = e.target instanceof Element && e.target.closest('#deployment')
+    if (viewer.active() || deploymentOpen) {
+      if (!(e.target instanceof HTMLSelectElement) && (key === 'u' || master)) {
+        e.preventDefault()
+        if (!e.repeat) action(master ? 'audio' : 'captions')
+      }
       return
     }
-    if (e.ctrlKey || e.metaKey || e.altKey || drag) return
-    const key = e.key.toLowerCase()
-    if (viewer.active() || e.target instanceof Element && e.target.closest('#deployment')) {
-      if (!(e.target instanceof HTMLSelectElement) && (key === 'u' || key === 'm' && e.shiftKey)) {
+    if (ui.settings.open) {
+      if (input) return
+      if (key === ',') {
         e.preventDefault()
-        if (!e.repeat) action(key === 'u' ? 'captions' : 'audio')
+        if (!e.repeat) ui.settings.close()
+      } else if (master || key === 'u' || !overlay.dataset.lobby &&
+          (['t','f'].includes(key) || ['g','p'].includes(key) &&
+            game.session.run.status === 'holding' && game.session.run.radio !== 'pending')) {
+        e.preventDefault()
+        if (!e.repeat) action(master ? 'audio' : bindings[key])
       }
       return
     }
     if (overlay.dataset.lobby) {
-      if (ui.settings.matches(':popover-open')) {
-        if (key === ',') {
-          e.preventDefault()
-          ui.settings.hidePopover()
-        } else if (!(e.target instanceof HTMLSelectElement) && (key === 'u' || key === 'm' && e.shiftKey)) {
-          e.preventDefault()
-          if (!e.repeat) action(key === 'u' ? 'captions' : 'audio')
-        }
-      } else if (overlay.dataset.lobby === 'bunker') room.keydown(e)
+      if (overlay.dataset.lobby === 'bunker') room.keydown(e)
       return
     }
-    // Keep the master switch available over the yard without changing the map behind a dialog.
-    if (key === 'm' && e.shiftKey) {
-      if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return
+    if (master && !input) {
       e.preventDefault()
       if (!e.repeat) action('audio')
       return
     }
-    if (game.aiming()) return
-    if (game.session.run.radio === 'pending' || ui.order.open) {
-      // A held key must not also activate the newly focused confirmation.
-      if (e.repeat && key === 'enter') {
+    if (game.aiming() || ui.confirmation.open || ui.briefing.open) return
+    if (ui.dialog.open) {
+      if (key === 'h' || key === '?') {
         e.preventDefault()
-        return
-      }
-      if (key === 'u' || key === 'g' && game.session.run.radio === 'pending') {
-        e.preventDefault()
-        if (e.repeat) return
-        if (key === 'g') game.command('skip')
-        else action('captions')
+        if (!e.repeat) ui.dialog.close()
       }
       return
     }
-    if (ui.briefing.open) return
-    if (ui.settings.matches(':popover-open')) {
-      if (key === ',') {
+    if (ui.pause.open) return
+    if (game.session.run.radio === 'pending' || ui.order.open) {
+      // A repeated sequence of native cancels can force-close the call beneath Pause.
+      if (key === 'escape' && transmission.open) {
         e.preventDefault()
-        if (!e.repeat) ui.settings.hidePopover()
-      } else if (['u', 't', 'f', 'g', 'p', 'h', '?'].includes(key) && !(e.target instanceof HTMLSelectElement)) {
+        pauseMenu()
+      } else if (key === 'u' || key === 'g' && game.session.run.radio === 'pending') {
         e.preventDefault()
-        if (!e.repeat) action(bindings[key])
+        if (!e.repeat) {
+          if (key === 'g') game.command('skip')
+          else action('captions')
+        }
       }
       return
     }
@@ -712,13 +723,9 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       } else if (key === 'u') action('captions')
       return
     }
-    if (ui.dialog.open) {
-      if (key === 'h' || key === '?') ui.dialog.close()
-      return
-    }
     if (key === 'f2' && !overlay.hidden) {
       e.preventDefault()
-      if (!e.repeat) headquarters()
+      if (!e.repeat) headquarters(true)
       return
     }
     if (key === 'm' && !overlay.hidden) {
@@ -734,10 +741,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       highlight(null)
       return
     }
-    if (game.watching() && ['v', 'b', 'escape', 'h', '?', ','].includes(key)) game.display('play')
+    if (game.watching() && key === 'v' && !overlay.hidden) game.display('play')
     if (key === ',' && !overlay.hidden && game.session.run.status === 'holding') {
       e.preventDefault()
-      ui.settings.showPopover()
+      if (!e.repeat) ui.settings.showModal()
       return
     }
     if (key === ' ' && e.target instanceof HTMLButtonElement) return
@@ -762,7 +769,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       const [x,z] = steps[key]
       move(pan(settle(), size, x * 44, z * 44))
     } else if (/^[1-4]$/.test(key) && !overlay.hidden) {
-      showSite(sites[Number(key) - 1])
+      if (!e.repeat) showSite(sites[Number(key) - 1])
     } else if (Object.hasOwn(bindings, key)) {
       if (e.repeat && !['+','=','-'].includes(key)) return
       if (overlay.hidden && ['b', 'h', '?', ' '].includes(key)) return

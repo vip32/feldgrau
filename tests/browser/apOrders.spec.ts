@@ -9,6 +9,35 @@ import { prepared, restore } from './stationDriver'
 
 test.use({ reducedMotion: 'reduce', viewport: { width: 1280, height: 720 } })
 
+test('a confirmed restart updates closed costs and enables AP on current rules', async ({ page }) => {
+  const game = new Session()
+  game.run.ruleVersion = 9
+  game.order({ kind: 'occupy', id: 'store' })
+  game.toggle()
+  game.advance(65_000)
+  await restore(page, game)
+  const section = page.locator('#briefing details[data-section="costs"]')
+  const rapid = section.locator('[data-rapid-price]')
+  const ap = section.locator('.costs [data-ap]')
+  await page.keyboard.press('b')
+  await expect(rapid).toHaveText(money(200))
+  await section.locator('summary').click()
+  await expect(ap).toBeHidden()
+  await section.locator('summary').click()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await page.locator('#pause [data-pause="restart"]').click()
+  await page.locator('#deployment [data-deploy]').click()
+  await page.locator('#confirmation [data-accept]').click()
+  await expect(page.locator('#yard')).toBeFocused()
+  await page.keyboard.press('b')
+  await expect(section).toHaveJSProperty('open', false)
+  await expect(rapid).toHaveText(money(mission.costs.capacity))
+  await section.locator('summary').click()
+  await expect(ap).toBeVisible()
+  await expect(ap.locator('dd')).toHaveText(money(mission.costs.ap))
+})
+
 test('continuing a version 10 attempt quotes and reserves the original rapid-fire price', async ({ page }) => {
   const game = new Session()
   game.run.ruleVersion = 10
@@ -17,7 +46,12 @@ test('continuing a version 10 attempt quotes and reserves the original rapid-fir
   game.advance(65_000)
   await restore(page, game)
   await page.keyboard.press('b')
+  const costs = page.locator('#briefing details[data-section="costs"]')
+  await expect(costs).toHaveCount(1)
+  await expect(costs).toHaveJSProperty('open', false)
   await expect(page.locator('#briefing [data-rapid-price]')).toHaveText(money(200))
+  await costs.locator('summary').click()
+  await expect(costs.locator('[data-rapid-price]')).toBeVisible()
   await page.keyboard.press('Escape')
   await page.locator('#flags [data-position="store"]').click()
   const rapid = page.locator('[data-issue="capacity"]')
@@ -37,6 +71,7 @@ test('the wave five guide opens AP for a roof, reserving its price until play re
 
   await page.keyboard.press('b')
   await expect(page.locator('#briefing [data-rapid-price]')).toHaveText(money(100))
+  await page.locator('#briefing [data-section="costs"] summary').click()
   await expect(page.locator('#briefing .costs').getByText(de.ap, { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
 

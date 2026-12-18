@@ -8,14 +8,14 @@
 | --- | --- |
 | [![Winter sunlight on the workshop and snow](prototype/winter-afternoon.jpg)](prototype/winter-afternoon.jpg) | [![Warm platform lamps and workshop windows at dusk](prototype/winter-dusk.jpg)](prototype/winter-dusk.jpg) |
 
-Both captures show the same gust, frozen 7.2 seconds into the weather animation. Follow the shadow of the water tower across the snow in the afternoon. At dusk the sun has gone, and the platform lamps pick out the people and freight beneath the canopy. The coal basket and engine headlamp stay lit in both views.
+These Phase 1 captures predate the current menus. Both show the same gust, frozen 7.2 seconds into the weather animation. Follow the shadow of the water tower across the snow in the afternoon. At dusk the sun has gone, and the platform lamps pick out the people and freight beneath the canopy. The coal basket and engine headlamp stay lit in both views.
 
 ## Try it at 720p
 
-1. [Open the game](https://vip32.github.io/feldgrau/), choose the single mission on a fresh title and watch the afternoon fade into dusk. **R** resets the camera without changing the light. As the platform lamps come on, watch the snow streak past the dark wagons. The wind lifts loose powder across the rails and bends the plume from the stack. A few seconds later the powder settles and the flakes fall more steeply.
+1. [Open the game](https://vip32.github.io/feldgrau/) in a fresh profile with normal motion. Enter the bunker, press **1** and deploy. Skip the arrival with **Esc** to watch the afternoon fade into dusk in setup. **R** resets the camera without changing the light. As the platform lamps come on, watch the snow streak past the dark wagons. The wind lifts loose powder across the rails and bends the plume from the stack. A few seconds later the powder settles and the flakes fall more steeply.
 2. Press **F** to freeze the flakes, powder and steam. Turn with **Q** or **E** to check the wind direction against the train. Press **T** to switch in about 1.2 seconds. The gold workshop outline should stay visible against both the snow and the lamp over the door. Compare the [afternoon](prototype/winter-afternoon.jpg) and [dusk](prototype/winter-dusk.jpg) captures.
-3. Clear the selection with **0**. Zoom to 185% and click the minimap halfway across and three quarters down. Press **P** for a clear view of the coats, then **E** to look from each side. Both **F** and **T** still work. Press **P** again to restore the controls.
-4. With reduced motion enabled, reload the page. It opens at dusk with the weather still. **T** changes the light instantly. **F** starts the weather if desired.
+3. Clear the selection with **0**. Zoom to 185% and click the minimap halfway across and three quarters down. Press **P** for a clear view of the coats or open Settings with **Comma** and choose photo mode under camera and scenes. Press **E** to look from each side. Both **F** and **T** still work. **P** or **Esc** restores the controls.
+4. Enable reduced motion, reload and repeat the bunker and map steps. Deployment skips the arrival and opens the yard at dusk with the weather still. **T** changes the light instantly. **F** starts the weather if desired.
 
 [![A long coat and a short jacket seen from above beside the brazier at 185 percent zoom](prototype/winter-coats.jpg)](prototype/winter-coats.jpg)
 

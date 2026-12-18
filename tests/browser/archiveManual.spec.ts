@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { fileFor, archiveIds, archiveValues, examples, type ArchiveId } from '../../src/content/archive'
 import { refinement } from '../../src/content/refinement'
 import { Session } from '../../src/simulation/session'
+import { deployFresh } from './stationDriver'
 
 const saveKey = 'feldgrau.stalingrad.checkpoint'
 const stage = '#archive .stage'
@@ -16,8 +17,8 @@ async function visit(page: Page, saved: string | null = null) {
     if (saved) localStorage.setItem(saveKey, saved)
   }, { ids: archiveIds, saved, saveKey })
   await page.goto('./#yard')
-  await page.locator(saved ? '[data-entry="continue"]' : '[data-entry="direct"]').click()
-  if (!saved) await page.locator('#deployment [data-deploy]').click()
+  if (saved) await page.locator('[data-entry="continue"]').click()
+  else await deployFresh(page)
   await expect(page.locator('#overlay')).toHaveAttribute('data-mode', saved ? 'paused' : 'ready')
   await page.keyboard.press('F2')
   await expect(page.locator('#bunker .room')).toBeVisible()

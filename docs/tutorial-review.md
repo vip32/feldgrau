@@ -4,7 +4,7 @@
 
 ## Try it
 
-Use a fresh browser profile. Choose Campaign from the title, then select the projector or press **8**. Quick start takes you through 01–04. Selecting a chapter by number in the index opens just that chapter. You can also visit from the yard with **F2**. Resolve any pending radio decision first.
+Use a fresh browser profile. Enter the bunker from the train title and select the projector or press **8**. Quick start takes you through 01–04. Selecting one of the ten numbered entries opens only that lesson. From the yard, press **F2** then **8**. If a saved radio decision blocks practice, close the projector and choose Continue on the map table to answer the call.
 
 Films run for 15 seconds. Pause, replay, open the transcript or go straight to practice. **Shift+M** toggles sound and **U** toggles subtitles. Hiding the tab pauses the film until you resume. At the table, use the pointers on the drawing, the controls below or **Tab** and **Enter**. Practice waits for you.
 
@@ -21,13 +21,15 @@ Films run for 15 seconds. Pause, replay, open the transcript or go straight to p
 | 09 · Air support | **K**, compare current and projected marks, switch with arrows and launch with **Enter**. | The isolated squad is already under fire. On a hit the tank keeps moving but cannot fire for three seconds. |
 | 10 · Reserve | **L**, move the reserve, advance four seconds, reopen requests and choose priority. | The free move preserves the command point. Priority temporarily increases the firing rate. |
 
-The examples are self-contained. Actual prices, availability and objectives belong to the mission and the rules of the loaded save. **Esc** returns to the index, then the bunker. After quick start you may return to the room, pick another lesson or explicitly enter the mission. A finished game returns to replay choices.
+The examples have their own funds and orders. **Esc** returns to the index, then the bunker. With a quick visit from the yard, another **F2** returns to the same mission. **Esc** from the bare room goes to the title.
+
+After Quick start, choose more lessons, the room or the station. With a fresh game, try the station and cancel the difficulty choice. The finish screen should remain open with the station button focused. Confirm deployment to see the arrival. With an active attempt, the same button returns directly to that attempt. After a finished mission, lesson four returns to the index. Use the map table to reopen the report and its Menu button to reach Restart in Pause.
 
 ## Checks on 18 December 2026
 
-On Linux with system Chromium and OpenGL, `FELDGRAU_TEST_CHROMIUM=/usr/bin/chromium npm run check` passed 410 unit tests, the strict production build and 144 browser tests. During verification the air support test read a detached marker when reopening the targeting overlay. Clicking the current projected marker through a Playwright locator passed five consecutive trials. Game targeting and costs stayed unchanged.
+Before the [navigation update](superpowers/specs/2026-12-18-bunker-navigation-design.md), we ran the suite on Linux with system Chromium and OpenGL. The command `FELDGRAU_TEST_CHROMIUM=/usr/bin/chromium npm run check` passed 410 unit tests, the strict production build and 144 browser tests. During verification the air support test read a detached marker when reopening the targeting overlay. Clicking the current projected marker through a Playwright locator passed five consecutive trials. Game targeting and costs stayed unchanged.
 
-After improving the projector label, first focus and plan shortcut, we rebuilt, repeated the 410 unit tests and passed 21 focused browser checks. Run `npm run test:browser -- tutorialAccess tutorialQuick bunker.spec.ts tutorial.spec.ts tutorialTactics` after building to reproduce that selection.
+After improving the original projector label, first focus and plan shortcut, we rebuilt, repeated the 410 unit tests and passed 21 focused browser checks. Run `npm run test:browser -- tutorialAccess tutorialQuick bunker.spec.ts tutorial.spec.ts tutorialTactics` after building to run the current versions of those files.
 
 Use the [local setup](../README.md#run-the-demo-locally). For a focused pass run the following from the project root.
 
@@ -42,7 +44,7 @@ Run `npm run check` for the full suite. The browser tests use the production bui
 - [x] [Navigation and placement](../tests/browser/tutorial.spec.ts) preserve the same drawing and size through the natural cut. A blocked purchase survives another viewing. Repeated Escape returns focus to the correct index entry.
 - [x] [Keyboard and layout](../tests/browser/tutorialAccess.spec.ts) cover every lesson, including retry paths at 640 × 360. Measured visible decisions and control hit areas at 640 × 360, 1280 × 720 and 3840 × 2160 in Chromium. These are viewport checks. They do not measure 4K rendering speed.
 - [x] [Playback](../tests/browser/tutorialPlayback.spec.ts) and [decoded speech](../tests/browser/tutorialVoices.spec.ts) cover mute, captions, replay, tab changes, unavailable audio and all thirty speech windows. The [tactics check](../tests/browser/tutorialTactics.spec.ts) samples the two-second approach and three-second suppression separately.
-- [x] [Return to play](../tests/browser/tutorialJourney.spec.ts) compares a timed bunker visit with and without a lesson. It also checks queued orders and undo, checkpoint, collection, reward, replay, pending radio and blocked storage. A real order produces a recording event. Completing practice adds none.
+- [x] [Return to play](../tests/browser/tutorialJourney.spec.ts) compares a timed bunker visit with and without a lesson. It also checks queued orders and undo, checkpoint, collection, reward, return to the report, pending radio and blocked storage. The [Quick start checks](../tests/browser/tutorialQuick.spec.ts) cover cancellation and deliberate deployment. A real order produces a recording event. Completing practice adds none.
 
 ## First-time player check
 

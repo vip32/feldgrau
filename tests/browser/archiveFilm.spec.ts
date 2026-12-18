@@ -3,6 +3,7 @@
 import { expect, test, type Page, type Request } from '@playwright/test'
 import type { ArchiveId } from '../../src/content/archive'
 import { films } from '../../src/content/archiveFilms'
+import { deployFresh } from './stationDriver'
 
 const key = 'feldgrau.stalingrad.units'
 const caption = '#archive[data-view="film"] .legend p'
@@ -11,11 +12,15 @@ const skip = '#archive[data-view="film"] [data-skip]'
 
 test.use({ reducedMotion: 'no-preference', viewport: { width: 640, height: 360 } })
 
-async function room(page: Page, id: ArchiveId, sound = false) {
+async function title(page: Page, id: ArchiveId) {
   await page.addInitScript(({ key, id }) => {
     localStorage.setItem(key, JSON.stringify({ version: 1, discovered: [id], read: [], viewed: [] }))
   }, { key, id })
   await page.goto('./#yard')
+}
+
+async function room(page: Page, id: ArchiveId, sound = false) {
+  await title(page, id)
   if (sound) {
     await page.locator('[data-entry="sound"]').click()
     await expect(page.locator('[data-entry="sound"]')).toHaveAttribute('aria-pressed', 'true')
@@ -34,8 +39,7 @@ test('discovery and focus wait for Enter, then all three captions play once whil
   const requests: string[] = []
   page.on('request', request => { if (/\/stuka(?:-[\w-]+)?\.mp3$/.test(request.url())) requests.push(request.url()) })
   await page.goto('./#yard')
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   await page.keyboard.press('F2')
   await expect(page.locator('#bunker .room')).toBeVisible()
   await page.keyboard.press('9')
@@ -74,9 +78,11 @@ test('discovery and focus wait for Enter, then all three captions play once whil
 })
 
 test('Escape skips to inspection before returning to the same scrolled briefing link', async ({ page }) => {
-  await room(page, 'flight')
-  await page.keyboard.press('3')
+  await title(page, 'flight')
+  await deployFresh(page)
+  await page.keyboard.press('b')
   const briefing = page.locator('#briefing')
+  await briefing.locator('[data-section="threats"] summary').click()
   const link = briefing.locator('[data-archive="flight"]')
   await link.scrollIntoViewIfNeeded()
   const scroll = await briefing.evaluate(node => node.scrollTop)

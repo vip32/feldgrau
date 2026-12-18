@@ -1,8 +1,8 @@
 /* Typewritten scenario slip, crew condition flags and end-of-shift records. */
 #briefing .mission-options {
-  background: #66573513; padding: 14px var(--gutter); border-bottom: 1px solid var(--rule);
+  background: #66573513; padding: 14px var(--gutter); border-block: 1px solid var(--rule);
 }
-#briefing .mission-options form { position: static; display: flex; flex-wrap: wrap; align-items: end; gap: 8px 13px }
+#briefing .mission-options form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 13px }
 .mission-options label { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; flex: 1 }
 .mission-options :is(input,select) {
   display: block; width: 100%; color-scheme: light; font: 500 14px var(--mono); color: #242923;
@@ -45,7 +45,7 @@
   max-width: 215px; padding: 6px 9px; color: var(--gold); border-top: 2px solid currentColor;
   text-align: center; font: 500 12px/1.4 var(--mono); pointer-events: none;
 }
-#overlay:has(dialog[open], :popover-open) #post-action { display: none }
+#overlay:has(dialog[open]) #post-action { display: none }
 #groups i[data-intact] { background: none; border-color: transparent; box-shadow: none }
 #groups i[data-intact][data-variant=line] { opacity: 0 }
 #forecast span { color: var(--gold); display: block; font-size: 11px; margin-top: 5px }

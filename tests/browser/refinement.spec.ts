@@ -2,7 +2,9 @@
 
 import { expect, test, type Page } from '@playwright/test'
 import { mission } from '../../src/content/mission'
+import { deployFresh } from './stationDriver'
 import { de } from '../../src/content/de'
+import { navigation } from '../../src/content/navigation'
 import { refinement } from '../../src/content/refinement'
 import { stationVersion } from '../../src/simulation/rules'
 import { rules, startingFunds } from '../../src/simulation/run'
@@ -13,8 +15,7 @@ test.use({ reducedMotion: 'reduce' })
 
 test('briefing applies an exact scenario before the first purchase and preserves it on a confirmed restart', async ({ page }) => {
   await page.goto('./#yard')
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   const hud = page.locator('#overlay')
   await page.keyboard.press('b')
   await expect(page.locator('.mission-options')).toContainText(refinement.reinforced)
@@ -33,9 +34,11 @@ test('briefing applies an exact scenario before the first purchase and preserves
   await page.keyboard.press('b')
   await expect(page.locator('#difficulty')).toBeDisabled()
   await expect(page.locator('#seed')).toBeDisabled()
-  await page.locator('#briefing [data-play="restart"]').click()
-  await page.locator('[data-play="reset"]').click()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await page.locator('#pause [data-pause="restart"]').click()
   await page.locator('#deployment [data-deploy]').click()
+  await page.locator('#confirmation [data-accept]').click()
   await page.keyboard.press('b')
   await expect(page.locator('#difficulty')).toBeEnabled()
   await expect(page.locator('#difficulty')).toHaveValue('recruit')
@@ -103,8 +106,7 @@ test('small displays keep the setup slip readable, scale only the controls and h
   await page.locator('[data-action="music"]').click()
   await expect(page.locator('[data-action="music"]')).toHaveAttribute('aria-pressed', 'false')
   await page.keyboard.press('Escape')
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   await expect(page.locator('.funds')).toHaveCSS('zoom', '0.8')
   await expect(page.locator('#flags')).toHaveCSS('zoom', '1')
   await page.keyboard.press('b')
@@ -127,8 +129,7 @@ async function advance(page: Page, ms: number) {
 test('the approaching pack warning respects the route switch and a stranded train has a skippable ending', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('./#yard')
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   // Keep the previous rules' best score intact and out of the new comparison.
   await page.evaluate(() => {
     localStorage.setItem('feldgrau.stalingrad.record.soldier', JSON.stringify({ last: 90, best: 100 }))
@@ -157,6 +158,12 @@ test('the approaching pack warning respects the route switch and a stranded trai
     JSON.parse(localStorage.getItem('feldgrau.stalingrad.record.' + key)!)), stationVersion)
   expect(records).toEqual([{ last: 90, best: 100 }, { last: 60, best: 80 }, { last: 0, best: 0 }])
   await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  const resume = page.locator('#pause [data-pause="resume"]')
+  await expect(resume).toHaveText(navigation.report + 'Esc')
+  await resume.click()
+  await expect(page.locator('#order')).toBeVisible()
+  await page.keyboard.press('Escape')
   await page.locator('#finish').click()
   await expect(page.locator('.service-record')).toContainText(refinement.previous + ' —')
 })
@@ -164,8 +171,7 @@ test('the approaching pack warning respects the route switch and a stranded trai
 test('the site plan explains D and the water tower before a purchase', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('./#yard')
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   await page.keyboard.press('z')
   const note = page.locator('#order .site-benefit')
   await page.locator('[data-site-choice="grid4"]').click()

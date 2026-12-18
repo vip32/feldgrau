@@ -1,4 +1,4 @@
-/** @file Checks station archive discovery, deliberate reading and suspension across all three entry points. */
+/** @file Check station archive discovery, deliberate reading and suspension from the stand and tactical plan. */
 
 import { expect, test, type Page } from '@playwright/test'
 import { archiveRoles, archiveText as text, type ArchiveId } from '../../src/content/archive'
@@ -6,12 +6,12 @@ import { films } from '../../src/content/archiveFilms'
 import { bunkerText } from '../../src/content/bunker'
 import { de } from '../../src/content/de'
 import { Session } from '../../src/simulation/session'
+import { deployFresh, prepared, restore } from './stationDriver'
 
 const key = 'feldgrau.stalingrad.units'
 const stand = '[data-object="archive"]'
 const index = '#archive[data-view="index"]'
 const desk = '#archive[data-view="desk"]'
-const shortcut = '#briefing [data-archive=""]'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -28,7 +28,7 @@ async function read(page: Page) {
   return page.evaluate(key => JSON.parse(localStorage.getItem(key)!).read, key)
 }
 
-test('the ninth object returns to the stand without revealing a locked file', async ({ page }) => {
+test('the archive shortcut returns to the stand without revealing a locked file', async ({ page }) => {
   await room(page)
   await page.keyboard.press('9')
   const viewer = page.locator(index)
@@ -149,23 +149,49 @@ test('the miniature opens the index and a mouse wheel reaches offscreen files wi
   expect(await read(page)).toEqual([])
 })
 
-test('the cabinet and a scrolled bunker briefing stay open under the same viewer', async ({ page }) => {
+test('the small tactical plan shows the first wave and train above the live status before setup fields', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 })
-  await room(page, ['truck'])
-  await page.keyboard.press('4')
-  const file = page.locator('#dossier')
-  await file.evaluate(node => { node.scrollTop = 90 })
-  const cabinet = file.locator('[data-archive]')
-  await cabinet.click()
-  await expect(page.locator(index)).toBeVisible()
+  await page.goto('./#yard')
+  await deployFresh(page)
+  const forecast = page.locator('#forecast')
+  await expect(forecast).toHaveAttribute('aria-keyshortcuts', 'B')
+  await expect(page.locator('.wave')).toHaveAttribute('aria-keyshortcuts', 'B')
+  await expect(page.locator('[data-play="toggle"]')).toHaveAttribute('aria-keyshortcuts', 'V')
+  await forecast.click()
+  const plan = page.locator('#briefing')
+  await expect(plan.locator('#remaining')).toBeInViewport({ ratio: 1 })
+  await expect(plan.locator('.ledger + .mission-options')).toHaveCount(1)
+  const status = (await plan.locator('.trial').boundingBox())!
+  for (const selector of ['.wave-list li', '#schedule li']) {
+    const first = (await plan.locator(selector).first().boundingBox())!
+    expect(first.y + first.height).toBeLessThanOrEqual(status.y)
+  }
+  await plan.locator('#seed').fill('1939')
+  await page.keyboard.press('v')
   await page.keyboard.press('F2')
-  await page.keyboard.press('1')
+  await expect(plan.locator('#seed')).toHaveValue('1939')
+  await plan.locator('#difficulty').press('ArrowDown')
+  await expect(plan.locator('#difficulty')).toHaveValue('veteran')
   await page.keyboard.press('Escape')
-  await expect(cabinet).toBeFocused()
-  expect(await file.evaluate(node => node.scrollTop)).toBe(90)
-  await page.keyboard.press('Escape')
-  await page.keyboard.press('3')
+  await expect(forecast).toBeFocused()
+  await expect(page.locator('#overlay[data-mode="ready"][data-seed="1942"][data-difficulty="soldier"]')).toBeVisible()
+})
+
+test('Inspecting a threat restores its expanded row and caller', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 })
+  const session = prepared()
+  session.advance(209_000 / session.speed)
+  await restore(page, session)
   const briefing = page.locator('#briefing')
+  const threats = briefing.locator('details[data-section="threats"]')
+  await expect(threats).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  const plan = page.locator('#pause [data-pause="plan"]')
+  await plan.click()
+  await expect(threats).toHaveJSProperty('open', false)
+  await threats.locator('summary').press('Enter')
+  await expect(briefing.locator('[data-section="costs"]')).toHaveJSProperty('open', false)
+  await expect(briefing.locator('[data-archive=""], [data-entry], [data-enter-yard], .recover, [data-action="bunker"]')).toHaveCount(0)
   const link = briefing.locator('[data-archive="flight"]')
   await link.scrollIntoViewIfNeeded()
   const scroll = await briefing.evaluate(node => node.scrollTop)
@@ -175,25 +201,35 @@ test('the cabinet and a scrolled bunker briefing stay open under the same viewer
   await expect(page.locator(index + ' .sheet')).not.toContainText(archiveRoles.flight.name)
   await expect(page.locator('#archive [data-open-file]')).toHaveCount(0)
   expect(await read(page)).toEqual([])
+  await page.keyboard.press('F2')
+  await page.keyboard.press('1')
   await page.keyboard.press('Escape')
   await expect(link).toBeFocused()
   expect(await briefing.evaluate(node => node.scrollTop)).toBe(scroll)
-  await briefing.locator('[data-archive="truck"]').click()
+  const truck = briefing.locator('[data-archive="truck"]')
+  await truck.scrollIntoViewIfNeeded()
+  const scrollBefore = await briefing.evaluate(node => node.scrollTop)
+  expect(scrollBefore).toBeGreaterThan(0)
+  await truck.click()
   await expect(page.locator(desk + ' .sheet')).toContainText(archiveRoles.truck.name)
   expect(await read(page)).toEqual(['truck'])
   await page.keyboard.press('Escape')
-  await page.locator(shortcut).click()
-  await expect(page.locator(index + ' [data-file="truck"]')).toBeFocused()
+  await expect(threats).toHaveJSProperty('open', true)
+  await expect(truck).toBeFocused()
+  expect(await briefing.evaluate(node => node.scrollTop)).toBe(scrollBefore)
+  await page.keyboard.press('Escape')
+  await expect(plan).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#yard')).toBeFocused()
 })
 
 test('a visit from a running yard spends no mission time and leaves paused orders intact', async ({ page }) => {
   await page.goto('./#yard')
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   await page.keyboard.press('v')
   await expect(page.locator('#overlay')).toHaveAttribute('data-mode', 'playing')
-  await page.keyboard.press('b')
-  await page.locator(shortcut).click()
+  await page.keyboard.press('F2')
+  await page.keyboard.press('9')
   await expect(page.locator(index + ' [data-file="stuka"]')).toBeFocused()
   const before = await page.locator('#elapsed').innerText()
   await page.keyboard.down('Enter')
@@ -203,10 +239,10 @@ test('a visit from a running yard spends no mission time and leaves paused order
   for (const key of ['F2', 'b', 'v', 'z', '1', 'j', 'Shift+m', 'u']) await page.keyboard.press(key)
   await page.waitForTimeout(5000)
   await page.keyboard.press('Escape')
-  await expect(page.locator(shortcut)).toBeFocused()
+  await expect(page.locator(stand)).toBeFocused()
   await expect(page.locator('#elapsed')).toHaveText(before)
   await expect(page.locator('#overlay')).toHaveAttribute('data-mode', 'playing')
-  await page.keyboard.press('Escape')
+  await page.keyboard.press('F2')
   await page.keyboard.press('v')
   await expect(page.locator('#overlay')).toHaveAttribute('data-mode', 'paused')
   await page.keyboard.press('j')
@@ -217,7 +253,8 @@ test('a visit from a running yard spends no mission time and leaves paused order
   await expect(undo).toContainText(de.pending + ' · 1')
   const funds = await page.locator('#money').innerText()
   await page.keyboard.press('b')
-  await page.locator(shortcut).click()
+  await page.locator('#briefing [data-section="threats"] summary').click()
+  await page.locator('#briefing [data-archive="truck"]').click()
   await expect(page.locator(index + ' [data-file="crew"]')).toHaveAttribute('data-locked', '')
   await page.keyboard.press('v')
   await page.keyboard.press('Escape')
@@ -241,7 +278,7 @@ test('a saved radio question takes priority over an archive visit', async ({ pag
   expect(session.run.radio).toBe('pending')
   await page.addInitScript(saved => localStorage.setItem('feldgrau.stalingrad.checkpoint', saved), session.saved!)
   await room(page)
-  await page.locator('[data-object="tray"]').hover()
+  await page.locator('[data-object="cabinet"]').hover()
   await page.keyboard.press('9')
   await expect(page.locator(stand + ' strong')).toHaveCSS('opacity', '1', { timeout: 1000 })
   await page.setViewportSize({ width: 320, height: 568 })
@@ -249,33 +286,31 @@ test('a saved radio question takes priority over an archive visit', async ({ pag
   await expect(page.locator(stand)).toBeFocused()
   await expect(page.locator(stand)).toBeDisabled({ timeout: 1000 })
   await expect(page.locator('#bunker .room').getByText(bunkerText.waiting)).toBeInViewport({ ratio: 1 })
-  for (const [key, selector] of [['4', '#dossier'], ['3', '#briefing']]) {
-    await page.keyboard.press(key)
-    const dialog = page.locator(selector)
-    const links = dialog.locator('[data-archive]')
-    await expect(links.first()).toBeVisible()
-    for (const link of await links.all()) {
-      await expect(link).toBeDisabled()
-      await expect(link).toHaveAccessibleDescription(bunkerText.waiting)
-    }
-    await links.last().press('Enter')
-    await expect(links.last()).toBeFocused()
-    await expect(dialog.getByText(bunkerText.waiting)).toBeInViewport({ ratio: 1 })
-    await expect(page.locator('#archive')).toBeHidden()
-    await page.keyboard.press('Escape')
-  }
+  await expect(page.locator(stand)).toHaveAccessibleDescription(bunkerText.waiting)
+  await page.keyboard.press('Enter')
   await expect(page.locator('#archive')).toBeHidden()
-  await page.locator('#bunker .room [data-room="yard"]').click()
+  await page.keyboard.press('4')
+  await expect(page.locator('#dossier')).toBeVisible()
+  await expect(page.locator('#dossier [data-archive]')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('3')
+  await expect(page.locator('#briefing')).toBeHidden()
+  await expect(page.locator('#archive')).toBeHidden()
+  await page.locator('[data-object="table"]').click()
   await expect(page.locator('[data-reply="schedule"]')).toBeFocused()
   for (const key of ['9', 'b', 'F2', 'Escape']) await page.keyboard.press(key)
-  await expect(page.locator('#transmission')).toBeVisible()
+  await expect(page.locator('#pause [data-pause="plan"]')).toBeDisabled()
   await expect(page.locator('#archive')).toBeHidden()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('[data-reply="schedule"]')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('#transmission')).toBeHidden()
   await page.keyboard.press('b')
-  await expect(page.locator(shortcut)).toBeEnabled()
-  await page.locator(shortcut).click()
-  await expect(page.locator(index)).toBeVisible()
+  await page.locator('#briefing [data-section="threats"] summary').click()
+  const truck = page.locator('#briefing [data-archive="truck"]')
+  await expect(truck).toBeEnabled()
+  await truck.click()
+  await expect(page.locator(desk)).toBeVisible()
 })
 
 test('blocked storage keeps discoveries usable for this visit with a warning', async ({ page }) => {
@@ -283,8 +318,7 @@ test('blocked storage keeps discoveries usable for this visit with a warning', a
     Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Unavailable') } })
   })
   await page.goto('./#yard')
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   await page.keyboard.press('F2')
   await page.keyboard.press('9')
   await expect(page.locator(index)).toContainText(text.temporary)

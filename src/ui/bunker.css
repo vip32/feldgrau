@@ -1,164 +1,68 @@
-/* Keep the shared mission dialogs and settings in the browser's top layer. */
-#overlay[data-lobby] > :not(dialog, #settings), #overlay[data-lobby] #settings footer,
-#overlay:not([data-lobby=bunker]) [data-enter-yard], #overlay[data-lobby] .recover [data-action=bunker],
-#overlay[data-lobby] #briefing .recover [data-play], #bunker [hidden] { display: none }
-#overlay[data-lobby] #briefing [data-enter-yard] {
-  background: var(--gold); color: #242323; clip-path: var(--frame); gap: 18px; letter-spacing: .09em;
-}
-#overlay[data-lobby] #briefing [data-enter-yard]:is(:focus-visible,:hover) { background: #ffe7c0 }
-#overlay[data-lobby] #briefing .trial { position: sticky; bottom: 0 }
-#order .recover { flex-wrap: wrap }
-@media (max-height: 540px), (max-width: 610px) {
-  #overlay[data-lobby] #briefing .trial { grid-template-columns: 1fr auto; padding-block: 5px }
-  #overlay[data-lobby] #briefing [data-enter-yard] { gap: 2px; height: 36px }
-  #overlay[data-lobby] #brief-state { display: none }
-}
+/* Native dialogs remain in the top layer while the station interface is suspended. */
+#overlay[data-lobby] > :not(dialog), #bunker [hidden] { display: none }
 #bunker {
   --offset: clamp(14px, 3.2vmin, 50px);
   --line: #d3b589ad;
-  --black: #111412ed;
+  --black: #111412f5;
   position: absolute; inset: 0; background: #0e0e0c; overflow: hidden;
 }
-#bunker .room:not([hidden]), #bunker .chart:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center }
+#bunker .room { position: absolute; inset: 0; display: grid; place-items: center }
 #bunker .print {
   position: absolute; width: min(105vw, 182dvh); aspect-ratio: 1672 / 941;
   background: radial-gradient(ellipse, transparent 40%, #0c0a08a6 105%), url('./bunker.webp') center / 100% auto;
   box-shadow: inset 0 0 4vw #0e0e0c;
 }
-#bunker .room > header, #bunker .legend {
-  position: absolute; left: var(--offset); text-shadow: 0 2px 6px black, 0 0 12px #080708;
+#bunker .room > header {
+  position: absolute; left: var(--offset); top: var(--offset); border-left: 4px solid #aa3729;
+  padding-left: 1em; text-shadow: 0 2px 6px black, 0 0 12px #080708;
 }
-#bunker .room > header { top: var(--offset); border-left: 4px solid #aa3729; padding-left: 1em }
 #bunker .room h2 {
   font-size: clamp(20px, 4.3vmin, 64px); letter-spacing: .08em; line-height: 1.18; margin-top: .13em;
 }
-#bunker .legend, #bunker .room > header small, #bunker .forward small {
+#bunker .room > header small {
   display: block; font: 500 clamp(11px, 1.7vmin, 20px) var(--mono); letter-spacing: .09em;
   color: var(--gold); text-transform: uppercase;
 }
-#bunker .legend { bottom: var(--offset); color: var(--ivory) }
 #bunker kbd { display: inline-block; font: 500 1em var(--mono); margin: 0; color: var(--gold) }
-#bunker .legend kbd { border: 1px solid var(--line); padding: 3px 6px; background: var(--black) }
 #bunker button {
   text-transform: uppercase; letter-spacing: .06em; font-size: clamp(14px, 2.1vmin, 23px);
   border: 1px solid var(--line); gap: .55em;
 }
-#bunker :is(.back, .forward) {
-  position: absolute; right: var(--offset); background: var(--black);
-  box-shadow: 0 3px 12px #0008; padding-inline: 1em;
+#bunker .room button {
+  position: absolute; background: var(--black); white-space: nowrap; padding-inline: .85em;
+  height: clamp(36px, 5.5vmin, 66px); box-shadow: 0 2px 9px #080603a6;
 }
-#bunker .back { top: var(--offset); height: clamp(36px, 5.2vmin, 58px) }
-#bunker .forward {
-  bottom: var(--offset); height: auto; padding-block: .6em; gap: .8em; text-align: left;
-  border-left: .25em solid #b4402b; font-size: clamp(16px, 2.65vmin, 32px);
+#bunker .room button > svg { width: 1.28em; height: 1.28em; color: var(--gold) }
+#bunker .room kbd { font-size: .88em; border: 1px solid var(--line); padding: .08em .3em }
+#bunker .room strong { font-weight: inherit }
+#bunker [data-room=settings] { right: var(--offset); top: var(--offset) }
+#bunker [data-room=title] { left: var(--offset); bottom: var(--offset) }
+
+/* Keep each caption anchored to the corresponding object on the print. */
+#bunker [data-object] { transform: translate(-50%, -50%) }
+#bunker [data-object=projector] { left: 50%; top: 28% }
+#bunker [data-object=cabinet] { left: 27%; top: 40% }
+#bunker [data-object=archive] { left: 76%; top: 57% }
+#bunker .room [data-object=table] {
+  left: 48%; top: 68%; background: var(--gold); color: #281e13;
+  height: clamp(46px, 8vmin, 98px); font-size: clamp(18px, 3.05vmin, 37px);
+  border: 2px solid #302010; box-shadow: 0 0 0 1px #ffdb9c, 0 5px 16px #2b1201b5;
 }
-#bunker .forward svg:first-child { width: 1.45em; height: 1.45em; color: var(--gold) }
-#bunker .forward small { font-size: .64em; margin-bottom: .14em }
+#bunker .room [data-object=table] :is(svg,kbd) { color: inherit; border-color: #543d1d99 }
 #bunker button:is(:hover, :focus-visible) { color: var(--gold); border-color: var(--gold); background-color: #30291f }
-#bunker [data-object] {
-  position: absolute; width: 10%; height: 14%; transform: translate(-50%,-50%); flex-direction: column;
-  border: 0; padding: 0; min-height: 38px; --badge: clamp(32px, 5.65vmin, 68px);
-}
-#bunker [data-object]:is(:hover, :focus-visible) { background: none; box-shadow: none; z-index: 1 }
-#bunker [data-object] span {
-  width: var(--badge); height: var(--badge); position: relative; display: grid; place-items: center;
-  background: #111311e8; border: 1px solid var(--line); border-radius: 50%; color: #ffe3b5;
-  box-shadow: 0 0 0 3px #100f0cac, 0 4px 12px #000a;
-}
-#bunker [data-object] svg { width: 53%; height: 53% }
-#bunker [data-object] kbd {
-  position: absolute; top: -12%; right: -14%; font-size: clamp(10px, 1.6vmin, 18px);
-  background: #211b15; width: 1.48em; border: 1px solid var(--line);
-}
-#bunker [data-object] strong {
-  font-weight: inherit; letter-spacing: .09em; font-size: .93em; position: absolute; padding: 3px 10px;
-  opacity: 0; top: calc(50% + var(--badge) / 2 + 5px); background: var(--black); white-space: nowrap;
-  box-shadow: 0 4px 12px #0007;
-}
-#bunker [data-object=tray] strong, #bunker [data-object=phone] strong { top: auto; bottom: calc(50% + var(--badge) / 2 + 5px) }
-#bunker [data-object=table] span { background: #86291f; border-color: #ffda96 }
-#bunker [data-object=table] strong, #bunker [data-object]:is(:hover,:focus-visible) strong { opacity: 1 }
-#bunker [data-object]:is(:hover,:focus-visible) span {
-  color: #221e1a; background: var(--gold); box-shadow: 0 0 0 3px #211a13, 0 0 0 4px #ffda96, 0 0 30px 4px #ffb64b80;
-}
-#bunker .print:has([data-object]:hover) [data-object]:not(:hover, [aria-disabled=true], [data-object=projector]):focus-visible strong { opacity: 0 }
-#bunker [data-object=archive][aria-disabled=true] strong {
-  display: block; width: min(32vw, 260px); margin-left: min(12vw, 100px); white-space: normal; opacity: 1;
-}
-#bunker .sunbeam, #bunker .glow { pointer-events: none; position: absolute }
-#bunker .glow {
-  inset: 26% 25% 35% 48%; background: radial-gradient(ellipse, #ffae4144, transparent 63%); opacity: .6;
-}
-#bunker .sunbeam { width: 14%; height: 29%; left: 29%; top: 9%; transform: skewX(30deg) }
-#bunker .sunbeam i {
-  position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #ffe9be; opacity: 0;
-  box-shadow: 0 0 4px 1px #ffdd9944;
-}
-#bunker .chart .print {
-  width: min(100vw, 177.68dvh); background: url('./campaign.webp') center / 100% auto no-repeat; box-shadow: none;
-}
-#bunker .ticket, #bunker .pin { position: absolute; background: none; border: none; padding: 0 }
-#bunker .ticket { width: 27%; height: 25%; bottom: 2.2%; left: 1.2% }
-#bunker .pin {
-  left: 85.52%; top: 40.2%; transform: translate(-50%, -50%); width: 5%; height: auto; aspect-ratio: 1;
-  border-radius: 50%; border: 1px solid #ffe6ae; box-shadow: 0 0 0 2px #4c120c95;
-}
-#bunker .pin span {
-  position: absolute; right: 115%; color: var(--ivory); background: #301f17ed; padding: .25em .9em;
-  letter-spacing: .12em; box-shadow: 0 3px 8px #0006; border-right: 3px solid #a84231;
-}
-#bunker .chart .print button:is(:focus-visible, :hover) {
-  background-color: #ffcf710c; box-shadow: 0 0 0 2px #fff3cc, 0 0 16px 3px #723027b8;
-}
-#bunker .record > h3 { text-transform: uppercase; letter-spacing: .065em; margin: 1em 0 .25em; color: var(--gold) }
-#bunker .record > p { margin-top: .4em }
-#bunker .record footer { margin: 20px 0 6px; display: flex; flex-wrap: wrap; gap: .5em; justify-content: end }
-#bunker dialog { max-height: 93dvh }
-#bunker dialog form button { border: none }
-@media (prefers-reduced-motion: no-preference) {
-  #bunker .glow { animation: lamp 6s ease infinite alternate }
-  #bunker .sunbeam i { animation: dust 14s linear infinite }
-  #bunker .chart .print { animation: unfold .48s ease-out }
-  #bunker [data-object] strong { transition: opacity .16s ease }
-}
-@keyframes lamp { 0%, 56% { opacity: .5 } 45%, 60%, 100% { opacity: .92 } }
-@keyframes dust {
-  0% { transform: translateY(-1.5vh) }
-  35% { opacity: .55; transform: translate(.6vw, 0) }
-  100% { transform: translate(-1vw, 4vh) }
-}
-@keyframes unfold {
-  from { opacity: .3; transform: perspective(140vh) rotateX(10deg) translateZ(-12vh) }
-}
-@media (max-height: 500px), (max-width: 700px) {
-  #bunker .legend { display: none }
-  #bunker .room > header { padding-left: 8px }
-  #bunker .room h2 { font-size: 17px }
-  #bunker .forward { padding: .5em .6em }
-  #bunker .forward svg { display: none }
-  #bunker .back { height: 32px }
-  #bunker [data-object] { --badge: 28px }
-  #bunker [data-object=archive][aria-disabled=true] strong { padding: 2px 6px; font-size: 11px; line-height: 1.2 }
-  #bunker [data-object] .archive-wait:not([hidden]) { font-size: 12px; line-height: 1.15 }
-}
-@media (max-aspect-ratio: 6/5) {
-  #bunker .print { width: 100vw }
-  #bunker .room > header { font-size: 12px }
-  #bunker .room h2 { font-size: 16px }
-  #bunker .room > header small { font-size: 9px }
-  #bunker .back { font-size: 12px; padding-inline: .5em }
-}
-@media (max-width: 470px) {
-  #bunker [data-object=archive][aria-disabled=true] strong { width: 40vw; margin-left: 2vw }
-  #bunker [data-object] strong { display: none }
-  #bunker [data-object]:is(:hover,:focus-visible) strong { display: block; font-size: 11px }
-  #bunker [data-object=radio] strong { left: 0 }
+#bunker .room [data-object=table]:is(:hover, :focus-visible) { background: #ffe2aa }
+#bunker .room button:focus-visible { outline: 2px solid #ffe4ad; outline-offset: 3px }
+#bunker .room [aria-disabled=true] { border-style: dashed; cursor: not-allowed }
+#bunker .room .archive-wait:not([hidden]) {
+  position: absolute; bottom: var(--offset); right: var(--offset); max-width: 62%;
+  background: var(--black); padding: .65em .9em; border-left: 3px solid var(--gold);
+  font: 500 clamp(13px, 1.75vmin, 20px)/1.35 var(--mono); color: var(--gold);
 }
 
-/* The miniature sits on the clear end of the map table, beside its numbered target. */
+/* The model above the label is part of the same button. */
 #bunker .stand {
-  display: grid; place-items: center; position: absolute; right: 74%; top: 33%;
-  width: 94%; height: 84%; color: #ffcf77;
+  display: grid; place-items: center; position: absolute; bottom: 101%;
+  width: clamp(50px, 10.5vmin, 134px); aspect-ratio: 1.65; color: #ffcf77;
   background: radial-gradient(ellipse, #ffe2a844, transparent 70%);
 }
 #bunker .stand::before {
@@ -175,9 +79,45 @@
   background: linear-gradient(110deg,#3b3124, #a18a62 43%, #6f5b43 53%, #554532 80%);
   clip-path: polygon(0 86%, 14% 12%, 55% 0, 84% 7%, 100% 89%, 65% 100%, 27% 96%);
 }
+#bunker .sunbeam, #bunker .glow { pointer-events: none; position: absolute }
+#bunker .glow {
+  inset: 26% 25% 35% 48%; background: radial-gradient(ellipse, #ffae4144, transparent 63%); opacity: .6;
+}
+#bunker .sunbeam { width: 14%; height: 29%; left: 29%; top: 9%; transform: skewX(30deg) }
+#bunker .sunbeam i {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #ffe9be; opacity: 0;
+  box-shadow: 0 0 4px 1px #ffdd9944;
+}
+#bunker dialog form button { border: none }
+@media (prefers-reduced-motion: no-preference) {
+  #bunker .glow { animation: lamp 6s ease infinite alternate }
+  #bunker .sunbeam i { animation: dust 14s linear infinite }
+}
+@keyframes lamp { 0%, 56% { opacity: .5 } 45%, 60%, 100% { opacity: .92 } }
+@keyframes dust {
+  0% { transform: translateY(-1.5vh) }
+  35% { opacity: .55; transform: translate(.6vw, 0) }
+  100% { transform: translate(-1vw, 4vh) }
+}
+@media (max-height: 500px), (max-width: 700px) {
+  #bunker .room > header { padding-left: 8px }
+  #bunker .room h2 { font-size: 17px }
+  #bunker .room button { padding-inline: .62em; gap: .45em }
+  #bunker .room [data-object=table] { left: 45%; top: 71% }
+  #bunker [data-object=archive] { top: 54% }
+  #bunker .room [data-room] { height: 32px; font-size: 13px }
+}
+@media (max-width: 540px) {
+  #bunker .room > header small { font-size: 9px }
+  #bunker .room h2 { font-size: 15px }
+  #bunker .room button { font-size: 12px; height: 30px }
+  #bunker .room button > svg { display: none }
+  #bunker [data-object=projector] { top: 14% }
+  #bunker [data-object=cabinet] { left: 23%; top: 43% }
+  #bunker [data-object=archive] { left: 75%; top: 51% }
+  #bunker .room [data-object=table] { top: 80%; height: 38px; font-size: 15px }
+}
 
-/* The projector remains discoverable while the pointer is over other objects. */
-#bunker .room .print [data-object=projector] strong {
-  display: block; opacity: 1; font-size: clamp(11px, 1.65vmin, 18px);
-  border-left: 2px solid var(--gold); padding: 3px 7px; color: var(--gold);
+@media (max-width: 380px) {
+  #bunker [data-room=settings] { top: 60px }
 }

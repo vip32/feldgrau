@@ -6,11 +6,15 @@
 
 ## Start a comparison
 
-On a fresh run, choose a difficulty before entering the station. The same choice appears before a first telephone booking in the bunker. A confirmed choice becomes the default in this browser. Continue and retry retain the checkpoint's difficulty and balance. Version 12 resumes versions 5–11. Restart for the revised closing waves.
+Enter the bunker from a fresh title. Press **1** or select the gold map table. Choose a difficulty and deploy. **Esc** skips the arrival. A confirmed difficulty becomes the default in this browser. Once at the station you can book freight with **L** before the clock starts.
+
+Continue on the title or the table resumes the same attempt, even before the first order at 00:00. After reload, Continue restores a valid checkpoint with its original difficulty and balance. Version 12 resumes versions 5–11. Use **Esc** to open Pause for Load checkpoint or Restart. Each needs confirmation. Restart keeps the seed and lets you choose difficulty before discarding progress.
+
+The screenshots in this guide predate the [navigation update](superpowers/specs/2026-12-18-bunker-navigation-design.md). Use the current steps for entry and recovery.
 
 [![Deployment with three budgets on a short display](prototype/station-deployment.png)](prototype/station-deployment.png)
 
-Before placing anything, open **B**. Pick a difficulty and type a seed or draw another one. Apply the choice. Restart keeps the seed and offers the difficulty step again.
+Before issuing an order, press **B** for the tactical plan. Pick a difficulty and type a seed or draw another one. Apply the choice. The plan also offers earned training during setup.
 
 [![The difficulty and replay seed on the printed timetable](prototype/station-brief.jpg)](prototype/station-brief.jpg)
 
@@ -56,7 +60,7 @@ With sound on, press **Z** at 00:28 and leave the plan open for a few seconds. T
 
 To hear both [steam whistle calls](voices.md#music-and-station-ambience), start a fresh run, enable sound and open **Z** right away. Listen for a low note after about 25 seconds, then a short pair a minute or so later. The clock should stay put. Try again during play and check that the whistle comes from the engine as you turn the camera between calls.
 
-At 03:35 listen for the radio voice over the wind. Press **G** to skip the pass and leave the question open. Check that the wind remains audible after the voice ends and that the clock waits for your reply.
+At 03:35 listen for the radio voice over the wind. Press **G** to skip the pass and leave the question open. Press **Esc** for Pause, then Resume. Check that the wind remains audible after the voice ends and that the same call waits for your reply.
 
 ## Read the yard
 
@@ -70,7 +74,7 @@ A red countdown means a temporary interruption. An amber **!** means damage will
 | --- | --- |
 | [![The warehouse offers a repair with its price and balance](prototype/station-repair.jpg)](prototype/station-repair.jpg) | [![A snow squall, two damaged crews and an air warning during the final wave](prototype/station-last.jpg)](prototype/station-last.jpg) |
 
-At dusk, look for canvas packs and blanket rolls along the roads, scrap where older vehicles stopped and splintered wood by damaged outposts. Retry from a checkpoint and compare the same view. A fresh game should clear the yard. Check that clicking a post through the debris still selects it.
+At dusk, look for canvas packs and blanket rolls along the roads, scrap where older vehicles stopped and splintered wood by damaged outposts. Load a checkpoint through Pause and compare the same view. A fresh game should clear the yard. Check that clicking a post through the debris still selects it.
 
 The railway changes at 75, 50, 25 and zero station points. Watch the roof, lights, smoke and remaining workers. Crossing these thresholds changes the picture. The weather, emergency lights and wrecks do not change routes or combat. The moving train and passing aircraft use the same elevated camera. The closing shot follows the lit compartment when passengers board and lingers over the platform when the files leave. Failure holds on a dark station with a stationary train. **Esc** skips either shot. Reduced motion or disabling closing scenes takes you directly to the result.
 
@@ -78,7 +82,7 @@ The railway changes at 75, 50, 25 and zero station points. Watch the roof, light
 | --- | --- |
 | [![A passing aircraft over the lit passenger carriage](prototype/station-fly.jpg)](prototype/station-fly.jpg) | [![The report lists points, best post and timed events](prototype/station-record.jpg)](prototype/station-record.jpg) |
 
-Scroll below the letter for the best-performing post and open the chronology. Check the time, wave number, named approach, highlighted path and actual loss for each breach and completed capture. Damage, repairs, crew loss, replacement and the freight result have separate entries. A departure scores the remaining station points. Failure scores zero. Last and best scores stay in this browser, separated by rules, difficulty and training. They never reward one carriage choice over the other.
+On the report choose Menu, then Return to report. Check that the letter and result stay the same. Scroll below the letter for the best-performing post and open the chronology. Check the time, wave number, named approach, highlighted path and actual loss for each breach and completed capture. Damage, repairs, crew loss, replacement and the freight result have separate entries. A departure scores the remaining station points. Failure scores zero. Last and best scores stay in this browser, separated by rules, difficulty and training. They never reward one carriage choice over the other.
 
 ## Explore the collection
 
@@ -86,11 +90,11 @@ Scroll below the letter for the best-performing post and open the chronology. Ch
 | --- | --- | --- |
 | [![Five winter figures on the model stand](prototype/station-archive.jpg)](prototype/station-archive.jpg) | [![Second still of the aircraft pair](prototype/station-projection.jpg)](prototype/station-projection.jpg) | [![Three drawings of the selected crew](prototype/station-manual.jpg)](prototype/station-manual.jpg) |
 
-**First visit.** From a new profile, enter the bunker and press **9**. The silhouettes have numbers until their first encounter. Back out, enter the station, then open the bunker with **F2** and press **9** again. The friendly aircraft pair is available even if you skipped the opening. The roster scrolls under the mouse wheel. An arrow key moves between files when a file button has focus. Opening a file clears its unread tab.
+**First visit.** From a new profile, enter the bunker and press **9**. The silhouettes have numbers until their first encounter. Close the archive. Choose the table, deploy, then open the bunker with **F2** and press **9** again. The friendly aircraft pair is available even if you skipped the opening. The roster scrolls under the mouse wheel. An arrow key moves between files when a file button has focus. Opening a file clears its unread tab.
 
 **One crew file.** Staff any roof or the tower, or build an outpost. Open the [German crew file](prototype/station-crew.jpg). Switch examples beside the upgrade control. The model, manual, values and replay follow the example, and the same card stays selected. Deploy that crew elsewhere and confirm there is no second discovery notice. A fresh archive has ten silhouettes.
 
-**Return paths.** Try the same unit through the chapter cabinet and the mission briefing. In a paused yard, queue a placement and undo it. Its file should stay locked until you actually commit that order. Select a building, rotate the yard and choose a different speed. Visit the archive, then close back to the same selection, clock, order queue and caller. A pending radio question takes priority. The stand, cabinet and briefing explain why the archive is unavailable until you reply.
+**Return paths.** Press **B**, expand the threats and select a named unit. Close the file and check that focus and scroll return to that row. In tactical pause, queue a placement and undo it. Its file should stay locked until you commit that order. Select a building, rotate the yard and choose a different speed. Try **F2**, **9**, **Esc**, **F2**. Compare the selection, clock and queue. With a saved radio question, the stand and projector explain why inspection and practice must wait. The cabinet still opens the chapter, situation and mail.
 
 **Models.** Tilt, rotate and zoom the pair. Press **Home** to fit both aircraft. Inspect each scout, then change a post through its available crews. A mastered capacity crew has a third operator. Compare that person's coat and face with the group. On a smaller display the paper scrolls independently of the model.
 
@@ -100,7 +104,7 @@ Scroll below the letter for the best-performing post and open the chronology. Ch
 
 ### Repeat the archive checks
 
-Use a fresh browser context for each [journey](../tests/browser/archiveJourney.spec.ts) and the [mission driver](../tests/browser/stationDriver.ts). Both start on Soldier, seed 1942, training off. Only one repeatedly visits the stand, cabinet and briefing. The test compares checkpoint strings when they change. It also compares the result, points and first-contact order. A separate [failure case](../tests/browser/discovery.spec.ts) follows defeat through retry, restart and reload.
+Use a fresh browser context for each [journey](../tests/browser/archiveJourney.spec.ts) and the [mission driver](../tests/browser/stationDriver.ts). Both start on Soldier, seed 1942, training off. One visits Pause, inspects a threat from the tactical plan, then opens the stand, field files and projector on quick visits. The other plays through without these stops. The test compares checkpoint strings when they change. It also compares the result, points and first-contact order. A separate [failure case](../tests/browser/discovery.spec.ts) follows defeat through retry, restart and reload.
 
 Run the production build first, leaving port 4173 free.
 
@@ -109,7 +113,7 @@ npm run build
 npm run test:browser -- tests/browser/archiveJourney.spec.ts
 ```
 
-**13 December 2026.** Both runs reached departure at 10:30 with 100 station points. All twelve captured checkpoint strings matched byte for byte and the same twelve encounters appeared in the same order. These unlock ten unit types. The second run included visits from all three entry points at setup, during a tactical pause, after meeting new units and near departure. This run uses the water tower and one outpost. The current performance fixture uses two outposts and finishes wave nine on a different tick.
+**13 December 2026.** Both runs reached departure at 10:30 with 100 station points. All twelve captured checkpoint strings matched byte for byte and the same twelve encounters appeared in the same order. These unlock ten unit types. Under the earlier navigation, the second run included visits from all three archive entry points at setup, during a tactical pause, after meeting new units and near departure. This run uses the water tower and one outpost. The current performance fixture uses two outposts and finishes wave nine on a different tick.
 
 The separate resource check opened the archive 20 times and switched from the truck to the infantry each time. On every return the yard retained its original engine, WebGL context, listener count and camera state. No inspection scene or archive audio remained active. Chromium also exercised layouts at 375 × 667, 640 × 360, 1280 × 720 and 1920 × 1080. The narrow checks use touch emulation. A human listening review remains open.
 

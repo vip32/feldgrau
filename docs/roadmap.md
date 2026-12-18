@@ -6,11 +6,11 @@
 
 **18 December 2026 · Station playtests, bunker tutorial and navigation review**
 
-**Next plan review** — The owner approved the [navigation design](superpowers/specs/2026-12-18-bunker-navigation-design.md). Review the [ten-task implementation plan](superpowers/plans/2026-12-18-bunker-navigation.md) before development. It covers Pause, safe recovery, four labeled bunker objects and a full station run with and without menu visits. The controls below still describe the playable build.
+**Navigation review** — The owner approved the [design](superpowers/specs/2026-12-18-bunker-navigation-design.md) and [implementation plan](superpowers/plans/2026-12-18-bunker-navigation.md). Observe a first-time player starting at the train title. Check whether they can deploy, pause and return to the bunker without prompting, then ask how they would queue a purchase.
 
-**Bunker tutorial** — Choose Campaign and press **8** for four quick-start lessons or any of ten independent exercises. The [implementation record](superpowers/plans/2026-12-18-bunker-tutorial.md) covers the films, practice and tests. The next [tutorial review](tutorial-review.md#first-time-player-check) needs a new player for timing and the placement sketch, and a German listener for clarity and sound balance. This follow-up stays within 4.1.
+**Bunker tutorial** — Enter the bunker and press **8** for four quick-start lessons or any of ten independent exercises. The [implementation record](superpowers/plans/2026-12-18-bunker-tutorial.md) covers the films, practice and tests. The next [tutorial review](tutorial-review.md#first-time-player-check) needs a new player for timing and the placement sketch, and a German listener for clarity and sound balance. This follow-up stays within 4.1.
 
-Every launch now opens the [title](prototype/title.jpg). With a valid save select [Continue](prototype/continue.jpg). Choose Campaign for the [command bunker](art-direction.md#command-bunker), then use **1** for the [map](prototype/campaign.jpg) and **Enter** for the station briefing. Press **Esc** to open the plan and return to the bunker with the mission paused. Use **F2** for a quick visit. In [settings](prototype/yard-settings.jpg), expand graphics and display to toggle red routes. The browser remembers the choice separately from the save.
+From the title, enter the [command bunker](art-direction.md#command-bunker) and press **1** to choose difficulty and deploy. Use **4** for field files, **6** for settings and **9** for the archive. Continue returns directly to an unfinished station. **Esc** opens Pause, **B** opens the tactical plan and **V** starts or toggles tactical pause. Use **F2** for a quick visit and press it again in the room to return. Restart is available only in Pause. See the [control guide](../README.md#run-the-demo-locally).
 
 [Play the yard](https://vip32.github.io/feldgrau/) or [run locally](../README.md#run-the-demo-locally). The [mixed-wave guide](mixed-playtest.md) covers vehicles, hostile flights, upgrades and the mobile reserve. **B** opens the wave list, **X** selects a role, **L** moves the reserve and **O** orders a blackout. Winning unlocks optional training for a replay. Version 12 resumes versions 5–11 with their original balance. Start fresh for [late pressure on Soldier](balance.md#late-pressure-on-soldier), projected Stuka aim and the platform shot. Rapid fire remains 100 RM. Training remains separate.
 
@@ -172,13 +172,14 @@ Use the [unit archive guide](unit-archive.md) for a future roster review. Additi
 
 ### Do decisions carry into another mission?
 
-- [x] **4.1** Build the [command bunker](prototype/bunker.jpg) and [campaign map](prototype/campaign.jpg). Connect the briefing, dossiers, settings, requisitions, letters and replay controls. Make each object keyboard accessible.
+- [x] **4.1** Build the [command bunker](art-direction.md#command-bunker) with keyboard access to each object. Keep the chapter map in the field files and requisitions in the station.
   - [x] Review the [general tutorial design](superpowers/specs/2026-12-18-bunker-tutorial-design.md) as a follow-up to 4.1. Approved on 18 December 2026.
   - [x] Review the [ten-task tutorial plan](superpowers/plans/2026-12-18-bunker-tutorial.md). Approved on 18 December 2026.
-  - [x] Build four linked and six optional [projector lessons](architecture.md#projector-lessons) with German narration, independent practice and existing replay actions.
+  - [x] Build four linked and six optional [projector lessons](architecture.md#projector-lessons) with German narration, independent practice and lesson replay.
   - [x] Review the [navigation design](superpowers/specs/2026-12-18-bunker-navigation-design.md) for the title, bunker, station and pause menu. Approved on 18 December 2026.
-  - [ ] Review the [ten-task navigation plan](superpowers/plans/2026-12-18-bunker-navigation.md) before implementation.
-  - [ ] Implement the four-object bunker and dedicated pause menu, then verify the [navigation acceptance checks](superpowers/specs/2026-12-18-bunker-navigation-design.md#acceptance-checks).
+  - [x] Review the [ten-task navigation plan](superpowers/plans/2026-12-18-bunker-navigation.md). Approved on 18 December 2026.
+  - [x] Implement the four-object bunker and dedicated pause menu. Verify automated [navigation checks](superpowers/specs/2026-12-18-bunker-navigation-design.md#acceptance-checks).
+  - [ ] Observe a new player entering the station, using Pause and returning to the room. Record any confusion about queued orders.
   - [ ] Check the quick start with a first-time player, use the [new sketch](concepts/tutorial-transfer.svg) and [review the voice mix](tutorial-review.md#german-listening-check).
 - [ ] **4.2** Add a second short scenario to test a consequence from the pilot. Carry forward one letter, a veteran group and a research unlock. Reset the mission budget.
 - [ ] **4.3** Implement Course of the War. Keep the historical chapter order intact. Mark the first alternate divergence and explain the changed follow-up on the map.
@@ -302,6 +303,7 @@ Use the [unit archive guide](unit-archive.md) for a future roster review. Additi
 | 2026-12-18 | 4.1 Tutorial delivery | GitHub skipped Pages after [one browser job timed out](https://github.com/vip32/feldgrau/actions/runs/50325764125). Updated the [workflow](../.github/workflows/checks.yml) to six browser jobs with 25 minutes each. Compared their Playwright test lists with the full suite locally. Each job lists 24 tests and all 144 appear exactly once. Check the [published projector](tutorial-review.md#try-it) after deployment. |
 | 2026-12-18 | 4.1 Navigation design | Compared three bunker layouts and two restart placements. Recorded the owner's choices in [decision 71](decisions.md#agreed-direction) and the [navigation proposal](superpowers/specs/2026-12-18-bunker-navigation-design.md). The game and checkpoint format are unchanged. Design approval remains open. |
 | 2026-12-18 | 4.1 Navigation planning | The owner approved the design. Checked the [implementation plan](superpowers/plans/2026-12-18-bunker-navigation.md) against entry routes, protected calls, recovery, browser tests and benchmark drivers. All 410 existing unit tests passed. The six browser job lists contained all 144 current tests exactly once. Browser execution and menu implementation remain open. |
+| 2026-12-18 | 4.1 Navigation implementation | Connected the [four-object room](prototype/navigation-room.jpg), one-action Continue, optional chapter replay, projector and [Pause](prototype/navigation-pause.jpg). Retained one live session and the existing checkpoint format. A paired Soldier run at seed 1942 with training off matched all 12 checkpoint strings and discovery order, with 100 station points at departure. A separate review caught a double-click on Load, repeated radio cancellation, transient storage failure and shortcut focus issues. Added regression checks. |
 
 ## How to update this plan
 

@@ -6,9 +6,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 import { practice, pick } from './tutorialDriver'
-import { advance } from './stationDriver'
+import { navigation } from '../../src/content/navigation'
+import { advance, deployFresh, yardState } from './stationDriver'
 
-test('the development recorder receives game orders only', async ({page}) => {
+test.use({ reducedMotion: 'reduce' })
+
+test('only active confirmed recovery ends a recording, navigation and failed loads are silent', async ({page}) => {
   const cacheDir = await mkdtemp(join(tmpdir(), 'feldgrau-test-'))
   // Omit the file writer even if the HMR protocol ever changes. The browser still runs the real development entry.
   const server = await createServer({
@@ -23,7 +26,7 @@ test('the development recorder receives game orders only', async ({page}) => {
           const message = JSON.parse(data)
           if (message.event === 'feldgrau:playtest') {
             const samples = JSON.parse(sessionStorage.getItem('samples') ?? '[]')
-            samples.push([message.data.id, message.data.state.tick, message.data.commands.length])
+            samples.push([message.data.id, message.data.state.tick, message.data.commands.length, message.data.outcome])
             sessionStorage.setItem('samples', JSON.stringify(samples))
             return
           }
@@ -31,11 +34,22 @@ test('the development recorder receives game orders only', async ({page}) => {
         send.call(this, data)
       }
     })
-    const samples = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('samples') ?? '[]') as [string,number,number][])
+    const samples = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('samples') ?? '[]') as [string,number,number,string][])
     await page.goto(server.resolvedUrls!.local[0] + '#yard')
-    await page.locator('[data-entry="direct"]').click()
-    await page.locator('#deployment [data-deploy]').click()
+    await deployFresh(page)
     await advance(page, 0)
+    const key = (name:string) => page.keyboard.press(name)
+    const click = (selector:string) => page.locator(selector).click()
+    const accept = '#confirmation [data-accept]'
+    const restart = async () => {
+      await key('Escape')
+      await click('#pause [data-pause="restart"]')
+      await click('#deployment [data-deploy]')
+      await click(accept)
+      await expect(page.locator('#yard')).toBeFocused()
+    }
+    await restart()
+    expect(await samples()).toEqual([])
     await page.keyboard.press('v')
     await page.keyboard.press('l')
     await page.locator('[data-issue="delivery"]').click()
@@ -48,8 +62,53 @@ test('the development recorder receives game orders only', async ({page}) => {
     await pick(page, 'build','right','confirm')
     await page.keyboard.press('Escape')
     await page.keyboard.press('Escape')
-    await page.locator('#bunker .room [data-room="yard"]').click()
+    await page.locator('[data-object="table"]').click()
     expect(await samples()).toEqual(before)
+
+    await key('v')
+    await advance(page, 61_000)
+    await expect(page.locator('#overlay')).toHaveAttribute('data-cleared','1')
+    await key('v')
+    const queued = await yardState(page)
+    const active = await samples()
+    await key('Escape')
+    const load = '#pause [data-pause="load"]'
+    await click(load)
+    await key('Escape')
+    await expect(page.locator(load)).toBeFocused()
+    expect(await samples()).toEqual(active)
+    // Reject exactly one in-memory restore after startup. Replacing localStorage would not exercise this branch.
+    await page.evaluate(async path => {
+      const {Session} = await import(path)
+      const retry = Session.prototype.retry
+      Session.prototype.retry = function () {
+        Session.prototype.retry = retry
+        return false
+      }
+    }, '/src/simulation/session.ts')
+    await click(load)
+    await click(accept)
+    await expect(page.locator('#pause [role="alert"]')).toHaveText(navigation.failed)
+    expect(await yardState(page)).toEqual(queued)
+    expect(await samples()).toEqual(active)
+    await click(load)
+    await click(accept)
+    await expect.poll(async () => (await samples()).slice(active.length).map(row => row[3])).toEqual(['retried'])
+    await key('v')
+    await key('v')
+    const resumed = await samples()
+    await restart()
+    await expect.poll(async () => (await samples()).slice(resumed.length).map(row => row[3])).toEqual(['restarted'])
+    await key('v')
+    await advance(page, 150_000)
+    await expect(page.locator('#outcome')).toHaveAttribute('data-status', 'stationLost')
+    const finished = await samples()
+    await click('#order [data-action="menu"]')
+    await click('#pause [data-pause="restart"]')
+    await click('#deployment [data-deploy]')
+    await click(accept)
+    await expect(page.locator('#yard')).toBeFocused()
+    expect(await samples()).toEqual(finished)
   } finally {
     await server.close()
     await rm(cacheDir, { recursive:true, force:true })

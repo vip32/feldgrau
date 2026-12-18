@@ -2,11 +2,8 @@
 
 export const openingText = {
   title: 'FELDGRAU 1939–1945 · Zwei Stukas über dem einfahrenden Zug',
-  watch: 'Vorspann starten',
+  bunker: 'Zum Kommandobunker',
   skip: 'Überspringen',
-  dossier: 'Kapitelakte',
-  direct: 'Einzeleinsatz',
-  campaign: 'Kampagne',
   continue: 'Fortsetzen',
   titleScreen: 'Titelbild',
   sound: 'Ton',

@@ -33,7 +33,7 @@ export function missionOptions(briefing: HTMLElement, session: Session, refresh:
     <button type="button" id="shuffle">${text.shuffle}</button>
     <button id="apply-setup">${text.apply}</button>
     </form><p></p><small></small>`
-  briefing.querySelector('header')!.after(block)
+  briefing.querySelector('.ledger')!.after(block)
   const form = block.querySelector('form')!
   const seed = block.querySelector('input')!
   const level = block.querySelector('select')!

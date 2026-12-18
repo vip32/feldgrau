@@ -9,6 +9,18 @@ import { clock } from '../../src/ui/mission'
 const toggle = '[data-play="toggle"]'
 const slot = 'feldgrau.stalingrad.checkpoint'
 
+/** From a loaded fresh title, accept the map's selected difficulty and skip the arrival if it plays. */
+export async function deployFresh(page: Page): Promise<void> {
+  await page.locator('[data-entry="bunker"]').click()
+  await page.locator('[data-object="table"]').click()
+  await page.locator('#deployment [data-deploy]').click()
+  const skip = page.locator('#opening[data-stage="film"] [data-entry="skip"]')
+  await skip.or(page.locator('#yard:focus')).waitFor()
+  if (await skip.isVisible()) await skip.click()
+  await expect(page.locator('#overlay')).toHaveAttribute('data-mode', 'ready')
+  await expect(page.locator('#yard')).toBeFocused()
+}
+
 /** Start a 3× session with two upgraded posts and, by default, a booked delivery. */
 export function prepared(book = true): Session {
   const session = new Session()
@@ -47,13 +59,15 @@ export async function advance(page: Page, ms: number): Promise<void> {
   }, ms)
 }
 
-/** Snapshot the checkpoint, live mode, selected outline, camera and order indicators around a visit. */
+/** Snapshot the checkpoint, HUD, selected outline, camera and order indicators around a visit. */
 export async function yardState(page: Page) {
   // Let a queued purchase and a changed selection reach the HUD before sampling.
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   return page.evaluate(key => ({
     checkpoint: localStorage.getItem(key),
     mode: document.querySelector<HTMLElement>('#overlay')!.dataset.mode,
+    compact: document.querySelector('#overlay')!.hasAttribute('data-minimal'),
+    map: document.querySelector<HTMLElement>('#overlay')!.dataset.navigation,
     compass: document.querySelector('#needle')!.getAttribute('transform'),
     outline: [...document.querySelector<SVGPolygonElement>('#selected')!.points].map(({ x, y }) => [x, y]),
     fields: ['#elapsed', '.speed', '#object', '#money', '[data-play="undo"]', '[data-action="zoomReset"]']
@@ -64,30 +78,45 @@ export async function yardState(page: Page) {
 async function visit(page: Page) {
   const key = (name: string) => page.keyboard.press(name)
   const click = (selector: string) => page.locator(selector).click()
-  async function inspect() {
-    await click('#archive [data-file="stuka"]')
-    await expect(page.locator('#archive[data-view="desk"] .stage[data-subject="stuka"][data-state="ready"]')).toBeVisible()
-    await key('Escape')
-    await expect(page.locator('#archive')).toBeHidden()
-  }
-
   await key('2')
   await expect(page.locator('#object')).toHaveText(de.buildings.store)
   const before = await yardState(page)
+  await key('Escape')
+  const plan = page.locator('#pause [data-pause="plan"]')
+  await plan.click()
+  const threats = page.locator('#briefing [data-section="threats"] summary')
+  await threats.click()
+  const truck = page.locator('#briefing [data-archive="truck"]')
+  await truck.click()
+  if (before.mode === 'ready') await expect(page.locator('#archive [data-file="truck"][data-locked]')).toBeFocused()
+  else await expect(page.locator('#archive .stage[data-subject="truck"][data-state="ready"]')).toBeVisible()
+  await key('Escape')
+  await expect(truck).toBeFocused()
+  await threats.click()
+  await key('Escape')
+  await expect(plan).toBeFocused()
+  await key('Escape')
+  await expect(page.locator('#yard')).toBeFocused()
+  expect(await yardState(page)).toEqual(before)
+
   await key('F2')
   await expect(page.locator('#bunker .room')).toBeVisible()
   await key('9')
-  await inspect()
+  await click('#archive [data-file="stuka"]')
+  await expect(page.locator('#archive .stage[data-subject="stuka"][data-state="ready"]')).toBeVisible()
+  await key('Escape')
+  await expect(page.locator('[data-object="archive"]')).toBeFocused()
   await key('4')
-  await click('#dossier [data-archive]')
-  await inspect()
+  await click('#dossier [data-tab="situation"]')
+  await click('#dossier [data-tab="mail"]')
   await key('Escape')
-  await click('#bunker .room [data-room="yard"]')
+  await expect(page.locator('[data-object="cabinet"]')).toBeFocused()
+  await key('8')
+  await expect(page.locator('#tutorial [data-quick]')).toBeFocused()
+  await key('Escape')
+  await expect(page.locator('[data-object="projector"]')).toBeFocused()
+  await key('F2')
   await expect(page.locator('#yard')).toBeFocused()
-  await key('b')
-  await click('#briefing [data-archive=""]')
-  await inspect()
-  await key('Escape')
   expect(await yardState(page)).toEqual(before)
 }
 
@@ -96,8 +125,7 @@ export async function journey(browser: Browser, visits: boolean) {
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 800, height: 450 } })
   try {
     await page.goto('./#yard')
-    await page.locator('[data-entry="direct"]').click()
-    await page.locator('#deployment [data-deploy]').click()
+    await deployFresh(page)
     await expect(page.locator('#overlay[data-mode="ready"][data-difficulty="soldier"][data-seed="1942"]')).toBeVisible()
     await advance(page, 0)
     const saves: string[] = []
@@ -124,7 +152,7 @@ export async function journey(browser: Browser, visits: boolean) {
       await expect(page.locator('#order')).toBeHidden()
     }
 
-    // Sample each wave and story checkpoint with and without archive visits.
+    // Sample each wave and story checkpoint with and without plan and bunker visits.
     if (visits) await visit(page)
     for (const id of ['store', 'depot']) {
       await issue('occupy', id)

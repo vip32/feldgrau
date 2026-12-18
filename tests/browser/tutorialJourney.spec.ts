@@ -1,8 +1,10 @@
 /** @file Compare suspended games, protected saves and replay choices before and after instruction. */
 
 import { expect, test, type Page } from '@playwright/test'
+import { bunkerText } from '../../src/content/bunker'
+import { story } from '../../src/content/story'
 import { de } from '../../src/content/de'
-import { advance, prepared, restore, yardState } from './stationDriver'
+import { advance, deployFresh, prepared, restore, yardState } from './stationDriver'
 import { openIndex, practice, pick } from './tutorialDriver'
 
 test.use({ reducedMotion: 'reduce', viewport: { width: 800, height: 450 } })
@@ -13,6 +15,8 @@ async function records(page: Page) {
 }
 
 async function visit(page: Page) {
+  // Native confirmation finishes closing before the room owns the next shortcut.
+  await expect(page.locator('[data-object="table"]')).toBeFocused()
   const before = await records(page)
   await page.keyboard.press('8')
   await page.locator('#tutorial [data-quick]').click()
@@ -39,8 +43,8 @@ test('a practice purchase never joins the real queue', async ({page}) => {
   await page.locator('[data-issue="delivery"]').click()
   const before = await yardState(page)
   await page.keyboard.press('Escape')
-  await page.locator('#briefing [data-action="bunker"]').click()
-  await page.locator('#order [data-action="confirmLeave"]').click()
+  await page.locator('#pause [data-pause="bunker"]').click()
+  await page.locator('#confirmation [data-accept]').click()
   await visit(page)
   expect(await yardState(page)).toEqual(before)
   const undo = page.locator('[data-play="undo"]')
@@ -51,8 +55,7 @@ test('a practice purchase never joins the real queue', async ({page}) => {
 
 async function liveVisit(page: Page, withLesson: boolean) {
   await page.goto('./#yard')
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   await advance(page, 0)
   await page.keyboard.press('v')
   await advance(page, 4000)
@@ -62,7 +65,7 @@ async function liveVisit(page: Page, withLesson: boolean) {
   if (withLesson) await visit(page)
   else {
     await advance(page, 180_000)
-    await page.locator('#bunker .room [data-room="yard"]').click()
+    await page.locator('#bunker .room [data-object="table"]').click()
   }
   expect(await yardState(page)).toEqual(before)
   await expect(page.locator('[data-play="toggle"]')).toHaveText(de.mode.playing)
@@ -80,24 +83,22 @@ test('a visit with a lesson and an ordinary bunker visit return to the same live
   }
 })
 
-test('projector title preserves a save and only confirmed restart clears it', async ({page}) => {
+test('the quick-start exit returns to the projector without exposing recovery commands', async ({page}) => {
   const session = prepared(false)
   session.advance(20_000)
   await restore(page, session)
   const saved = await records(page)
   await page.keyboard.press('F2')
   await page.keyboard.press('8')
-  await page.locator('#tutorial [data-room="title"]').click()
+  const host = page.locator('#tutorial')
+  await expect(host.locator('[data-room]')).toHaveCount(0)
+  await host.locator('[data-quick]').click()
+  for (let i=0; i<4; i++) await host.locator('[data-skip-lesson]').click()
+  await host.locator('[data-exit]').click()
+  await expect(page.locator('[data-object="projector"]')).toBeFocused()
+  await page.locator('[data-room="title"]').click()
   await expect(page.locator('[data-entry="continue"]')).toBeFocused()
   expect(await records(page)).toEqual(saved)
-  await page.locator('[data-entry="bunker"]').click()
-  await page.keyboard.press('8')
-  await page.locator('#tutorial [data-room="restart"]').click()
-  await expect(page.locator('#order')).toContainText(de.resetWarning)
-  expect(await records(page)).toEqual(saved)
-  await page.locator('#order [data-play="reset"]').click()
-  await expect(page.locator('#deployment')).toBeVisible()
-  expect((await records(page))[0]).toBeNull()
 })
 
 test('a pending decision protects the saved game at the projector', async ({page}) => {
@@ -108,7 +109,14 @@ test('a pending decision protects the saved game at the projector', async ({page
   await openIndex(page)
   await expect(page.locator('[data-quick]')).toBeDisabled()
   await expect(page.locator('[data-lesson]:enabled')).toHaveCount(0)
-  await expect(page.locator('#tutorial [data-room="retry"]')).toBeVisible()
+  await expect(page.locator('#tutorial [data-room]')).toHaveCount(0)
+  await expect(page.locator('#tutorial')).toContainText(bunkerText.waiting)
+  const course = page.locator('#bunker dialog[data-course]')
+  await expect(course).toHaveAccessibleDescription(bunkerText.waiting)
+  await expect(course.locator('form button')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('[data-object="projector"]')).toBeFocused()
+  await expect(page.locator('[data-object="projector"]')).toHaveAccessibleDescription(bunkerText.waiting)
   expect((await records(page))[0]).toBe(session.saved)
 })
 
@@ -117,16 +125,15 @@ test('the course works even with no storage or save slot', async ({page}) => {
     get: () => { throw new DOMException('Unavailable') },
   }))
   await openIndex(page)
-  await expect(page.locator('#tutorial [data-room="retry"]')).toHaveCount(0)
+  await expect(page.locator('#tutorial [data-room]')).toHaveCount(0)
   await practice(page, 'objective')
   await pick(page,'objective','upper')
   await expect(page.locator('#tutorial')).toHaveAttribute('data-result','success')
 })
 
-test('a finished run returns to replay choices after lesson four', async ({page}) => {
+test('a finished run returns to the index after lesson four and the table opens its report', async ({page}) => {
   await page.goto('./#yard')
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   await advance(page, 0)
   await page.keyboard.press('v')
   await advance(page, 150_000)
@@ -137,11 +144,17 @@ test('a finished run returns to replay choices after lesson four', async ({page}
   await page.locator('[data-quick]').click()
   for (let i=0; i<4; i++) await page.locator('[data-skip-lesson]').click()
   await expect(page.locator('[data-enter-mission]')).toHaveCount(0)
-  await page.locator('#tutorial [data-room="restart"]').click()
-  await expect(page.locator('#order')).toContainText(de.resetWarning)
+  await expect(page.locator('#tutorial')).toHaveAttribute('data-view','index')
+  await expect(page.locator('[data-quick]')).toBeFocused()
   await page.keyboard.press('Escape')
   expect(await records(page)).toEqual(before)
-  await page.keyboard.press('8')
-  await page.locator('#tutorial [data-room="retry"]').click()
-  await expect(page.locator('[data-play="toggle"]')).toHaveText(de.mode.paused)
+  await page.keyboard.press('4')
+  await page.locator('#dossier [data-tab="mail"]').click()
+  await expect(page.locator('#dossier .field-post')).toContainText(story.lostLetter)
+  await page.keyboard.press('Escape')
+  const table = page.locator('[data-object="table"]')
+  await expect(table).toContainText(bunkerText.report)
+  await table.click()
+  await expect(page.locator('#outcome[data-status="stationLost"]')).toBeVisible()
+  expect(await records(page)).toEqual(before)
 })

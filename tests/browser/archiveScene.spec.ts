@@ -1,14 +1,15 @@
-/** @file Exercise the lazy turntable on the production WebGL canvas and its three return paths. */
+/** @file Exercise the lazy turntable on the production WebGL canvas and both return paths. */
 
 import { expect, test, type Page } from '@playwright/test'
 import { fileFor, archiveIds, archiveNotes, archiveRoles, type ArchiveId } from '../../src/content/archive'
 import { de } from '../../src/content/de'
+import { deployFresh } from './stationDriver'
 
 const stage = '#archive .stage'
 const chunk = /\/archiveScene-[\w-]+\.js/
 test.use({ reducedMotion: 'reduce' })
 
-async function visit(page: Page, destination = 'bunker') {
+async function visit(page: Page, destination: 'bunker' | 'yard' = 'bunker') {
   await page.addInitScript(discovered => {
     localStorage.setItem('feldgrau.stalingrad.units', JSON.stringify({ version: 1, discovered, read: [], viewed: [] }))
     const contexts = new Set<WebGLRenderingContext | WebGL2RenderingContext>()
@@ -23,9 +24,9 @@ async function visit(page: Page, destination = 'bunker') {
     })
   }, archiveIds)
   await page.goto('./#yard')
-  await page.locator('[data-entry="' + destination + '"]').click()
-  if (destination === 'direct') await page.locator('#deployment [data-deploy]').click()
-  if (destination === 'bunker') await expect(page.locator('#bunker .room')).toBeVisible()
+  if (destination === 'yard') return deployFresh(page)
+  await page.locator('[data-entry="bunker"]').click()
+  await expect(page.locator('#bunker .room')).toBeVisible()
 }
 
 async function inspect(page: Page, id: ArchiveId) {
@@ -88,10 +89,9 @@ test('the stand borrows one WebGL context only after opening a file and turns ea
   await expect(page.locator('[data-object="archive"]')).toBeFocused()
 })
 
-test('drag, scroll, buttons and Home work above the cabinet across size changes', async ({ page }) => {
+test('drag, scroll, buttons and Home work above the stand across size changes', async ({ page }) => {
   await visit(page)
-  await page.keyboard.press('4')
-  const link = page.locator('#dossier [data-archive]')
+  const link = page.locator('[data-object="archive"]')
   await link.click()
   await inspect(page, 'stuka')
   const model = page.locator(stage)
@@ -129,7 +129,7 @@ test('drag, scroll, buttons and Home work above the cabinet across size changes'
 })
 
 test('the briefing returns a paused yard with identical framing and canvas attributes', async ({ page }) => {
-  await visit(page, 'direct')
+  await visit(page, 'yard')
   await page.keyboard.press('v')
   await page.keyboard.press('v')
   await expect(page.locator('#overlay')).toHaveAttribute('data-mode', 'paused')
@@ -140,6 +140,7 @@ test('the briefing returns a paused yard with identical framing and canvas attri
   const original = await canvas.evaluate(node => node.outerHTML)
   const before = await image(page)
   await page.keyboard.press('b')
+  await page.locator('#briefing [data-section="threats"] summary').click()
   const link = page.locator('#briefing [data-archive="truck"]')
   await link.click()
   await expect(page.locator(stage)).toHaveAttribute('data-state', 'ready')
@@ -218,10 +219,11 @@ test('context restoration repaints a still model without losing its pose', async
 })
 
 test('a failed archive shader can be compiled again without losing the yard', async ({ page }) => {
-  await visit(page, 'direct')
+  await visit(page, 'yard')
   await expect(page.locator('#selected')).toBeInViewport()
   const yard = await image(page)
   await page.keyboard.press('b')
+  await page.locator('#briefing [data-section="threats"] summary').click()
   await page.locator('#yard').evaluate(node => {
     // Let the browser compile one invalid fragment, keeping the real Babylon cache and error path.
     const gl = (node as HTMLCanvasElement).getContext('webgl2')!

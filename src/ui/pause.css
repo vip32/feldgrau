@@ -1,0 +1,34 @@
+/* A compact interruption leaves the station visible around the document. */
+#pause, #confirmation {
+  max-height: 95dvh; width: min(94vw, 390px); padding: clamp(10px, 2.4vh, 23px);
+  background: linear-gradient(130deg,#282e2d,#161b1dfc 78%); box-shadow: 0 16px 40px #0009;
+}
+#pause::backdrop { background: #070e1466 }
+#pause header { margin-bottom: 10px; padding-bottom: 8px }
+#pause h2, #confirmation h2 { font-size: clamp(20px,3.8vh,29px); text-transform: uppercase; letter-spacing: .05em }
+#pause :is(time, kbd, small) { font: 500 13px var(--mono); color: var(--gold) }
+#pause header time { font-size: 19px }
+#pause small { font-size: 12px }
+#pause button {
+  display: flex; padding: 0 12px; align-items: center; justify-content: flex-start; gap: 12px;
+  height: clamp(33px,6.6vh,52px); width: 100%; text-transform: uppercase; letter-spacing: .035em;
+}
+#pause button :is(time, kbd) { display: block; margin-left: auto }
+#pause button svg { width: 19px; height: 19px; color: var(--gold) }
+#pause button:disabled { opacity: .56 }
+#pause button[data-pause="resume"] { background: #f9cc8317; border: 1px solid var(--gold) }
+#pause button[data-pause="load"], #pause button[data-pause="bunker"] { margin-top: 6px; border-top: 1px solid var(--hairline) }
+#pause button[data-pause="restart"] { color: #ffb39e }
+#load-reason { display: block; padding-left: 43px }
+#pause :is(#load-reason, p):empty { display: none }
+#confirmation { width: min(94vw, 455px) }
+#confirmation form { display: flex; justify-content: end; gap: 12px; margin-top: 20px }
+#confirmation button { border: 1px solid var(--edge); padding: 0 14px; text-transform: uppercase }
+#confirmation [data-accept] { background: #842c23 }
+#settings [data-action="flight"] b, #settings [data-action="photo"] b,
+#overlay:is([data-lobby], [data-radio="pending"], [data-status="departed"], [data-status="stationLost"]) #settings :is([data-action="flight"], [data-action="photo"]) { display: none }
+@media (max-height: 450px) {
+  #pause header { margin-bottom: 4px; padding-bottom: 4px }
+  #pause button { font-size: 14px; height: 31px }
+  #pause button[data-pause="load"], #pause button[data-pause="bunker"] { margin-top: 3px }
+}

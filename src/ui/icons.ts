@@ -1,6 +1,7 @@
 /** @file Defines control and building icons on a shared 24-unit SVG grid. */
 
 const paths = {
+  menu: 'M3 5H21M3 12H21M3 19H21',
   map: 'M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22',
   routes: 'M6 17A2 2 0 1 0 6 21A2 2 0 1 0 6 17M8 19H17A3.5 3.5 0 0 0 17 12H7A3.5 3.5 0 0 1 7 5H19M16 2L19 5L16 8',
   mail: 'M2 5H22V19H2ZM2 5L12 13L22 5M2 19L9 11M22 19L15 11',

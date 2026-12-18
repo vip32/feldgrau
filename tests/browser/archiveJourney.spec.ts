@@ -12,9 +12,10 @@ test('repeated inspections preserve the complete station run', async ({ browser 
   const ordinary = await journey(browser, false)
   const visited = await journey(browser, true)
   // Nine wave clears, the radio call and its reply, then the passenger default.
-  expect(new Set(ordinary.saves).size).toBe(12)
   expect(JSON.parse(ordinary.saves[0])).toMatchObject({ difficulty: 'soldier', seed: 1942, training: false })
   expect(visited).toEqual(ordinary)
+  expect(new Set(visited.saves).size).toBe(12)
+  expect(visited).toMatchObject({ result: 'departed', station: 100 })
   expect(visited.discovery).toHaveLength(12)
   expect(new Set(visited.discovery)).toEqual(new Set(archiveIds))
 })
@@ -84,7 +85,7 @@ test('twenty archive visits release the scene, audio and listeners while preserv
     await observer.stop()
   }
 
-  await page.locator('#bunker .room [data-room="yard"]').click()
+  await page.keyboard.press('F2')
   await expect(page.locator('#yard')).toBeFocused()
   expect(await yardState(page)).toEqual(before)
 })

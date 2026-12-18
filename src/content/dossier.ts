@@ -1,6 +1,11 @@
 /** @file German chapter text separating historical context from the fictional freight yard. */
 
 export const dossierText = {
+  title: 'Feldakten',
+  situation: 'Lagebericht',
+  replay: 'Ankunft noch einmal ansehen',
+  campaign: 'Lagekarte',
+  location: 'Stalingrad auf der Karte Europas',
   chapter: 'Kapitel VI',
   date: 'Dezember 1942',
   history: 'Historischer Hintergrund',
@@ -15,6 +20,4 @@ export const dossierText = {
   firstWave: 'Erste Welle',
   prepare: 'Wähle ein Gebäude (+) oder einen Außenposten (A–D) und bestätige den Preis.',
   start: 'Mit V startest du den Einsatz.',
-  enter: 'Zum Bahnhof',
-  back: 'Zum Titelbild',
 } as const

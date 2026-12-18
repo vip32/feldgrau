@@ -10,7 +10,6 @@ import {
   type ArchiveFile, type ArchiveId,
 } from '../content/archive'
 import { films, filmText } from '../content/archiveFilms'
-import { bunkerText } from '../content/bunker'
 import { de } from '../content/de'
 import { dossierText } from '../content/dossier'
 import { refinement } from '../content/refinement'
@@ -658,30 +657,6 @@ export function archive(collection: Collection, session: Session, suspend: (acti
     revealSelection()
     if (!collection.viewed.includes(id) && !yard.preferences().reducedMotion && !document.hidden) film.start(table.subject)
     else back.focus({ preventScroll: true })
-  }
-
-  // The dossier rebuilds its buttons each time. Keep both callers' shortcuts
-  // focusable and explain the radio lock in their persistent footers.
-  for (const caller of document.querySelectorAll<HTMLDialogElement>('#dossier, #briefing')) {
-    caller.addEventListener('beforetoggle', event => {
-      if (event.newState !== 'open') return
-      const links = caller.querySelectorAll<HTMLButtonElement>('[data-archive]')
-      if (!links.length) return
-      const pending = session.run.radio === 'pending'
-      caller.querySelector('.archive-wait')?.remove()
-      if (pending) {
-        const notice = document.createElement('small')
-        notice.className = 'archive-wait'
-        notice.id = caller.id + '-archive-wait'
-        notice.textContent = bunkerText.waiting
-        caller.querySelector('footer')!.prepend(notice)
-      }
-      for (const link of links) {
-        link.ariaDisabled = pending ? 'true' : null
-        if (pending) link.setAttribute('aria-describedby', caller.id + '-archive-wait')
-        else link.removeAttribute('aria-describedby')
-      }
-    })
   }
 
   const open: OpenArchive = (caller, id) => {

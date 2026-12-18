@@ -67,7 +67,7 @@ export function alerts(overlay: HTMLElement) {
       const detail = freight ? `<span>${de.wave} ${run.bonusWave} · ${text.bonusGoal} · +${rules.bonusReward} ${de.currency}</span>` : !run.spawned && !run.posts.length ? '<span class="setup-hint">' + text.setup + '</span>' : ''
       forecast.innerHTML = `<small>${title} · ${de.wave} ${next}<kbd>B</kbd></small>
         <div class="composition">${composition(next)}</div>${detail}`
-      forecast.title = (!run.spawned ? text.setup : de.wavePlan) + ' · ' + de.briefing + ' (B)'
+      forecast.title = de.briefing + ' (B) · ' + de.wavePlan + ' · ' + de.wave + ' ' + next
     }
   }
 }

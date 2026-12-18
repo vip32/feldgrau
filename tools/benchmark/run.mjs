@@ -1,5 +1,6 @@
 /** @file Runs the production camera, wave and archive benchmarks on a hardware-backed Chromium browser. */
 
+import { deployFresh } from './entry.mjs'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
@@ -135,8 +136,7 @@ async function camera(page, metadata) {
     return path ? route.fulfill({ path }) : route.abort()
   })
   await page.goto(origin)
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   await page.locator('#selected').waitFor({ state: 'visible' })
   const graphics = await configure(page)
   await page.evaluate(replay, 'lap')

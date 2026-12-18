@@ -8,6 +8,7 @@ import { endurance } from '../simulation/combat'
 import { story as text } from '../content/story'
 import { aftermath, apReminder, workshopState } from './story'
 import { lines } from '../content/voice'
+import { navigation } from '../content/navigation'
 import { de } from '../content/de'
 import { stationPin } from './station'
 import { grid, groupPosition, positions, routes } from '../content/field'
@@ -15,7 +16,7 @@ import { mission } from '../content/mission'
 import { ruins, sites, tracks } from '../content/yard'
 import { coverage } from './coverage'
 import { balance, nextWave, radius, rules, ticksPerSecond, workshopOpen, type Order, type Post, type Run } from '../simulation/run'
-import { clock, money, points, recovery, schedule, type Sheet } from './mission'
+import { clock, money, points, schedule, type Sheet } from './mission'
 import { icon } from './icons'
 import { composition } from './forecast'
 
@@ -198,17 +199,6 @@ export function earlySheet(run: Run) {
     <footer>${cancel}<button class="go" data-play="jump">${de.early}</button></footer>`
 }
 
-/** Explain what stays in memory when the player pauses the mission at the bunker. */
-export function leaveSheet() {
-  return `<p class="warning">${de.leaveWarning}</p>
-    <footer>${cancel}<button class="go" data-action="confirmLeave">${icon('left')}${de.toBunker}</button></footer>`
-}
-
-/** Ask before replacing a run and discarding its checkpoint. */
-export function restartSheet() {
-  return `<p>${de.resetWarning}</p><footer>${cancel}<button class="go" data-play="reset">${de.restart}</button></footer>`
-}
-
 /** Summarize the frozen terminal state and offer the available recovery actions. */
 export function report(run: Run) {
   const won = run.status === 'departed'
@@ -222,5 +212,8 @@ export function report(run: Run) {
       <strong>${de[run.status]}</strong><p>${won ? de.departedReason : de.stationLostReason}</p>
     <p class="transcript">${won ? lines.departed.text : lines.lost.text}</p>
     </div><dl>${rows.map(([key,value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl>
-    </div>${aftermath(run)}</div>${historyPanel(run, siteName)}<footer class="recover"><button data-action="bunker">${de.bunker}</button>${recovery}</footer>`
+    </div>${aftermath(run)}</div>${historyPanel(run, siteName)}<footer>
+      <button data-action="bunker">${de.bunker}</button>
+      <button data-action="menu" aria-haspopup="dialog" aria-controls="pause">${icon('menu')}${navigation.menu}</button>
+    </footer>`
 }

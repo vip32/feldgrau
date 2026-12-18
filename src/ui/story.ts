@@ -3,6 +3,7 @@
 import { bonusText } from './refinement'
 import { bunkerText } from '../content/bunker'
 import { lines } from '../content/voice'
+import { navigation } from '../content/navigation'
 import { de } from '../content/de'
 import { mission } from '../content/mission'
 import { story as text } from '../content/story'
@@ -86,7 +87,8 @@ export function radioSheet(run: Run) {
       <button data-reply="hold" ${enough ? '' : 'disabled'}><strong>${text.hold} · ${clock(remaining + story.delaySeconds)} · ${points(rules.holdPoints)}</strong><small>${text.opens}</small></button>
     </div>
     ${enough ? '' : `<p class="missing">${text.noPoint}</p>`}
-    <footer><span>${text.train} · ${clock(remaining)}</span><button data-play="skip">${text.skipFlight} · G</button></footer>`
+    <footer><span>${text.train} · ${clock(remaining)}</span><button data-play="skip">${text.skipFlight} · G</button>
+      <button data-action="menu" aria-keyshortcuts="Escape" aria-haspopup="dialog" aria-controls="pause">${navigation.menu} · Esc</button></footer>`
 }
 
 /** Show both exclusive carriage outcomes and require explicit confirmation of the selected one. */

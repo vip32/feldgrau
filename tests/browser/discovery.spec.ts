@@ -4,13 +4,13 @@ import { expect, test, type Page } from '@playwright/test'
 import { archiveRoles } from '../../src/content/archive'
 import { ticksPerSecond } from '../../src/simulation/run'
 import { Session } from '../../src/simulation/session'
+import { deployFresh } from './stationDriver'
 
 const slot = 'feldgrau.stalingrad.checkpoint'
 const collection = 'feldgrau.stalingrad.units'
 const notice = '[data-discovery]'
-const direct = '[data-entry="direct"]'
 const room = '[data-entry="bunker"]'
-const enter = '#bunker .room [data-room="yard"]'
+const enter = '#bunker [data-object="table"]'
 
 test.use({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
 
@@ -20,8 +20,14 @@ function ids(page: Page) {
 
 async function start(page: Page) {
   await page.goto('./#yard')
-  await page.locator(direct).click()
+  await deployFresh(page)
+}
+
+async function restart(page: Page) {
+  await page.keyboard.press('Escape')
+  await page.locator('#pause [data-pause="restart"]').click()
   await page.locator('#deployment [data-deploy]').click()
+  await page.locator('#confirmation [data-accept]').click()
   await expect(page.locator('#yard')).toBeFocused()
 }
 
@@ -53,7 +59,7 @@ async function advance(page: Page, ms: number) {
   }, ms)
 }
 
-test('direct entry awards the pair once and leaves the yard and subtitles usable', async ({ page }) => {
+test('deployment awards the pair once and leaves the yard and subtitles usable', async ({ page }) => {
   await start(page)
   expect(await ids(page)).toEqual(['stuka'])
   const card = page.locator(notice)
@@ -79,21 +85,25 @@ test('direct entry awards the pair once and leaves the yard and subtitles usable
   await expect(card).toHaveCount(0)
 })
 
-test('bunker visits and a replayed title film cannot award the pair', async ({ page }) => {
+test('bunker visits and a film replay from field files cannot award the pair', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('./#yard')
   await page.locator(room).click()
   expect(await ids(page)).toEqual([])
-  await page.locator('[data-room="title"]').click()
-  await page.locator('[data-entry="watch"]').click()
+  await page.keyboard.press('4')
+  const replay = page.locator('#dossier [data-replay]')
+  await replay.click()
   await expect(page.locator('#opening')).toHaveAttribute('data-stage', 'film')
   await page.keyboard.press('Escape')
-  await expect(page.locator('#dossier')).toBeVisible()
+  await expect(replay).toBeFocused()
   await page.keyboard.press('Escape')
-  await page.locator(room).click()
   expect(await ids(page)).toEqual([])
   await page.locator(enter).click()
   await page.locator('#deployment [data-deploy]').click()
+  await expect(page.locator('#opening')).toHaveAttribute('data-stage', 'film')
+  expect(await ids(page)).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#yard')).toBeFocused()
   await expect.poll(() => ids(page)).toEqual(['stuka'])
 })
 
@@ -119,46 +129,59 @@ test('only applied reservations count and simultaneous crew deployments produce 
   await expect(page.locator(notice)).toHaveCount(0)
 })
 
-test('bunker retry restores the pair first, then only validated encounters, silently', async ({ page }) => {
+test('map continuation and confirmed load restore the pair first, then only validated encounters, silently', async ({ page }) => {
   const saved = await checkpoint(page)
   await page.locator(room).click()
-  await page.keyboard.press('5')
-  await page.locator('[data-issue="reserve"]').click()
   expect(await ids(page)).toEqual([])
-  await page.keyboard.press('8')
-  await page.locator('[data-room="retry"]').click()
+  await page.locator(enter).click()
+  await expect(page.locator('#yard')).toBeFocused()
+  expect(await ids(page)).toEqual(['stuka', 'roof', 'line', 'runner', 'truck'])
+  await expect(page.locator(notice)).toHaveCount(0)
+  await page.keyboard.press('l')
+  await page.locator('[data-issue="reserve"]').click()
+  await page.keyboard.press('Escape')
+  await page.locator('#pause [data-pause="load"]').click()
+  await page.locator('#confirmation [data-accept]').click()
   await expect(page.locator('#yard')).toBeFocused()
   expect(await ids(page)).toEqual(['stuka', 'roof', 'line', 'runner', 'truck'])
   await expect(page.locator(notice)).toHaveCount(0)
   expect(await page.evaluate(key => localStorage.getItem(key), slot)).toBe(saved)
 })
 
-test('continue recovers silently and a live dispatch in the bunker stays quiet', async ({ page }) => {
+test('continue recovers silently and a bunker visit clears a live dispatch notice', async ({ page }) => {
   await checkpoint(page)
   await page.locator('[data-entry="continue"]').click()
   await expect(page.locator('#yard')).toBeFocused()
   expect(await ids(page)).toEqual(['stuka', 'roof', 'line', 'runner', 'truck'])
   await expect(page.locator(notice)).toHaveCount(0)
+  await advance(page, 0)
   await page.keyboard.press('v')
-  await page.keyboard.press('F2')
-  await page.keyboard.press('5')
+  await page.keyboard.press('l')
   await page.locator('[data-issue="reserve"]').click()
+  await expect(page.locator(notice)).toContainText(archiveRoles.reserve.name)
+  await page.keyboard.press('F2')
   expect(await ids(page)).toEqual(['stuka', 'roof', 'line', 'runner', 'truck', 'reserve'])
   await page.locator(enter).click()
   await expect(page.locator('#yard')).toBeFocused()
   await expect(page.locator(notice)).toHaveCount(0)
 })
 
-for (const corrupt of [true, false]) {
-  test((corrupt ? 'rejected' : 'discarded') + ' history never awards files on fresh entry', async ({ page }) => {
-    await checkpoint(page, corrupt)
-    await page.locator(direct).click()
-    if (!corrupt) await page.locator('[data-play="reset"]').click()
-    await page.locator('#deployment [data-deploy]').click()
-    await expect(page.locator('#yard')).toBeFocused()
-    expect(await ids(page)).toEqual(['stuka'])
-  })
-}
+test('rejected history never awards files on fresh entry', async ({ page }) => {
+  await checkpoint(page, true)
+  await deployFresh(page)
+  expect(await ids(page)).toEqual(['stuka'])
+})
+
+test('restart after continuation preserves the encounters already restored on entry', async ({ page }) => {
+  await checkpoint(page)
+  await page.locator('[data-entry="continue"]').click()
+  await expect(page.locator('#yard')).toBeFocused()
+  const discovered = await ids(page)
+  expect(discovered).toEqual(['stuka', 'roof', 'line', 'runner', 'truck'])
+  await restart(page)
+  expect(await ids(page)).toEqual(discovered)
+  await expect(page.locator(notice)).toHaveCount(0)
+})
 
 test('a wave finale clears notices but keeps the discovery made on its first frame', async ({ page }) => {
   const reference = new Session()
@@ -197,20 +220,17 @@ test('triple-speed discoveries survive compact play, defeat, yard retry, restart
   const found = ['stuka', 'line', 'runner']
   expect(await ids(page)).toEqual(found)
   await expect(page.locator(notice)).toHaveCount(0)
-  await page.locator('#order [data-play="retry"]').click()
+  await page.locator('#order [data-action="menu"]').click()
+  await page.locator('#pause [data-pause="load"]').click()
+  await page.locator('#confirmation [data-accept]').click()
   await expect(page.locator('#overlay')).toHaveAttribute('data-mode', 'paused')
   expect(await ids(page)).toEqual(found)
   await expect(page.locator(notice)).toHaveCount(0)
-  await page.keyboard.press('b')
-  await page.locator('#briefing [data-play="restart"]').click()
-  await page.locator('[data-play="reset"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await restart(page)
   await expect(page.locator('#overlay')).toHaveAttribute('data-mode', 'ready')
   expect(await ids(page)).toEqual(found)
   await page.reload()
-  await page.locator(direct).click()
-  await page.locator('#deployment [data-deploy]').click()
-  await expect(page.locator('#yard')).toBeFocused()
+  await deployFresh(page)
   expect(await ids(page)).toEqual(found)
   await expect(page.locator(notice)).toHaveCount(0)
 })
@@ -223,7 +243,7 @@ test('blocked storage keeps discoveries in memory across title replay', async ({
   await expect(page.locator(notice)).toContainText(archiveRoles.stuka.name)
   await page.keyboard.press('F2')
   await page.locator('[data-room="title"]').click()
-  await page.locator(direct).click()
+  await page.locator('[data-entry="continue"]').click()
   await expect(page.locator('#yard')).toBeFocused()
   await expect(page.locator(notice)).toHaveCount(0)
 })

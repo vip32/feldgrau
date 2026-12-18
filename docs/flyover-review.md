@@ -2,11 +2,11 @@
 
 [Open the game](https://vip32.github.io/feldgrau/) · [Phase 1 checklist](roadmap.md#phase-1) · [Graphics settings](architecture.md#graphics-presets) · [Frame data](#frame-times)
 
-**12 December 2026 · Tasks 1.6–1.8.** The two aircraft cross the lit platform while the player can still select a building. The timetable, wave counter and orders show how a mission could look. The balances stay fixed. The proposed [radio decision](the-last-train.md#thirty-seconds) comes later.
+**12 December 2026 · Tasks 1.6–1.8.** The screenshots and measurements record the Phase 1 build. The aircraft crossed the lit platform while the player could still select a building. The timetable, wave counter and orders were illustrative and the balances stayed fixed. The [radio decision](the-last-train.md#thirty-seconds) arrived later.
 
 ## Visual checks
 
-Select Low with the monitor button, press **1** to select the workshop and **G** to start a pass. At the crossing, press **F** to freeze the scene. The gold outline should remain visible while you read the two subtitle lines and the train clock. Resume with **F**. Turn with **E** and use **G** again to bring the aircraft across the new view.
+In the current game enter the bunker from a fresh title, press **1** and deploy. Skip the arrival with **Esc**. Leave the station in setup. Press **Comma** for Settings and select Low under graphics and display. Close Settings with **Esc**, press **1** to select the workshop and **G** to start a pass. You can also replay the flyover from the time of day and weather group. At the crossing, press **F** to freeze the scene. The gold outline should remain visible while you read the two subtitle lines and the train clock. Resume with **F**. Turn with **E** and use **G** again to bring the aircraft across the new view.
 
 | View | 34° at 80% zoom | 124° at 185% zoom |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Select Low with the monitor button, press **1** to select the workshop and **G**
 
 - **Landmarks.** Compare the [original stops](performance-baseline.md#screenshots) with the captures above. The lamps pick out the platform against blue snow. The tracks still lead past the water tower and train. At maximum zoom part of the train leaves the frame. The minimap keeps the whole yard in view.
 - **Selection.** On Iris Xe we cleared and clicked the workshop at the crossing in all four rotations and at both zoom limits on Low. All eight clicks picked the workshop, even when a wing crossed the roof. A first capture showed the budget covering the roof after a wheel zoom. The [browser test](../tests/browser/yard.spec.ts) now checks the corrected framing at 124°.
-- **Display.** Both lines fit at 720p. Press **U** to hide them independently of sound. Focus the chevrons to read the command point label. Press **3** to check the longer freight shed name. The three order buttons explain the proposed actions.
+- **Display.** Both lines fit at 720p. Press **U** to hide them independently of sound. Focus the chevrons to read the command point label. Press **3** to check the longer freight shed name. The three order buttons in these captures showed proposed actions.
 - **Audio.** Press **Shift+M** to enable the engines and **G** to replay. A stereo render of the opening view measured more signal on the right during approach and more on the left on departure. Chromium started two sources after opt-in and stopped both on pause and mute. The captions and camera worked without an audio device. Speaker quality and recorded dialogue remain outside this check.
 
 ## Frame times

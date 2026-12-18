@@ -3,7 +3,7 @@
 import { expect, type Page } from '@playwright/test'
 import type { LessonId } from '../../src/content/tutorialFilms'
 
-/** Start a fresh visit through Campaign and open the projector using its numeric shortcut. */
+/** Start a fresh visit through the bunker and open the projector using its numeric shortcut. */
 export async function openIndex(page: Page) {
   await page.goto('./#yard')
   await page.locator('[data-entry="bunker"]').click()

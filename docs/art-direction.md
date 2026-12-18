@@ -23,7 +23,7 @@ Test text against its actual background. Pair color changes with an outline, ico
 
 ## The Stuka flyover
 
-**Playable Chapter VI.** The [title](prototype/title.jpg) uses the original study with live controls in place of its printed prompt. The [3D arrival](prototype/arrival.jpg) follows the headlamp toward the platform. Two aircraft cross above it as the elevated camera eases back to its normal framing. An illustrated personnel file and a printed yard plan share the [dossier](prototype/dossier.jpg). The historical note and fictional order have separate headings. A direct route to the yard remains visible during the shot.
+**Playable Chapter VI.** The train title uses the original study with live controls in place of its printed prompt. After deployment, the [3D arrival](prototype/arrival.jpg) follows the headlamp toward the platform. Two aircraft cross above it as the elevated camera eases back to its normal framing. Keep Skip visible. Both skipping and finishing the arrival lead to station setup. Replaying it from the cabinet returns to the chapter page.
 
 **Campaign proposal.** Let the train wheels set the rhythm of the opening. Two Stukas break through a gap in the snow clouds above the title. Their engines briefly drown out the wheels. As they recede, bring the rhythm of the rails back under the cut to the bunker. Keep the date, headlamp and key prompt clear throughout. A skipped intro goes straight to the menu.
 
@@ -35,7 +35,7 @@ The [combat revision](combat-review.md) keeps the station silhouette and warm pl
 
 During play, let the familiar engine sound fall away as a German voice breaks in. The [radio choice](the-last-train.md#thirty-seconds) stays readable independently of audio, shadows and the flight animation. Keep the elevated camera under player control. On Low, retain both silhouettes and simplify their shadows. Give aircraft no selection area so the player can still select a building underneath.
 
-The [current yard](mixed-playtest.md#watch-a-wave) keeps one settings control at the right edge. The compact view keeps the unit controls and station sign. Use striped gateposts and warm lanterns to connect the six red approaches to the train. The sign turns red when attackers break through or a tank starts taking the gate.
+The [current yard](mixed-playtest.md#watch-a-wave) has a Menu button at the right edge. Pause opens over the visible yard. In compact view, keep the unit controls and station sign visible and use **Esc** for Pause. Use striped gateposts and warm lanterns to connect the six red approaches to the train. The sign turns red when attackers break through or a tank starts taking the gate.
 
 For a final defeat, dim secondary controls and pick out the reward in brass. Lift the view if the workshop masks the figures. Give the fall or collapsing vehicle time to settle in slow motion. Return to the original framing over the last 1.4 seconds of a 3.85-second shot. Sound follows the group that fell even with camera movement disabled.
 
@@ -52,23 +52,20 @@ For a final defeat, dim secondary controls and pick out the reward in brass. Lif
 
 ## Command bunker
 
-The [title](prototype/title.jpg) always appears. Selecting Campaign opens the [room](prototype/bunker.jpg), and watching the film leads through the dossier to the same desk. A player with a [checkpoint](prototype/continue.jpg) can continue directly or watch the opening without losing progress. **F2** brings the player back here from the yard and suspends the mission clock.
+The train title opens on every launch. Focus the button to enter the bunker on a fresh visit. With an unfinished attempt, focus Continue and show the mission time. In the yard, **F2** opens the room for a quick visit. A second **F2** returns to the same view. From the bare room, **Esc** goes to the title.
 
-The fixed elevated illustration keeps the lamp, table and nine brass markers in the same positions across graphics presets. Dust drifts through the window light. The lamp glow shifts and the [paper map](prototype/campaign.jpg) unfolds unless the player requests reduced motion. Hover or focus reveals the name of the action. Each object has a numbered shortcut and a button in the tab order.
+Keep the elevated illustration fixed across graphics presets. Dust drifts through the window light and the lamp glows. Reduced motion holds both still. Four labels in the [current room](prototype/navigation-room.jpg) stay visible without hover. Give the map table the largest gold button. Keep the three other labels dark with brass borders. Each button shows its shortcut and takes keyboard focus.
 
 | Key | Object | Action in Chapter VI |
 | --- | --- | --- |
-| 1 | Map table | Select Stalingrad with the pin or the printed chapter card. Read the briefing or enter the station. |
-| 2 | Wall map | Read a historical note and a separate fictional report on station condition, waves, cargo and funds. |
-| 3 | Radio | Open the live briefing, timetable, decisions and available training. |
-| 4 | Filing cabinet | Read the illustrated chapter dossier. |
-| 5 | Telephone | Request supplies through the station order sheet. An unanswered radio call takes priority. |
-| 6 | Desk lamp | Open the shared settings, including the red route switch. |
-| 7 | Letter tray | Read the station master's first letter, then the outcome letter and report after the mission. |
-| 8 | Projector | Show instruction and replay in the room without hover. Open [quick start or one of ten lessons](tutorial-review.md). Keep title, load and confirmed restart in a separate row. |
-| 9 | Miniature stand | Inspect the ten unit types. The German crew has one silhouette across its three examples. New discoveries place a miniature on the stand. |
+| 1 | Map table | Start a new deployment, continue the current attempt or view its report. Show one action at a time. |
+| 8 | Projector | Open [Quick start or one of ten lessons](tutorial-review.md). |
+| 9 | Miniature stand | Inspect the ten unit types. An unread discovery places a miniature on the stand. |
+| 4 | Filing cabinet | Switch between the illustrated chapter, the live situation and field post. Keep the historical note separate from the fictional order. |
 
-Only the current station is selectable. The wider campaign, additional archives and persistent correspondence remain proposals. The map is a stylized chapter selection screen. Its borders and geography are illustrative.
+Place Settings (**6**) at the upper right and the title return at the lower left. Leave the wall map, radio, telephone, lamp and letter tray as scenery. The optional chapter map is an illustration with stylized borders. Stalingrad remains the only playable mission.
+
+**Earlier layout.** The [title](prototype/title.jpg), [saved game](prototype/continue.jpg), [nine-object room](prototype/bunker.jpg), [map selection](prototype/campaign.jpg) and [dossier](prototype/dossier.jpg) captures predate the [four-object navigation](superpowers/specs/2026-12-18-bunker-navigation-design.md).
 
 **Unit archive.** Warm lamp light falls on the stand at the free end of the desk. A covered plinth remains when no file is waiting. The inspector pairs a brass turntable with a paper file. The projection uses a cooler palette. The gridded field manual uses ink studies of the selected miniature. The [approved design](superpowers/specs/2026-12-13-unit-archive-design.md) keeps the existing map, cabinet and projector accessible.
 

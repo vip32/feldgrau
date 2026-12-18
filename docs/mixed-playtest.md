@@ -10,7 +10,7 @@
 
 ## Play a first game
 
-1. Choose the single mission on a fresh title and confirm Soldier. Continue returns to a checkpoint and skips setup. Open **B** before the first order for the timetable, difficulty and seed. The upcoming wave also appears on the left. Press **Shift+M** for the optional sound mix. The warning, exposed posts and countdown work when muted.
+1. From a fresh title, enter the bunker and press **1** at the map table. Confirm Soldier and watch the arrival or skip with **Esc**. Continue resumes the open attempt or, after reload, the latest valid checkpoint. Press **B** before the first order for the timetable, difficulty and seed. The upcoming wave also appears on the left. Press **Shift+M** for the optional sound mix. The warning, exposed posts and countdown work when muted.
 2. Use **Z** to occupy the warehouse and freight shed. Give each the rapid specialization with **X**. Use **L** to book the local train before 03:30. The two 100 RM upgrades, crews and booking cost 650 RM. Keep the remaining 200 RM in reserve for this tower walkthrough or try the [two-roof AP opening](station-review.md#try-the-revised-soldier-curve). **V** starts or pauses. **J** cycles speeds. **N** pays 20 RM for skipping a gap on a fresh Soldier attempt.
 3. At 03:35 answer the radio. Both replies deliver booked cargo before dusk. Only holding the service opens the spare workshop. The reply never changes the departure deadline. Try **L** for a priority order when wave five puts pressure on both roofs.
 4. At 05:30, with five wave rewards and the freight, spend 500 RM on outpost C and its area upgrade. For air cover spend another 350 RM on the water tower and AA. The original 200 RM remains available. Choosing a role is permanent. A–D can also host AA. **O** spends one command point during a warning to shorten any uncovered interruptions.
@@ -38,17 +38,19 @@ The station starts at 100. A loss that takes it to zero stops the train immediat
 
 ## Watch a wave
 
-**Tab** switches to the [compact view](prototype/yard-compact.jpg) during play. The title, resource bars, clock, selection panel, route lines and order strip disappear. Click squad markers or crew flags, order the reserve, and use the two small buttons in the lower right. The gate, time-sensitive alerts, carriage decision and enabled subtitles remain. The clock keeps running. **Tab** restores the full display. **Esc** restores it and opens the briefing. The radio, defeat and departure restore it automatically. **P** removes everything and pauses for a photograph. Tab still navigates setup, tactical pause and dialogs.
+**Tab** switches to the [compact view](prototype/yard-compact.jpg) during play. The title, resource bars, clock, selection panel, route lines and order strip disappear. Click squad markers or crew flags, order the reserve, and use the two small buttons in the lower right. The gate, time-sensitive alerts, carriage decision and enabled subtitles remain. The clock keeps running. **Tab** restores the full display. **Esc** opens Pause over the compact view. Resume restores that view. The radio, defeat and departure restore it automatically. **P** removes everything and pauses for a photograph. Tab still navigates setup, tactical pause and dialogs.
 
 **M** toggles the minimap, compass and camera buttons together. Try it during setup or tactical pause, then play and press **Tab** followed by **M**. This brings back just the navigation controls in compact view. Each layout remembers its own choice until reload. You can still pan, turn and zoom with the keyboard and mouse when the controls are hidden.
 
-**Comma** or the sliders on the right open [settings](prototype/yard-settings.jpg). Expand graphics and display. The red route switch affects the yard, minimap, dossier and order plans. Try turning it off and reloading. The gate and breach warnings should still be clear. Switching to compact view suppresses the yard arrows without changing this preference.
+**B** opens the tactical plan. Check the timetable or expand the threats and follow a unit link. Close its file to return to the same row. During play, press **V** to enter tactical pause and queue or undo orders.
 
-**Esc** or **B** opens the mission plan. During a wave, choose the bunker button in the footer. Cancel once to check that the plan stays open. Confirm on the second try, return to the yard and check the clock. It should stay paused until you press **V**. This keeps the current run in the tab without writing a new checkpoint.
+**Esc** or the Menu button opens Pause. During a wave choose Return to bunker. Cancel once to check that Pause stays open. Confirm on the second try, return through the map table and check the clock. It should stay paused until you press **V**. This keeps the current run in the tab without writing a new checkpoint. Load checkpoint and Restart both require confirmation in Pause.
 
-**F2** makes a quick visit to the [bunker](art-direction.md#command-bunker). Review the station through the wall map or the radio, then press **Esc** from the room to return to the same clock, crew selection and camera.
+**F2** makes a quick visit to the [bunker](art-direction.md#command-bunker). Press **4** for field files and select the situation tab. Close the file and press **F2** again to return to the same clock, crew selection and camera. **Esc** from the bare room goes to the title.
 
-**Sound and camera.** Switch on sound with **Shift+M**. In settings, expand sound and subtitles to disable combat cries. Switch to camera and scenes to disable the wave zoom and slowdown. Check that the first group closes. Try the time and weather controls, then replay the flyover from the shortcuts beside or below the groups.
+**Comma** opens Settings directly in the yard. You can also choose Settings in Pause. Expand graphics and display. The red route switch affects the yard, minimap, chapter sketch and order plans. Try turning it off and reloading. The gate and breach warnings should still be clear. Switching to compact view suppresses the yard arrows without changing this preference. The [earlier settings capture](prototype/yard-settings.jpg) shows the former footer.
+
+**Sound and camera.** Switch on sound with **Shift+M**. In Settings expand sound and subtitles to disable combat cries. Switch to camera and scenes to disable the wave zoom and slowdown or enter photo mode (**P**). Check that the first group closes. Replay the flyover from time of day and weather or press **G** in the yard.
 
 **Compare the new sites.** Start fresh and select D with **Z**. It can take ten pressure marks before interruption, compared with seven at A–C. A veteran adds one. Try AA on the water tower. Its covered crews hold their current pressure for nine seconds on fresh Soldier games and three on Recruit and Veteran. At 08:55 watch for two relief timers if you bought the second response. An ordinary AA post prevents the interruption without granting this extra time.
 
@@ -66,7 +68,7 @@ Pan, change speed or pause to interrupt. Reduced motion and the camera setting b
 
 ## What changes during the ten waves
 
-Times run from mission start. A slot measures scheduled wave strength. Two slots become a truck or car. Four become a tank. The helmet in the briefing and next-wave preview counts infantry squads on foot at entry. Hover over the helmet for the troop types. Each truck adds one or two squads later. Hostile flights have their own schedule on the mission clock.
+Times run from mission start. A slot measures scheduled wave strength. Two slots become a truck or car. Four become a tank. The helmet in the tactical plan and next-wave preview counts infantry squads on foot at entry. Hover over the helmet for the troop types. Each truck adds one or two squads later. Hostile flights have their own schedule on the mission clock.
 
 | Wave | Start | Infantry | Vehicles and hostile flights | What to watch |
 | --- | --- | ---: | --- | --- |
@@ -118,7 +120,7 @@ Start a fresh Soldier game with seed 1942, training off and normal motion. Keep 
 
 **Veterans.** A ground crew earns a star after 12 credited defeats. It tolerates one extra pressure mark. AA earns its star after two interceptions and recovers one command point on promotion, up to three. Crews keep their earned experience through the mission and checkpoint.
 
-**Training.** Departure unlocks an optional replay bonus in the same browser and origin. After restarting, open **B** in setup to enable it. The highest-experience veteran ground crew returns when its site is staffed again. Other ground crews start at four experience and AA starts at one interception of experience. A new run starts with the bonus off. The receiving mission still pays for each post and specialization. Blocked storage limits the award to the open page. Version 10 carries version 5–9 checkpoints forward with their original balance and starts fresh on older formats. Cross-mission transfer belongs to Phase 4.
+**Training.** Departure unlocks an optional replay bonus in the same browser and origin. After restarting, open **B** in setup to enable it. The highest-experience veteran ground crew returns when its site is staffed again. Other ground crews start at four experience and AA starts at one interception of experience. A new run starts with the bonus off. The receiving mission still pays for each post and specialization. Blocked storage limits the award to the open page. Version 12 carries version 5–11 checkpoints forward with their original balance and starts fresh on older formats. Cross-mission transfer belongs to Phase 4.
 
 [![A tank capture is underway with 22 seconds to departure](prototype/mixed-capture.jpg)](prototype/mixed-capture.jpg)
 

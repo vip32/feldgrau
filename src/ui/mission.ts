@@ -2,8 +2,6 @@
 
 import { de, objectiveText } from '../content/de'
 import { archiveText, type ArchiveFile } from '../content/archive'
-import { dossierText } from '../content/dossier'
-import { openingText } from '../content/opening'
 import { story as text } from '../content/story'
 import { mission } from '../content/mission'
 import { positions } from '../content/field'
@@ -50,7 +48,6 @@ export function schedule(arrival: number) {
 }
 
 const closeButton = `<form method="dialog"><button aria-label="${de.close}">${icon('close')}</button></form>`
-export const recovery = `<button data-play="retry">${de.load}</button><button data-play="restart">${de.restart}</button>`
 
 function archiveLink(id: ArchiveFile, label: string) {
   return `<button data-archive="${id}" aria-haspopup="dialog" aria-controls="archive"
@@ -64,15 +61,11 @@ function briefingSheet() {
         <div><small>${de.city} · ${de.chapter}</small>
           <h2 id="briefing-title">${de.briefing} <span>${waves.length} ${de.waves}</span></h2>
         </div>
-        <div class="files">
-          <button data-entry="dossier" aria-haspopup="dialog" aria-controls="dossier">${openingText.dossier}${icon('right')}</button>
-          <button data-archive aria-haspopup="dialog" aria-controls="archive">${archiveText.title}${icon('folder')}</button>
-        </div>
         ${closeButton}
       </header>
       <section class="instructions">
         <h3>${de.objective}<span>${de.departure} · ${clock(departureSeconds)}</span></h3>
-        <p id="objective">${objectiveText(station.lossPerBreach, station.failureAt, rules.captureSeconds)} ${de.counterfire} ${de.combatHelp}</p>
+        <p id="objective">${objectiveText(station.lossPerBreach, station.failureAt, rules.captureSeconds)}</p>
       </section>
       <div class="ledger">
         <section>
@@ -82,28 +75,31 @@ function briefingSheet() {
               <div class="composition">${composition(i + 1)}</div>
               <span>${wave.count} ${de.groups}</span></li>`).join('')}
           </ol>
-          <p class="strength">${de.strength} <span data-ap hidden>${de.apRequires}
-            ${de.apDamage(100 * rules.ordinaryTank, 100 * rules.ordinaryCar, 100 * rules.apMultiplier)}</span></p>
+          <p class="strength">${de.strength}</p>
         </section>
         <section>
           <h3>${icon('train')}${de.schedule}</h3>
           <ol id="schedule"></ol><ol id="journal"></ol>
         </section>
       </div>
-      <section class="recognition">
-        <h3>${de.threats}</h3>
-        <div class="roles">${(['line', 'runner', 'guard', 'reserve'] as const).map(key => archiveLink(key, de[key])).join('')}</div>
-        ${threats.map(key => `<p>${silhouette(key)}${archiveLink(key === 'flights' ? 'flight' : key, de[key])} ${de[`${key}Role`]}</p>`).join('')}
-      </section>
-      <div class="costs">
-        ${orders.map(key => `<section><h3>${icon(key)}${de[key]}</h3>${priceList(key)}</section>`).join('')}
-      </div>
-      <footer class="trial"><div><h3>${de.condition} · <span id="remaining"></span></h3>
-        <p id="brief-state"></p></div>
-        <div class="recover">${recovery}
-          <button data-action="bunker">${icon('left')}${de.toBunker}</button>
-          <button data-enter-yard>${dossierText.enter}${icon('right')}</button>
+      <details data-section="threats">
+        <summary>${de.threats}</summary>
+        <div class="recognition">
+          <div class="roles">${(['line', 'runner', 'guard', 'reserve'] as const).map(key => archiveLink(key, de[key])).join('')}</div>
+          ${threats.map(key => `<p>${silhouette(key)}${archiveLink(key === 'flights' ? 'flight' : key, de[key])} ${de[`${key}Role`]}</p>`).join('')}
         </div>
+        <p>${de.combatHelp} ${de.counterfire}</p>
+      </details>
+      <details data-section="costs">
+        <summary>${de.costs}</summary>
+        <div class="costs">
+          ${orders.map(key => `<section><h3>${icon(key)}${de[key]}</h3>${priceList(key)}</section>`).join('')}
+        </div>
+        <p data-ap hidden>${de.apRequires} ${de.apDamage(100 * rules.ordinaryTank, 100 * rules.ordinaryCar, 100 * rules.apMultiplier)}</p>
+      </details>
+      <footer class="trial">
+        <h3>${de.condition} · <span id="remaining"></span></h3>
+        <p id="brief-state"></p>
       </footer>
     </dialog>`
 }
@@ -112,7 +108,7 @@ function briefingSheet() {
 export function missionDisplay() {
   return `
     <aside id="operations">
-      <button id="forecast" data-instruct="briefing" aria-haspopup="dialog" aria-controls="briefing" hidden></button>
+      <button id="forecast" data-instruct="briefing" aria-haspopup="dialog" aria-controls="briefing" aria-keyshortcuts="B" hidden></button>
       <section id="air-warning" hidden>
         <div role="status"></div>
         <button data-play="blackout" title="${de.blackoutEffect}"></button>
@@ -134,14 +130,14 @@ export function missionDisplay() {
         <small>${de.points}</small></span>
     </div>
     <button class="plate wave" data-action="briefing" aria-haspopup="dialog" aria-controls="briefing"
-      aria-keyshortcuts="Escape B" title="${de.briefing} (Esc / B)">
+      aria-keyshortcuts="B" title="${de.briefing} (B)">
       <span><strong>${de.objective} <b id="health"></b></strong>
         <i id="gauge"></i><small>${de.departure} ${de.inTime} <time id="departure"></time></small></span>
       <kbd>B</kbd>
     </button>
     <section class="console">
       <div class="plate controls">
-        <button data-play="toggle"></button>
+        <button data-play="toggle" aria-keyshortcuts="V"></button>
         <time id="elapsed" title="${de.elapsed}"></time>
         <button class="speed" data-play="speed" title="${de.speed}"></button>
       </div>

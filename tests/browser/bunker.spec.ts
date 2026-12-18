@@ -9,11 +9,12 @@ import { story } from '../../src/content/story'
 import { Session } from '../../src/simulation/session'
 import { ticksPerSecond } from '../../src/simulation/run'
 import { clock, money } from '../../src/ui/mission'
+import { deployFresh } from './stationDriver'
 
 const slot = 'feldgrau.stalingrad.checkpoint'
 const routes = '[data-action="routes"]'
 const room = '#bunker .room'
-const enter = room + ' [data-room="yard"]'
+const table = '[data-object="table"]'
 const menu = '[data-entry="bunker"]'
 const resume = '[data-entry="continue"]'
 
@@ -24,73 +25,84 @@ async function openRoom(page: Page) {
   await expect(page.locator('#opening')).toBeVisible()
   await page.locator(menu).click()
   await expect(page.locator(room)).toBeVisible()
-  await expect(page.locator('#bunker .chart')).toBeHidden()
+  await expect(page.locator(table)).toBeFocused()
 }
 
-test('the nine room objects share the briefing, field post, settings and live booking', async ({ page }) => {
-  await page.setViewportSize({ width: 640, height: 360 })
+for (const [width, height] of [[640, 360], [1280, 720], [3840, 2160]]) {
+  test(`four objects work without hover at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openRoom(page)
+    const objects = page.locator('#bunker .room [data-object]')
+    expect(await objects.evaluateAll(nodes => nodes.map(n => [n.getAttribute('data-object'), n.getAttribute('aria-keyshortcuts')]).sort()))
+      .toEqual([['archive', '9'], ['cabinet', '4'], ['projector', '8'], ['table', '1']])
+    await expect(page.locator('#bunker [data-room="yard"], #bunker .pin')).toHaveCount(0)
+    await expect(page.locator(table)).toContainText(bunkerText.start)
+    for (const button of await objects.all()) {
+      const label = button.locator('strong')
+      await expect(label).toHaveCSS('opacity', '1')
+      await expect(label).toBeInViewport({ ratio: 1 })
+      await expect(label).toHaveText(/.+/)
+      await expect(button.locator('kbd')).toBeInViewport({ ratio: 1 })
+    }
+    for (const key of ['2', '3', '5', '7', 'F2']) {
+      await page.keyboard.press(key)
+      await expect(page.locator(table)).toBeFocused()
+    }
+    for (const [key, selector] of [['1', '#deployment'], ['8', '#tutorial'], ['9', '#archive'], ['4', '#dossier'], ['6', '#settings']]) {
+      const caller = page.locator(`#bunker .room [aria-keyshortcuts="${key}"]`)
+      for (const byKey of [true, false]) {
+        if (byKey) await page.keyboard.press(key)
+        else await caller.click()
+        await expect(page.locator(selector)).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(caller).toBeFocused()
+      }
+    }
+    await page.keyboard.press('Escape')
+    await expect(page.locator(menu)).toBeFocused()
+  })
+}
+
+test('the three field file tabs work by keyboard and cannot issue orders', async ({ page }) => {
   await openRoom(page)
-  const buttons = page.locator('[data-object]')
-  await expect(buttons).toHaveCount(9)
-  for (const button of await buttons.all()) {
-    await expect(button).toBeInViewport({ ratio: 1 })
-    await button.click({ trial: true })
-  }
-  const key = (name: string) => page.keyboard.press(name)
-  const close = async () => {
-    await key('Escape')
-    await expect(page.locator('dialog[open], :popover-open')).toHaveCount(0)
-  }
-  await key('1')
-  await expect(page.locator('#bunker .pin')).toBeFocused()
-  await expect(page.locator(room)).toBeHidden()
-  await page.locator('.ticket').click()
-  await expect(page.locator('#briefing')).toBeVisible()
-  await close()
-  await expect(page.locator('.ticket')).toBeFocused()
-  await key('Escape')
-  await expect(buttons.first()).toBeFocused()
-  await key('2')
-  await expect(page.locator('#bunker dialog')).toContainText(money(mission.budget.rm))
-  await close()
-  await key('3')
-  await expect(page.locator('#briefing')).toContainText(de.wavePlan)
-  await close()
-  await key('4')
-  await expect(page.locator('#dossier')).toBeVisible()
-  await close()
-  await key('5')
-  await page.locator('#deployment [data-deploy]').click()
+  await page.keyboard.press('4')
+  const files = page.locator('#dossier')
+  await expect(files.locator('[data-tab="chapter"]')).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(files.locator('[data-tab="situation"]')).toBeFocused()
+  await expect(files.getByRole('tabpanel')).toContainText(money(mission.budget.rm))
+  await page.keyboard.press('End')
+  await expect(files.locator('[data-tab="mail"]')).toBeFocused()
+  await expect(files.getByRole('tabpanel')).toContainText(bunkerText.dispatch)
+  await expect(files.getByRole('tabpanel')).not.toContainText(story.lostLetter)
+  await page.keyboard.press('Home')
+  await expect(files.locator('[data-tab="chapter"]')).toBeFocused()
+  await expect(files.locator('[data-entry], [data-archive], [data-room], [data-play]')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('[data-object="cabinet"]')).toBeFocused()
+})
+
+test('the situation shows live bookings and Continue returns to the same setup', async ({ page }) => {
+  await page.goto('./')
+  await deployFresh(page)
+  await page.keyboard.press('l')
   await page.locator('[data-issue="delivery"]').click()
-  await expect(page.locator('#order')).toBeHidden()
-  await key('6')
-  await expect(page.locator('#settings')).toBeVisible()
-  await expect(page.locator('#settings footer')).toBeHidden()
-  await page.getByText(de.settingsGroups.display, { exact: true }).click()
-  await expect(page.locator('#quality')).toBeVisible()
-  await close()
-  await key('7')
-  await expect(page.locator('#bunker dialog')).toContainText(bunkerText.dispatch)
-  await expect(page.locator('#bunker dialog')).not.toContainText(story.lostLetter)
-  await close()
-  await key('9')
-  await expect(page.locator('#archive')).toBeVisible()
-  await close()
-  await expect(page.locator('[data-object="archive"]')).toBeFocused()
-  await key('8')
-  await page.locator('[data-room="restart"]').click()
-  await expect(page.locator('#order')).toContainText(de.resetWarning)
-  await close()
-  await key('2')
-  await expect(page.locator('#bunker dialog')).toContainText(de.deliveryState.booked)
-  await close()
-  await page.locator(enter).click()
+  await page.keyboard.press('F2')
+  await expect(page.locator(table)).toContainText(openingText.continue)
+  await page.keyboard.press('4')
+  await page.locator('#dossier [data-tab="situation"]').click()
+  const balance = money(mission.budget.rm - mission.costs.delivery)
+  await expect(page.locator('#dossier dl')).toContainText(de.deliveryState.booked)
+  await expect(page.locator('#dossier dl')).toContainText(balance)
+  await page.locator('#dossier form button').click()
+  await page.locator(table).click()
+  await expect(page.locator('#yard')).toBeFocused()
   await expect(page.locator('#elapsed')).toHaveText(clock(0))
-  await expect(page.locator('#money')).toHaveText(money(mission.budget.rm - mission.costs.delivery))
+  await expect(page.locator('#money')).toHaveText(balance)
   await expect(page.locator('.timetable')).toHaveAttribute('data-delivery', 'booked')
 })
 
-test('the title protects a checkpoint through the bunker, title replay and an explicit restart', async ({ page }) => {
+test('the title and table continue a checkpoint and only confirmed restart in Pause clears it', async ({ page }) => {
   const session = new Session()
   session.toggle()
   session.advance(60_000)
@@ -98,24 +110,22 @@ test('the title protects a checkpoint through the bunker, title replay and an ex
   expect(saved).toBeTruthy()
   await page.addInitScript(({ slot, saved }) => localStorage.setItem(slot, saved), { slot, saved })
   await openRoom(page)
+  await expect(page.locator(table)).toContainText(openingText.continue)
   await page.locator('[data-room="title"]').click()
   await expect(page.locator(resume)).toBeFocused()
   await expect(page.locator(resume)).toContainText(openingText.continue)
-  await page.locator('[data-entry="watch"]').click()
-  await page.keyboard.press('Escape')
-  await page.locator('[data-entry="direct"]').click()
-  await expect(page.locator('#order')).toContainText(de.resetWarning)
-  await page.keyboard.press('Escape')
-  expect(await page.evaluate(key => localStorage.getItem(key), slot)).toBe(saved)
   await page.locator(resume).click()
   await expect(page.locator('[data-play="toggle"]')).toHaveText(de.mode.paused)
   await expect(page.locator('#elapsed')).toHaveText(clock(Math.floor(JSON.parse(saved).tick / ticksPerSecond)))
   await page.keyboard.press('F2')
-  await page.locator('[data-room="title"]').click()
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('[data-play="reset"]').click()
+  await page.keyboard.press('1')
+  await expect(page.locator('#yard')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await page.locator('#pause [data-pause="restart"]').click()
   await page.locator('#deployment [data-deploy]').click()
-  await expect(page.locator('#opening')).toBeHidden()
+  await expect(page.locator('#confirmation')).toContainText(de.resetWarning)
+  expect(await page.evaluate(key => localStorage.getItem(key), slot)).toBe(saved)
+  await page.locator('#confirmation [data-accept]').click()
   await expect(page.locator('#overlay')).toHaveAttribute('data-mode', 'ready')
   expect(await page.evaluate(key => localStorage.getItem(key), slot)).toBeNull()
 })
@@ -129,8 +139,7 @@ test('route ink is optional across the title, maps, full HUD, compact view and r
   await toggle.click()
   await page.keyboard.press('Escape')
   await page.reload()
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   await expect(page.locator('#gate')).toBeVisible()
   await expect(page.locator('#approaches')).toBeHidden()
   await expect(page.locator('.overview polyline').first()).toBeHidden()
@@ -157,8 +166,7 @@ test('unavailable storage leaves route controls and fresh entry usable', async (
   })
   await page.goto('./')
   await expect(page.locator(resume)).toHaveCount(0)
-  await page.locator('[data-entry="direct"]').click()
-  await page.locator('#deployment [data-deploy]').click()
+  await deployFresh(page)
   await page.keyboard.press(',')
   await page.getByText(de.settingsGroups.display, { exact: true }).click()
   await page.locator(routes).click()

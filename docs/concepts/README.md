@@ -10,6 +10,8 @@ The production captions are in English. German lettering appears where the playe
 
 **Gate and unit controls, 12 December 2026.** The [first breach](../prototype/yard-breach.jpg), [compact play](../prototype/yard-compact.jpg) and [tank countdown](../prototype/yard-capture.jpg) show the same original browser scene at 1280 × 720. The wave ending above uses the same build. Compare the railway in study 03 and panel spacing in study 06. The striped gate, tactical markings and outcomes are fictional. The captures use selected mission times and do not measure performance.
 
+**Bunker navigation, 18 December 2026.** The [four-object room](../prototype/navigation-room.jpg) and [Pause menu](../prototype/navigation-pause.jpg) are Chromium captures of the local game at 1280 × 720 with reduced motion. They show the existing illustrated room and rendered yard with German controls in a fresh Soldier setup. Check the map label against the table and the menu against the yard. These stills do not show transitions, keyboard order or checkpoint recovery. Earlier captures below show historical controls.
+
 **Grouped settings, 13 December 2026.** The [settings capture](../prototype/yard-settings.jpg) shows the original Babylon.js yard at 1280 × 720 in Chromium. Compare the panel with study 06. The graphics and display group is open, with the route switch visible above the four yard actions. The still shows one layout. Short landscape windows place the actions to the right.
 
 ## From the title to the mission

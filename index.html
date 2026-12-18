@@ -11,7 +11,14 @@
     <main id="viewer">
       <canvas id="yard" tabindex="0"></canvas>
       <div id="overlay"></div>
-      <dialog id="dossier" aria-labelledby="dossier-title"></dialog>
+      <dialog id="dossier" aria-labelledby="dossier-title">
+        <div class="file-bar">
+          <h2 id="dossier-title"></h2>
+          <div role="tablist" aria-labelledby="dossier-title"></div>
+          <form method="dialog"><button></button></form>
+        </div>
+        <div class="file-pages"></div>
+      </dialog>
       <div id="status" role="status">FELDGRAU</div>
     </main>
     <script type="module" src="/src/main.ts"></script>

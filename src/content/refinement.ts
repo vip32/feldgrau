@@ -6,6 +6,8 @@ export const refinement = {
   soldier: 'Soldat',
   veteran: 'Veteran',
   deployment: {
+    start: 'Einsatz beginnen',
+    next: 'Weiter',
     recruit: 'Mehr Spielraum. Besatzungen erholen sich ohne bleibende Schäden.',
     soldier: 'Greife bei Engpässen ein. Beschädigte Posten brauchen Reparaturen.',
     veteran: 'Greife oft ein. Ohne Reparatur kannst du Besatzungen verlieren.',

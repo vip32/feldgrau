@@ -6,8 +6,8 @@
   --red: #7d3026;
   width: min(94vw, 782px);
   max-height: calc(100dvh - 28px);
-  /* Keep links reached by Tab above the pinned mission controls. */
-  scroll-padding-bottom: 100px;
+  /* Keep links reached by Tab above the live station status. */
+  scroll-padding-bottom: 68px;
   padding: 0;
   color: var(--ink);
   background: repeating-linear-gradient(124deg, #57402c05 0 1px, transparent 1px 4px),
@@ -28,11 +28,11 @@
   margin-left: .5em; padding: 3px 8px; border: 1px solid currentColor;
   font: 500 13px var(--mono); letter-spacing: .08em; color: #edac94;
 }
-#briefing form { position: absolute; top: 8px; right: 8px }
-#briefing form button { background: #121719c9; min-width: 34px; padding: 0; height: 34px }
-#briefing form button:is(:hover, :focus-visible) { color: var(--gold); background: #121719 }
-#briefing h3 {
-  display: flex; align-items: center; gap: 9px; margin: 0;
+#briefing header form { position: absolute; top: 8px; right: 8px }
+#briefing header button { background: #121719c9; min-width: 34px; padding: 0; height: 34px }
+#briefing header button:is(:hover, :focus-visible) { color: var(--gold); background: #121719 }
+#briefing h3 { display: flex; align-items: center; gap: 9px; margin: 0 }
+#briefing h3, #briefing summary {
   font: 600 17px/1.2 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .065em;
 }
 #briefing h3 svg { width: 23px; height: 23px; color: var(--red) }
@@ -40,8 +40,7 @@
 #briefing .instructions h3 { font-size: 23px; justify-content: space-between; color: var(--red) }
 #briefing .instructions span { font: 500 14px var(--mono); letter-spacing: .04em }
 #briefing p { color: inherit; margin: 6px 0 0; font: 500 14px/1.5 var(--mono) }
-.ledger, .costs, .trial { display: grid; grid-template-columns: repeat(2, 1fr) }
-.ledger, .costs { padding: 0 var(--gutter) 16px }
+.ledger, .costs { display: grid; grid-template-columns: repeat(2, 1fr); padding: 0 var(--gutter) 16px }
 .ledger section { border-block: 1px solid var(--rule) }
 .ledger section + section { border-left: 1px solid var(--rule) }
 .ledger h3 { padding: 8px 14px; background: #44351d12; border-bottom: 1px solid var(--rule) }
@@ -53,14 +52,20 @@
 #briefing li + li { border-top: 1px dashed var(--rule) }
 #briefing time { color: var(--red) }
 #briefing li span, #order li span { margin-left: auto }
-.costs { grid-template-columns: repeat(3, 1fr); gap: var(--gutter); padding-bottom: 19px }
+#briefing details { border-bottom: 1px solid var(--rule) }
+#briefing summary { color: var(--red); padding: 12px var(--gutter); cursor: pointer }
+#briefing summary:is(:hover, :focus-visible) { background: #44351d12; outline: 2px solid var(--red); outline-offset: -2px }
+#briefing details > p { margin: 0 var(--gutter) 16px; font-size: 13px }
+.costs { grid-template-columns: repeat(3, 1fr); gap: var(--gutter) }
 #briefing .costs h3 { margin-bottom: 5px }
 #briefing dl div { border: none; padding: 3px 0; font: 500 13px/1.35 var(--mono); gap: 6px }
 #briefing dd { color: var(--red); white-space: nowrap }
-.trial {
-  background: #1b2022; color: var(--ivory); gap: var(--gutter);
-  padding: 17px var(--gutter); border-top: 3px double #b8a683;
+#briefing .trial {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px;
+  background: #1b2022; color: var(--ivory); padding: 14px var(--gutter); border-top: 3px double #b8a683;
 }
+#briefing #remaining { color: var(--gold) }
+#briefing #brief-state { margin: 0 }
 #outcome { padding: 18px 0 }
 #outcome strong { text-transform: uppercase; font: 600 20px/1.1 'Oswald', sans-serif; letter-spacing: .06em; color: var(--gold) }
 #outcome[data-status="stationLost"] strong { color: #ff9986 }
@@ -81,26 +86,31 @@
   #briefing dl div, #briefing dd { font-size: 11px }
   #briefing p { font-size: 13px }
   #briefing dd { margin: 0 }
+  #briefing .trial h3 { font-size: 14px; gap: 4px }
+  #briefing #brief-state { font-size: 12px }
 }
 @media (max-width: 610px) {
-  #briefing { scroll-padding-bottom: 160px }
+  #briefing { scroll-padding-bottom: 88px }
   #briefing header { background-image: linear-gradient(90deg, #1b2022 42%, transparent), url('./siding.svg') }
   #briefing header small { display: none }
   #briefing h2 span { display: block; width: fit-content; margin: 3px 0 0; transform: none }
   #briefing .instructions h3 { align-items: start; flex-direction: column; gap: 4px }
-  .ledger, .costs, .trial { grid-template-columns: 1fr }
+  .ledger, .costs { grid-template-columns: 1fr }
   .costs { gap: 10px }
   .ledger section + section { border-left: none; border-top: none }
   #outcome { padding: 12px 0 0; border: 0; border-top: 1px solid var(--hairline) }
   #briefing li { font-size: 13px }
   #briefing dl div, #briefing dd { font-size: 13px }
 }
-
-#briefing .files { display: flex; gap: .4em; margin-right: 32px }
-#briefing .files button {
-  border: 1px solid var(--hairline); background: #121719df; gap: .4em;
-  text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
+/* Leave the first wave and train times clear of the status strip on short displays. */
+@media (min-width: 611px) and (max-height: 480px) {
+  #briefing header { height: 54px }
+  #briefing header small { display: none }
+  #briefing h2 { font-size: 26px; margin: 0 }
+  #briefing .instructions, #briefing .trial { padding-block: 8px }
+  #briefing .ledger h3 { padding-block: 4px }
 }
+
 #briefing .recognition .roles { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: .3em 1em }
 #briefing .recognition button {
   display: inline-block; height: auto; min-width: 0; padding: 1px 0;
@@ -109,12 +119,6 @@
 }
 #briefing .recognition button:is(:hover, :focus-visible) {
   background: var(--red); color: var(--ivory); box-shadow: 0 0 0 2px var(--red);
-}
-@media (max-width: 730px) {
-  #briefing .files { flex-direction: column; gap: 2px }
-  #briefing .files button { font-size: 13px; height: 30px; padding: 0 6px }
-  #briefing .files svg { display: none }
-  #briefing header { gap: 6px }
 }
 @media (max-width: 360px) {
   #briefing h2 { font-size: 21px }

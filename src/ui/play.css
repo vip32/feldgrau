@@ -95,15 +95,11 @@
 .choice:disabled { border-color: #676354; color: #cabfa7; background: #111617 }
 #order .choice small:last-child { color: var(--gold); margin-top: 4px }
 #order .choice:disabled small:last-child { color: #f7a087 }
-#order footer, .recover { display: flex; align-items: center; justify-content: space-between; gap: 10px }
-#order footer { padding-top: 12px; border-top: 1px solid var(--hairline); margin-top: 16px }
-#order footer button, .recover button { border: 1px solid var(--edge); text-transform: uppercase; font-size: 15px; letter-spacing: .04em; padding-inline: 14px }
-.recover button:disabled { color: #918c80; border-color: #6a655b }
-#briefing .recover { justify-content: end; flex-wrap: wrap }
-#briefing .recover button { white-space: nowrap; padding-inline: 10px }
-#briefing .trial { align-items: center; grid-template-columns: 1fr auto; gap: 12px }
-#briefing [data-action="bunker"] { color: var(--gold); border-color: currentColor; gap: 2px }
-#briefing [data-action="bunker"] svg { width: 18px }
+#order footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-top: 12px; border-top: 1px solid var(--hairline); margin-top: 16px;
+}
+#order footer button { border: 1px solid var(--edge); text-transform: uppercase; font-size: 15px; letter-spacing: .04em; padding-inline: 14px }
 #order[data-sheet="result"] > header { background: url('./siding.svg') right bottom / auto 100% no-repeat; min-height: 84px }
 #order[data-sheet="result"] form button { background: #15191bde }
 @media(max-width:1020px) {
@@ -129,25 +125,11 @@
   .placement { gap: 14px }
   #overlay .console #news { max-width: 182px; text-align: center; margin-left: 112px }
 }
-@media(max-width:800px) {
-  #briefing .recover { gap: 6px }
-  #briefing .recover button { padding-inline: 7px; font-size: 13px; height: 36px }
-}
 @media(max-width:730px) {
   .placement { grid-template-columns: auto }
   .plan { max-width: 420px; margin-inline: auto }
   .plan button { width: 21px }
   #order { padding: 12px }
-  #briefing .trial { gap: 6px; padding-inline: 10px }
-  #briefing .trial h3 { font-size: 14px; gap: 4px; flex-wrap: wrap }
-  #briefing #brief-state { font-size: 11px; margin-top: 3px }
-}
-@media(max-width:610px) {
-  #briefing .trial { grid-template-columns: auto }
-  #briefing .recover button { flex-grow: 1 }
-}
-@media(max-width:400px) {
-  #briefing [data-action="bunker"] svg { display: none }
 }
 @media(max-width:576px) {
   #overlay .dispatch { width: calc(100% - 16px) }
@@ -155,7 +137,7 @@
   #overlay .tools { top: 48% }
   #overlay .funds { font-size: 15px; padding: 0 }
   #overlay .funds span { padding-inline: 5px }
-  #order footer button, .recover button { font-size: 13px; padding-inline: 8px }
+  #order footer button { font-size: 13px; padding-inline: 8px }
 }
 
 @media(max-height:540px) and (min-width:577px) {

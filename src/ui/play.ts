@@ -6,7 +6,7 @@ import { mission } from '../content/mission'
 import { grid } from '../content/field'
 import { sites, type Site } from '../content/yard'
 import type { Size, View } from '../presentation/view'
-import { balance, nextWave, rules, ticksPerSecond, type Order } from '../simulation/run'
+import { balance, nextWave, rules, ticksPerSecond, type Difficulty, type Order } from '../simulation/run'
 import { Session } from '../simulation/session'
 import { costsFor } from '../simulation/rules'
 import type { discovery } from './discovery'
@@ -14,13 +14,14 @@ import type { ArchiveFile } from '../content/archive'
 import type { archive } from './archive'
 import { missionOptions, recordAttempt } from './refinement'
 import { refinement as extra } from '../content/refinement'
+import { rememberDifficulty } from './deployment'
 import { research } from './research'
 import { support } from './support'
 import { stationMarker } from './station'
 import { battleMarkers } from './markers'
 import { alerts } from './alerts'
 import { clock, money, points, schedule, type Sheet } from './mission'
-import { earlySheet, leaveSheet, orderSheet, report, restartSheet, siteName } from './orders'
+import { earlySheet, orderSheet, report, siteName } from './orders'
 import { carriageSheet, guide, journal, radioSheet } from './story'
 import { icon } from './icons'
 
@@ -47,7 +48,6 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   let lastHint = ''
   let skipFlight = false
   let journalKey = ''
-  radio.addEventListener('cancel', event => event.preventDefault())
   const briefing = get<HTMLDialogElement>('#briefing')
   const detail = get('.order-detail')
   const toggle = get<HTMLButtonElement>('[data-play="toggle"]')
@@ -72,8 +72,8 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     requestDraw()
   })
   let local = state.local
-  // An invalid slot still needs removal on a confirmed restart.
-  let lastAttempt = state.invalid ? undefined : session.saved
+  let removalFailed = false
+  let lastAttempt = session.saved
   let notice = state.invalid ? de.expired : ''
   if (session.saved) notice = de.checkpoint + ' · ' + de.wave + ' ' + session.run.cleared
   let noticeUntil = session.run.tick + ticksPerSecond * 6
@@ -91,16 +91,19 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     noticeUntil = session.run.tick + ticksPerSecond * 6
   }
 
-  function persist() {
-    if (session.saved === lastAttempt) return
+  function persist(restart = false) {
+    // Only confirmed restarts may clear an invalid, unreadable or previously locked slot.
+    if (!restart && (!session.saved || session.saved === lastAttempt)) return
     lastAttempt = session.saved
     try {
       if (lastAttempt) localStorage.setItem(saveKey, lastAttempt)
       else localStorage.removeItem(saveKey)
       local = true
+      removalFailed = false
     } catch {
       // Retry with the next checkpoint. Never write on every animation frame.
       local = false
+      removalFailed = !lastAttempt
     }
     hudChanged = true
   }
@@ -118,7 +121,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   function display(mode: 'play' | 'watch' | 'photo') {
     if (mode !== 'play') discoveries.flush(true)
     const wasPhoto = overlay.hidden
-    watching = mode === 'watch'
+    if (mode !== 'photo') watching = mode === 'watch'
     overlay.toggleAttribute('data-minimal', watching)
     if (mode !== 'photo') overlay.dataset.navigation = navigation[mode]
     overlay.hidden = mode === 'photo'
@@ -127,7 +130,7 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
   }
 
   function dialogOpen() {
-    return viewer.active() || !!overlay.querySelector('dialog[open], :popover-open')
+    return viewer.active() || !!overlay.querySelector('dialog[open]')
   }
 
   function running() {
@@ -142,8 +145,6 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     dialog.dataset.sheet = kind
     detail.innerHTML = content
     training.sheet(kind, detail)
-    const retry = detail.querySelector<HTMLButtonElement>('[data-play="retry"]')
-    if (retry) retry.disabled = !session.saved
     if (!dialog.open) dialog.showModal()
     dialog.scrollTop = 0
   }
@@ -275,9 +276,9 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     train.dataset.delivery = run.delivery
     get('#remaining').textContent = run.station + ' / ' + station.initial
     get('#brief-state').textContent = clock(elapsed) + ' · ' + label + ' · ' + de.deliveryState[run.delivery]
-    get<HTMLButtonElement>('#briefing [data-play="retry"]').disabled = !session.saved
     const info = []
-    if (!local && session.saved) info.push(de.unsaved)
+    if (removalFailed) info.push(de.removeFailed)
+    else if (!local && session.saved) info.push(de.unsaved)
     else if (notice && run.tick <= noticeUntil) info.push(notice)
     else if (run.delivery === 'booked' && mode === 'ready' && run.posts.some(post => post.upgrade)) info.push(text.ready)
     else if (!run.posts.length && mode === 'ready' && !session.saved) info.push(de.goal)
@@ -340,39 +341,45 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     } else if (action === 'undo') {
       session.undo()
       notice = ''
-    } else if (action === 'retry') {
-      if (session.retry()) {
-        if (!overlay.dataset.lobby) discoveries.restored()
-        lastTick = -1
-        briefing.close()
-        dialog.close('retry')
-        announce(de.checkpoint + ' · ' + de.wave + ' ' + session.run.cleared)
-      }
-    } else if (action === 'leave') {
-      // Keep the plan underneath so cancelling restores its focus and scroll position.
-      show(de.leaveMission, leaveSheet(), 'leave')
-      get('#order [data-play="cancel"]').focus()
-    } else if (action === 'restart') {
-      briefing.close()
-      show(de.restart, restartSheet(), 'restart')
-    } else if (action === 'reset') {
-      session.restart()
-      lastTick = -1
-      notice = ''
-      journalKey = ''
-      persist()
-      dialog.close('reset')
     } else if (action === 'cancel') dialog.close()
     previous = null
     requestDraw()
+  }
+
+  // Only a successful recovery can retire the call or report that owns the old run.
+  function replaced() {
+    radio.close()
+    dialog.close()
+    lastTick = -1
+    journalKey = ''
+    hudChanged = true
+    display('play')
+    refresh()
+    resetClock()
+  }
+
+  function loadCheckpoint(): boolean {
+    if (session.run.radio === 'pending' || !session.retry()) return false
+    discoveries.restored()
+    announce(de.checkpoint + ' · ' + de.wave + ' ' + session.run.cleared)
+    replaced()
+    return true
+  }
+
+  function restartMission(level: Difficulty) {
+    const seed = session.run.seed
+    session.restart()
+    session.configure(level, seed)
+    rememberDifficulty(level)
+    persist(true)
+    notice = ''
+    replaced()
   }
 
   function submit(kind: Exclude<Order['kind'], 'raid' | 'volley'>) {
     const order: Order = kind === 'delivery' || kind === 'priority' || kind === 'blackout' ? { kind } : { kind, id: target }
     const before = session.preview.rm
     if (!session.order(order)) return
-    // In the bunker no yard frame will run sync. Leave replay candidates untouched until entry.
-    if (overlay.dataset.lobby) discoveries.flush(true)
     const delta = session.preview.rm - before
     if (delta && !overlay.dataset.lobby) {
       const node = document.createElement('span')
@@ -392,13 +399,12 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     const button = (event.target as Element).closest('button')
     if (!button || viewer.active()) return
     if (button.hasAttribute('data-archive')) {
-      if (briefing.open) viewer.open(button, button.dataset.archive as ArchiveFile || undefined)
+      if (briefing.open) viewer.open(button, button.dataset.archive as ArchiveFile)
       return
     }
     const { play, order, issue, siteChoice, reserveSite, position, sheet: change, reply, cargo, confirm } = button.dataset
     const task = button.dataset.instruct
-    if (task === 'briefing') briefing.showModal()
-    else if (task === 'ap' && button.dataset.site) {
+    if (task === 'ap' && button.dataset.site) {
       openSheet('upgrade', button.dataset.site)
       // Short screens may show only the map and the final upgrade above the fold.
       detail.querySelector('[data-issue="ap"]')?.scrollIntoView({ block: 'nearest' })
@@ -459,10 +465,9 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
     })
     modal.addEventListener('close', resetClock)
   }
-  get('#settings').addEventListener('toggle', resetClock)
   document.addEventListener('visibilitychange', resetClock)
   return {
-    session, sync, update, refresh, requests, display, toggleMap, watching: () => watching,
+    session, sync, update, refresh, loadCheckpoint, restartMission, display, toggleMap, watching: () => watching,
     clickSquad: weapons.clickSquad, aiming: weapons.aiming, running, dialogOpen, command, resetClock,
     openReport, skipped: () => skipFlight,
   }
