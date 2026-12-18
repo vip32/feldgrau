@@ -2,7 +2,7 @@
 
 import { expect, test } from '@playwright/test'
 import { lessonIds } from '../../src/content/tutorialFilms'
-import { openIndex, practice, pick } from './tutorialDriver'
+import { activate, openIndex, practice, pick } from './tutorialDriver'
 
 test('quick start ends before deployment and cancelling returns to the room', async ({page}) => {
   await openIndex(page)
@@ -24,23 +24,18 @@ test('all four lessons work using only the keyboard after entry', async ({page})
   await openIndex(page)
   const host = page.locator('#tutorial')
   const press = (key: string) => page.keyboard.press(key)
-  async function activate(selector: string) {
-    for (let count = 0; count < 20 && !await host.locator(selector + ':focus').count(); count++) await press('Tab')
-    await expect(host.locator(selector)).toBeFocused()
-    await press('Enter')
-  }
-  await activate('[data-quick]')
+  await activate(page, '[data-quick]')
   for (const commands of [['objective','upper'],['z','right','confirm'],['x','post','rapid','x','post','ap'],['v','v','v','i']]) {
-    await activate('[data-skip-film]')
+    await activate(page, '[data-skip-film]')
     for (const cmd of commands) {
       if (cmd.length === 1) await press(cmd)
-      else await activate(`[data-practice="${cmd}"]`)
+      else await activate(page, `[data-practice="${cmd}"]`)
     }
     await expect(host).toHaveAttribute('data-result','success')
-    await activate('[data-next]')
+    await activate(page, '[data-next]')
   }
   await expect(host).toHaveAttribute('data-view','finish')
-  await activate('[data-index]')
+  await activate(page, '[data-index]')
   await expect(host.locator('[data-quick]')).toBeFocused()
 })
 

@@ -21,3 +21,14 @@ export async function practice(page: Page, id: LessonId) {
 export async function pick(page: Page, ...actions: string[]) {
   for (const id of actions) await page.locator(`#tutorial [data-practice="${id}"]`).click()
 }
+
+/** Activate a visible projector control using only native tab order and Enter. */
+export async function activate(page: Page, selector: string) {
+  const target = page.locator('#tutorial ' + selector)
+  for (let count = 0; count < 20 && !await target.evaluate(el => el.matches(':focus')); count++) {
+    await page.keyboard.press('Tab')
+  }
+  await expect(target).toBeFocused()
+  await expect(target).toHaveCSS('outline-style','solid')
+  await page.keyboard.press('Enter')
+}
