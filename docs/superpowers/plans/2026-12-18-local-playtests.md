@@ -26,7 +26,7 @@ Local development only. Keep game rules, storage, German controls and the public
 
 ### Task 1 — Capture live decisions
 
-- [ ] Write failing cases in `tests/unit/playtest.test.ts` for the first four review points. Run `npx vitest run tests/unit/playtest.test.ts`. Connect a development-only observer in `src/simulation/session.ts` to `src/development/playtest.ts`. Emit a versioned attempt snapshot with a partial or final outcome. Compare complete checkpoints, positions and scores with an unobserved session. Rerun and commit.
+- [x] Write failing cases in `tests/unit/playtest.test.ts` for the first four review points. Run `npx vitest run tests/unit/playtest.test.ts`. Connect a development-only observer in `src/simulation/session.ts` to `src/development/playtest.ts`. Emit a versioned attempt snapshot with a partial or final outcome. Compare complete checkpoints, positions and scores with an unobserved session. Rerun and commit.
 
 ### Task 2 — Save private files
 
