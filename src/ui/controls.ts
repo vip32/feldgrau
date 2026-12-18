@@ -733,7 +733,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       if (!e.repeat) game.toggleMap()
       return
     }
-    if (key === 'tab' && !e.shiftKey && (game.watching() || game.running())) {
+    if (key === 'tab' && !e.shiftKey && !overlay.hidden && (game.watching() || game.running())) {
       e.preventDefault()
       if (e.repeat) return
       game.display(game.watching() ? 'play' : 'watch')
