@@ -10,7 +10,7 @@ Films run for 15 seconds. Pause, replay, open the transcript or go straight to p
 
 | Lesson | Try | What to look for |
 | --- | --- | --- |
-| 01 · Objective | Identify the flag, then the threatened approach. | Mistaking the attackers for the objective shows a breach. |
+| 01 · Objective | Identify the flag, then the threatened approach. The boxed **B** shows how to open the plan during a mission. | Mistaking the attackers for the objective shows a breach. |
 | 02 · Line of sight | **Z**, compare the two sites, build, then repeat. | Both cost 250 practice RM. The blocked crew stays on the board. Replaying the film preserves the purchase. Retrying resets it. |
 | 03 · Upgrades | **X**, select the post, buy rapid fire, then reopen upgrades and add armor-piercing ammunition. | The post chooses ammunition by target. |
 | 04 · Wave | **V** starts, pauses and resumes. Click the rear squad before the scout, or press **I** for a burst. | An unreachable target leaves the burst available. |
@@ -24,6 +24,10 @@ Films run for 15 seconds. Pause, replay, open the transcript or go straight to p
 The examples are self-contained. Actual prices, availability and objectives belong to the mission and the rules of the loaded save. **Esc** returns to the index, then the bunker. After quick start you may return to the room, pick another lesson or explicitly enter the mission. A finished game returns to replay choices.
 
 ## Checks on 18 December 2026
+
+On Linux with system Chromium and OpenGL, `FELDGRAU_TEST_CHROMIUM=/usr/bin/chromium npm run check` passed 410 unit tests, the strict production build and 144 browser tests. During verification the air support test read a detached marker when reopening the targeting overlay. Clicking the current projected marker through a Playwright locator passed five consecutive trials. Game targeting and costs stayed unchanged.
+
+After improving the projector label, first focus and plan shortcut, we rebuilt, repeated the 410 unit tests and passed 21 focused browser checks. Run `npm run test:browser -- tutorialAccess tutorialQuick bunker.spec.ts tutorial.spec.ts tutorialTactics` after building to reproduce that selection.
 
 Use the [local setup](../README.md#run-the-demo-locally). For a focused pass run the following from the project root.
 

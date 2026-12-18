@@ -123,7 +123,7 @@ For individual steps, run these from the same folder.
 | `npm test` | Test mission rules, 30 and 60 fps replay, saves, camera, selection, flyover, graphics and frame statistics. |
 | `npm run build` | Check strict TypeScript and create the static site in `dist/`. |
 | `npm run preview` | Serve the built site at [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Stop it with **Ctrl+C**. |
-| `npm run test:browser` | Exercise the opening, dossier, archive, recovery and yard controls. Play the full Soldier mission with and without visits to the collection. Build first and leave port 4173 free for the test server. |
+| `npm run test:browser` | Exercise the opening, dossier, [projector lessons](docs/tutorial-review.md), archive, recovery and yard controls. Play the full Soldier mission with and without visits to the collection. Build first and leave port 4173 free for the test server. |
 | `npm run check` | Run the unit tests, build and browser tests in order. |
 | `FELDGRAU_TEST_CHROMIUM=/usr/bin/chromium npm run check` | On a Linux laptop with working OpenGL, use the system Chromium for quicker local checks. The default configuration uses Playwright Chromium with software WebGL. Use the separate visible hardware routes for performance. |
 | `npm run benchmark -- low` | After a build, replay the camera route on Low at 1280 × 720 on a real GPU. Use `medium`, `high` and `ultra` for 1080p, 1440p and 2160p. See the [setup and results](docs/flyover-review.md#repeat-the-test). |

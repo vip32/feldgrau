@@ -16,6 +16,8 @@ The ten lessons are available from projector 8. The checkboxes record verified o
 
 Review found three details worth preserving. Film replay keeps an interrupted exercise, including spent funds. The player can click the illustrated units as well as their offset badges. A tank demonstrates suppression in 09 because a direct bomb hit would destroy an infantry squad under the current rules.
 
+The [verification record](../../tutorial-review.md#checks-on-18-december-2026) covers the full local suite and the targeted rerun. The printable sketch is ready. Steps 10.5 and 10.6 stay open for a first-time player and a German listener. Automated tests cannot establish either result.
+
 ## Global Constraints
 
 - Read the [design](../specs/2026-12-18-bunker-tutorial-design.md) and [repository instructions](../../../AGENTS.md) together. Use Node `^22.12.0 || ^24.0.0 || >=26.0.0` and `npm ci` on a clean checkout. No new runtime or test dependency.
@@ -300,7 +302,7 @@ test('a practice purchase never joins the real queue', async ({page}) => {
 - [x] **10.1** Add `test('current decision fits without scrolling')` for 640 × 360, 1280 × 720 and 3840 × 2160. For every exercise assert `await expect(prompt).toBeInViewport({ratio:1})` and the same for each active choice and confirmation. Check the projector label without hover, button names, visible focus, diagram summaries, scrollable index and transcript, one status announcement per outcome and focus restoration.
 - [x] **10.2** Run `npm run build && npm run test:browser -- tutorialAccess`. Record any clipped controls, overlap or lost focus by lesson and size.
 - [x] **10.3** Resolve layout issues with scoped styles and concise copy. Exercise every success and retry by pointer and keyboard, with muted sound, captions off and reduced motion. Check shape cues, instant cuts, no flicker and no slide at handoff. Compare every command with the actual German UI.
-- [ ] **10.4** Run `npm run check`. Expect all unit, strict build and browser checks to pass. Document projector discovery, chapter access and controls. Show navigation, clock, sound ownership and mission isolation in the architecture diagrams. Check links, artwork records and public file contents.
+- [x] **10.4** Run `npm run check`. Expect all unit, strict build and browser checks to pass. Document projector discovery, chapter access and controls. Show navigation, clock, sound ownership and mission isolation in the architecture diagrams. Check links, artwork records and public file contents.
 - [ ] **10.5** Time a first-time player's unaided 01–04 visit including transitions. Record elapsed time and hesitations against the 120–180 second target. Draw a separate paper sketch with a different road, two sites in range and the wall on the opposite side. Ask where to build and why. Look for an explanation using both reach and sight. Keep this check outside the game.
 - [ ] **10.6** Ask a German listener to check word clarity, cuts and projector balance by lesson and timestamp. Record any retakes and rerun tasks 7–8 checks. Keep unobserved timing, comprehension or pronunciation items open.
-- [ ] **10.7** Review the full branch, record verified results and open items, then commit with `git commit -m "Verify tutorial access and document the new player review"`. Publish the reviewed changes from the project checkout. Keep campaign expansion and station balance separate.
+- [x] **10.7** Review the full branch, record verified results and open items, then commit with `git commit -m "Verify tutorial access and document the new player review"`. Publish the reviewed changes from the project checkout. Keep campaign expansion and station balance separate.
