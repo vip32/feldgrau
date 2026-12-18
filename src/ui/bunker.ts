@@ -18,6 +18,7 @@ import { icon } from './icons'
 import { clock, money, points } from './mission'
 import { letter } from './story'
 import './bunker.css'
+import { tutorial, type TutorialPrefs } from './tutorial'
 
 // Percentages in the uncropped bunker print. Keep DOM and digit order identical.
 const objects = [
@@ -28,13 +29,13 @@ const objects = [
   ['phone', 'phone', text.requests, text.phone, 35, 83],
   ['lamp', 'settings', de.settings, text.lamp, 61, 43],
   ['tray', 'mail', story.letter, text.tray, 46, 89],
-  ['projector', 'film', text.replay, text.projector, 50, 20],
+  ['projector', 'film', text.school, text.projector, 50, 20],
   ['archive', 'folder', archiveText.title, text.stand, 73, 54],
 ] as const
 
 /** Mount the nine keyboard targets once. Read live orders and results whenever a record opens. */
 export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game: ReturnType<typeof play>,
-  enter: () => void, title: () => void, requests: () => void, openArchive: OpenArchive, collection: Collection) {
+  enter: () => void, title: () => void, requests: () => void, openArchive: OpenArchive, collection: Collection, prefs: TutorialPrefs) {
   const { session } = game
   const root = document.createElement('section')
   root.id = 'bunker'
@@ -78,6 +79,7 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
   const room = get('.room')
   const map = get('.chart')
   const record = get<HTMLDialogElement>('dialog')
+  const course = tutorial(record, prefs)
   const table = get('[data-object="table"]')
   const stand = get('[data-object="archive"]')
   const display = get('.stand')
@@ -105,6 +107,7 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
   }
 
   function sheet(name: string, content: string) {
+    course.close()
     get('#record-heading').textContent = name
     get('.record').innerHTML = content
     record.showModal()
@@ -147,10 +150,8 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
           `<footer><button data-room="report">${de.result}${icon('right')}</button></footer>`))
         break
       case 'projector':
-        sheet(text.projector, `<h3>${file.chapter} · ${de.city}</h3><p>${de.chapter}</p>
-          <footer><button data-room="title">${openingText.titleScreen}</button>
-          ${session.saved ? `<button data-room="retry">${de.load}</button>` : ''}
-          <button data-room="restart">${de.restart}</button></footer>`)
+        get('[data-object="projector"]').focus()
+        course.open({pending: run.radio === 'pending', finished: run.status !== 'holding', saved: !!session.saved})
         break
       case 'wall': report(); break
       case 'table':
@@ -169,7 +170,10 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
     if (!button) return
     const key = button.dataset.object ?? button.dataset.room
     if (!key) return
-    if (record.open) record.close()
+    if (record.open) {
+      course.close()
+      record.close()
+    }
     activate(key)
   })
 
@@ -195,5 +199,5 @@ export function bunker(overlay: HTMLElement, ui: ReturnType<typeof panel>, game:
     refresh()
     chart(false)
   }
-  return { show, refresh, hide: () => { root.hidden = true }, keydown }
+  return { show, refresh, settings: course.settings, hide: () => { course.close(); root.hidden = true }, keydown }
 }

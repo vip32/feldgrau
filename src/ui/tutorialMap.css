@@ -9,8 +9,19 @@
 
 .tutorial-map[data-beat] > svg { filter: grayscale(1) sepia(.18) contrast(1.05) }
 .tutorial-map .tm-number { font: 600 32px/1 'Oswald', sans-serif }
+.tutorial-map .tm-print { font: 500 26px/1 'Oswald', sans-serif; letter-spacing: 1px }
 .tutorial-map[data-beat] .tm-move {
   transform: translate(calc((1 - var(--progress, 1)) * var(--dx)), calc((1 - var(--progress, 1)) * var(--dy)));
+}
+
+.tutorial-map[data-beat="1"] .tm-coverage circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(min(1, calc(var(--progress) * 1.65)));
+}
+
+.tutorial-map[data-beat="2"] .tm-reticle path {
+  transform: scale(calc(1.75 - var(--progress) * .75));
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -11,6 +11,7 @@ export const bunkerText = {
   requests: 'Nachschub',
   tray: 'Briefablage',
   projector: 'Projektor',
+  school: 'Ausbildung · Wiederholung',
   replay: 'Wiederholung',
   select: 'Stalingrad auswählen',
   prepared: 'Vorbereitung',

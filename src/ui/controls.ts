@@ -97,7 +97,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   }
   updateSky()
 
-  const room = bunker(overlay, ui, game, enterYard, title, () => prepare('requests'), viewer.open, collection)
+  const room = bunker(overlay, ui, game, enterYard, title, () => prepare('requests'), viewer.open, collection, {
+    read: () => ({ audible, subtitles, reducedMotion, device: sound.context() }),
+    toggle: action,
+  })
   let archiveStart = 0
 
   function silenceYard() {
@@ -382,6 +385,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   motion.addEventListener('change', event => {
     reducedMotion = event.matches
     viewer.settings()
+    room.settings()
     paused = reducedMotion
     ui.motion(reducedMotion, focusWave, cinema)
     if (reducedMotion) {
@@ -394,6 +398,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
   document.addEventListener('visibilitychange', () => {
     previousTime = null
     viewer.settings()
+    room.settings()
     if (document.hidden) {
       discoveries.flush(true)
       shot = null
@@ -465,6 +470,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     audible = !audible
     ui.sound(audible)
     viewer.settings()
+    room.settings()
     media.mute(!audible, !viewer.active() && !overlay.dataset.lobby)
     if (!audible) {
       battle.silence()
@@ -480,7 +486,11 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       viewer.settings()
       ui.sound(false, true)
       media.mute(true)
-    } else if (replayIfNeeded && !game.dialogOpen() && !paused && seconds - pass.start > crossing + 1) replay()
+      room.settings(true)
+      return
+    }
+    room.settings()
+    if (replayIfNeeded && !game.dialogOpen() && !paused && seconds - pass.start > crossing + 1) replay()
     else requestDraw()
   }
   function action(key: Action) {
@@ -530,6 +540,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       case 'captions':
         subtitles = !subtitles
         viewer.settings()
+        room.settings()
         ui.toggle('captions', subtitles)
         requestDraw()
         break

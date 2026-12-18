@@ -37,11 +37,12 @@ test('out-of-order and inherited actions cannot advance the practice', () => {
   }
 })
 
-test('each purchase has a separate reachable map pin', () => {
+test('each purchase targets its numbered site without covering the other at small widths', () => {
   const { left, right } = placementBoard.pins
-  expect(left[0]).toBeLessThan(right[0])
-  for (const value of [...left, ...right]) {
-    expect(value).toBeGreaterThan(0)
-    expect(value).toBeLessThan(100)
-  }
+  // The printed badges on the 900 by 410 sheet sit at (270, 315) and (590, 315).
+  expect(left[0] * 9).toBeCloseTo(270)
+  expect(right[0] * 9).toBeCloseTo(590)
+  expect(left[1] * 4.1).toBeCloseTo(315)
+  expect(right[1]).toBe(left[1])
+  expect((right[0] - left[0]) * 3.6).toBeGreaterThan(28)
 })

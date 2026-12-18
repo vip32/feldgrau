@@ -133,7 +133,8 @@ function sineTable() {
   return sine
 }
 
-function projector(context: AudioContext) {
+/** Synthesize a quiet four-second mono loop of the projector motor, shutter and air. */
+export function projector(context: AudioContext): AudioBuffer {
   const buffer = context.createBuffer(1, 4 * rate, rate)
   const pcm = buffer.getChannelData(0)
   const sine = sineTable()

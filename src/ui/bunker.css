@@ -81,7 +81,7 @@
 #bunker [data-object]:is(:hover,:focus-visible) span {
   color: #221e1a; background: var(--gold); box-shadow: 0 0 0 3px #211a13, 0 0 0 4px #ffda96, 0 0 30px 4px #ffb64b80;
 }
-#bunker .print:has([data-object]:hover) [data-object]:not(:hover, [aria-disabled=true]):focus-visible strong { opacity: 0 }
+#bunker .print:has([data-object]:hover) [data-object]:not(:hover, [aria-disabled=true], [data-object=projector]):focus-visible strong { opacity: 0 }
 #bunker [data-object=archive][aria-disabled=true] strong {
   display: block; width: min(32vw, 260px); margin-left: min(12vw, 100px); white-space: normal; opacity: 1;
 }
@@ -174,4 +174,10 @@
   content: ''; position: relative; width: 65%; height: 49%;
   background: linear-gradient(110deg,#3b3124, #a18a62 43%, #6f5b43 53%, #554532 80%);
   clip-path: polygon(0 86%, 14% 12%, 55% 0, 84% 7%, 100% 89%, 65% 100%, 27% 96%);
+}
+
+/* The projector remains discoverable while the pointer is over other objects. */
+#bunker .room .print [data-object=projector] strong {
+  display: block; opacity: 1; pointer-events: none; font-size: clamp(11px, 1.65vmin, 18px);
+  border-left: 2px solid var(--gold); padding: 3px 7px; color: var(--gold);
 }
