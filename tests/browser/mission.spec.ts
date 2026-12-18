@@ -545,8 +545,9 @@ test('a ground crew takes direct orders and a confirmed support pass spends one 
   await expect(page.locator('#points')).toHaveText(points(budget.commandPoints))
   await page.locator('#support').click()
   // The crews finish the first target before the bombs land. Pick a different road.
-  const projected = (await aim.locator('.estimate').nth(1).boundingBox())!
-  await page.mouse.click(projected.x + projected.width / 2, projected.y + projected.height / 2)
+  // Reopening can replace the SVG paths while the camera settles. Let Playwright
+  // resolve the current marker and wait for it to be stable before clicking.
+  await aim.locator('.estimate').nth(1).click()
   await expect(aim.locator('output')).toContainText('2/3')
   await aim.locator('[data-launch]').click()
   await expect(page.locator('#support')).toBeDisabled()
