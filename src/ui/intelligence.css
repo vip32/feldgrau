@@ -74,7 +74,6 @@
 }
 @media (max-height: 440px) {
   #operations { gap: 3px }
-  #overlay #briefing .trial { position: static }
   #operations #guide button { line-height: 1.22; padding-block: 4px }
   #operations #guide small, #forecast small { font-size: 12px }
   #operations #guide { max-height: calc(70vh - 144px); overflow-y: auto }

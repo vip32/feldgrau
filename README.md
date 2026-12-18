@@ -53,7 +53,7 @@ Leave the terminal running and open [http://127.0.0.1:5173/](http://127.0.0.1:51
 
 Local development automatically saves [playtest records](docs/playtesting.md) in the Git-ignored `playtest-sessions/` folder for later review by an agent. The files stay on this machine until removed. GitHub Pages and the production preview do not record games.
 
-**First camera check.** [Open the local game](http://127.0.0.1:5173/) and choose the single mission on a fresh title. Find the outlined workshop at the lower right. Press **E** to turn the yard, then **Esc** to clear the selection. Click the same workshop again. Repeat until you have seen all four angles. Zoom toward the platform and check whether you can still find the workshop. See the [review guide](docs/decisions.md#what-to-try) for what to look for.
+**First camera check.** [Open the local game](http://127.0.0.1:5173/) and choose the single mission on a fresh title. Find the outlined workshop at the lower right. Press **E** to turn the yard, then **0** to clear the selection. Click the same workshop again. Repeat until you have seen all four angles. Zoom toward the platform and check whether you can still find the workshop. See the [review guide](docs/decisions.md#what-to-try) for what to look for.
 
 | Action | Controls |
 | --- | --- |
@@ -65,7 +65,8 @@ Local development automatically saves [playtest records](docs/playtesting.md) in
 | Play a unit film | The first inspection starts a nine-second introduction. **Esc** skips it. The next visit goes to the desk, where you can replay it. Reduced motion opens the desk with the transcript and a choice of stills. **Shift+M** toggles audio and **U** toggles subtitles. |
 | Open the manual | Compare side, front and overhead views. On small screens use the values button to jump to the facts. Play the labelled example or step through its stills with reduced motion. **Esc** skips playback and leaves the file open. |
 | Show or hide attack paths | Open the graphics and display group on the title, at the desk lamp or with **Comma** in the yard. Toggle the red paths there. The browser remembers this separately from the checkpoint. |
-| Open the mission briefing | **B** or the objective at the top right. The header opens the dossier. **Esc** goes back one screen. |
+| Open the mission briefing | **Esc**, **B** or the objective at the top right. The clock stops. **Esc** goes back one screen. |
+| Pause and return to the bunker | Choose the bunker button in the briefing footer. During setup it takes you straight there. Once the mission starts, confirm to leave it paused in this tab. The last checkpoint stays unchanged. Return to the yard and press **V** to resume. |
 | Build and upgrade | **Z** and **X** or the first two order buttons. Use **Tab** and **Enter** to choose and confirm. The plan shows buildings 1–4, prepared grid sites A–D and coverage. **Esc** cancels a preview. |
 | Book cargo or spend a command point | **L**, the third order button or the train clock. Delivery is due at 04:55 or 05:25. A priority order doubles post activity for 12 seconds. |
 | Start, pause and resume | **V** or the main button under the budget. Paused orders reserve resources until you resume. Undo cancels the last reservation. |
@@ -83,7 +84,7 @@ Local development automatically saves [playtest records](docs/playtesting.md) in
 | Turn 90° | **Q** or **E** |
 | Show or hide the minimap, compass and camera buttons | **M** works in setup, play and tactical pause. The full and compact layouts remember separate choices until reload. |
 | Zoom | Mouse wheel or **+** and **−**. Click the percentage to return to 100%. |
-| Select a building | Click it or press **1** for the workshop, **2** for the warehouse, **3** for the freight shed or **4** for the water tower |
+| Select a building | Click it or press **1** for the workshop, **2** for the warehouse, **3** for the freight shed or **4** for the water tower. **0** clears the selection. |
 | Center the selection | **Space** with the yard focused, or click the building name |
 | Reset the camera | **R** or **Home** |
 | Open [settings](docs/prototype/yard-settings.jpg) | **Comma** or the sliders on the right. The clock stops while the menu is open. Click a heading or use **Tab** and **Enter** to expand one group at a time. Find combat cries under sound and the wave zoom under camera. |
@@ -92,7 +93,7 @@ Local development automatically saves [playtest records](docs/playtesting.md) in
 | Replay the flyover from the current view | **G** |
 | Toggle speech and effects, initially muted | **Shift+M** |
 | Toggle German subtitles | **U** |
-| [Compact view](docs/prototype/yard-compact.jpg) | **Tab** during play clears the panels. The map starts hidden in compact view. Click units and posts as usual. The gate, warnings and two quick orders stay available. **Tab** or **Esc** brings the panels back. |
+| [Compact view](docs/prototype/yard-compact.jpg) | **Tab** during play clears the panels. The map starts hidden in compact view. Click units and posts as usual. The gate, warnings and two quick orders stay available. **Tab** brings the panels back. **Esc** also opens the briefing. |
 | Photo mode | **P** hides the interface and suspends the mission. Pan, turn and zoom as usual. Press **P** or **Esc** to return. |
 | Help | **H** or **?** opens six collapsed shortcut topics. Click a heading or use **Tab** to select it and **Enter** or **Space** to expand it. **Esc** closes help. |
 

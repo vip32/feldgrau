@@ -20,7 +20,7 @@ import { stationMarker } from './station'
 import { battleMarkers } from './markers'
 import { alerts } from './alerts'
 import { clock, money, points, schedule, type Sheet } from './mission'
-import { earlySheet, orderSheet, report, restartSheet, siteName } from './orders'
+import { earlySheet, leaveSheet, orderSheet, report, restartSheet, siteName } from './orders'
 import { carriageSheet, guide, journal, radioSheet } from './story'
 import { icon } from './icons'
 
@@ -348,6 +348,10 @@ export function play(overlay: HTMLElement, requestDraw: () => void, state: Retur
         dialog.close('retry')
         announce(de.checkpoint + ' · ' + de.wave + ' ' + session.run.cleared)
       }
+    } else if (action === 'leave') {
+      // Keep the plan underneath so cancelling restores its focus and scroll position.
+      show(de.leaveMission, leaveSheet(), 'leave')
+      get('#order [data-play="cancel"]').focus()
     } else if (action === 'restart') {
       briefing.close()
       show(de.restart, restartSheet(), 'restart')

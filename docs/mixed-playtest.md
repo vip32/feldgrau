@@ -38,13 +38,15 @@ The station starts at 100. A loss that takes it to zero stops the train immediat
 
 ## Watch a wave
 
-**Tab** switches to the [compact view](prototype/yard-compact.jpg) during play. The title, resource bars, clock, selection panel, route lines and order strip disappear. Click squad markers or crew flags, order the reserve, and use the two small buttons in the lower right. The gate, time-sensitive alerts, carriage decision and enabled subtitles remain. The clock keeps running. **Tab** or **Esc** restores the full display. The radio, defeat and departure restore it automatically. **P** removes everything and pauses for a photograph. Tab still navigates setup, tactical pause and dialogs.
+**Tab** switches to the [compact view](prototype/yard-compact.jpg) during play. The title, resource bars, clock, selection panel, route lines and order strip disappear. Click squad markers or crew flags, order the reserve, and use the two small buttons in the lower right. The gate, time-sensitive alerts, carriage decision and enabled subtitles remain. The clock keeps running. **Tab** restores the full display. **Esc** restores it and opens the briefing. The radio, defeat and departure restore it automatically. **P** removes everything and pauses for a photograph. Tab still navigates setup, tactical pause and dialogs.
 
 **M** toggles the minimap, compass and camera buttons together. Try it during setup or tactical pause, then play and press **Tab** followed by **M**. This brings back just the navigation controls in compact view. Each layout remembers its own choice until reload. You can still pan, turn and zoom with the keyboard and mouse when the controls are hidden.
 
 **Comma** or the sliders on the right open [settings](prototype/yard-settings.jpg). Expand graphics and display. The red route switch affects the yard, minimap, dossier and order plans. Try turning it off and reloading. The gate and breach warnings should still be clear. Switching to compact view suppresses the yard arrows without changing this preference.
 
-**F2** suspends the yard in the [bunker](art-direction.md#command-bunker). Review the station through the wall map or the radio, then press **Esc** from the room to return to the same clock, crew selection and camera.
+**Esc** or **B** opens the mission plan. During a wave, choose the bunker button in the footer. Cancel once to check that the plan stays open. Confirm on the second try, return to the yard and check the clock. It should stay paused until you press **V**. This keeps the current run in the tab without writing a new checkpoint.
+
+**F2** makes a quick visit to the [bunker](art-direction.md#command-bunker). Review the station through the wall map or the radio, then press **Esc** from the room to return to the same clock, crew selection and camera.
 
 **Sound and camera.** Switch on sound with **Shift+M**. In settings, expand sound and subtitles to disable combat cries. Switch to camera and scenes to disable the wave zoom and slowdown. Check that the first group closes. Try the time and weather controls, then replay the flyover from the shortcuts beside or below the groups.
 

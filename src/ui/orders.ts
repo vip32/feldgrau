@@ -198,6 +198,12 @@ export function earlySheet(run: Run) {
     <footer>${cancel}<button class="go" data-play="jump">${de.early}</button></footer>`
 }
 
+/** Explain what stays in memory when the player pauses the mission at the bunker. */
+export function leaveSheet() {
+  return `<p class="warning">${de.leaveWarning}</p>
+    <footer>${cancel}<button class="go" data-action="confirmLeave">${icon('left')}${de.toBunker}</button></footer>`
+}
+
 /** Ask before replacing a run and discarding its checkpoint. */
 export function restartSheet() {
   return `<p>${de.resetWarning}</p><footer>${cancel}<button class="go" data-play="reset">${de.restart}</button></footer>`

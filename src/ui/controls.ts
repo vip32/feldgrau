@@ -165,6 +165,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
 
   function headquarters() {
     ui.order.close()
+    ui.briefing.close()
     suspend('bunker')
     room.show()
   }
@@ -471,7 +472,15 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
     if (ui.settings.matches(':popover-open') && ['help','photo','flight'].includes(key)) ui.settings.hidePopover()
     switch (key) {
       case 'bunker':
+        if (ui.briefing.open && game.session.mode !== 'ready' && game.session.run.status === 'holding') {
+          game.command('leave')
+          break
+        }
         if (ui.settings.matches(':popover-open')) ui.settings.hidePopover()
+        headquarters()
+        break
+      case 'confirmLeave':
+        if (game.session.mode === 'playing') game.command('toggle')
         headquarters()
         break
       case 'routes': ui.toggleRoutes(); break
@@ -602,7 +611,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
 
   const bindings: Record<string, Action> = {
     q: 'rotateLeft', e: 'rotateRight', '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut',
-    r: 'reset', home: 'reset', ' ': 'focus', p: 'photo', b: 'briefing', h: 'help', '?': 'help',
+    r: 'reset', home: 'reset', ' ': 'focus', p: 'photo', b: 'briefing', escape: 'briefing', h: 'help', '?': 'help',
     t: 'time', f: 'freeze', g: 'flight', u: 'captions',
   }
   const steps: Record<string, [number, number]> = {
@@ -699,7 +708,7 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       highlight(null)
       return
     }
-    if (game.watching() && ['v', 'b', 'h', '?', ','].includes(key)) game.display('play')
+    if (game.watching() && ['v', 'b', 'escape', 'h', '?', ','].includes(key)) game.display('play')
     if (key === ',' && !overlay.hidden && game.session.run.status === 'holding') {
       e.preventDefault()
       ui.settings.showPopover()
@@ -718,10 +727,10 @@ export function controls(canvas: HTMLCanvasElement, overlay: HTMLElement, yard: 
       }
     } else if ((key === 'v' || key === 'n') && !overlay.hidden) {
       if (!e.repeat) game.command(key === 'v' ? 'toggle' : 'early')
-    } else if (key === 'escape') {
-      if (overlay.hidden) action('photo')
-      else if (game.watching()) game.display('play')
-      else showSite(null)
+    } else if (key === 'escape' && overlay.hidden) {
+      action('photo')
+    } else if (key === '0' && !overlay.hidden) {
+      showSite(null)
       canvas.focus()
     } else if (Object.hasOwn(steps, key)) {
       const [x,z] = steps[key]

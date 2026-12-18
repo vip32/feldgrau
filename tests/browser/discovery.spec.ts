@@ -109,7 +109,7 @@ test('only applied reservations count and simultaneous crew deployments produce 
   }
   await page.locator('[data-play="undo"]').click()
   expect(await ids(page)).toEqual(['stuka'])
-  await page.keyboard.press('Escape')
+  await page.keyboard.press('0')
   await expect(page.locator('#yard')).toBeFocused()
   await page.keyboard.press('v')
   await expect(page.locator(notice)).toContainText(archiveRoles.crew.name)

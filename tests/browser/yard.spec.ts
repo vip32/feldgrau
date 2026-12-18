@@ -69,7 +69,7 @@ test('the workshop can be picked on the canvas from all four sides', async ({ pa
     await expect.poll(() => bearing(page)).toBeCloseTo(start - turn * 90)
     await expect(outline).toBeInViewport({ ratio: 1 })
     const box = (await outline.boundingBox())!
-    await page.keyboard.press('Escape')
+    await page.keyboard.press('0')
     await expect(page.locator('#object')).toHaveText(de.empty)
     await expect(outline).toBeHidden()
     // Click through the cleared outline so a stale selection cannot pass the test.
@@ -408,7 +408,7 @@ test('the muted mission HUD leaves the objective, clock and workshop clear on Lo
     expect(rect.x >= box.x + box.width || rect.x + rect.width <= box.x
       || rect.y >= box.y + box.height || rect.y + rect.height <= box.y).toBe(true)
   }
-  await page.keyboard.press('Escape')
+  await page.keyboard.press('0')
   await expect(workshop).toBeHidden()
   await page.keyboard.press('g')
   await expect(page.locator('[data-action="freeze"]')).toHaveAttribute('aria-label', de.freeze + ' (F)')

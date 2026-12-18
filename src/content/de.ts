@@ -174,6 +174,9 @@ export const de = {
   undo: 'Letzten Auftrag zurücknehmen',
   restart: 'Neustart',
   resetWarning: 'Der aktuelle Einsatz und der letzte Speicherpunkt werden gelöscht.',
+  toBunker: 'Zum Bunker',
+  leaveMission: 'Einsatz unterbrechen?',
+  leaveWarning: 'Der Einsatz bleibt in diesem Tab pausiert. Es wird kein neuer Speicherpunkt angelegt.',
   cancel: 'Abbrechen',
   load: 'Speicherpunkt laden',
   saved: 'Gespeichert',
@@ -254,7 +257,7 @@ export const de = {
     {
       icon: 'wave', title: 'Einsatz und Wellen',
       rows: [
-        ['B', 'Einsatzplan öffnen'],
+        ['Esc / B', 'Einsatzplan öffnen'],
         ['V', 'Starten, pausieren oder fortsetzen'],
         ['J', 'Tempo wechseln'],
         ['N', 'Nächste Welle vorziehen'],
@@ -268,6 +271,7 @@ export const de = {
       icon: 'build', title: 'Gebäude und Versorgung',
       rows: [
         ['Klick / 1 – 4', 'Gebäude auswählen'],
+        ['0', 'Auswahl aufheben'],
         ['Leertaste', 'Auswahl zentrieren'],
         ['Z', 'Gebäude beziehen oder Außenposten bauen'],
         ['X', 'Posten ausbauen'],
@@ -300,7 +304,7 @@ export const de = {
         ['P', 'Fotomodus mit Spielpause'],
         [',', 'Einstellungen öffnen'],
         ['H / ?', 'Steuerung anzeigen'],
-        ['Esc', 'Schließen oder Auswahl aufheben'],
+        ['Esc', 'Menü schließen oder zurück'],
       ],
     },
   ],

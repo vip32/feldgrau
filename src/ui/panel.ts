@@ -17,7 +17,7 @@ const actions = {
   time: ['dusk', 'T'], freeze: ['freeze', 'F'],
   flight: ['flight', 'G'], audio: ['silent', de.soundKey], captions: ['captions', 'U'],
 } as const
-export type Action = keyof typeof actions | 'briefing' | 'zoomReset' | 'focus'
+export type Action = keyof typeof actions | 'briefing' | 'confirmLeave' | 'zoomReset' | 'focus'
 
 function button(action: keyof typeof actions, key = false) {
   const [name, shortcut] = actions[action]

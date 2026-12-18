@@ -174,7 +174,13 @@ flowchart TD
     Film -->|Skip to station| Gate
     Plan -->|Station| Gate
     Room -->|Station| Gate
-    Yard -->|F2| Room
+    Yard -->|F2 or settings| Room
+    Yard -->|Escape or B| Brief["Mission plan in the yard"]
+    Brief -->|Close| Yard
+    Brief -->|Bunker during setup or after result| Room
+    Brief -->|Bunker during play or pause| Leave{"Pause and return?"}
+    Leave -->|Cancel| Brief
+    Leave -->|Confirm and keep tactical pause| Room
     Yard -->|Pending call| Call["Wait for explicit reply"]
 ```
 
@@ -186,7 +192,9 @@ flowchart TD
 
 ### Command room and route settings
 
-[Controls](../src/ui/controls.ts) mounts the panel, [play adapter](../src/ui/play.ts) and [bunker](../src/ui/bunker.ts) once. The overlay's `data-lobby` attribute identifies the title or command room. It hides the yard controls, leaves the shared dialogs and settings available, and suspends the simulation. The canvas is inert. Entering either screen stops mission sounds and clears both time references. The yard scheduler returns early, so the optional film alone can draw on the canvas. Returning starts with a fresh timestamp. A visit from a running game resumes that game, while a paused session keeps its queue.
+[Controls](../src/ui/controls.ts) mounts the panel, [play adapter](../src/ui/play.ts) and [bunker](../src/ui/bunker.ts) once. The overlay's `data-lobby` attribute identifies the title or command room. It hides the yard controls, leaves the shared dialogs and settings available, and suspends the simulation. The canvas is inert. Entering either screen stops mission sounds and clears both time references. The yard scheduler returns early, so the optional film alone can draw on the canvas. Returning starts with a fresh timestamp. Quick visits through **F2** or settings preserve the existing play mode.
+
+**Esc** and **B** open the same [mission plan](../src/ui/mission.ts) from the yard. An open dialog, support targeting, photo mode or an ending keeps its own Escape behavior. During play or tactical pause the bunker button opens a [confirmation](../src/ui/orders.ts) above the plan with Cancel focused. Cancel or Escape returns to the same button. Confirm pauses a running session before closing both dialogs and entering the room. A paused session keeps its queued orders. Neither path writes a new checkpoint. Setup and completed missions skip confirmation. The plan opened from the bunker shows the station button instead.
 
 The [nine objects](art-direction.md#command-bunker) and map pin are native buttons. The [room](prototype/bunker.jpg) and [map](prototype/campaign.jpg) each use a fixed-aspect print with percentage coordinates. Tab follows the digits in the room. A native modal or settings popover takes input priority. Closing the map restores focus to the table. The telephone reuses the order sheet, including reservations while paused. The wall map reads projected balances. The tray uses the same [letter selection](../src/ui/story.ts) as the final report, with a separate opening letter while the outcome is unknown. A projector restart reaches setup only after explicit confirmation. No campaign state is written.
 
@@ -684,7 +692,7 @@ Low uses simple aircraft shadows and distance fog. The other presets add a low m
 
 ## Selecting a building
 
-Press **Esc** to clear the initial selection, then click the workshop. The diagram follows a primary click with the overlay visible.
+Press **0** to clear the initial selection, then click the workshop. The diagram follows a primary click with the overlay visible.
 
 ```mermaid
 sequenceDiagram
@@ -705,7 +713,7 @@ sequenceDiagram
 - **Keyboard and buttons.** Keys **1–4** index directly into `sites`. The previous and next buttons call `adjacentSite`. All paths converge on `showSite`. Keep the original site references because cycling and the selection counter use `sites.indexOf`.
 - **Outline.** The panel projects approximate foundation, eave and roof corners and joins their outermost points into an SVG polygon. The outline stays visible through intervening scenery. Clicking still tests the 3D mesh, so an empty corner inside the outline can miss.
 - **Navigation.** [Controls](../src/ui/controls.ts) handles **Shift+M** for sound before dispatching **M** to [the HUD](../src/ui/play.ts). The HUD keeps one visibility choice per layout for this page session. CSS chooses the initial full layout based on available space. Compact play starts with navigation hidden. The first press checks actual map visibility so a short screen can reveal it. The `data-navigation` attribute controls the minimap, compass and camera buttons together. The underlying camera, mission clock and saved commands do not change.
-- **Modes.** During play **Tab** toggles the compact layout with `data-minimal`. The overlay stays interactive for unit clicks, flags, reserve placement and quick orders. The gate sign, urgent alerts and enabled captions remain. **Esc** restores the panels. **P** alone hides the whole overlay and stops the clock for photography. Both modes allow camera movement. The radio decision and both endings always restore the live overlay. The settings popover opens from the sliders or comma key. Setup, tactical pause, settings and modal dialogs retain keyboard navigation.
+- **Modes.** During play **Tab** toggles the compact layout with `data-minimal`. The overlay stays interactive for unit clicks, flags, reserve placement and quick orders. The gate sign, urgent alerts and enabled captions remain. **Esc** restores the panels and opens the plan. **P** alone hides the whole overlay and stops the clock for photography. Both modes allow camera movement. The radio decision and both endings always restore the live overlay. The settings popover opens from the sliders or comma key. Setup, tactical pause, settings and modal dialogs retain keyboard navigation.
 
 ## Camera coordinates
 

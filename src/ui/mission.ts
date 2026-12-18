@@ -99,7 +99,12 @@ function briefingSheet() {
         ${orders.map(key => `<section><h3>${icon(key)}${de[key]}</h3>${priceList(key)}</section>`).join('')}
       </div>
       <footer class="trial"><div><h3>${de.condition} · <span id="remaining"></span></h3>
-        <p id="brief-state"></p></div><div class="recover">${recovery}<button data-enter-yard>${dossierText.enter}${icon('right')}</button></div></footer>
+        <p id="brief-state"></p></div>
+        <div class="recover">${recovery}
+          <button data-action="bunker">${icon('left')}${de.toBunker}</button>
+          <button data-enter-yard>${dossierText.enter}${icon('right')}</button>
+        </div>
+      </footer>
     </dialog>`
 }
 
@@ -128,7 +133,8 @@ export function missionDisplay() {
       <span tabindex="0" title="${de.points}">${icon('command')}<b id="points"></b>
         <small>${de.points}</small></span>
     </div>
-    <button class="plate wave" data-action="briefing" aria-haspopup="dialog" aria-controls="briefing" title="${de.briefing} (B)">
+    <button class="plate wave" data-action="briefing" aria-haspopup="dialog" aria-controls="briefing"
+      aria-keyshortcuts="Escape B" title="${de.briefing} (Esc / B)">
       <span><strong>${de.objective} <b id="health"></b></strong>
         <i id="gauge"></i><small>${de.departure} ${de.inTime} <time id="departure"></time></small></span>
       <kbd>B</kbd>
