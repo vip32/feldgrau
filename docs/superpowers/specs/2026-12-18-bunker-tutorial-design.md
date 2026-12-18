@@ -1,6 +1,6 @@
 # General tutorial in the command bunker
 
-**18 December 2026 · Design for review · No gameplay changes**
+**18 December 2026 · Design approved · [Implementation plan for review](../plans/2026-12-18-bunker-tutorial.md)**
 
 [Roadmap](../../roadmap.md#current-position) · [Current bunker](../../architecture.md#command-room-and-route-settings) · [Technical design](../../technical-design.md) · [Voice production](../../voices.md#unit-introductions)
 
@@ -8,7 +8,7 @@
 
 A first-time player should be able to read an objective, place a crew with a clear shot, improve it and handle an attack in two to three minutes. A returning player should be able to look up one unfamiliar mechanic in a paused game. The test of learning is a decision the player can make on a different map.
 
-The owner chose one general course for FELDGRAU, four quick-start lessons and six optional lessons. Each uses a short German instructional film, optional German subtitles and an interactive exercise. The owner selected the monochrome projector for introductions and the illuminated tactical table for practice. The chapter actions, navigation, timings and technical choices below are proposals.
+The owner approved one general course for FELDGRAU with four quick-start lessons and six optional lessons. Each uses a short German instructional film, optional German subtitles and an interactive exercise. The monochrome projector introduces the problem and the illuminated tactical table lets the player solve it. The timing targets still need a first-time player test.
 
 Use invented training sketches with unnamed roads, neutral objectives and numbered positions. Leave map layouts, deadlines, victory conditions, prices specific to a scenario, recommended builds, plot events and local logistics in the mission briefing. Explain conditional features as such. The tutorial is optional and available from the outset. Keep the existing in-mission hints, controls guide, unit archive and earned replay bonus independent.
 
@@ -17,7 +17,7 @@ Use invented training sketches with unnamed roads, neutral objectives and number
 - An illustrated field manual is easy to consult but asks the player to infer what moves and when. A film alone demonstrates movement but gives no feedback on the player's decisions. A standalone drill lets the player act immediately but assumes they understand the symbols.
 - The selected combination uses a film to pose a problem and lets the player solve it on the same diagram. A chapter index keeps the reference value of a manual. Optional chapters keep the first visit short.
 - The paper field map reads well as a printed reference. Monochrome film gives the introduction its period character. The dark green table makes friendly positions, threats and blocked fire easier to distinguish. Keep the last two in sequence with identical geometry. The three-way style selector belongs only to the disposable study.
-- I propose one animated vector drawing per lesson. Pre-rendered movies would duplicate the drawing for the interactive exercise and require larger downloads. A live 3D practice mission would couple the lesson to its scenery, rules and camera. Shared drawing elements keep the handoff exact and the cost low on laptops.
+- Use one animated vector drawing per lesson. Pre-rendered movies would duplicate the drawing for the interactive exercise and require larger downloads. A live 3D practice mission would couple the lesson to its scenery, rules and camera. Shared drawing elements keep the handoff exact and the cost low on laptops.
 
 ## A visit to the projector
 
@@ -52,7 +52,7 @@ Use **V** and a click on the lead squad or **I** in 04. Use requests (**L**) in 
 
 Target 12–18 seconds of film and 15–25 seconds of practice per quick-start chapter. Aim for roughly 140 seconds total on a first successful pass, including transitions. Time real first-time players before claiming that target. The optional lessons can take longer.
 
-## Proposed implementation boundaries
+## Implementation boundaries
 
 ```mermaid
 flowchart LR

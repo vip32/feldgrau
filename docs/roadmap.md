@@ -4,9 +4,9 @@
 
 ## Current position
 
-**18 December 2026 · Soldier late waves, local playtests and tutorial design**
+**18 December 2026 · Soldier late waves, local playtests and tutorial planning**
 
-**Design review** — [General bunker tutorial](superpowers/specs/2026-12-18-bunker-tutorial-design.md). The owner chose four quick-start lessons and six optional topics. Each moves from a German instructional film to practice on a light table. Review the proposed exercises and projector navigation before planning implementation. No phase counts change.
+**Tutorial plan review** — The owner approved the [general bunker tutorial](superpowers/specs/2026-12-18-bunker-tutorial-design.md). Review the [ten implementation tasks](superpowers/plans/2026-12-18-bunker-tutorial.md). Task 3 will give the player a first chance to try two sites with different lines of sight. Task 4 connects the four quick-start lessons. The game and phase counts are unchanged.
 
 Every launch now opens the [title](prototype/title.jpg). With a valid save select [Continue](prototype/continue.jpg). Choose Campaign for the [command bunker](art-direction.md#command-bunker), then use **1** for the [map](prototype/campaign.jpg) and **Enter** for the station briefing. Press **Esc** to open the plan and return to the bunker with the mission paused. Use **F2** for a quick visit. In [settings](prototype/yard-settings.jpg), expand graphics and display to toggle red routes. The browser remembers the choice separately from the save.
 
@@ -171,7 +171,8 @@ Use the [unit archive guide](unit-archive.md) for a future roster review. Additi
 ### Do decisions carry into another mission?
 
 - [x] **4.1** Build the [command bunker](prototype/bunker.jpg) and [campaign map](prototype/campaign.jpg). Connect the briefing, dossiers, settings, requisitions, letters and replay controls. Make each object keyboard accessible.
-  - [ ] Review the [general tutorial proposal](superpowers/specs/2026-12-18-bunker-tutorial-design.md) as a follow-up to 4.1. Preserve replay controls, saved games and the station review hold.
+  - [x] Review the [general tutorial design](superpowers/specs/2026-12-18-bunker-tutorial-design.md) as a follow-up to 4.1. Approved on 18 December 2026.
+  - [ ] Review the [ten-task tutorial plan](superpowers/plans/2026-12-18-bunker-tutorial.md) before implementation. Preserve replay controls, saved games and the station review hold.
 - [ ] **4.2** Add a second short scenario to test a consequence from the pilot. Carry forward one letter, a veteran group and a research unlock. Reset the mission budget.
 - [ ] **4.3** Implement Course of the War. Keep the historical chapter order intact. Mark the first alternate divergence and explain the changed follow-up on the map.
 - [ ] **4.4** Add multiple campaign saves, standalone replay, recovery after defeat and optional Ironman. Separate permanent unlocks from each campaign's state.
@@ -289,6 +290,7 @@ Use the [unit archive guide](unit-archive.md) for a future roster review. Additi
 | 2026-12-18 | B.8 · 4.1 Bunker return | [Chromium tests](../tests/browser/mission.spec.ts) confirmed direct return in setup, cancellation, paused re-entry and preservation of queued orders and the saved checkpoint. Checked the plan footer at twelve viewport sizes from 320 to 1280 pixels wide. The production build, 344 unit tests and 111 browser tests passed. |
 | 2026-12-18 | B.9–B.10 Late waves | Verified [1,872 scripted runs](balance.md#two-roofs-with-b-and-c), two batches of [six fresh browser games](balance.md#fresh-browser-games) and a separate Stuka rescue. The production build, 363 unit tests and 111 Chromium tests passed. On 216 schedules the four-position 09:50 priority plan fell from 216 perfect departures to 21. Five positions still won 214 times. Keep human review open. |
 | 2026-12-18 | 4.1 Tutorial design | Compared three visual treatments in a disposable line-of-sight exercise and checked retry, pause and the handoff from film to practice. Recorded [decision 69](decisions.md#agreed-direction) and the [ten-lesson proposal](superpowers/specs/2026-12-18-bunker-tutorial-design.md). Narration, course timing and integration remain untested. |
+| 2026-12-18 | 4.1 Tutorial planning | The owner approved the design. Checked the [ten-task plan](superpowers/plans/2026-12-18-bunker-tutorial.md) against bunker navigation, order sequences and audio playback. All 44 existing unit tests for archive films, speech, playtest recording, armor and combat passed as a baseline. No tutorial code or assets yet. |
 
 ## How to update this plan
 
