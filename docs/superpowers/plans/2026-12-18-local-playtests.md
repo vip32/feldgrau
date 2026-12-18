@@ -30,7 +30,7 @@ Local development only. Keep game rules, storage, German controls and the public
 
 ### Task 2 — Save private files
 
-- [ ] Test bounded, isolated, repeatable writes in `tests/unit/playtestFiles.test.ts`, including bad paths and failed storage. Use a Vite serve plugin in `tools/playtest/files.ts`, register it in `vite.config.ts`, ignore `playtest-sessions/` and connect only the live development session in `src/main.ts`. Run the focused tests, check the production build and commit.
+- [x] Test bounded, isolated, repeatable writes in `tests/unit/playtestFiles.test.ts`, including bad paths and failed storage. Use a Vite serve plugin in `tools/playtest/files.ts`, register it in `vite.config.ts`, ignore `playtest-sessions/` and connect only the live development session in `src/main.ts`. Run the focused tests, check the production build and commit.
 
 ### Task 3 — Verify and document
 

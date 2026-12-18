@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
+import { playtestFiles } from './tools/playtest/files.ts'
 
 export default defineConfig({
   // The same build runs at the local root and under the Pages project path.
@@ -17,7 +18,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     license: { fileName: 'licenses/dependencies.md' },
   },
-  plugins: [{
+  plugins: [playtestFiles(), {
     name: 'font-licenses',
     /** Include the license notices for CSS font imports omitted from Vite's dependency report. */
     generateBundle() {
